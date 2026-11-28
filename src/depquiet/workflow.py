@@ -41,10 +41,12 @@ def _requirement_names(pyproject: dict[str, Any]) -> set[str]:
 def detect_test_command(project: Path) -> str | None:
     """The command ``fix-pr-test`` should run, or None when none is set up.
 
-    Only on uv projects (``--test`` runs on uv), and only when the tool is both
-    a requirement and configured: pytest with a test folder or its own
-    configuration, else mypy with its configuration. The command runs inside
-    the environment depquiet syncs from the planned lock.
+    Only on uv projects (``--test`` runs on uv), and only for a tool that is
+    both a requirement and configured: mypy with its configuration, pytest with
+    a test folder or its own configuration. With both, both run, mypy first:
+    on mitmproxy, urwid 4 broke mypy (63 errors) and left the tests passing,
+    so pytest alone would have let it through. The command runs inside the
+    environment depquiet syncs from the planned lock.
     """
     if not (project / "uv.lock").is_file():
         return None
@@ -63,12 +65,13 @@ def detect_test_command(project: Path) -> str | None:
         or any((project / f).is_file() for f in ("pytest.ini", "conftest.py"))
         or tests_dir
     )
-    if "pytest" in names and pytest_configured:
-        return "pytest -x -q"
+    checks = []
     mypy = tool.get("mypy")
     if "mypy" in names and (isinstance(mypy, dict) or (project / "mypy.ini").is_file()):
-        return "mypy" if isinstance(mypy, dict) and mypy.get("files") else "mypy ."
-    return None
+        checks.append("mypy" if isinstance(mypy, dict) and mypy.get("files") else "mypy .")
+    if "pytest" in names and pytest_configured:
+        checks.append("pytest -x -q")
+    return " && ".join(checks) or None
 
 
 def render_workflow(project: Path) -> tuple[str, list[str]]:

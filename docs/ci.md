@@ -31,8 +31,9 @@ depquiet init --github
 writes `.github/workflows/depquiet.yml` for the project: every Monday (and on demand), one
 pull request with the fixes that resolve together (uv, Poetry or npm projects) and the
 dashboard issue. On a uv project where pytest is a requirement with a test folder or its
-own configuration, it sets `fix-pr-test: "pytest -x -q"`, or `mypy` when only mypy is set
-up, so a fix that breaks the project stays out of the pull request. A project without one
+own configuration, it sets `fix-pr-test: "pytest -x -q"`; with mypy configured as well,
+`mypy && pytest -x -q` (on mitmproxy, urwid 4 broke mypy and left the tests passing); with
+only mypy, `mypy`. A fix that breaks the command stays out of the pull request. A project without one
 of those locks gets a workflow that scans and keeps the dashboard. It then prints the one
 repository setting the pull request needs ("Allow GitHub Actions to create and approve pull
 requests"). `--force` overwrites an existing file.
