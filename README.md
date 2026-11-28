@@ -142,18 +142,22 @@ parent packages from [Before and after](#before-and-after).
 - **One pull request:** the Action's `fix-pr` input opens a single pull request with every
   fix that installs (uv, Poetry and npm), and lists the ones that don't, with the reason.
 - **A fix that breaks your project (uv):** with `--test "pytest -x"` (or `fix-pr-test` in the
-  Action), depquiet runs your command on a copy without the plan and with it. When the plan
-  breaks it, a binary search finds the fix that does; that one is left out with the failing
-  output, and the rest go in, passing. On a project shaped like mitmproxy's console, where
-  urwid 4 breaks mypy:
+  Action, which `depquiet init --github` sets up), depquiet runs your command on a copy
+  without the plan and with it. When the plan breaks it, a binary search finds the fix that
+  does; that fix gets one more try at the newest release your requirements allow, and is
+  left out with the failing output if that fails too. On
+  [depquiet-green-pr-demo](https://github.com/samuelrojas-dev/depquiet-green-pr-demo/pull/2),
+  urwid 4.0.7, the advisory's fix, breaks mypy (it broke mitmproxy's with 63 errors), and
+  Dependabot's security updates go to the minimum patched version, which is 4.0.7:
 
   ```
-     ✗ urwid → 4.0.7: urwid 4.0.7 breaks your own command: `mypy app.py` fails with it
-       (app.py:18: error: Cannot instantiate abstract class "Walker" ...). Left out; the
-       other fixes pass it.
+     ✓ urwid 3.0.3 → 4.2.5: upgrade  (major version change)
+       (4.0.7, the advisory's fix, breaks your command; 4.2.5, the newest release your
+       requirements allow, passes it)
 
-     🧪 Tested: `mypy app.py` fails with urwid 4.0.7, so the plan leaves it out; it passes
-        with the rest (6 runs, 12s).
+     🧪 Tested: `mypy && pytest -x -q` passes with the plan; urwid 4.0.7 → 4.2.5: the
+        advisory's fix broke it, the newest release your requirements allow passes it
+        (8 runs, 6s).
   ```
 
 Every case, with real runs: [Fix plans](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-plans.md).
