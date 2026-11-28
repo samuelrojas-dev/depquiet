@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.1] - 2026-11-28
+
+### Changed
+- `depquiet init --github` runs mypy and pytest when the project has both set up
+  (`mypy && pytest -x -q`), instead of pytest alone: on mitmproxy, urwid 4 broke mypy and
+  left the tests passing.
+
 ## [0.64.0] - 2026-11-28
 
 ### Added
@@ -1807,7 +1814,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.1...HEAD
+[0.64.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.0...v0.64.1
 [0.64.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.2...v0.62.0

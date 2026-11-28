@@ -29,6 +29,14 @@ def test_pytest_with_a_tests_folder_is_the_command(tmp_path) -> None:
     assert detect_test_command(project) == "pytest -x -q"
 
 
+def test_with_mypy_set_up_too_both_run_mypy_first(tmp_path) -> None:
+    """mitmproxy: urwid 4 broke mypy and left its tests passing."""
+    project = _uv(
+        tmp_path, PYTEST + '\n[tool.pytest.ini_options]\n\n[tool.mypy]\nfiles = ["src"]\n'
+    )
+    assert detect_test_command(project) == "mypy && pytest -x -q"
+
+
 def test_mypy_when_pytest_is_not_set_up(tmp_path) -> None:
     project = _uv(tmp_path, PYTEST + '\n[tool.mypy]\nfiles = ["src"]\n')
     assert detect_test_command(project) == "mypy"
