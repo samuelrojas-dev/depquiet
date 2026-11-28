@@ -361,3 +361,56 @@ def test_no_pull_request_description_for_a_plan_that_will_not_be_applied(
     )
     assert not report.exists()
     assert "🧪 Not conclusive: `pytest` failed with the plan" in capsys.readouterr().err
+
+
+# -------------------------------------------------- a newer release that passes
+
+NEWEST = {"idna": "3.15", "pygments": "2.20.0", "urwid": "4.2.5"}
+
+
+@pytest.fixture
+def uv_newer(monkeypatch, uv):
+    """As ``uv``, but an unpinned --upgrade-package takes the newest release allowed."""
+
+    def lock(root: Path, executable: str, specs: list[str], timeout: int):
+        wanted = dict(s.split("==") for s in specs if "==" in s)
+        wanted.update({s: NEWEST[s] for s in specs if "==" not in s and s in NEWEST})
+        versions = {n: wanted.get(n, old) for n, (old, _) in VERSIONS.items()}
+        (root / "uv.lock").write_text(_lock(versions), encoding="utf-8")
+        return 0, "", ""
+
+    monkeypatch.setattr(fp, "_run_lock", lock)
+    monkeypatch.setattr(fp, "_write_lock", lock)
+
+
+def test_a_newer_release_that_passes_replaces_the_breaking_fix(tmp_path, uv, uv_newer) -> None:
+    """depquiet-green-pr-demo: urwid 4.0.7 broke mypy; 4.1 and later, allowed by urwid<5, pass."""
+    plan = build_fix_plan(_result(), _project(tmp_path), _checks(), test_command="mypy")
+    urwid = next(i for i in plan.included if i.package == "urwid")
+    assert (urwid.version, urwid.tested_from) == ("4.2.5", "4.0.7")
+    assert "Cannot instantiate abstract class" in urwid.test_failure
+    assert plan.status == "verified" and "urwid==4.2.5" in plan.command
+    assert plan.tested is not None and plan.tested.result == "passed"
+    assert plan.tested.moved == ["urwid 4.0.7 → 4.2.5"] and plan.tested.breaking == []
+    assert plan.to_dict()["included"][-1]["tested_from"] == "4.0.7"
+    out = io.StringIO()
+    fp.print_fix_plan(plan, out)
+    assert (
+        "(4.0.7, the advisory's fix, breaks your command; 4.2.5, the newest release your "
+        "requirements allow, passes it)" in out.getvalue()
+    )
+    body = fp.fix_plan_markdown(plan, _result())
+    assert "depquiet ran `mypy` on a copy with these versions" in body
+    assert "let your tests decide" not in body
+
+
+def test_a_newer_release_with_advisories_is_not_offered(
+    tmp_path, uv, uv_newer, monkeypatch
+) -> None:
+    def advisories(pairs):
+        bad = {("urwid", "4.2.5"): [{"id": "X", "fixed_in": ["4.3.0"]}]}
+        return {p: bad[p] for p in pairs if p in bad}
+
+    monkeypatch.setattr(fp, "_release_advisories", advisories)
+    plan = build_fix_plan(_result(), _project(tmp_path), _checks(), test_command="mypy")
+    assert [i.package for i in plan.left_out] == ["urwid"]

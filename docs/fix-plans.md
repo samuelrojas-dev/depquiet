@@ -150,9 +150,21 @@ the command, with the copy's environment on `PATH`): first without the plan, the
 
 - It passes with the plan: the plan says so, and `--fix` applies it.
 - It fails with the plan: a binary search over the fixes, in the order uv verified them,
-  finds the one that breaks it. That fix is left out, with the end of the failing output,
-  and the search goes on until the rest pass. Eight fixes and one culprit take about six
-  runs; the search stops after 16.
+  finds the one that breaks it, and the search goes on until the rest pass. Eight fixes
+  and one culprit take about six runs; the search stops after 16.
+- A fix that breaks it gets one more try: the newest release your requirements allow. If
+  that release passes the command and has no advisories of its own, the plan takes it;
+  otherwise the fix is left out, with the end of the failing output. On
+  [depquiet-green-pr-demo](https://github.com/samuelrojas-dev/depquiet-green-pr-demo),
+  urwid 4.0.7, the advisory's fix, breaks mypy, and 4.2.5, which `urwid<5` allows, passes:
+
+  ```
+     ✓ urwid 3.0.3 → 4.2.5: upgrade  (major version change)
+       (4.0.7, the advisory's fix, breaks your command; 4.2.5, the newest release your
+       requirements allow, passes it)
+  ```
+
+  Dependabot's security update takes the minimum patched version, 4.0.7.
 - It already fails without the plan, or the failure does not come back when run again:
   no fix is blamed, and `--fix` applies nothing. Run without `--test` to apply anyway.
 

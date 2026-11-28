@@ -159,6 +159,9 @@ class PlanItem:
     no_wheel_for: list[str] = field(default_factory=list)
     # --test: the end of the command's output with this fix, when it broke it.
     test_failure: str = ""
+    # --test: the advisory's fix broke the command and this newer release, the
+    # newest the project's requirements allow, passes it ("4.0.7").
+    tested_from: str = ""
     # npm: copies of the package the plan leaves, and why ("glob 10.5.0 under ...").
     leaves: str = ""
 
@@ -256,6 +259,8 @@ class PlanTest:
     runs: int = 0
     seconds: float = 0.0
     breaking: list[str] = field(default_factory=list)  # "urwid 4.0.7"
+    # A fix that broke the command, taken at a newer release that passes it.
+    moved: list[str] = field(default_factory=list)  # "urwid 4.0.7 → 4.2.5"
     detail: str = ""
     output: str = ""  # the end of a failing run, when no fix took the blame
 
@@ -266,14 +271,21 @@ class PlanTest:
 
     def summary(self) -> str:
         cmd, took = f"`{self.command}`", f"{self.runs} runs, {plantest.duration(self.seconds)}"
+        moved = ""
+        if self.moved:
+            newest = "the newest release" if len(self.moved) == 1 else "the newest releases"
+            moved = (
+                f"; {', '.join(self.moved)}: the advisory's fix broke it, {newest} your "
+                "requirements allow passes it"
+            )
         if self.result == "passed":
-            return f"Tested: {cmd} passes with the plan ({took})."
+            return f"Tested: {cmd} passes with the plan{moved} ({took})."
         if self.result == "excluded":
             names = ", ".join(self.breaking)
             them = "it" if len(self.breaking) == 1 else "them"
             return (
                 f"Tested: {cmd} fails with {names}, so the plan leaves {them} out; it passes "
-                f"with the rest ({took})."
+                f"with the rest{moved} ({took})."
             )
         if self.result == "failed-before":
             return (
@@ -297,6 +309,7 @@ class PlanTest:
             "runs": self.runs,
             "seconds": round(self.seconds, 1),
             "breaking": self.breaking,
+            "moved": self.moved,
             "detail": self.detail or None,
             "output": self.output or None,
         }
@@ -443,6 +456,7 @@ class FixPlan:
                     "version": i.version,
                     "fixed_in": i.fixed_in or None,
                     "stepped_from": i.stepped_from or None,
+                    "tested_from": i.tested_from or None,
                     "carried": i.carried,
                     "partial": i.partial or None,
                     "forked_below": i.forked_below or None,
@@ -2484,6 +2498,44 @@ def _last_line(output: str) -> str:
     return clip(lines[-1], 160) if lines else "no output"
 
 
+def _newest_allowed(
+    root: Path,
+    project: Path,
+    touched: set[str],
+    executable: str,
+    kept: list[PlanItem],
+    item: PlanItem,
+    extra_edits: list[PlanEdit],
+    timeout: int,
+) -> str | None:
+    """The newest release of ``item`` the requirements allow next to ``kept``, if newer.
+
+    Real case (depquiet-green-pr-demo, 2026-11-28): urwid 4.0.7, the advisory's
+    fix, broke mypy; 4.1.x and later, which the project's ``urwid<5`` allows,
+    pass it. A release that carries advisories of its own is not offered.
+    """
+    for rel in touched:
+        if (project / rel).is_file():
+            shutil.copyfile(project / rel, root / rel)
+    _apply(root, [e for i in [*kept, item] for e in i.edits] + extra_edits)
+    specs: list[str] = []
+    for other in kept:
+        specs += [_spec(other), *(n for n in other.also_upgrade if n not in specs)]
+    specs += [item.package, *(n for n in item.also_upgrade if n not in specs)]
+    answer = _write_lock(root, executable, specs, timeout)
+    if isinstance(answer, str) or answer[0] != 0:
+        return None
+    newer = _locked_versions(root, highest=True).get(_pep503(item.package))
+    if not newer or version_key(newer) <= version_key(item.version):
+        return None
+    advisories = _release_advisories([(item.package, newer)])
+    if _next_fix(newer, advisories.get((item.package, newer), [])) or any(
+        not a.get("withdrawn") for a in advisories.get((item.package, newer), [])
+    ):
+        return None
+    return newer
+
+
 def _test_plan(
     project: Path,
     executable: str,
@@ -2525,21 +2577,55 @@ def _test_plan(
             return _run_tests(root, executable, command, test_timeout)
 
         outcome = plantest.bisect_fixes(included, run)
+        moved: list[tuple[PlanItem, str]] = []
+        extra_runs = 0
+        if outcome.result == "excluded":
+            kept = list(outcome.kept)
+            for item, _failed in outcome.breaking:
+                newer = _newest_allowed(
+                    root, project, touched, executable, kept, item, extra_edits, lock_timeout
+                )
+                if newer is None:
+                    continue
+                candidate = PlanItem(
+                    item.package,
+                    newer,
+                    item.installed,
+                    edits=item.edits,
+                    also_upgrade=item.also_upgrade,
+                )
+                extra_runs += 2
+                again = run([*kept, candidate])
+                if again is not None and again.passed:
+                    moved.append((item, newer))
+                    kept.append(candidate)
     tested = PlanTest(
         command,
         outcome.result,
-        runs=outcome.runs,
+        runs=outcome.runs + extra_runs,
         seconds=outcome.seconds,
-        breaking=[f"{i.package} {i.version}" for i, _ in outcome.breaking],
+        breaking=[
+            f"{i.package} {i.version}"
+            for i, _ in outcome.breaking
+            if id(i) not in {id(m) for m, _ in moved}
+        ],
+        moved=[f"{i.package} {i.version} → {newer}" for i, newer in moved],
         detail=outcome.detail,
     )
+    if moved and not tested.breaking:
+        tested.result = "passed"
     if outcome.result == "failed-before" and outcome.before is not None:
         tested.output = outcome.before.tail()
     elif outcome.result in ("flaky", "unresolved") and outcome.last_failure is not None:
         tested.output = outcome.last_failure.tail()
     if outcome.result != "excluded":
         return tested
+    stepped = {id(i): newer for i, newer in moved}
     for item, failed in outcome.breaking:
+        if id(item) in stepped:
+            item.tested_from, item.version = item.version, stepped[id(item)]
+            item.test_failure = failed.tail()
+            continue
         item.included = False
         item.test_failure = failed.tail()
         item.why = (
@@ -2789,6 +2875,11 @@ def _how(item: PlanItem) -> str:
             f"; {item.stepped_from}, the advisory's fix, has advisories of its own, "
             f"fixed in {item.version}"
         )
+    if item.tested_from:
+        text += (
+            f"; {item.tested_from}, the advisory's fix, breaks your command; {item.version}, "
+            "the newest release your requirements allow, passes it"
+        )
     return f"{text}; it leaves {item.leaves}" if item.leaves else text
 
 
@@ -2941,8 +3032,13 @@ def fix_plan_markdown(plan: FixPlan, result: ScanResult, version: str = "") -> s
         "",
         "- " + plan.note,
         *(["- " + plan.downgrade_warning()] if plan.downgrade_warning() else []),
-        "- depquiet checked that the versions resolve, not that your code works with them: "
-        "let your tests decide.",
+        (
+            f"- depquiet ran `{plan.tested.command}` on a copy with these versions; your CI is "
+            "the last word."
+            if plan.tested is not None and plan.tested.confirms
+            else "- depquiet checked that the versions resolve, not that your code works with "
+            "them: let your tests decide."
+        ),
         "",
         "---",
         f"Opened by [depquiet](https://github.com/samuelrojas-dev/depquiet){by}.",
@@ -3086,6 +3182,12 @@ def print_fix_plan(plan: FixPlan, file: Any, *, applying: bool = False) -> None:
             print(
                 f"     ({item.stepped_from}, the advisory's fix, has advisories of its own, "
                 f"fixed in {item.version})",
+                file=file,
+            )
+        if item.tested_from:
+            print(
+                f"     ({item.tested_from}, the advisory's fix, breaks your command; "
+                f"{item.version}, the newest release your requirements allow, passes it)",
                 file=file,
             )
         elif item.fixed_in:
