@@ -186,6 +186,23 @@ def test_run_step_fixes_filtered_alerts_only_when_asked(shell_env) -> None:  # n
     assert "--fix-filtered" in args
 
 
+def test_run_step_passes_the_test_command_as_one_argument(shell_env) -> None:  # noqa: F811
+    _, env = shell_env
+    command = 'pytest -x -k "not slow"; echo $HOME'
+    env.update(INPUT_FIX_PR="true", INPUT_FIX_PR_TEST=command, GITHUB_EVENT_NAME="schedule")
+    env["SCAN_EXIT"] = "0"
+    _run_step("Run depquiet", shell_env)
+    args = json.loads(Path(env["CALLS"]).read_text().splitlines()[0])
+    assert args[args.index("--test") + 1] == command
+
+
+def test_run_step_runs_no_test_command_unless_given(shell_env) -> None:  # noqa: F811
+    _, env = shell_env
+    env.update(INPUT_FIX_PR="true", GITHUB_EVENT_NAME="schedule", SCAN_EXIT="0")
+    _run_step("Run depquiet", shell_env)
+    assert "--test" not in json.loads(Path(env["CALLS"]).read_text().splitlines()[0])
+
+
 def test_fix_pr_step_is_guarded() -> None:
     block, _ = _step("Open fix pull request")
     assert "inputs.fix-pr == 'true'" in block and "steps.run.outputs.fix_report != ''" in block

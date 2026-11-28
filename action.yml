@@ -119,6 +119,10 @@ inputs:
     description: "With fix-pr: when a fix needs a newer Python than requires-python, raise requires-python in the pull request to what the fix needs (true/false). Drops support for the older Python versions: fine for an application, a breaking change for a published library. Without it, the pull request lists those fixes under Not included."
     required: false
     default: "false"
+  fix-pr-test:
+    description: "With fix-pr, on a uv project: a command to run against the plan before the pull request is opened, such as \"pytest -x\" or \"mypy\". depquiet runs it on a copy without the plan and with it; a fix that breaks it is left out of the pull request with the failing output, and the rest go in. When the command fails and no single fix is to blame, no pull request is made. Runs your project's code, like your test job does."
+    required: false
+    default: ""
   fix-pr-branch:
     description: "Branch for the fix pull request. Each run replaces it, unless its last commit is someone else's: then the run leaves the branch and its pull request alone."
     required: false
@@ -229,6 +233,7 @@ runs:
         INPUT_FIX_PR: ${{ inputs.fix-pr }}
         INPUT_FIX_PR_RAISE_PYTHON_FLOOR: ${{ inputs.fix-pr-raise-python-floor }}
         INPUT_FIX_PR_INCLUDE_FILTERED: ${{ inputs.fix-pr-include-filtered }}
+        INPUT_FIX_PR_TEST: ${{ inputs.fix-pr-test }}
         INPUT_DASHBOARD: ${{ inputs.dashboard }}
       run: |
         SCAN_DIR=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/depquiet.XXXXXX")
@@ -328,6 +333,9 @@ runs:
               fi
               if [ "$INPUT_FIX_PR_INCLUDE_FILTERED" = "true" ]; then
                 ARGS+=(--fix-filtered)
+              fi
+              if [ -n "$INPUT_FIX_PR_TEST" ]; then
+                ARGS+=(--test "$INPUT_FIX_PR_TEST")
               fi
               echo "fix_report=$SCAN_DIR/fix-pr.md" >> "$GITHUB_OUTPUT"
               ;;

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-11-28
+
+### Added
+- `--test COMMAND` (with `--fix-plan` or `--fix`, uv projects) runs your own command, such as
+  `pytest -x` or `mypy`, on a copy of the project without the plan and with it. When the plan
+  breaks it, a binary search finds the fix that does, leaves it out with the failing output,
+  and keeps the rest, so `--fix` applies only what your command passes. A command that
+  already fails, or a failure that does not come back, blames no fix and applies nothing.
+  `--test-timeout` bounds each run. Real case: on mitmproxy the plan moved urwid to 4.0.7,
+  and CI failed mypy (63 errors), the Windows tests and the standalone builds.
+- The Action's `fix-pr-test` input does the same before the fix pull request is opened.
+
 ## [0.62.0] - 2026-11-28
 
 ### Changed
@@ -1784,7 +1796,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.62.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.63.0...HEAD
+[0.63.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.2...v0.62.0
 [0.61.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.1...v0.61.2
 [0.61.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.0...v0.61.1

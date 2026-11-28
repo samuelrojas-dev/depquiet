@@ -463,6 +463,9 @@ def _utf8_streams() -> None:
 
 
 ISSUES_URL = "https://github.com/samuelrojas-dev/depquiet/issues/new"
+TEST_UV_ONLY = (
+    "depquiet: --test works on uv projects for now: this plan was not run against your command."
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -665,6 +668,23 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "as it was",
     )
     parser.add_argument(
+        "--test",
+        default=None,
+        metavar="COMMAND",
+        help="With --fix-plan or --fix, on a uv project: run COMMAND (your tests, a type "
+        "check) on a copy of the project, without the plan and with it. If the plan breaks "
+        "it, depquiet finds the fix that does, leaves it out with the failing output, and "
+        "keeps the rest; --fix applies only a plan COMMAND passes. Runs your project's code, "
+        "like your test suite does",
+    )
+    parser.add_argument(
+        "--test-timeout",
+        type=int,
+        default=1800,
+        metavar="SECONDS",
+        help="With --test: the longest one run may take (default 1800)",
+    )
+    parser.add_argument(
         "--fix-filtered",
         action="store_true",
         help="With --check-fixes or --fix-plan: also check and plan the fixes of filtered "
@@ -782,6 +802,9 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         if given and args.fix_plan is None:
             print(f"Error: {flag} needs --fix-plan.", file=sys.stderr)
             return 2
+    if args.test is not None and args.fix_plan is None and not (args.fix or args.dry_run):
+        print("Error: --test needs --fix-plan or --fix.", file=sys.stderr)
+        return 2
     if args.fix_filtered and not (args.check_fixes or args.fix_plan is not None):
         print("Error: --fix-filtered needs --check-fixes or --fix-plan.", file=sys.stderr)
         return 2
@@ -1011,6 +1034,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             # npm: the plan is the check, verified with npm on a copy.
             if args.fix_plan is not None:
                 fix_plan = build_npm_plan(result, args.path, include_filtered=args.fix_filtered)
+                if args.test is not None:
+                    warnings.append(TEST_UV_ONLY)
             else:
                 warnings.append(
                     "depquiet: --check-fixes works on uv projects; for an npm project use "
@@ -1025,6 +1050,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                     include_filtered=args.fix_filtered,
                     raise_python_floor=args.raise_python_floor,
                 )
+                if args.test is not None:
+                    warnings.append(TEST_UV_ONLY)
             else:
                 warnings.append(
                     "depquiet: --check-fixes works on uv projects; for a Poetry project use "
@@ -1043,6 +1070,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                     checks,
                     raise_python_floor=args.raise_python_floor,
                     include_filtered=args.fix_filtered,
+                    test_command=args.test,
+                    test_timeout=args.test_timeout,
                 )
 
     # Compute license data before serializing so --json emits one document.
@@ -1089,7 +1118,14 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                 "not written. The command above makes the whole change.",
                 file=sys.stderr,
             )
-        if args.fix_plan_report is not None and fix_plan.included:
+        unconfirmed = bool(fix_plan.tested and not fix_plan.tested.confirms)
+        # A plan that will not be applied gets no pull request description: the
+        # Action opens its pull request from that file.
+        if (
+            args.fix_plan_report is not None
+            and fix_plan.included
+            and not (args.apply and unconfirmed)
+        ):
             args.fix_plan_report.write_text(
                 fix_plan_markdown(fix_plan, result, __version__), encoding="utf-8"
             )
@@ -1110,7 +1146,13 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                 print(
                     f"   Nothing in the plan yet, so {files} {verb} not written.", file=sys.stderr
                 )
-        if args.apply and fix_plan.included:
+        if args.apply and fix_plan.included and unconfirmed:
+            print(
+                "   Not applied: your command did not confirm the plan (see above). Run without "
+                "--test to apply it anyway.",
+                file=sys.stderr,
+            )
+        elif args.apply and fix_plan.included:
             lockfile = lockfile_name(fix_plan.tool)
             problem = apply_fix_plan(fix_plan, args.path)
             if problem:
@@ -1124,7 +1166,13 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                 if fix_plan.edits
                 else (f"{lockfile} is updated")
             )
-            print(f"   Applied: {changed}. Run your tests before you commit.", file=sys.stderr)
+            if fix_plan.tested is not None:
+                print(
+                    f"   Applied: {changed}. `{fix_plan.tested.command}` passed with it on a copy.",
+                    file=sys.stderr,
+                )
+            else:
+                print(f"   Applied: {changed}. Run your tests before you commit.", file=sys.stderr)
             if fix_via_plan:
                 left = _still_open(result, fix_plan)
                 print(
