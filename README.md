@@ -219,9 +219,8 @@ depquiet --check-fixes                   # uv projects: can each fix actually be
 depquiet --fix-plan plan.diff --fix-plan-report plan.md   # uv, Poetry, npm: the diff, and a pull request description
 ```
 
-```yaml
-# GitHub Actions
-- uses: samuelrojas-dev/depquiet@v0
+```bash
+depquiet init --github   # writes the workflow: a weekly fix pull request, tested with your own pytest or mypy
 ```
 
 Reads `uv.lock`, `poetry.lock`, requirement files, `package-lock.json`, `pnpm-lock.yaml` and
@@ -256,15 +255,17 @@ Other clients (Cursor, VS Code, Claude Desktop) take the usual entry:
 { "mcpServers": { "depquiet": { "command": "depquiet-mcp" } } }
 ```
 
-Two tools, both read-only:
+Two tools; neither edits the project:
 
 - **`triage_alerts(path)`**: the scan, per alert: verdict, why (dev-only, test-only,
   unreachable), fix version, and which Pythons a vulnerable locked copy serves.
-- **`plan_fixes(path, raise_python_floor=false, include_filtered=false)`**: the verified
-  plan for uv and Poetry projects: the diff, the lock command, what else the lock moves,
-  downgrades, and whether raising `requires-python` would let more fixes in. When it would,
-  the result says so, and the agent is told to ask the user before passing
-  `raise_python_floor=true`.
+- **`plan_fixes(path, raise_python_floor=false, include_filtered=false, test_command=null)`**:
+  the verified plan for uv, Poetry and npm projects: the diff, the lock command, what else
+  the lock moves, downgrades, and whether raising `requires-python` would let more fixes in.
+  When it would, the result says so, and the agent is told to ask the user before passing
+  `raise_python_floor=true`. On a uv project, `test_command` (`"pytest -x -q"`) runs the
+  project's own check against the plan, and a fix that breaks it is left out with the
+  failing output, so the agent only proposes fixes that pass.
 
 Neither tool edits the project: the plan is checked on a temporary copy, and the agent
 applies the diff or runs the command when the user agrees. As with the CLI, resolving

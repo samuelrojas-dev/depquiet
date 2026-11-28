@@ -417,7 +417,8 @@ def init_main(argv: list[str]) -> int:
 
     parser = argparse.ArgumentParser(
         prog="depquiet init",
-        description="Generate a .depquiet.yaml config for this project.",
+        description="Generate a .depquiet.yaml config for this project, or with --github the "
+        "GitHub Actions workflow that opens the fix pull request.",
     )
     parser.add_argument(
         "--path",
@@ -443,7 +444,18 @@ def init_main(argv: list[str]) -> int:
         metavar="FILE",
         help="Write config to FILE instead of <project>/.depquiet.yaml",
     )
+    parser.add_argument(
+        "--github",
+        action="store_true",
+        help="Write .github/workflows/depquiet.yml instead: every Monday, one pull request with "
+        "the fixes that resolve together (uv, Poetry, npm) and a dashboard issue; on a uv "
+        "project with pytest or mypy set up, a fix that breaks them stays out (fix-pr-test)",
+    )
     args = parser.parse_args(argv)
+    if args.github:
+        from depquiet.workflow import write_workflow
+
+        return write_workflow(args.path, force=args.force)
     return init_command(args.path, yes=args.yes, force=args.force, output=args.output)
 
 
@@ -538,6 +550,7 @@ other commands:
   depquiet baseline ...             record accepted findings (see depquiet baseline -h)
   depquiet stats --from-json F      counts by verdict, reason and severity
   depquiet init                     write a .depquiet.yaml for this project
+  depquiet init --github            write the GitHub workflow that opens the fix PR
 
 Python projects need pip-audit (pip install pip-audit) or uv; npm projects need npm.""",
     )

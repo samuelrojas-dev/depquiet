@@ -281,6 +281,9 @@ depquiet init --yes --force
 
 # Write to a custom path
 depquiet init -o configs/depquiet.yaml
+
+# Write .github/workflows/depquiet.yml instead (see CI integration)
+depquiet init --github
 ```
 
 Detection covers 11 package managers (npm, pip, Go, Cargo, Maven, Gradle, Gem, Composer, Pub, NuGet), 6 CI providers (GitHub Actions, GitLab CI, Jenkins, CircleCI, Bitbucket, Azure DevOps), and 6 scanner tools (Snyk, Trivy, Grype, OSV-Scanner, Dependabot, Renovate). GitHub Actions projects automatically get SARIF and summary outputs enabled.

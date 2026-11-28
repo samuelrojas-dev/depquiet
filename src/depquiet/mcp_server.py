@@ -119,6 +119,7 @@ def plan_fixes(
     path: str,
     raise_python_floor: bool = False,
     include_filtered: bool = False,
+    test_command: str | None = None,
 ) -> dict[str, Any]:
     """The change that closes the project's alerts, verified with uv or Poetry on a copy."""
     project = _project(path)
@@ -140,6 +141,8 @@ def plan_fixes(
             argv.append("--raise-python-floor")
         if include_filtered:
             argv.append("--fix-filtered")
+        if test_command:
+            argv += ["--test", test_command]
         _code, data, stderr = _run(argv)
         diff = diff_file.read_text(encoding="utf-8") if diff_file.exists() else ""
         report = report_file.read_text(encoding="utf-8") if report_file.exists() else ""
