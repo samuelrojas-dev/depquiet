@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-11-28
+
+### Changed
+- A fix plan leaves out a fix whose release has no wheel for a main platform (Linux x86_64 or
+  ARM64, macOS Intel or Apple silicon, Windows x64) that the locked release has one for, and
+  says so: installing there would mean building it from source. Real case: on usestrix/strix
+  the plan widened `cryptography<49` to take 50.0.0, which has arm64-only macOS wheels, and
+  that would have broken the project's Intel macOS build; the cap's comment said why. The
+  JSON report lists the platforms in `no_wheel_for`.
+- Widening an inclusive cap moves it to the fix (`tornado<=6.5.10` → `<=6.6.1`) instead of
+  the next major (`<7`): `<=` names the newest release the project tested, as in mitmproxy,
+  which caps every dependency that way.
+
 ## [0.61.2] - 2026-11-27
 
 ### Changed
@@ -1771,7 +1784,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.2...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.62.0...HEAD
+[0.62.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.2...v0.62.0
 [0.61.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.1...v0.61.2
 [0.61.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.0...v0.61.1
 [0.61.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.60.5...v0.61.0

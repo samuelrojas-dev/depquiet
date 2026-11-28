@@ -77,7 +77,7 @@ uv lock --upgrade-package ...     # the command it prints
 For a uv project it:
 
 1. widens each requirement of yours that blocks a fix, just enough (`==2.31.0` → `==2.33.0`,
-   `<3.7` → `<4`; other clauses, extras and markers stay as written);
+   `<3.7` → `<4`, `<=6.5.10` → `<=6.6.1`; other clauses, extras and markers stay as written);
 2. when another package holds a fix back and you pin that package, lets uv pick a version of
    it that allows the fix, and pins that version in your style;
 3. applies everything to a **temporary copy** of the project and runs `uv lock --dry-run` with
@@ -126,6 +126,21 @@ setuptools below 82:
 ```
 
 When only the lockfile moves, there is no diff to write, and depquiet says so.
+
+A resolver checks versions, not wheels. So the plan also compares the wheels in the old and
+the new lock, and leaves out a fix whose release has no wheel for a platform the locked
+release installs on (Linux x86_64 or ARM64, macOS Intel or Apple silicon, Windows x64):
+installing there would mean building it from source, or would not work at all. On
+usestrix/strix, which caps `cryptography<49` because 49 dropped the universal2 macOS wheel:
+
+```
+   ✗ cryptography → 50.0.0: cryptography 50.0.0 has no wheel for macOS Intel, which 48.0.1
+     has: installing it there means building it from source. Left out; add it yourself if
+     the project does not install there.
+```
+
+The JSON report names those platforms in `no_wheel_for`. Losing a wheel for a less common
+platform (Windows 32-bit, ppc64le, musl) does not hold a fix back.
 
 ### Fixes that need a newer Python (`--raise-python-floor`)
 
