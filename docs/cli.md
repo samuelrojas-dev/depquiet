@@ -54,6 +54,9 @@ depquiet --fix
 # See the plan --fix would apply, without changing anything
 depquiet --fix --dry-run
 
+# Apply only what your own tests pass (uv): a fix that breaks them is left out
+depquiet --fix --test "pytest -x"
+
 # License compliance scan
 depquiet --license
 

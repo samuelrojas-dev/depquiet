@@ -50,12 +50,14 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import tomllib
 from dataclasses import dataclass, field
 from datetime import UTC
 from pathlib import Path
 from typing import Any
 
+from depquiet import plantest
 from depquiet.fixcheck import FixCheck, _explain, _pep503, _run_lock, _write_lock, fix_targets
 from depquiet.models import FilterReason, ScanResult, Verdict, clip, first_items, version_key
 
@@ -155,6 +157,8 @@ class PlanItem:
     # Main platforms the locked release has a wheel for and the fix has none for
     # (cryptography 50.0.0: "macOS Intel"); the plan leaves such a fix out.
     no_wheel_for: list[str] = field(default_factory=list)
+    # --test: the end of the command's output with this fix, when it broke it.
+    test_failure: str = ""
     # npm: copies of the package the plan leaves, and why ("glob 10.5.0 under ...").
     leaves: str = ""
 
@@ -243,6 +247,62 @@ class PythonFloor:
 
 
 @dataclass
+class PlanTest:
+    """The project's own command run against the plan (--test)."""
+
+    command: str
+    # passed, excluded, failed-before, flaky, unresolved: see plantest.Outcome.
+    result: str
+    runs: int = 0
+    seconds: float = 0.0
+    breaking: list[str] = field(default_factory=list)  # "urwid 4.0.7"
+    detail: str = ""
+    output: str = ""  # the end of a failing run, when no fix took the blame
+
+    @property
+    def confirms(self) -> bool:
+        """The command passes with what the plan now includes."""
+        return self.result in ("passed", "excluded")
+
+    def summary(self) -> str:
+        cmd, took = f"`{self.command}`", f"{self.runs} runs, {plantest.duration(self.seconds)}"
+        if self.result == "passed":
+            return f"Tested: {cmd} passes with the plan ({took})."
+        if self.result == "excluded":
+            names = ", ".join(self.breaking)
+            them = "it" if len(self.breaking) == 1 else "them"
+            return (
+                f"Tested: {cmd} fails with {names}, so the plan leaves {them} out; it passes "
+                f"with the rest ({took})."
+            )
+        if self.result == "failed-before":
+            return (
+                f"Not tested: {cmd} already fails without any change, so it cannot tell "
+                "whether a fix breaks something."
+            )
+        if self.result == "flaky":
+            return (
+                f"Not conclusive: {cmd} failed with the plan, then passed with the same plan: "
+                "a test that fails at random. No fix was left out."
+            )
+        return (
+            f"{cmd} fails with the plan, and depquiet could not tell which fix breaks it "
+            f"({self.detail}; {took})."
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "command": self.command,
+            "result": self.result,
+            "runs": self.runs,
+            "seconds": round(self.seconds, 1),
+            "breaking": self.breaking,
+            "detail": self.detail or None,
+            "output": self.output or None,
+        }
+
+
+@dataclass
 class FixPlan:
     status: str  # "verified", "partial", "none", "unsupported"
     items: list[PlanItem] = field(default_factory=list)
@@ -256,6 +316,8 @@ class FixPlan:
     python_floor: PythonFloor | None = None
     # npm: the whole planned package.json, written by --apply.
     manifest: str = ""
+    # --test: what running the project's own command against the plan showed.
+    tested: PlanTest | None = None
 
     @property
     def downgrades(self) -> list[LockChange]:
@@ -403,6 +465,7 @@ class FixPlan:
                 }
                 for i in self.included
             ],
+            "tested": self.tested.to_dict() if self.tested else None,
             "left_out": [
                 {
                     "package": i.package,
@@ -412,6 +475,7 @@ class FixPlan:
                     "blocked_by": i.blocked_by,
                     "needs_older": i.needs_older,
                     "no_wheel_for": i.no_wheel_for,
+                    "test_failure": i.test_failure or None,
                     "npm_audit_note": i.audit_note or None,
                 }
                 for i in self.left_out
@@ -1422,6 +1486,8 @@ def build_fix_plan(
     timeout: int = 300,
     raise_python_floor: bool = False,
     include_filtered: bool = False,
+    test_command: str | None = None,
+    test_timeout: int = 1800,
 ) -> FixPlan:
     # The project first: fix_targets counts Python alerts only, so on an npm
     # project "nothing to fix" would be false.
@@ -1554,6 +1620,12 @@ def build_fix_plan(
             if raise_python_floor:
                 option.adopted = True
                 report[:] = [split_report]
+    tested = None
+    if test_command and report and any(i.included for i in items):
+        extra = option.edits if option is not None and option.adopted else []
+        tested = _test_plan(
+            project, executable, items, extra, test_command, test_timeout, timeout, report
+        )
     if report:
         _count_carried(items, report[0])
     included = [i for i in items if i.included]
@@ -1568,6 +1640,8 @@ def build_fix_plan(
     else:
         status = "partial"
     note = "Verified with uv's resolver only: run your tests, above all for a major version change."
+    if tested is not None and tested.confirms:
+        note = f"Verified with uv's resolver and your own command (`{tested.command}`)."
     if any(i.published for i in included):
         note += (
             " A cooldown exemption admits a release younger than your cooldown: check that "
@@ -1587,6 +1661,7 @@ def build_fix_plan(
         note=note,
         python_floor=option,
         include_filtered=include_filtered,
+        tested=tested,
     )
     if included and report:
         plan.lock_changes = _uv_lock_changes(report[0], included)
@@ -2354,6 +2429,137 @@ def _guard_wheels(
         report.clear()
 
 
+def _run_tests(root: Path, executable: str, command: str, timeout: int) -> plantest.Run:
+    """``uv sync --frozen`` on the copy, then the project's command in its environment.
+
+    A sync that fails counts as a failing run: a fix that cannot be installed
+    breaks the project as surely as a failing test.
+    """
+    venv = root / ".venv"
+    env = dict(os.environ)
+    env.pop("PYTHONHOME", None)
+    env["VIRTUAL_ENV"] = str(venv)
+    env["UV_PROJECT_ENVIRONMENT"] = str(venv)
+    scripts = venv / ("Scripts" if os.name == "nt" else "bin")
+    env["PATH"] = f"{scripts}{os.pathsep}{env.get('PATH', '')}"
+    started = time.monotonic()
+    try:
+        sync = subprocess.run(
+            [executable, "sync", "--frozen"],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        if sync.returncode != 0:
+            return plantest.Run(
+                False, f"uv sync --frozen failed:\n{sync.stderr}", time.monotonic() - started
+            )
+        done = subprocess.run(
+            command,
+            shell=True,
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        return plantest.Run(False, f"timed out after {timeout}s", time.monotonic() - started)
+    except OSError as exc:
+        return plantest.Run(False, f"could not run it: {exc}", time.monotonic() - started)
+    return plantest.Run(
+        done.returncode == 0, f"{done.stdout}{done.stderr}", time.monotonic() - started
+    )
+
+
+def _last_line(output: str) -> str:
+    """The line that says what broke: mypy's first error, pytest's first FAILED, else the last."""
+    lines = [line.strip() for line in output.strip().splitlines() if line.strip()]
+    for pattern in (r": error: ", r"^FAILED ", r"^E\s"):
+        found = next((line for line in lines if re.search(pattern, line)), None)
+        if found:
+            return clip(found, 160)
+    return clip(lines[-1], 160) if lines else "no output"
+
+
+def _test_plan(
+    project: Path,
+    executable: str,
+    items: list[PlanItem],
+    extra_edits: list[PlanEdit],
+    command: str,
+    test_timeout: int,
+    lock_timeout: int,
+    report: list[str],
+) -> PlanTest:
+    """Run ``command`` without the plan, with it, and leave out a fix that breaks it.
+
+    Each run starts from the project's own files: the ones the plan edits and
+    uv.lock are copied back, the subset's edits applied, the lock written for
+    it, the environment synced. The fixes are tried in the plan's order, so
+    every prefix is a set the plan already locked.
+    """
+    included = [i for i in items if i.included]
+    touched = (
+        {"uv.lock"} | {e.file for i in included for e in i.edits} | {e.file for e in extra_edits}
+    )
+    with tempfile.TemporaryDirectory(prefix="depquiet-test-") as tmp:
+        root = Path(tmp) / "project"
+        shutil.copytree(project, root, ignore=_COPY_IGNORE, symlinks=True)
+
+        def run(subset: list[PlanItem]) -> plantest.Run | None:
+            for rel in touched:
+                source = project / rel
+                if source.is_file():
+                    shutil.copyfile(source, root / rel)
+            if subset:
+                _apply(root, [e for i in subset for e in i.edits] + extra_edits)
+                specs: list[str] = []
+                for item in subset:
+                    specs += [_spec(item), *(n for n in item.also_upgrade if n not in specs)]
+                answer = _write_lock(root, executable, specs, lock_timeout)
+                if isinstance(answer, str) or answer[0] != 0:
+                    return None
+            return _run_tests(root, executable, command, test_timeout)
+
+        outcome = plantest.bisect_fixes(included, run)
+    tested = PlanTest(
+        command,
+        outcome.result,
+        runs=outcome.runs,
+        seconds=outcome.seconds,
+        breaking=[f"{i.package} {i.version}" for i, _ in outcome.breaking],
+        detail=outcome.detail,
+    )
+    if outcome.result == "failed-before" and outcome.before is not None:
+        tested.output = outcome.before.tail()
+    elif outcome.result in ("flaky", "unresolved") and outcome.last_failure is not None:
+        tested.output = outcome.last_failure.tail()
+    if outcome.result != "excluded":
+        return tested
+    for item, failed in outcome.breaking:
+        item.included = False
+        item.test_failure = failed.tail()
+        item.why = (
+            f"{item.package} {item.version} breaks your own command: `{command}` fails with it "
+            f"({_last_line(failed.output)}). Left out; the other fixes pass it."
+        )
+    kept = [i for i in included if i.included]
+    if not kept:
+        report.clear()
+        return tested
+    with tempfile.TemporaryDirectory(prefix="depquiet-test-") as tmp:
+        root = Path(tmp) / "project"
+        shutil.copytree(project, root, ignore=_COPY_IGNORE, symlinks=True)
+        _apply(root, [e for i in kept for e in i.edits] + extra_edits)
+        trial: list[str] = []
+        if _resolves(root, executable, kept, lock_timeout, trial) is None:
+            report[:] = trial
+    return tested
+
+
 def _verify_candidates(
     project: Path, executable: str, candidates: list[PlanItem], timeout: int, report: list[str]
 ) -> None:
@@ -2653,6 +2859,10 @@ def fix_plan_markdown(plan: FixPlan, result: ScanResult, version: str = "") -> s
         "",
         f"{resolver} resolver confirmed that {confirmed}. This pull request changes only {files}.",
         "",
+    ]
+    if plan.tested is not None:
+        lines += [f"🧪 {plan.tested.summary()}", ""]
+    lines += [
         "| Package | From | To | Advisories | How |",
         "|---|---|---|---|---|",
     ]
@@ -2899,6 +3109,12 @@ def print_fix_plan(plan: FixPlan, file: Any, *, applying: bool = False) -> None:
             print(f"   {plan.downgrade_warning()}", file=file)
     for line in python_floor_lines(plan.python_floor, plan.tool):
         print(f"   {line}" if line else "", file=file)
+    if plan.tested is not None:
+        print(f"\n   🧪 {plan.tested.summary()}", file=file)
+        if plan.tested.output:
+            print("      Its last lines:", file=file)
+            for line in plan.tested.output.splitlines():
+                print(f"      | {line}", file=file)
     if plan.included:
         partial = sum(1 for i in plan.included if i.partial)
         packages = len({_pep503(i.package) for i in plan.items})
@@ -2913,6 +3129,8 @@ def print_fix_plan(plan: FixPlan, file: Any, *, applying: bool = False) -> None:
             verb = "resolves" if partial == 1 else "resolve together"
             verdict = f"{fixes} on your current Python range {verb}"
         resolver = resolver_name(plan.tool)
+        if plan.tested is not None and plan.tested.confirms:
+            verdict += " and pass your command"
         if plan.dependabot_note():
             print(f"\n   {plan.dependabot_note()}", file=file)
         print(f"\n   Verified with {resolver} resolver: {verdict}.", file=file)

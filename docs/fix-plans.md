@@ -142,6 +142,42 @@ usestrix/strix, which caps `cryptography<49` because 49 dropped the universal2 m
 The JSON report names those platforms in `no_wheel_for`. Losing a wheel for a less common
 platform (Windows 32-bit, ppc64le, musl) does not hold a fix back.
 
+## Testing the plan with your own command (`--test`, uv)
+
+A resolver says the fixes install together; only your tests say the project still works.
+With `--test COMMAND`, depquiet runs COMMAND on a copy of the project (`uv sync --frozen`, then
+the command, with the copy's environment on `PATH`): first without the plan, then with it.
+
+- It passes with the plan: the plan says so, and `--fix` applies it.
+- It fails with the plan: a binary search over the fixes, in the order uv verified them,
+  finds the one that breaks it. That fix is left out, with the end of the failing output,
+  and the search goes on until the rest pass. Eight fixes and one culprit take about six
+  runs; the search stops after 16.
+- It already fails without the plan, or the failure does not come back when run again:
+  no fix is blamed, and `--fix` applies nothing. Run without `--test` to apply anyway.
+
+```console
+$ depquiet --fix-plan --test "mypy app.py"
+   ✓ idna 3.11 → 3.15: upgrade
+   ✓ pygments 2.19.2 → 2.20.0: upgrade
+   ✗ urwid → 4.0.7: urwid 4.0.7 breaks your own command: `mypy app.py` fails with it
+     (app.py:18: error: Cannot instantiate abstract class "Walker" ...). Left out; the
+     other fixes pass it.
+
+   🧪 Tested: `mypy app.py` fails with urwid 4.0.7, so the plan leaves it out; it passes
+      with the rest (6 runs, 12s).
+```
+
+That project copies the pattern of mitmproxy's console. On mitmproxy itself the plan moved
+urwid from 3.0.3 to 4.0.7, uv locked it, and CI failed mypy (63 errors), the Windows tests and
+the standalone builds; keeping urwid at 3.0.3 fixed all of it.
+
+The command runs your project's code, as your test suite does: use it on code you trust.
+Each run may take `--test-timeout` seconds (default 1800). A fix that cannot be installed
+(`uv sync` fails) counts as breaking the run. The JSON report has the result under `tested`
+and the failing output of a left-out fix under `test_failure`. In the Action, `fix-pr-test`
+does the same before the pull request is opened.
+
 ### Fixes that need a newer Python (`--raise-python-floor`)
 
 A project that still declares `requires-python = ">=3.9"` cannot take a fix that supports
