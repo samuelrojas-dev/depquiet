@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-11-28
+
+### Added
+- `--test`: a fix that breaks your command gets one more try at the newest release your
+  requirements allow. If that release passes and has no advisories of its own, the plan
+  takes it and says why; otherwise the fix is left out as before. Real case
+  (depquiet-green-pr-demo): urwid 4.0.7, the advisory's fix, breaks mypy, and 4.2.5,
+  allowed by `urwid<5`, passes; the plan now fixes all three packages instead of two.
+
+### Fixed
+- A tested plan's pull request no longer ends with "depquiet checked that the versions
+  resolve, not that your code works with them": it says which command passed.
+
 ## [0.64.1] - 2026-11-28
 
 ### Changed
@@ -1814,7 +1827,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.1...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.0...HEAD
+[0.65.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.1...v0.65.0
 [0.64.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.0...v0.64.1
 [0.64.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.62.0...v0.63.0
