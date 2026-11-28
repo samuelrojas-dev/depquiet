@@ -152,6 +152,9 @@ class PlanItem:
     # maintainer's call, so the plan leaves the fix out.
     needs_older: list[str] = field(default_factory=list)
     audit_note: str = ""
+    # Main platforms the locked release has a wheel for and the fix has none for
+    # (cryptography 50.0.0: "macOS Intel"); the plan leaves such a fix out.
+    no_wheel_for: list[str] = field(default_factory=list)
     # npm: copies of the package the plan leaves, and why ("glob 10.5.0 under ...").
     leaves: str = ""
 
@@ -408,6 +411,7 @@ class FixPlan:
                     "held_by": i.held_by,
                     "blocked_by": i.blocked_by,
                     "needs_older": i.needs_older,
+                    "no_wheel_for": i.no_wheel_for,
                     "npm_audit_note": i.audit_note or None,
                 }
                 for i in self.left_out
@@ -454,9 +458,14 @@ def widen(requirement: str, version: str) -> str | None:
     """The requirement changed just enough to allow ``version``; None if it already does.
 
     Clauses that ``version`` meets are kept. A failing exact pin moves to the
-    fix, a failing upper bound moves to the fix's next major, ``~=`` becomes
-    ``>=fix,<next major``, and a failing ``!=`` is dropped. Extras and
-    markers are kept as written.
+    fix, a failing ``<`` moves to the fix's next major, a failing ``<=`` moves to
+    the fix itself, ``~=`` becomes ``>=fix,<next major``, and a failing ``!=`` is
+    dropped. Extras and markers are kept as written.
+
+    ``<=`` names the newest release a project has tested, and moves only as far
+    as the fix. Real case (mitmproxy, 2026-11-28): every dependency is capped
+    that way (``tornado>=6.5.0,<=6.5.10``), and ``<7`` would have dropped the
+    project's own rule for tornado.
     """
     match = _REQUIREMENT.match(requirement)
     if not match:
@@ -476,7 +485,9 @@ def widen(requirement: str, version: str) -> str | None:
             out.append(f"{op}{bound}")
         elif op in ("==", "==="):
             out.append(f"=={version}")
-        elif op in ("<", "<="):
+        elif op == "<=":
+            out.append(f"<={version}")
+        elif op == "<":
             if cap:
                 out.append(cap)
         elif op == "~=":
@@ -1532,6 +1543,8 @@ def build_fix_plan(
         _fork_instead(project, executable, items, result, timeout, include_filtered, report)
     if report and any(i.included for i in items):
         _guard_direct(project, executable, items, timeout, report)
+    if report and any(i.included for i in items):
+        _guard_wheels(project, executable, items, timeout, report)
     if option is None and report and any(i.included for i in items):
         split = _avoid_split(
             project, executable, [i for i in items if i.included], report[0], timeout
@@ -2184,6 +2197,160 @@ def _guard_direct(
     if kept and last:
         report[:] = last
     elif not kept:
+        report.clear()
+
+
+# The platforms most projects install on. A fix that loses a wheel for one of
+# these is left out; losing one elsewhere (Windows 32-bit, ppc64le) is not.
+MAIN_PLATFORMS = (
+    "Linux x86_64",
+    "Linux ARM64",
+    "macOS Intel",
+    "macOS Apple silicon",
+    "Windows x64",
+)
+_PLATFORM_ORDER = {name: n for n, name in enumerate(MAIN_PLATFORMS)}
+
+
+def wheel_platforms(filename: str) -> set[str] | None:
+    """Where a wheel installs, by its platform tag; None for a pure-Python wheel."""
+    stem = filename.rsplit("/", 1)[-1].removesuffix(".whl")
+    tags = stem.split("-")[-1].split(".")
+    if "any" in tags:
+        return None
+    found: set[str] = set()
+    for tag in tags:
+        mac = re.match(r"macosx_\d+_\d+_(.+)$", tag)
+        linux = re.match(r"(manylinux_\d+_\d+|musllinux_\d+_\d+|manylinux\d+|linux)_(.+)$", tag)
+        if mac:
+            if mac.group(1) in ("x86_64", "intel", "universal", "universal2", "fat64", "fat3"):
+                found.add("macOS Intel")
+            if mac.group(1) in ("arm64", "universal2"):
+                found.add("macOS Apple silicon")
+        elif linux:
+            arch = linux.group(2)
+            name = {"x86_64": "x86_64", "aarch64": "ARM64"}.get(arch, arch)
+            found.add(
+                f"musl Linux {arch}" if linux.group(1).startswith("musl") else f"Linux {name}"
+            )
+        elif tag == "win_amd64":
+            found.add("Windows x64")
+        elif tag == "win32":
+            found.add("Windows 32-bit")
+        elif tag.startswith("win_"):
+            found.add(f"Windows {tag[4:]}")
+    return found
+
+
+def _lock_platforms(text: str) -> dict[tuple[str, str], tuple[set[str] | None, bool]]:
+    """(name, version) -> (platforms its wheels cover, None if one is pure; has an sdist)."""
+    try:
+        lock = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return {}
+    found: dict[tuple[str, str], tuple[set[str] | None, bool]] = {}
+    for p in lock.get("package", []):
+        if not isinstance(p, dict) or "name" not in p:
+            continue
+        covered: set[str] = set()
+        pure = False
+        for wheel in p.get("wheels") or []:
+            url = (wheel.get("url") or wheel.get("path") or "") if isinstance(wheel, dict) else ""
+            where = wheel_platforms(str(url)) if url else set()
+            if where is None:
+                pure = True
+                break
+            covered |= where
+        key = (_pep503(p["name"]), str(p.get("version", "")))
+        found[key] = (None if pure else covered, "sdist" in p)
+    return found
+
+
+def _lost_platforms(
+    old: dict[tuple[str, str], tuple[set[str] | None, bool]],
+    new: dict[tuple[str, str], tuple[set[str] | None, bool]],
+    item: PlanItem,
+) -> tuple[list[str], bool]:
+    """Main platforms the installed release has a wheel for and the fix has none for."""
+    name = _pep503(item.package)
+    before, after = old.get((name, item.installed)), new.get((name, item.version))
+    if before is None or after is None or before[0] is None or after[0] is None:
+        return [], False
+    lost = sorted(set(MAIN_PLATFORMS) & (before[0] - after[0]), key=_PLATFORM_ORDER.__getitem__)
+    return lost, after[1]
+
+
+def _guard_wheels(
+    project: Path, executable: str, items: list[PlanItem], timeout: int, report: list[str]
+) -> None:
+    """Leave out a fix whose release drops a wheel for a platform the locked one installs on.
+
+    Real case (usestrix/strix, 2026-11-28): the plan widened ``cryptography<49``
+    to take 50.0.0. uv resolved it, but 50.0.0 ships arm64-only macOS wheels where
+    48.0.1 had universal2 ones, so the Intel macOS build would compile it from
+    source. The cap's own comment in pyproject.toml said so. A resolver checks
+    versions, not wheels: the plan compares the wheels in the two locks.
+    """
+    included = [i for i in items if i.included]
+    try:
+        before = _lock_platforms((project / "uv.lock").read_text(encoding="utf-8"))
+    except OSError:
+        return
+
+    def on_main_platforms(item: PlanItem) -> bool:
+        covered = before.get((_pep503(item.package), item.installed), (None, False))[0]
+        return bool(covered and set(MAIN_PLATFORMS) & covered)
+
+    if not any(
+        on_main_platforms(i) for i in included
+    ):  # pure-Python fixes only: no wheel to lose, no extra lock to run
+        return
+    with tempfile.TemporaryDirectory(prefix="depquiet-wheels-") as tmp:
+        root = Path(tmp) / "project"
+        shutil.copytree(project, root, ignore=_COPY_IGNORE, symlinks=True)
+        _apply(root, [e for i in included for e in i.edits])
+        specs: list[str] = []
+        for item in included:
+            specs += [_spec(item), *(n for n in item.also_upgrade if n not in specs)]
+        # Written, not --dry-run: the wheels are only in the lock uv writes (on this copy).
+        answer = _write_lock(root, executable, specs, timeout)
+        if isinstance(answer, str) or answer[0] != 0:
+            return
+        try:
+            after = _lock_platforms((root / "uv.lock").read_text(encoding="utf-8"))
+        except OSError:
+            return
+        dropped = []
+        for item in included:
+            lost, sdist = _lost_platforms(before, after, item)
+            if not lost:
+                continue
+            where = " or ".join([", ".join(lost[:-1]), lost[-1]] if len(lost) > 1 else lost)
+            then = "means building it from source" if sdist else "is not possible"
+            item.included = False
+            item.no_wheel_for = lost
+            item.why = (
+                f"{item.package} {item.version} has no wheel for {where}, which "
+                f"{item.installed} has: installing it there {then}. Left out; add it yourself if "
+                "the project does not install there."
+            )
+            dropped.append(item)
+        if not dropped:
+            return
+        kept = [i for i in included if i.included]
+        shutil.rmtree(root)
+        shutil.copytree(project, root, ignore=_COPY_IGNORE, symlinks=True)
+        _apply(root, [e for i in kept for e in i.edits])
+        trial: list[str] = []
+        if kept and _resolves(root, executable, kept, timeout, trial) is None:
+            report[:] = trial
+            return
+    # Without the dropped fixes the rest no longer resolve as one set: keep what does.
+    if kept:
+        for item in kept:
+            item.included = False
+        _verify_candidates(project, executable, kept, timeout, report)
+    else:
         report.clear()
 
 

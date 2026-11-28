@@ -22,7 +22,7 @@ from depquiet.models import ScanResult, Severity, TriageResult, Verdict, Vulnera
     [
         ("requests==2.31.0", "2.33.0", "requests==2.33.0"),
         ("idna>=3.4,<3.7", "3.15", "idna>=3.4,<4"),
-        ("tornado>=6.5.0,<=6.5.10", "6.6", "tornado>=6.5.0,<7"),
+        ("tornado>=6.5.0,<=6.5.10", "6.6", "tornado>=6.5.0,<=6.6"),
         ("pkg~=1.2", "2.0", "pkg>=2.0,<3"),
         ("pkg!=1.5,>=1.0", "1.5", "pkg>=1.0"),
         (
