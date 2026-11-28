@@ -84,8 +84,11 @@ def test_plan_returns_the_plan_and_never_applies(tmp_path, monkeypatch) -> None:
     assert out["plan"]["status"] == "none" and out["diff"] is None
     assert "raise_python_floor=true" in out["hint"]
     assert seen["raise_python_floor"] is False and seen["include_filtered"] is False
+    assert seen["test_command"] is None
     plan_fixes(str(tmp_path), raise_python_floor=True, include_filtered=True)
     assert seen["raise_python_floor"] is True and seen["include_filtered"] is True
+    plan_fixes(str(tmp_path), test_command="pytest -x -q")
+    assert seen["test_command"] == "pytest -x -q"
     assert (tmp_path / "pyproject.toml").read_text(encoding="utf-8") == before
 
 

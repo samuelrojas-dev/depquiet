@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-11-28
+
+### Added
+- `depquiet init --github` writes `.github/workflows/depquiet.yml`: every Monday, one fix
+  pull request (uv, Poetry, npm) and the dashboard issue. On a uv project with pytest set up
+  (a requirement plus a test folder or its configuration) it sets
+  `fix-pr-test: "pytest -x -q"`, or `mypy` when only mypy is, so a fix that breaks the
+  project stays out. It prints the repository setting the pull request needs.
+- The MCP tool `plan_fixes` takes `test_command`: on a uv project, the agent gets a plan
+  whose fixes pass the project's own check, and the failing output of any fix left out.
+
 ## [0.63.0] - 2026-11-28
 
 ### Added
@@ -1796,7 +1807,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.63.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.0...HEAD
+[0.64.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.63.0...v0.64.0
 [0.63.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.62.0...v0.63.0
 [0.62.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.2...v0.62.0
 [0.61.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.61.1...v0.61.2

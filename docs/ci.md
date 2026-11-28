@@ -22,6 +22,21 @@ with ratings) to gate on it.
 - `3` — depquiet itself failed: an unexpected error, which is a bug. It prints one line to
   report and never counts as a clean scan; `DEPQUIET_DEBUG=1` shows the traceback.
 
+## Set it up in one command (`depquiet init --github`)
+
+```bash
+depquiet init --github
+```
+
+writes `.github/workflows/depquiet.yml` for the project: every Monday (and on demand), one
+pull request with the fixes that resolve together (uv, Poetry or npm projects) and the
+dashboard issue. On a uv project where pytest is a requirement with a test folder or its
+own configuration, it sets `fix-pr-test: "pytest -x -q"`, or `mypy` when only mypy is set
+up, so a fix that breaks the project stays out of the pull request. A project without one
+of those locks gets a workflow that scans and keeps the dashboard. It then prints the one
+repository setting the pull request needs ("Allow GitHub Actions to create and approve pull
+requests"). `--force` overwrites an existing file.
+
 ## GitHub Actions (Marketplace)
 
 ```yaml

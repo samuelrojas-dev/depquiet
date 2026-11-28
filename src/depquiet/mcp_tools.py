@@ -39,7 +39,9 @@ PLAN_DESCRIPTION = (
     "show the user the plan and apply the diff only when they agree. Needs network access, "
     "and can take a few minutes on large projects. Resolving can build source distributions, "
     "which runs the build code of the project and its dependencies: use it only on code the "
-    "user trusts, and ask before running it on a repository that was just cloned."
+    "user trusts, and ask before running it on a repository that was just cloned. With "
+    "test_command (uv projects) it also runs that command on the copy, without the plan and "
+    "with it, and leaves out a fix that breaks it."
 )
 
 Path = Annotated[
@@ -166,5 +168,16 @@ def plan_fixes(
             )
         ),
     ] = False,
+    test_command: Annotated[
+        str | None,
+        Field(
+            description=(
+                "uv projects: a command that checks the project, such as 'pytest -x -q' or "
+                "'mypy'. It runs on the temporary copy without the plan and with it; a fix "
+                "that breaks it is left out with the failing output. It runs the project's "
+                "code: ask the user for the command, or use the one they run their tests with."
+            )
+        ),
+    ] = None,
 ) -> PlanResult:
-    return mcp_server.plan_fixes(path, raise_python_floor, include_filtered)  # type: ignore[return-value]
+    return mcp_server.plan_fixes(path, raise_python_floor, include_filtered, test_command)  # type: ignore[return-value]
