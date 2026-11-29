@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.1] - 2026-11-28
+
+### Fixed
+- `--test` counted the lock that finds a newer release as a run of your command: the
+  summary said 8 runs where the command ran 7 (the pull request on
+  depquiet-green-pr-demo, opened with 0.65.0, says 8).
+- `--fix --test` printed "Running: uv lock ..." for a plan it then did not apply because the
+  command did not confirm it; it now prints "Then run:".
+- A fix left out by `--test` now says when the newest release your requirements allow
+  failed the command too ("4.0.13, the newest release your requirements allow, fails it
+  too"), and the terminal and the pull request show the whole reason instead of cutting it
+  at 200 and 300 characters.
+
 ## [0.65.0] - 2026-11-28
 
 ### Added
@@ -1827,7 +1840,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.1...HEAD
+[0.65.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.0...v0.65.1
 [0.65.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.1...v0.65.0
 [0.64.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.0...v0.64.1
 [0.64.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.63.0...v0.64.0

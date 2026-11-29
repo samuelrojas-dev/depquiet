@@ -310,6 +310,7 @@ def test_fix_does_not_apply_a_plan_the_command_did_not_confirm(
     err = capsys.readouterr().err
     assert seen["test_command"] == "pytest" and seen["test_timeout"] == 1800
     assert "Not applied: your command did not confirm the plan" in err
+    assert "Running:" not in err and "Then run:" in err
 
 
 @pytest.mark.parametrize(
@@ -392,6 +393,8 @@ def test_a_newer_release_that_passes_replaces_the_breaking_fix(tmp_path, uv, uv_
     assert plan.status == "verified" and "urwid==4.2.5" in plan.command
     assert plan.tested is not None and plan.tested.result == "passed"
     assert plan.tested.moved == ["urwid 4.0.7 → 4.2.5"] and plan.tested.breaking == []
+    # Runs of the command only: before, plan, plan again, two probes, the rest, 4.2.5.
+    assert plan.tested.runs == 7
     assert plan.to_dict()["included"][-1]["tested_from"] == "4.0.7"
     out = io.StringIO()
     fp.print_fix_plan(plan, out)
@@ -414,3 +417,25 @@ def test_a_newer_release_with_advisories_is_not_offered(
     monkeypatch.setattr(fp, "_release_advisories", advisories)
     plan = build_fix_plan(_result(), _project(tmp_path), _checks(), test_command="mypy")
     assert [i.package for i in plan.left_out] == ["urwid"]
+
+
+def test_when_the_newer_release_breaks_too_the_why_says_so(
+    tmp_path, uv, uv_newer, monkeypatch
+) -> None:
+    def run_tests(root: Path, executable: str, command: str, timeout: int) -> Run:
+        text = (root / "uv.lock").read_text(encoding="utf-8")
+        broken = 'name = "urwid"\nversion = "4.' in text
+        return Run(not broken, MYPY_FAILS if broken else "Success", 1.0)
+
+    monkeypatch.setattr(fp, "_run_tests", run_tests)
+    plan = build_fix_plan(_result(), _project(tmp_path), _checks(), test_command="mypy")
+    urwid = plan.left_out[0]
+    assert urwid.package == "urwid" and urwid.version == "4.0.7"
+    assert "4.2.5, the newest release your requirements allow, fails it too. Left out" in urwid.why
+    # The whole reason reaches the terminal and the pull request, not cut before "too".
+    out = io.StringIO()
+    fp.print_fix_plan(plan, out)
+    assert "fails it too. Left out; the other fixes pass it." in out.getvalue()
+    assert "fails it too. Left out; the other fixes pass it." in fp.fix_plan_markdown(
+        plan, _result()
+    )

@@ -1116,7 +1116,11 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         # The scan report goes to stdout, the plan to stderr: flush first, so a
         # run saved with 2>&1 keeps the report above the plan.
         sys.stdout.flush()
-        print_fix_plan(fix_plan, sys.stderr, applying=bool(args.apply and fix_plan.included))
+        # "Running:" only for a plan that runs: --test can stop it (Not applied, below).
+        applying = bool(args.apply and fix_plan.included) and not (
+            fix_plan.tested is not None and not fix_plan.tested.confirms
+        )
+        print_fix_plan(fix_plan, sys.stderr, applying=applying)
         if fix_plan.diff and args.fix_plan != "-":
             Path(args.fix_plan).write_text(fix_plan.diff, encoding="utf-8")
             print(

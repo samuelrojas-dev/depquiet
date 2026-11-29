@@ -2494,8 +2494,8 @@ def _last_line(output: str) -> str:
     for pattern in (r": error: ", r"^FAILED ", r"^E\s"):
         found = next((line for line in lines if re.search(pattern, line)), None)
         if found:
-            return clip(found, 160)
-    return clip(lines[-1], 160) if lines else "no output"
+            return clip(found, 110)
+    return clip(lines[-1], 110) if lines else "no output"
 
 
 def _newest_allowed(
@@ -2578,6 +2578,7 @@ def _test_plan(
 
         outcome = plantest.bisect_fixes(included, run)
         moved: list[tuple[PlanItem, str]] = []
+        tried: dict[int, str] = {}  # a newer release that broke the command too
         extra_runs = 0
         if outcome.result == "excluded":
             kept = list(outcome.kept)
@@ -2594,11 +2595,15 @@ def _test_plan(
                     edits=item.edits,
                     also_upgrade=item.also_upgrade,
                 )
-                extra_runs += 2
+                # One more run of the command: the lock that found the release is
+                # not a run, and the summary counts runs of the command only.
+                extra_runs += 1
                 again = run([*kept, candidate])
                 if again is not None and again.passed:
                     moved.append((item, newer))
                     kept.append(candidate)
+                else:
+                    tried[id(item)] = newer
     tested = PlanTest(
         command,
         outcome.result,
@@ -2628,9 +2633,13 @@ def _test_plan(
             continue
         item.included = False
         item.test_failure = failed.tail()
+        newer = tried.get(id(item))
+        too = (
+            f" {newer}, the newest release your requirements allow, fails it too." if newer else ""
+        )
         item.why = (
             f"{item.package} {item.version} breaks your own command: `{command}` fails with it "
-            f"({_last_line(failed.output)}). Left out; the other fixes pass it."
+            f"({_last_line(failed.output)}).{too} Left out; the other fixes pass it."
         )
     kept = [i for i in included if i.included]
     if not kept:
@@ -3022,7 +3031,7 @@ def fix_plan_markdown(plan: FixPlan, result: ScanResult, version: str = "") -> s
     if plan.left_out:
         lines += ["", "### Not included", ""]
         lines += [
-            f"- `{cell(i.package)}` → {cell(i.version)}: {cell(clip(i.why, 300))}"
+            f"- `{cell(i.package)}` → {cell(i.version)}: {cell(clip(i.why, 360))}"
             for i in plan.left_out
         ]
     by = f" {version}" if version else ""
@@ -3201,7 +3210,7 @@ def print_fix_plan(plan: FixPlan, file: Any, *, applying: bool = False) -> None:
         why = item.why
         if floor is not None and not floor.adopted and item.package in floor.unblocked:
             why = "needs a newer Python: see Python floor below"
-        print(f"   ✗ {item.package} → {item.version or '?'}: {clip(why, 200)}", file=file)
+        print(f"   ✗ {item.package} → {item.version or '?'}: {clip(why, 360)}", file=file)
     if plan.lock_changes:
         lockfile = lockfile_name(plan.tool)
         print(f"\n   It also changes {lockfile}:", file=file)
