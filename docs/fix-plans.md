@@ -2,6 +2,23 @@
 
 `--check-fixes`, `--fix-plan` and the Action's `fix-pr`: what to change so the fixes install, verified with the project's own resolver.
 
+## Try a fix plan with uv
+
+From the directory that contains your `uv.lock`, run
+
+```bash
+uvx --with pip-audit depquiet --fix-plan
+```
+
+depquiet uses a temporary copy to check which updates uv can install together. If it finds
+a plan, it prints the proposed changes. An exit code of `1` means the scan found actionable
+alerts at or above the configured threshold.
+[See an example pull request](https://github.com/samuelrojas-dev/depquiet-fixpr-test/pull/1).
+
+LightRAG merged a `uv.lock` update that a contributor checked with depquiet. The pull
+request reports that `pip-audit` found 159 advisories before the update and one afterward.
+[Read the LightRAG pull request](https://github.com/HKUDS/LightRAG/pull/4739).
+
 ## Can the fix be installed? (`--check-fixes`)
 
 "Update to 1.45.1" is only advice until the rest of your pins allow it. For a project with a
