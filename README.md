@@ -157,7 +157,7 @@ parent packages from [Before and after](#before-and-after).
 
      🧪 Tested: `mypy && pytest -x -q` passes with the plan; urwid 4.0.7 → 4.2.5: the
         advisory's fix broke it, the newest release your requirements allow passes it
-        (8 runs, 6s).
+        (7 runs, 14s).
   ```
 
 Every case, with real runs: [Fix plans](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-plans.md).

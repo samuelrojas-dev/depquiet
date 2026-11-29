@@ -151,7 +151,9 @@ the command, with the copy's environment on `PATH`): first without the plan, the
 - It passes with the plan: the plan says so, and `--fix` applies it.
 - It fails with the plan: a binary search over the fixes, in the order uv verified them,
   finds the one that breaks it, and the search goes on until the rest pass. Eight fixes
-  and one culprit take about six runs; the search stops after 16.
+  and one culprit take seven runs of the command (without the plan, with it, once more to
+  rule out a test that fails at random, three probes, the rest), plus one when a newer
+  release is tried; the search stops after 16.
 - A fix that breaks it gets one more try: the newest release your requirements allow. If
   that release passes the command and has no advisories of its own, the plan takes it;
   otherwise the fix is left out, with the end of the failing output. On
@@ -168,19 +170,23 @@ the command, with the copy's environment on `PATH`): first without the plan, the
 - It already fails without the plan, or the failure does not come back when run again:
   no fix is blamed, and `--fix` applies nothing. Run without `--test` to apply anyway.
 
+The same demo with its requirement capped at `urwid<4.1`, where every allowed release
+breaks mypy (real run):
+
 ```console
-$ depquiet --fix-plan --test "mypy app.py"
+$ depquiet --fix-plan --test "mypy && pytest -x -q"
    ✓ idna 3.11 → 3.15: upgrade
    ✓ pygments 2.19.2 → 2.20.0: upgrade
-   ✗ urwid → 4.0.7: urwid 4.0.7 breaks your own command: `mypy app.py` fails with it
-     (app.py:18: error: Cannot instantiate abstract class "Walker" ...). Left out; the
-     other fixes pass it.
+   ✗ urwid → 4.0.7: urwid 4.0.7 breaks your own command: `mypy && pytest -x -q` fails with
+     it (app.py:28: error: Cannot instantiate abstract class "Walker" with abstract
+     attributes "__getitem__", "next_po…). 4.0.13, the newest release your requirements
+     allow, fails it too. Left out; the other fixes pass it.
 
-   🧪 Tested: `mypy app.py` fails with urwid 4.0.7, so the plan leaves it out; it passes
-      with the rest (6 runs, 12s).
+   🧪 Tested: `mypy && pytest -x -q` fails with urwid 4.0.7, so the plan leaves it out; it
+      passes with the rest (7 runs, 15s).
 ```
 
-That project copies the pattern of mitmproxy's console. On mitmproxy itself the plan moved
+The demo copies the pattern of mitmproxy's console. On mitmproxy itself the plan moved
 urwid from 3.0.3 to 4.0.7, uv locked it, and CI failed mypy (63 errors), the Windows tests and
 the standalone builds; keeping urwid at 3.0.3 fixed all of it.
 
