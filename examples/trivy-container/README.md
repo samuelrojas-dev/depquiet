@@ -1,27 +1,32 @@
 # Example: Trivy Container Scan
 
-Demonstrates depquiet triaging Trivy's `--format json` output from a container image scan.
+This example reads a saved Trivy JSON report with three npm findings and one Alpine package finding.
 
 ## Run the example
 
+From the directory containing `trivy-output.json`, run this command with uv installed.
+
 ```bash
-# From this directory:
-depquiet --stdin < trivy-output.json --offline
+uvx --from depquiet==0.65.1 depquiet --stdin --offline < trivy-output.json
+```
+
+You can also try it from any directory in Bash by downloading the sample into a temporary directory.
+
+```bash
+demo_dir="$(mktemp -d)"
+curl -fsSL https://raw.githubusercontent.com/samuelrojas-dev/depquiet/v0.65.1/examples/trivy-container/trivy-output.json \
+  -o "$demo_dir/trivy-output.json" &&
+  uvx --from depquiet==0.65.1 depquiet --stdin --offline --path "$demo_dir" < "$demo_dir/trivy-output.json"
 ```
 
 ## What happens
 
-Trivy reports 4 vulnerabilities: 3 in npm packages and 1 OS-level (Alpine `libssl3`).
+With this sample, depquiet 0.65.1 prints `Total: 3 alerts — 3 actionable` and exits with code `1`.
+The suggested versions below come from the saved report.
 
-| CVE | Package | Source | depquiet verdict | Why |
-|---|---|---|---|---|
-| CVE-2020-8203 | lodash | npm | **FILTERED** | Template match — merge/defaultsDeep not imported |
-| CVE-2024-29041 | express | npm | **REVIEW** | Template match — only affects unvalidated redirects |
-| CVE-2022-46175 | json5 | npm | **FILTERED** | Template match — parse() with reviver not used |
-| CVE-2024-5535 | libssl3 | alpine | *(skipped)* | OS packages are outside depquiet's scope |
-
-depquiet processes only `lang-pkgs` results from Trivy — OS-level packages (`os-pkgs`)
-are skipped because they belong to a different triage workflow (distro patch management).
-
-Without depquiet: 4 alerts, mixed sources, unclear priority.
-With depquiet: 1 to review, 2 filtered, 1 skipped. Time saved: ~5 minutes.
+| Finding | Package | Result |
+| --- | --- | --- |
+| CVE-2020-8203 | `lodash` | Action required. Update to `4.17.19`. |
+| CVE-2024-29041 | `express` | Action required. Update to `4.19.2`. |
+| CVE-2022-46175 | `json5` | Action required. Update to `1.0.2`. |
+| CVE-2024-5535 | `libssl3` | Skipped. This Alpine package is in Trivy's `os-pkgs` results. |
