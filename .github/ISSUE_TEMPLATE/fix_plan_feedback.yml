@@ -1,0 +1,11 @@
+name: Fix plan feedback
+description: Tell us how a fix plan worked on your project.
+title: "Feedback on a fix plan"
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Would you apply the change Depquiet suggested?
+      description: A sentence is enough. What helped you decide, or what was missing? If the plan was empty, tell us what you expected.
+    validations:
+      required: true

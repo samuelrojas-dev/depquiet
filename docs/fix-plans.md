@@ -19,6 +19,8 @@ LightRAG merged a `uv.lock` update that a contributor checked with depquiet. The
 request reports that `pip-audit` found 159 advisories before the update and one afterward.
 [Read the LightRAG pull request](https://github.com/HKUDS/LightRAG/pull/4739).
 
+Tried the command on your own project? [Tell us whether you'd apply the change it suggested](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml).
+
 ## Can the fix be installed? (`--check-fixes`)
 
 "Update to 1.45.1" is only advice until the rest of your pins allow it. For a project with a
