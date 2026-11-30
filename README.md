@@ -19,17 +19,18 @@ one line is in the way: your own pin, a parent package that caps the vulnerable 
 temporary copy of your project with **uv**, **Poetry** or **npm** and gives you the diff
 that lets the fixes install together. Your project is not touched until you apply it.
 
+In a Python project you trust, open the directory containing `uv.lock` and run the preview.
+
 ```bash
-pip install depquiet pip-audit
-depquiet --fix-plan plan.diff   # the change, verified with uv, Poetry or npm
-git apply plan.diff             # if the plan edits requirement files (it says so)
-                                # then run the lock command it prints
+uvx --with pip-audit depquiet --fix-plan
 ```
 
-Or apply the whole verified plan in one step: `depquiet --fix` (it relocks, and puts every file
-back if that fails).
+The preview leaves your project files alone. A completed scan exits with code `1` when it finds an actionable alert.
+[Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
-Or try it without installing anything: `uvx --with pip-audit depquiet --fix-plan`.
+I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer
+installed the updated dependencies from scratch, made a video with a clip and a soundtrack,
+and confirmed the audit was clear. [Read his test](https://github.com/harry0703/MoneyPrinterTurbo/pull/1859#issuecomment-7270562276).
 
 Already running `uv audit`? It tells you what is vulnerable; depquiet takes its report and
 works out how to fix it, checked with uv:
@@ -44,9 +45,8 @@ on its own.
 Or let the GitHub Action open the pull request for you, every week (the
 [workflow](#the-pull-request-dependabot-would-not-open) is below).
 
-Five projects have merged pull requests that came from depquiet plans, wagtail among them,
-and one of those merges broke something downstream: [the table](#merged-upstream) says what
-happened in each.
+Seven projects have merged dependency updates I worked on with depquiet. The [table below](#merged-upstream)
+also records what broke after the Wagtail merge.
 
 What holds fixes back in practice: in the 120 most-starred GitHub projects that use uv, the
 project's own `requires-python` holds back 991 security advisories, 4.4 times more than every
@@ -177,11 +177,12 @@ On a public uv SDK with 71 open Dependabot alerts and `requires-python = ">=3.9"
 Its maintainers had reached the same "raise the floor and relock" change by hand, as had
 the maintainers of another uv project whose Dependabot pytest update had failed four times.
 
-<a id="merged-upstream"></a>**Merged upstream.** These pull requests came from depquiet plans and were reviewed and merged
-by each project's maintainers (all in November 2026, all for soupsieve):
+<a id="merged-upstream"></a>**Merged upstream.** I used depquiet to find or check these updates. Each project's maintainers merged its pull request in November 2026.
 
 | Project | What was merged | How it went |
 |---|---|---|
+| [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo/pull/1859) | Updated `python-multipart`, `multidict`, `pyasn1` and `setuptools` | pip-audit went from 8 distinct advisories to 0 across the same 120 runtime packages. |
+| [LightRAG](https://github.com/HKUDS/LightRAG/pull/4739) | Refreshed `uv.lock` | pip-audit went from 159 advisories to 1. `diskcache` had no fixed release at the time. |
 | [beets](https://github.com/beetbox/beets/pull/7202) | `requires-python = ">=3.11.5"`, one soupsieve 4.1.3 | Merged as proposed. pip-audit: 4 soupsieve advisories before, 0 after. |
 | [FinanceDatabase](https://github.com/JerBouma/FinanceDatabase/pull/269) | Lock split by Python: 4.1.3 on 3.11.5+, 2.10 below | The maintainer asked to keep the floor; depquiet learned that split from this review (0.58.0). 6 before, 3 after, all on the 2.10 copy. |
 | [Horizon](https://github.com/Thysrael/Horizon/pull/252) | `requires-python = ">=3.11.5"`, one soupsieve 4.1.3 | Merged as proposed. |
@@ -222,6 +223,9 @@ depquiet explain GHSA-3jp2-3mrg-2vxc     # why this alert got its verdict
 depquiet --check-fixes                   # uv projects: can each fix actually be installed?
 depquiet --fix-plan plan.diff --fix-plan-report plan.md   # uv, Poetry, npm: the diff, and a pull request description
 ```
+
+If the plan includes edits to your requirements, apply them with `git apply plan.diff`, then
+run the lock command the plan prints. To apply the verified plan in one step, use `depquiet --fix`.
 
 ```bash
 depquiet init --github   # writes the workflow: a weekly fix pull request, tested with your own pytest or mypy
