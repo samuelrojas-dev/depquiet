@@ -759,3 +759,35 @@ def test_a_package_the_project_runs_as_a_command_is_named(tmp_path: Path) -> Non
     verdict, detail, _ = judge(tmp_path, "virtualenv.run")
     assert verdict == "not_loaded"
     assert "app.py:3 mentions virtualenv, and running it as a command is not an import" in detail
+
+
+def test_identifiers_a_package_defines_can_name_a_computed_import(tmp_path: Path) -> None:
+    # dnspython's shape: get_rdata_class() builds dns.rdtypes.IN.<NAME> from the
+    # enum member names in dns/rdatatype.py, never from a string.
+    make_env(
+        tmp_path,
+        "dnspython",
+        "2.7.0",
+        {
+            "dns/__init__.py": "",
+            "dns/rdatatype.py": (
+                "import enum\n\nclass RdataType(enum.IntEnum):\n    A = 1\n    WKS = 11\n"
+            ),
+            "dns/rdata.py": (
+                "from importlib import import_module\nimport dns.rdatatype\n\n"
+                "def get_rdata_class(rdtype):\n"
+                "    text = dns.rdatatype.RdataType(rdtype).name\n"
+                "    return import_module('.'.join(['dns.rdtypes.IN', text]))\n"
+            ),
+            "dns/resolver.py": "import dns.rdata\n",
+            "dns/rdtypes/__init__.py": "",
+            "dns/rdtypes/IN/__init__.py": "",
+            "dns/rdtypes/IN/WKS.py": "",
+            "dns/rdtypes/IN/NSAP.py": "",
+        },
+    )
+    (tmp_path / "app.py").write_text("import dns.resolver\n")
+    verdict, detail, _ = judge(tmp_path, "dns.rdtypes.IN.WKS")
+    assert verdict == "on_demand"
+    assert "dns.rdata imports modules by a computed name (line 6)" in detail
+    assert judge(tmp_path, "dns.rdtypes.IN.NSAP")[0] == "not_loaded"  # named nowhere

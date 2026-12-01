@@ -597,6 +597,9 @@ class _Facts:
     literals: dict[str, int] = field(default_factory=dict)
     pairs: list[tuple[str, str, int]] = field(default_factory=list)
     all_names: set[str] = field(default_factory=set)
+    # Names assigned outside functions (module and class level): an enum member
+    # like dnspython's ``WKS = 11`` becomes a module name in a computed import.
+    assigned: set[str] = field(default_factory=set)
     # Lines that import a module by a computed name.
     computed: list[int] = field(default_factory=list)
     # The same, with the function each one is in ("" at module level).
@@ -687,6 +690,9 @@ def read_facts(text: str, package: str) -> _Facts:
                     record(full, stmt.lineno, function)
                     bindings[alias.asname or alias.name] = full
                 continue
+            if not function and isinstance(stmt, (ast.Assign, ast.AnnAssign)):
+                targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+                facts.assigned.update(t.id for t in targets if isinstance(t, ast.Name))
             if (
                 isinstance(stmt, ast.Assign)
                 and len(stmt.targets) == 1
@@ -920,21 +926,20 @@ class Analysis:
                 for c in f.computed_in
                 if c[1] != "__getattr__"
             )
-            packages = [n for n, _ in loaded if n.split(".")[0] == top and self._is_package(n)]
+            # The name a computed import builds comes from the package's own code:
+            # a string, or an identifier it defines (dnspython builds
+            # dns.rdtypes.IN.WKS from the enum member WKS). Any module of the
+            # package named by one of those can load.
             words = {
                 w
                 for n, f in loaded
                 if n.split(".")[0] == top
-                for w in f.literals
+                for w in [*f.literals, *f.assigned]
                 if w.isidentifier()
             }
-            for package in packages:
-                for word in words:
-                    add(
-                        f"{package}.{word}",
-                        loader,
-                        f"imports modules by a computed name (line {line})",
-                    )
+            for candidate in self._package_modules(top):
+                if candidate.rpartition(".")[2] in words:
+                    add(candidate, loader, f"imports modules by a computed name (line {line})")
         while queue:
             name = queue.popleft()
             module = self.env.find(name)
@@ -953,6 +958,22 @@ class Analysis:
                 )
         self._later_cache = later
         return later
+
+    def _package_modules(self, top: str) -> list[str]:
+        """Every Python module of an installed top-level package, by dotted name."""
+        module = self.env.find(top)
+        if module is None or module.path is None or not module.package:
+            return []
+        root = module.path.parent
+        out = []
+        for path in root.rglob("*.py"):
+            rel = path.relative_to(root).with_suffix("")
+            parts = [top, *rel.parts]
+            if parts[-1] == "__init__":
+                parts = parts[:-1]
+            if all(p.isidentifier() for p in parts):
+                out.append(".".join(parts))
+        return out
 
     def loaded(self) -> list[tuple[str, _Facts]]:
         out = []
@@ -1365,6 +1386,18 @@ def evidence_for(
             missing.append(path)
             shown.append(path)
     if not shown:
+        unused = _package_not_loaded(dist, analysis)
+        if unused:
+            return FixEvidence(
+                advisory,
+                "not_loaded",
+                _sentence(unused, note),
+                urls,
+                sorted({p for _, p in changed})[:5],
+                [],
+                [],
+                checked,
+            )
         return FixEvidence(
             advisory,
             "unknown",

@@ -56,8 +56,9 @@ Then what could load a module later, each one named in the line:
 - an import inside a function of a loaded module (it loads if that function runs), and
   everything that module imports in turn;
 - a computed import in an ordinary function of a loaded package, which can load any module of
-  that package whose name its code lists: Pillow's `Image.init()` imports the format plugins
-  named in `PIL/__init__.py`;
+  that package whose name its code lists as a string or defines as a name: Pillow's
+  `Image.init()` imports the format plugins named in `PIL/__init__.py`, and dnspython's
+  `get_rdata_class()` builds `dns.rdtypes.IN.WKS` from the enum member `WKS`;
 - a lazy loader in a module's `__getattr__` (PEP 562), like urwid's (`web_display` →
   `urwid.display.web`): it runs only when that attribute is asked for, so it counts when your
   code or a loaded module uses that name, `from ... import *` included;
