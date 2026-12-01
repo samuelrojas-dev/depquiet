@@ -57,8 +57,14 @@ Then what could load a module later, each one named in the line:
 - a lazy loader: a loaded module that imports by a computed name and names the module, like
   urwid's `__getattr__` (`web_display` → `urwid.display.web`); it counts when your code or
   a loaded module uses that name, `from ... import *` included;
-- the module's dotted name as a string in a loaded module (pygments' lexer table), in an
-  entry point, in your code or in your settings files.
+- the module's dotted name as a string in a loaded module (pygments' lexer table), in your
+  code or in your settings files, or inside a loaded compiled module of the same package (the
+  binary is searched for the name, since a C or Cython extension imports by name);
+- an entry point, when code that reads its group is loaded (it names the group, or the group
+  is named after a loaded package); `console_scripts` are commands, not imports.
+
+When nothing your code loads touches the package at all, the verdict is `not_loaded` whatever
+the fix changed in it, C code or shell scripts included.
 
 ## The verdicts
 
@@ -90,17 +96,16 @@ line says so):
 |:--|--:|
 | imported | 3 |
 | loaded | 12 |
-| on_demand | 13 |
-| not_loaded | 16 |
-| unknown | 4 |
+| on_demand | 1 |
+| not_loaded | 32 |
 | no_commit | 3 |
 
-`loaded` includes chains like `ldap3 → ldap3.core.connection → ... → pyasn1.codec.ber.decoder`,
-from `mitmproxy/addons/proxyauth.py`. The 16 `not_loaded` are urwid's web display and
-packages mitmproxy's `dev` group brings in: filelock and virtualenv through tox, setuptools
-through pyinstaller, and pytest. In that environment, none of their changed modules is named
-outside its own package except `_pytest.tmpdir`, by `pytest/__init__.py`, which only the
-tests import. The 4 `unknown` are virtualenv fixes that change shell activation scripts.
+The 15 `imported` and `loaded` are pyasn1 (8), tornado (4) and urllib3 (3); pyasn1 through
+chains like `ldap3 → ldap3.core.connection → ... → pyasn1.codec.ber.decoder`, from
+`mitmproxy/addons/proxyauth.py`. The 32 `not_loaded` are urwid's web display (1) and packages
+mitmproxy's `dev` group brings in: virtualenv (19) and filelock (9) through tox, setuptools (2)
+through pyinstaller, and pytest (1), which only the tests import. Those are imports; tox
+still runs virtualenv as a tool (see Limits). The one `on_demand` is pygments' lexer table.
 
 ## Use
 
@@ -132,3 +137,6 @@ In the GitHub Action, `fix-evidence: true`. In the MCP server, `triage_alerts` t
 - Commits on GitHub only; a fix on GitLab or in a release tarball is `no_commit`.
 - Static: a plugin picked at run time, code run through `exec`, or a name assembled from
   pieces is not seen.
+- Imports only. A tool you run as a command (tox, virtualenv, pip, a CLI in CI) is not your
+  code's imports: `not_loaded` for virtualenv does not mean the `activate` script it writes
+  into new environments is never used.

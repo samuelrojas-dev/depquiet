@@ -469,7 +469,8 @@ class Environment:
         self.sites = sites
         self._facts: dict[str, _Facts | None] = {}
         self._found: dict[str, _Module | None] = {}
-        self._entry_points: list[tuple[str, str]] | None = None
+        self._entry_points: list[tuple[str, str, str]] | None = None
+        self._binary_hits: dict[tuple[str, str], bool | None] = {}
 
     def dist(self, name: str) -> Dist | None:
         for site in self.sites:
@@ -478,16 +479,20 @@ class Environment:
                 return found
         return None
 
-    def entry_points(self) -> list[tuple[str, str]]:
-        """(distribution, entry point value) for every installed entry point."""
+    def entry_points(self) -> list[tuple[str, str, str]]:
+        """(distribution, group, entry point value) for every installed entry point."""
         if self._entry_points is not None:
             return self._entry_points
         out = []
         for site in self.sites:
             for dist in _dists(site).values():
+                group = ""
                 for row in dist.entry_points.splitlines():
-                    if "=" in row and not row.lstrip().startswith(("[", "#")):
-                        out.append((dist.name, row.split("=", 1)[1].strip()))
+                    row = row.strip()
+                    if row.startswith("[") and row.endswith("]"):
+                        group = row[1:-1].strip()
+                    elif "=" in row and not row.startswith("#"):
+                        out.append((dist.name, group, row.split("=", 1)[1].strip()))
         self._entry_points = out
         return out
 
@@ -504,16 +509,48 @@ class Environment:
                 elif base.with_suffix(".py").is_file():
                     found = _Module(name, base.with_suffix(".py"))
                 elif base.parent.is_dir() and (
-                    any(base.parent.glob(f"{parts[-1]}.*.so"))
-                    or any(base.parent.glob(f"{parts[-1]}.*.pyd"))
+                    binary := next(
+                        iter(
+                            [
+                                *base.parent.glob(f"{parts[-1]}.*.so"),
+                                *base.parent.glob(f"{parts[-1]}.*.pyd"),
+                            ]
+                        ),
+                        None,
+                    )
                 ):
-                    found = _Module(name, None, compiled=True)
+                    found = _Module(name, None, compiled=True, binary=binary)
                 elif base.is_dir():
                     found = _Module(name, None, package=True)  # namespace package
                 if found is not None:
                     break
         self._found[name] = found
         return found
+
+    def names_in_binary(self, module: _Module, wanted: str) -> bool | None:
+        """Whether a compiled module's file holds ``wanted`` as a string; None if unread.
+
+        A C or Cython extension imports a module by its name, which is then a
+        string in the binary. Not finding the name rules out an import by it.
+        """
+        if module.binary is None:
+            return None
+        key = (str(module.binary), wanted)
+        if key not in self._binary_hits:
+            try:
+                if module.binary.stat().st_size > 64_000_000:
+                    self._binary_hits[key] = None
+                else:
+                    data = module.binary.read_bytes()
+                    last = wanted.rpartition(".")[2].encode()
+                    self._binary_hits[key] = wanted.encode() in data or bool(
+                        re.search(
+                            rb"(?<![A-Za-z0-9_.])" + re.escape(last) + rb"(?![A-Za-z0-9_])", data
+                        )
+                    )
+            except OSError:
+                self._binary_hits[key] = None
+        return self._binary_hits[key]
 
     def facts(self, module: _Module) -> _Facts | None:
         if module.path is None:
@@ -534,6 +571,7 @@ class _Module:
     path: Path | None
     package: bool = False
     compiled: bool = False
+    binary: Path | None = None
 
     @property
     def package_name(self) -> str:
@@ -927,14 +965,20 @@ class Analysis:
                 "and may import it by that name.",
                 [name, module],
             )
-        for dist, value in self.env.entry_points():
-            if _hits(value.split(":")[0].strip(), module):
-                return (
-                    "on_demand",
-                    f"not loaded at import, but {dist} registers it as an entry point, "
-                    "which a plugin system can load.",
-                    [module],
-                )
+        for dist, group, value in self.env.entry_points():
+            if not _hits(value.split(":")[0].strip(), module):
+                continue
+            # A plugin loads only when the code that reads its group runs: that
+            # code names the group, or is the package the group is named after.
+            # Commands (console_scripts) run as programs, not through imports.
+            if group in {"console_scripts", "gui_scripts"} or not self._group_read(group):
+                continue
+            return (
+                "on_demand",
+                f"not loaded at import, but {dist} registers it as a {group} entry point, "
+                "and code that loads those plugins is loaded.",
+                [module],
+            )
         pattern = re.compile(rf"(?<![\w.]){re.escape(module)}(?![\w])")
         for pf in self.files:
             match = pattern.search(pf.text)
@@ -956,7 +1000,14 @@ class Analysis:
                     "import it by that name).",
                     [module],
                 )
-        gaps = self._gaps(top)
+        named = self._compiled_naming(module)
+        if named:
+            return (
+                "on_demand",
+                f"not loaded at import, but the compiled {named} names it and may import it.",
+                [named, module],
+            )
+        gaps = self._gaps(top, module)
         if gaps:
             return "unknown", f"can't tell: {gaps}.", []
         imports = sorted(
@@ -983,6 +1034,15 @@ class Analysis:
             said += f" ({rel}:{line} imports a computed name; none of your files names it)"
         return "not_loaded", said + ".", []
 
+    def _group_read(self, group: str) -> bool:
+        """Whether something loaded may load the plugins of entry point ``group``."""
+        owner = re.split(r"[._-]", group)[0] if group else ""
+        if owner and any(name.split(".")[0] == owner for name in self.parent):
+            return True
+        if any(group in facts.literals for _, facts in self.loaded()):
+            return True
+        return any(group in pf.facts.literals for pf in self.files)
+
     def _is_package(self, name: str) -> bool:
         module = self.env.find(name)
         return bool(module and module.package)
@@ -996,7 +1056,18 @@ class Analysis:
                 out += [(f"{target}.{n}", 0) for n in loader.all_names]
         return out
 
-    def _gaps(self, top: str) -> str:
+    def _compiled_naming(self, wanted: str) -> str:
+        """A loaded compiled module of the same package whose binary names ``wanted``."""
+        top = wanted.split(".")[0]
+        for name in self.parent:
+            module = self.env.find(name)
+            if module is None or not module.compiled or name.split(".")[0] != top:
+                continue
+            if self.env.names_in_binary(module, wanted):
+                return name
+        return ""
+
+    def _gaps(self, top: str, wanted: str) -> str:
         if self.unparsed:
             return f"{_first(self.unparsed, 2)} did not parse as Python"
         for name in self.parent:
@@ -1004,7 +1075,9 @@ class Analysis:
                 continue
             module = self.env.find(name)
             if module is not None and module.compiled:
-                return f"{name} is compiled, so its imports cannot be read"
+                if self.env.names_in_binary(module, wanted) is None:
+                    return f"{name} is compiled and too large to read"
+                continue  # read: it does not name the module (checked above)
             if module is not None and module.path is not None:
                 facts = self.env.facts(module)
                 if facts is not None and not facts.parsed:
@@ -1108,7 +1181,8 @@ def evidence_for(
         why = (
             "no Python environment found for the project (run uv sync)"
             if env is None
-            else f"{package} is not installed in the project's environment"
+            else f"{package} is not in the project's environment (on a uv project, usually "
+            "an extra or an optional dependency group that uv sync leaves out)"
         )
         return FixEvidence(advisory, "unknown", f"not checked: {why}.", commits=urls, files=found)
     dist = env.dist(package)
@@ -1171,6 +1245,19 @@ def evidence_for(
             chain,
             checked,
         )
+    # The whole package unused settles it, whatever the fix changed in it.
+    unused = _package_not_loaded(dist, analysis)
+    if unused and (native or other or missing or not verdicts):
+        return FixEvidence(
+            advisory,
+            "not_loaded",
+            _sentence(unused, note),
+            urls,
+            shown,
+            modules,
+            [],
+            checked,
+        )
     if native or other:
         what = _first(native + other, 2)
         return FixEvidence(
@@ -1207,6 +1294,41 @@ def evidence_for(
     _, verdict, detail, chain = verdicts[0]
     return FixEvidence(
         advisory, verdict, _sentence(detail, note), urls, shown, modules, chain, checked
+    )
+
+
+def _top_levels(dist: Dist) -> list[str]:
+    """The import names a distribution installs: its top-level modules and packages."""
+    tops: list[str] = []
+    for record in dist.files:
+        first = record.split("/")[0]
+        if (
+            first.endswith((".dist-info", ".data", ".pth"))
+            or first in {"..", "__pycache__", "bin"}
+            or not (record.endswith((".py", ".so", ".pyd")))
+        ):
+            continue
+        name = first.split(".")[0]
+        if name.isidentifier() and name not in tops:
+            tops.append(name)
+    return tops
+
+
+def _package_not_loaded(dist: Dist, analysis: Analysis) -> str:
+    """The detail when nothing the project loads touches the package at all, else ''."""
+    tops = _top_levels(dist)
+    if not tops:
+        return ""
+    details = []
+    for top in tops:
+        verdict, detail, _ = analysis.judge(top)
+        if verdict != "not_loaded":
+            return ""
+        details.append(detail)
+    return (
+        details[0]
+        if len(details) == 1
+        else (f"nothing your code loads imports {_first(tops, 3)} ({dist.name}'s modules).")
     )
 
 
