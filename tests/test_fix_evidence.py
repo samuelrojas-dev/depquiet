@@ -191,10 +191,10 @@ def test_a_name_table_like_pygments_lexers_can_load_later(tmp_path: Path) -> Non
 
 def test_entry_points_settings_and_computed_imports_can_load_later(tmp_path: Path) -> None:
     files = {"plug/__init__.py": "", "plug/hook.py": ""}
-    make_env(tmp_path, "plug", "1.0", files, entry_points="[x.plugins]\nhook = plug.hook:run\n")
+    make_env(tmp_path, "plug", "1.0", files, entry_points="[plug.plugins]\nhook = plug.hook:run\n")
     (tmp_path / "app.py").write_text("import plug\n")
     verdict, detail, _ = judge(tmp_path, "plug.hook")
-    assert verdict == "on_demand" and "plug registers it as an entry point" in detail
+    assert verdict == "on_demand" and "plug registers it as a plug.plugins entry point" in detail
 
     other = tmp_path / "other"
     other.mkdir()
@@ -661,3 +661,58 @@ def test_pull_request_and_dashboard_carry_the_section(tmp_path: Path) -> None:
     body = fix_plan_markdown(plan, result)  # type: ignore[arg-type]
     assert body.index("### Is the fixed code loaded?") < body.index("### Before merging")
     assert "### Is the fixed code loaded?" in dashboard_markdown(result, None)  # type: ignore[arg-type]
+
+
+def test_an_entry_point_counts_only_when_its_plugins_can_be_loaded(tmp_path: Path) -> None:
+    # virtualenv registers its own modules as plugins; nothing loads virtualenv here.
+    make_env(
+        tmp_path,
+        "virtualenv",
+        "21.0",
+        {"virtualenv/__init__.py": "", "virtualenv/create/venv.py": ""},
+        entry_points=(
+            "[console_scripts]\nvirtualenv = virtualenv.create.venv:main\n\n"
+            "[virtualenv.create]\nvenv = virtualenv.create.venv:Venv\n"
+        ),
+    )
+    (tmp_path / "app.py").write_text("import json\n")
+    assert judge(tmp_path, "virtualenv.create.venv")[0] == "not_loaded"
+    # Code that names the group is loaded: the plugin can load.
+    (tmp_path / "app.py").write_text(
+        "from importlib.metadata import entry_points\n"
+        "plugins = entry_points(group='virtualenv.create')\n"
+    )
+    assert judge(tmp_path, "virtualenv.create.venv")[0] == "on_demand"
+
+
+def test_compiled_modules_are_read_for_the_name_they_import(tmp_path: Path) -> None:
+    files = {"pil/__init__.py": "from pil import _imaging\n", "pil/tiff.py": "", "pil/jpeg.py": ""}
+    make_env(tmp_path, "pil", "1.0", files)
+    site = fe.site_dirs(tmp_path)[0]
+    (site / "pil" / "_imaging.cpython-312-x86_64-linux-gnu.so").write_bytes(
+        b"\x7fELF...\x00PyImport_ImportModule\x00pil.jpeg\x00"
+    )
+    (tmp_path / "app.py").write_text("import pil\n")
+    assert judge(tmp_path, "pil.tiff")[0] == "not_loaded"
+    verdict, detail, _ = judge(tmp_path, "pil.jpeg")
+    assert verdict == "on_demand" and "the compiled pil._imaging names it" in detail
+
+
+def test_an_unused_package_is_not_loaded_whatever_the_fix_changed(tmp_path: Path) -> None:
+    urwid_env(tmp_path)
+    make_env(
+        tmp_path / "x", "filelock", "3.25.0", {"filelock/__init__.py": "", "filelock/_api.py": ""}
+    )
+    site = fe.site_dirs(tmp_path)[0]
+    other = fe.site_dirs(tmp_path / "x")[0]
+    for item in other.iterdir():
+        item.rename(site / item.name)
+    (tmp_path / "app.py").write_text("import urwid\n")
+    env = fe.Environment(fe.site_dirs(tmp_path))
+    analysis = fe.Analysis(tmp_path, env)
+    net = FakeNet({OSV + "GHSA-f": osv("https://github.com/tox-dev/filelock/commit/" + "a" * 40)})
+    changed = [("modified", "src/filelock/_read_write.py"), ("modified", "src/filelock/_api.c")]
+    sources = fe.Sources(tmp_path / "cache", fetch=net, git=lambda u, s: changed, token="")
+    ev = fe.evidence_for("CVE-f", ["GHSA-f"], "filelock", "3.25.0", sources, analysis, env)
+    assert ev.verdict == "not_loaded"
+    assert "does not import filelock, and nothing it loads imports filelock" in ev.detail

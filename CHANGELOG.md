@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-01
+
+### Changed
+- `--fix-evidence` says more, from a benchmark on eight projects (mitmproxy, saleor, zulip,
+  mlflow, paperless-ngx, mealie, langflow, posthog):
+  - a package nothing your code loads is `not_loaded` whatever its fix changed (C code, shell
+    scripts, a file your version does not have), instead of "can't tell";
+  - a loaded compiled module (a C or Cython extension) is searched for the changed module's
+    name instead of making the verdict "can't tell"; finding it makes it "can load later";
+  - an entry point counts only when code that reads its group is loaded, and commands
+    (`console_scripts`) never do: virtualenv's and setuptools' own plugins no longer made
+    every alert of theirs "can load later";
+  - a package missing from the environment says why it usually is: an extra or an optional
+    group that `uv sync` leaves out.
+- On mitmproxy (51 alerts, the environment of its refreshed lock): 3 imported, 12 loaded,
+  1 can load later, 32 not loaded, 3 no fix commit; before, 13 can load later and 4 can't
+  tell. Docs: a new limit, tools run as commands (tox, virtualenv) are not imports.
+
 ## [0.67.0] - 2026-12-01
 
 ### Added
@@ -1866,7 +1884,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.67.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.0...HEAD
+[0.68.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.1...v0.66.0
 [0.65.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.0...v0.65.1
