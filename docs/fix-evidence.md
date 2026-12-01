@@ -53,10 +53,14 @@ The line tells you where to look; you decide.
 
 Then what could load a module later, each one named in the line:
 
-- an import inside a function of a loaded module (it loads if that function runs);
-- a lazy loader: a loaded module that imports by a computed name and names the module, like
-  urwid's `__getattr__` (`web_display` → `urwid.display.web`); it counts when your code or
-  a loaded module uses that name, `from ... import *` included;
+- an import inside a function of a loaded module (it loads if that function runs), and
+  everything that module imports in turn;
+- a computed import in an ordinary function of a loaded package, which can load any module of
+  that package whose name its code lists: Pillow's `Image.init()` imports the format plugins
+  named in `PIL/__init__.py`;
+- a lazy loader in a module's `__getattr__` (PEP 562), like urwid's (`web_display` →
+  `urwid.display.web`): it runs only when that attribute is asked for, so it counts when your
+  code or a loaded module uses that name, `from ... import *` included;
 - the module's dotted name as a string in a loaded module (pygments' lexer table), in your
   code or in your settings files, or inside a loaded compiled module of the same package (the
   binary is searched for the name, since a C or Cython extension imports by name);
@@ -96,16 +100,18 @@ line says so):
 |:--|--:|
 | imported | 3 |
 | loaded | 12 |
-| on_demand | 1 |
-| not_loaded | 32 |
+| on_demand | 3 |
+| not_loaded | 30 |
 | no_commit | 3 |
 
 The 15 `imported` and `loaded` are pyasn1 (8), tornado (4) and urllib3 (3); pyasn1 through
 chains like `ldap3 → ldap3.core.connection → ... → pyasn1.codec.ber.decoder`, from
-`mitmproxy/addons/proxyauth.py`. The 32 `not_loaded` are urwid's web display (1) and packages
-mitmproxy's `dev` group brings in: virtualenv (19) and filelock (9) through tox, setuptools (2)
-through pyinstaller, and pytest (1), which only the tests import. Those are imports; tox
-still runs virtualenv as a tool (see Limits). The one `on_demand` is pygments' lexer table.
+`mitmproxy/addons/proxyauth.py`. The 30 `not_loaded` are urwid's web display (1) and packages
+mitmproxy's `dev` group brings in: virtualenv (19) and filelock (9) through tox, and pytest
+(1), which only the tests import. Those are imports; tox still runs virtualenv as a tool (see
+Limits). The 3 `on_demand` are pygments' lexer table and two setuptools modules that
+mitmproxy's PyInstaller hook (`mitmproxy/utils/pyinstaller/`) can load through
+`PyInstaller.utils.hooks`.
 
 ## Use
 

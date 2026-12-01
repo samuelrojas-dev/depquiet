@@ -599,6 +599,8 @@ class _Facts:
     all_names: set[str] = field(default_factory=set)
     # Lines that import a module by a computed name.
     computed: list[int] = field(default_factory=list)
+    # The same, with the function each one is in ("" at module level).
+    computed_in: list[tuple[int, str]] = field(default_factory=list)
     parsed: bool = True
 
 
@@ -765,9 +767,20 @@ def read_facts(text: str, package: str) -> _Facts:
     docstrings = _docstrings(tree)
     if isinstance(tree, ast.Module):
         visit(tree.body, "")
+    spans = [
+        (node.lineno, getattr(node, "end_lineno", node.lineno) or node.lineno, node.name)
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+
+    def enclosing(line: int) -> str:
+        inside = [(end - start, name) for start, end, name in spans if start <= line <= end]
+        return min(inside)[1] if inside else ""
+
     for observation in python_dynamic_imports(text):
         if observation.target is None:
             facts.computed.append(observation.line)
+            facts.computed_in.append((observation.line, enclosing(observation.line)))
         else:
             bare = observation.target.lstrip(".")
             target = _resolve(bare or None, len(observation.target) - len(bare), package)
@@ -831,6 +844,7 @@ class Analysis:
                 continue
         # module -> (the module that imported it, where); None for the project's own imports
         self.parent: dict[str, tuple[str | None, str]] = {}
+        self._later_cache: dict[str, tuple[str, str]] | None = None
         self._close()
 
     def _close(self) -> None:
@@ -862,6 +876,83 @@ class Analysis:
                 continue
             for target, line in facts.eager:
                 add(target, name, f"{name}:{line}")
+
+    def _later(self) -> dict[str, tuple[str, str]]:
+        """Modules that can load after import: module -> (what loads it, how).
+
+        Started from what loaded modules import inside functions and from the
+        modules a computed import of their package can reach by a name in the
+        package's code; then everything those import, at import time or later.
+        PdfParser is here because PdfImagePlugin imports it and Pillow's
+        Image.init() can import PdfImagePlugin.
+        """
+        if self._later_cache is not None:
+            return self._later_cache
+        later: dict[str, tuple[str, str]] = {}
+        queue: deque[str] = deque()
+
+        def add(target: str, by: str, how: str) -> None:
+            for prefix in _prefixes(target):
+                if prefix in self.parent or prefix in later or self.env.find(prefix) is None:
+                    continue
+                later[prefix] = (by, how)
+                queue.append(prefix)
+
+        loaded = self.loaded()
+        for name, facts in loaded:
+            for target, line, fn in facts.lazy:
+                add(
+                    target,
+                    name,
+                    f"imports it inside {fn}() (line {line})"
+                    if fn
+                    else f"imports it by name (line {line})",
+                )
+        for top in {
+            n.split(".")[0]
+            for n, f in loaded
+            if any(fn != "__getattr__" for _, fn in f.computed_in)
+        }:
+            loader, (line, fn) = next(
+                (n, c)
+                for n, f in loaded
+                if n.split(".")[0] == top
+                for c in f.computed_in
+                if c[1] != "__getattr__"
+            )
+            packages = [n for n, _ in loaded if n.split(".")[0] == top and self._is_package(n)]
+            words = {
+                w
+                for n, f in loaded
+                if n.split(".")[0] == top
+                for w in f.literals
+                if w.isidentifier()
+            }
+            for package in packages:
+                for word in words:
+                    add(
+                        f"{package}.{word}",
+                        loader,
+                        f"imports modules by a computed name (line {line})",
+                    )
+        while queue:
+            name = queue.popleft()
+            module = self.env.find(name)
+            read = self.env.facts(module) if module is not None else None
+            if read is None:
+                continue
+            for target, line in read.eager:
+                add(target, name, f"imports it (line {line})")
+            for target, line, fn in read.lazy:
+                add(
+                    target,
+                    name,
+                    f"imports it inside {fn}() (line {line})"
+                    if fn
+                    else f"imports it by name (line {line})",
+                )
+        self._later_cache = later
+        return later
 
     def loaded(self) -> list[tuple[str, _Facts]]:
         out = []
@@ -897,13 +988,17 @@ class Analysis:
         for name, facts in self.loaded():
             package = name if self._is_package(name) else name.rpartition(".")[0]
             for key, value, line in facts.pairs:
+                if not key.isidentifier():
+                    continue  # a gate is an attribute name
                 if value == module or (package and f"{package}.{value}" == module):
                     gates.append((f"{name}.{key}", name, line))
             if module in facts.literals and module not in {v for _, v, _ in facts.pairs}:
                 free.append((name, facts.literals[module]))
             relative = module.removeprefix(f"{package}.") if package else ""
+            # PEP 562: a computed import inside __getattr__ runs only when that
+            # attribute is asked for, so the name gates it.
             if (
-                facts.computed
+                any(fn == "__getattr__" for _, fn in facts.computed_in)
                 and package
                 and module.startswith(f"{package}.")
                 and relative in facts.literals
@@ -958,6 +1053,42 @@ class Analysis:
                         f"which loads {module}.",
                         [name, module],
                     )
+        # A computed import in an ordinary function can load any module of its
+        # package named in the package's code: Pillow's Image.init() imports every
+        # format plugin listed in PIL/__init__.py when an image needs one.
+        relative = module.rpartition(".")[2]
+        loaders = [
+            (name, line, fn)
+            for name, facts in self.loaded()
+            if name.split(".")[0] == top
+            for line, fn in facts.computed_in
+            if fn != "__getattr__"
+        ]
+        if loaders:
+            for name, facts in self.loaded():
+                if name.split(".")[0] == top and relative in facts.literals:
+                    loader, at, fn = loaders[0]
+                    where = f"in {fn}() " if fn else ""
+                    return (
+                        "on_demand",
+                        f"not loaded at import, but {loader} imports modules by a computed "
+                        f"name {where}(line {at}) and {name} names {relative!r} "
+                        f"(line {facts.literals[relative]}), so it can load.",
+                        [loader, module],
+                    )
+        later = self._later()
+        if module in later:
+            names = [module]
+            while names[-1] in later and later[names[-1]][0] not in names:
+                names.append(later[names[-1]][0])
+            names.reverse()
+            how = later[names[1]][1] if len(names) > 1 else ""
+            return (
+                "on_demand",
+                f"not loaded at import, but it can load later: {' → '.join(names)} "
+                f"({names[0]} {how}).",
+                names,
+            )
         for name, line in free:
             return (
                 "on_demand",
@@ -1032,6 +1163,18 @@ class Analysis:
         if computed:
             rel, line = computed[0]
             said += f" ({rel}:{line} imports a computed name; none of your files names it)"
+        # The package's name in the project's files: often a tool run as a command,
+        # which imports do not cover.
+        mention = re.compile(rf"(?<![\w.]){re.escape(top)}(?![\w])")
+        for rel, text in [(pf.rel, pf.text) for pf in self.files] + self.config:
+            match = mention.search(text)
+            if match and not imports:
+                line = text.count("\n", 0, match.start()) + 1
+                said += (
+                    f"; {rel}:{line} mentions {top}, and running it as a command is not "
+                    "an import this check sees"
+                )
+                break
         return "not_loaded", said + ".", []
 
     def _group_read(self, group: str) -> bool:
