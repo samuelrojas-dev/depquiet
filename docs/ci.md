@@ -55,8 +55,9 @@ The action automatically writes a **Job Summary** to the PR checks page with sev
 
 `fix-evidence: true` adds, under each Python alert, the files its fix commit changed and
 whether the project's imports load them ([Fix evidence](fix-evidence.md)); it changes no
-verdict. On a uv project without a `.venv`, the action runs `uv sync --frozen
---no-install-project` first: trusted code only, like `check-fixes`.
+verdict. With `fix-pr` or `dashboard`, the pull request and the dashboard issue get an "Is
+the fixed code loaded?" table. On a uv project without a `.venv`, depquiet syncs a temporary
+one from `uv.lock`: trusted code only, like `check-fixes`.
 
 For a uv project, `check-fixes: true` adds a "Can the fixes be installed?" table to the Job
 Summary: each upgrade uv's resolver accepts, with the command, and each it rejects, with what

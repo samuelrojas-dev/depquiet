@@ -34,7 +34,9 @@ import ast
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 import sysconfig
 import tempfile
 import time
@@ -353,20 +355,31 @@ def fix_commits(references: Iterable[str]) -> list[Commit]:
 # ------------------------------------------------------------- the environment
 
 
+def _venv_sites(root: Path) -> list[Path]:
+    out: list[Path] = []
+    lib = root / "lib"
+    if lib.is_dir():
+        out += sorted(lib.glob("python3*/site-packages"))
+    if (root / "Lib" / "site-packages").is_dir():
+        out.append(root / "Lib" / "site-packages")
+    return out
+
+
+def project_site_dirs(project: Path) -> list[Path]:
+    """site-packages of the project's own virtualenv (.venv, venv, env), if any."""
+    out: list[Path] = []
+    for name in _VENV_DIRS:
+        out += _venv_sites(project / name)
+    return out
+
+
 def site_dirs(project: Path) -> list[Path]:
     """site-packages of the project's virtualenv; without one, of the running Python.
 
     Never both: the analysis follows imports through one environment, and a
     module found in depquiet's own would be another installation's code.
     """
-    out: list[Path] = []
-    for name in _VENV_DIRS:
-        root = project / name
-        lib = root / "lib"
-        if lib.is_dir():
-            out += sorted(lib.glob("python3*/site-packages"))
-        if (root / "Lib" / "site-packages").is_dir():
-            out.append(root / "Lib" / "site-packages")
+    out = project_site_dirs(project)
     if out:
         return out
     for key in ("purelib", "platlib"):
@@ -377,6 +390,37 @@ def site_dirs(project: Path) -> list[Path]:
         if path.is_dir() and path not in out:
             out.append(path)
     return out
+
+
+Sync = Callable[[Path, Path], str | None]
+
+
+def _uv_sync(project: Path, target: Path) -> str | None:
+    """``uv sync --frozen --no-install-project`` into ``target``; the error, or None.
+
+    The project's folder is left as it was: the environment goes to ``target``,
+    and ``--frozen`` neither writes nor checks the lock.
+    """
+    uv = shutil.which("uv")
+    if uv is None:
+        return "uv is not installed"
+    env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(target)}
+    env.pop("VIRTUAL_ENV", None)
+    try:
+        done = subprocess.run(
+            [uv, "sync", "--frozen", "--no-install-project", "--quiet"],
+            cwd=project,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=900,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return str(error)
+    if done.returncode:
+        lines = (done.stderr or done.stdout).strip().splitlines()
+        return lines[-1] if lines else f"exit code {done.returncode}"
+    return None
 
 
 @dataclass
@@ -1177,8 +1221,15 @@ def collect(
     *,
     sources: Sources | None = None,
     sites: list[Path] | None = None,
+    sync: Sync = _uv_sync,
 ) -> dict[int, FixEvidence]:
-    """id(TriageResult) -> its fix evidence, for every Python alert of the scan."""
+    """id(TriageResult) -> its fix evidence, for every Python alert of the scan.
+
+    The environment is the project's own (.venv). A uv project without one gets
+    a temporary environment synced from its uv.lock, removed afterwards, so the
+    check works on a fresh clone. Any other project without one is read in the
+    running Python's, where ``pip install -r requirements.txt`` put them in CI.
+    """
     sources = sources or Sources()
     targets = [
         tr
@@ -1188,7 +1239,35 @@ def collect(
     ]
     if not targets:
         return {}
-    found_sites = sites if sites is not None else site_dirs(project)
+    with tempfile.TemporaryDirectory(prefix="depquiet-env-") as scratch:
+        if sites is not None:
+            found_sites = sites
+        elif project_site_dirs(project):
+            found_sites = project_site_dirs(project)
+        elif (project / "uv.lock").is_file():
+            print(
+                "depquiet: no .venv here; syncing a temporary one from uv.lock for "
+                "--fix-evidence (uv sync --frozen --no-install-project)...",
+                file=sys.stderr,
+            )
+            target = Path(scratch) / "venv"
+            error = sync(project, target)
+            if error:
+                print(
+                    f"depquiet: that sync failed ({error}); fix evidence is reported "
+                    "without the environment.",
+                    file=sys.stderr,
+                )
+            # Never depquiet's own packages for a uv project: they are not the lock's.
+            found_sites = [] if error else _venv_sites(target)
+        else:
+            found_sites = site_dirs(project)
+        return _collect(result, project, targets, sources, found_sites)
+
+
+def _collect(
+    result: Any, project: Path, targets: list[Any], sources: Sources, found_sites: list[Path]
+) -> dict[int, FixEvidence]:
     env = Environment(found_sites) if found_sites else None
     analysis = Analysis(project, env) if env is not None else None
 
@@ -1214,6 +1293,56 @@ def _prefetch(sources: Sources, ids: list[str]) -> None:
     refs = sources.references(ids)
     for commit in fix_commits(refs or []):
         sources.files(commit)
+
+
+MARKS = {"imported": "🔴", "loaded": "🔴", "on_demand": "🟡", "not_loaded": "🟢"}
+DOCS = "https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md"
+
+
+def markdown(results: Iterable[Any]) -> list[str]:
+    """A section for a pull request or the dashboard; empty without evidence.
+
+    One row per advisory, open alerts only, the loaded ones first: the
+    reader's question is which fixes matter for this code.
+    """
+    rows = [
+        tr
+        for tr in results
+        if getattr(tr, "fix_evidence", None) is not None
+        and getattr(getattr(tr, "verdict", None), "value", "") != "filtered"
+    ]
+    if not rows:
+        return []
+    rows.sort(key=lambda tr: (-RANK.get(tr.fix_evidence.verdict, 0), tr.vuln.package))
+
+    def cell(text: str) -> str:
+        return " ".join(str(text).split()).replace("|", "\\|")
+
+    lines = [
+        "",
+        "### Is the fixed code loaded?",
+        "",
+        f"Read from each advisory's fix commit and the project's imports ([how]({DOCS})). "
+        "Evidence only: it changes no verdict.",
+        "",
+        "| | Package | Advisory | What the fix changed, and whether your imports load it |",
+        "|:-:|:--|:--|:--|",
+    ]
+    for tr in rows:
+        ev = tr.fix_evidence
+        changed = ", ".join(f"`{cell(f)}`" for f in ev.files[:2])
+        if len(ev.files) > 2:
+            changed += f" and {len(ev.files) - 2} more"
+        head = f"{changed}: " if changed else ""
+        lines.append(
+            f"| {MARKS.get(ev.verdict, '⚪')} | `{cell(tr.vuln.package)}` | {cell(tr.vuln.cve)} "
+            f"| {head}{cell(clip_text(ev.detail, 300))} |"
+        )
+    return lines
+
+
+def clip_text(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
 def summary(evidence: Iterable[FixEvidence]) -> str:

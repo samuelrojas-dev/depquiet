@@ -26,6 +26,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from depquiet.fixcheck import _pep503
+from depquiet.fixevidence import markdown as evidence_markdown
 from depquiet.fixplan import FixPlan, PlanItem
 from depquiet.models import FilterReason, ScanResult, Verdict, first_items, version_key
 
@@ -241,6 +242,7 @@ def dashboard_markdown(
     if no_fix:
         lines += ["", "### ⏳ No fixed version reported", ""]
         lines += [f"- `{p.name}` ({_row(p)}): the scan reported no fixed version." for p in no_fix]
+    lines += evidence_markdown(result.results)
     if filtered:
         lines += [
             "",

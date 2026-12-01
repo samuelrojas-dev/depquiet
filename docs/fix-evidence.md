@@ -105,14 +105,22 @@ tests import. The 4 `unknown` are virtualenv fixes that change shell activation 
 ## Use
 
 ```bash
-uv sync                      # the check reads the installed packages
-depquiet --fix-evidence      # terminal: one line under each Python alert
-depquiet --fix-evidence --json   # "fix_evidence" on each result
+uvx --with pip-audit depquiet --fix-evidence   # terminal: one line under each Python alert
+depquiet --fix-evidence --json                 # "fix_evidence" on each result
 ```
 
-In the GitHub Action, `fix-evidence: true`; on a uv project without a `.venv`, the action
-runs `uv sync --frozen --no-install-project` first, which can run build hooks (trusted code
-only, like `check-fixes`). In the MCP server, `triage_alerts` takes `fix_evidence: true`.
+The check reads the installed packages. It uses the project's `.venv` when there is one. A
+uv project without one, a fresh clone for instance, gets a temporary environment synced from
+`uv.lock` (`uv sync --frozen --no-install-project`), removed afterwards: the project's folder
+is not touched, but installing can run a package's build hooks, so run it on projects you
+trust. Other projects without a `.venv` are read in the Python that runs depquiet, which is
+where `pip install -r requirements.txt` puts them in CI.
+
+With `--fix-plan --fix-plan-report`, the pull request description gets an "Is the fixed code
+loaded?" table, and so does the Action's dashboard issue; filtered alerts stay out of it.
+
+In the GitHub Action, `fix-evidence: true`. In the MCP server, `triage_alerts` takes
+`fix_evidence: true`.
 
 ## Limits
 

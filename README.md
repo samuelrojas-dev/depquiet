@@ -26,6 +26,8 @@ uvx --with pip-audit depquiet --fix-plan
 ```
 
 The preview leaves your project files alone. A completed scan exits with code `1` when it finds an actionable alert.
+Add `--fix-evidence` to see, under each Python alert, whether your imports even load the
+code the advisory's fix changed ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md)).
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
 I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer
@@ -221,6 +223,7 @@ cd your-project
 depquiet                                 # triage: npm, pnpm and Python in one run
 depquiet explain GHSA-3jp2-3mrg-2vxc     # why this alert got its verdict
 depquiet --check-fixes                   # uv projects: can each fix actually be installed?
+depquiet --fix-evidence                  # Python: does your code even load what each fix changed?
 depquiet --fix-plan plan.diff --fix-plan-report plan.md   # uv, Poetry, npm: the diff, and a pull request description
 ```
 
