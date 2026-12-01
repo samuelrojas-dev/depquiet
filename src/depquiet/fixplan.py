@@ -362,17 +362,13 @@ class FixPlan:
     # Planned for filtered alerts too (--fix-filtered): the report lists them.
     include_filtered: bool = False
     # uv: included fixes whose release needs a newer Python than the oldest one
-    # requires-python allows (package -> that release's lowest Python). Dependabot
-    # resolves for that oldest Python and ignores [tool.uv] environments, so it
-    # cannot open these updates (Dependabot CLI test on stac-auth-proxy and the
-    # depquiet-floor-test repo, 2026-11-27). The plan says so, so a reviewer knows
-    # why the pull request came from depquiet and not from Dependabot.
+    # requires-python allows (package -> that release's lowest Python).
     needs_newer_python: dict[str, str] = field(default_factory=dict)
     project_python: str = ""  # the oldest Python requires-python allows
     lock_environments: list[str] = field(default_factory=list)  # [tool.uv] environments
 
     def dependabot_note(self) -> str:
-        """Why Dependabot cannot open these updates ("" when it can)."""
+        """Explain how the project and release Python requirements differ."""
         if not self.needs_newer_python or not self.project_python:
             return ""
         needs = ", ".join(
@@ -380,18 +376,12 @@ class FixPlan:
             f"needs Python >={python}"
             for name, python in self.needs_newer_python.items()
         )
-        text = (
-            f"Dependabot resolves for the oldest Python requires-python allows "
-            f"({self.project_python}) and filters out releases that need a newer one: {needs}."
-        )
+        text = f"The oldest Python allowed by requires-python is {self.project_python}. {needs}."
         if self.lock_environments:
-            text += (
-                " It does not read [tool.uv] environments ("
-                + ", ".join(self.lock_environments)
-                + "), which lets uv lock these releases here."
-            )
+            text += " uv restricts the lock to [tool.uv] environments ("
+            text += ", ".join(self.lock_environments) + ")."
         else:
-            text += " uv locks them only for the Pythons they support."
+            text += " uv locks these releases only for the Python versions they support."
         return text
 
     @property
@@ -2982,7 +2972,7 @@ def fix_plan_markdown(plan: FixPlan, result: ScanResult, version: str = "") -> s
             f"| {cell(item.version)}{major} | {cell(ids)} | {cell(_how(item))} |"
         )
     if plan.dependabot_note():
-        lines += ["", "### Why Dependabot did not open this", "", cell(plan.dependabot_note())]
+        lines += ["", "### Python version requirements", "", cell(plan.dependabot_note())]
     offered = [(i, i.audit_note) for i in plan.included if i.audit_note]
     if offered:
         # The reason to read this pull request instead of running the tool's own
