@@ -103,6 +103,10 @@ inputs:
     description: "uv projects: ask uv's resolver whether each fix installs, and what blocks it (true/false). Runs uv lock, which can execute build hooks: only for trusted code, not pull_request_target or forks with secrets."
     required: false
     default: "false"
+  fix-evidence:
+    description: "Python alerts: read the files each advisory's fix commit changed and say whether the project's imports load that code (true/false). Evidence only: no alert is filtered. Needs the project's environment: on a uv project without a .venv, the action runs uv sync --frozen --no-install-project first, which can run build hooks (trusted code only, like check-fixes)."
+    required: false
+    default: "false"
   install-pip-audit:
     description: "Install pip-audit so Python projects are audited (set false if your workflow installs it, or to use uv audit)"
     required: false
@@ -182,6 +186,7 @@ runs:
         INPUT_INSTALL_PIP_AUDIT: ${{ inputs.install-pip-audit }}
         INPUT_CHECK_FIXES: ${{ inputs.check-fixes }}
         INPUT_FIX_PR: ${{ inputs.fix-pr }}
+        INPUT_FIX_EVIDENCE: ${{ inputs.fix-evidence }}
         INPUT_PATH: ${{ inputs.path }}
       # Install the action's own code, so @v0.35.0 runs 0.35.0 and a fresh
       # tag works before PyPI's index lists it. pip-audit is depquiet's
@@ -195,7 +200,7 @@ runs:
         if [ "$INPUT_INSTALL_PIP_AUDIT" = "true" ]; then
           python -m pip install --disable-pip-version-check pip-audit==2.10.1
         fi
-        if { [ "$INPUT_CHECK_FIXES" = "true" ] || [ "$INPUT_FIX_PR" = "true" ]; } && ! command -v uv >/dev/null 2>&1; then
+        if { [ "$INPUT_CHECK_FIXES" = "true" ] || [ "$INPUT_FIX_PR" = "true" ] || [ "$INPUT_FIX_EVIDENCE" = "true" ]; } && ! command -v uv >/dev/null 2>&1; then
           python -m pip install --disable-pip-version-check uv==0.13.8
         fi
         # A Poetry project's fixes are verified with Poetry's own resolver.
@@ -234,6 +239,9 @@ runs:
         INPUT_FIX_PR_RAISE_PYTHON_FLOOR: ${{ inputs.fix-pr-raise-python-floor }}
         INPUT_FIX_PR_INCLUDE_FILTERED: ${{ inputs.fix-pr-include-filtered }}
         INPUT_FIX_PR_TEST: ${{ inputs.fix-pr-test }}
+        INPUT_FIX_EVIDENCE: ${{ inputs.fix-evidence }}
+        # Raises GitHub's API limit for --fix-evidence's commit lookups (read-only use).
+        DEPQUIET_GITHUB_TOKEN: ${{ github.token }}
         INPUT_DASHBOARD: ${{ inputs.dashboard }}
       run: |
         SCAN_DIR=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/depquiet.XXXXXX")
@@ -246,6 +254,15 @@ runs:
 
         if [ "$INPUT_OFFLINE" = "true" ]; then
           ARGS+=(--offline)
+        fi
+
+        if [ "$INPUT_FIX_EVIDENCE" = "true" ]; then
+          # The check reads the installed packages: build the environment from the lock.
+          if [ -f "$INPUT_PATH/uv.lock" ] && [ ! -d "$INPUT_PATH/.venv" ]; then
+            uv sync --frozen --no-install-project --project "$INPUT_PATH" || \
+              echo "::warning::depquiet: uv sync failed; fix evidence is reported without the environment."
+          fi
+          ARGS+=(--fix-evidence)
         fi
 
         if [ -n "$INPUT_SCANNER" ]; then

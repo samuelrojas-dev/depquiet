@@ -78,6 +78,19 @@ class Alert(TypedDict, total=False):
     ]
     epss_score: Annotated[float, Field(description="EPSS exploit probability, 0 to 1.")]
     url: str
+    fix_evidence: NotRequired[
+        Annotated[
+            dict[str, Any],
+            Field(
+                description=(
+                    "With fix_evidence: the files the advisory's fix commit changed and "
+                    "whether the project's imports load them (verdict: imported, loaded, "
+                    "on_demand, not_loaded, unknown, no_commit, unavailable). Evidence only: "
+                    "it never changes the alert's verdict."
+                )
+            ),
+        ]
+    ]
 
 
 class TriageResult(TypedDict):
@@ -143,8 +156,18 @@ def triage_alerts(
             )
         ),
     ] = False,
+    fix_evidence: Annotated[
+        bool,
+        Field(
+            description=(
+                "Python alerts: read each advisory's fix commit and say whether the project's "
+                "imports load the code it changed, in the project's .venv. Needs network "
+                "access (OSV.dev, GitHub)."
+            )
+        ),
+    ] = False,
 ) -> TriageResult:
-    return mcp_server.triage_alerts(path, offline)  # type: ignore[return-value]
+    return mcp_server.triage_alerts(path, offline, fix_evidence)  # type: ignore[return-value]
 
 
 def plan_fixes(

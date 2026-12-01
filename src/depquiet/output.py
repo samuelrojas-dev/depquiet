@@ -134,6 +134,7 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None
             print(
                 f"   {r.vuln.cve:20s} {r.vuln.package:25s} {r.vuln.severity_label:10s} {epss_str}"
             )
+            _print_fix_evidence(r)
 
     # Action required
     if action and (plan_follows or not any(r.fix_check for r in action)):
@@ -173,6 +174,7 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None
                 print(f"     {_c(_YELLOW, _scope_line(r.python_scope))}")
             if r.vuln.title:
                 print(f"     {_c(_DIM, _one_line(r.vuln.title))}")
+            _print_fix_evidence(r)
             if r.fix_check is not None:
                 _print_fix_check(r.fix_check)
 
@@ -236,7 +238,20 @@ def _print_by_package(action: list[Any]) -> None:
         if len(imports) > 3:
             rest = len(imports) - 3
             print(f"     {_c(_DIM, f'→ and {rest} more (depquiet explain shows all)')}")
+        for r in rows:
+            _print_fix_evidence(r, named=len(rows) > 1)
     _print_check_summary(action)
+
+
+def _print_fix_evidence(r: Any, *, named: bool = False) -> None:
+    """--fix-evidence: what the advisory's fix changed and whether imports load it."""
+    evidence = getattr(r, "fix_evidence", None)
+    if evidence is None:
+        return
+    marks = {"imported": "🔴", "loaded": "🔴", "on_demand": "🟡", "not_loaded": "🟢"}
+    mark = marks.get(evidence.verdict, "⚪")
+    who = f"{r.vuln.cve}: " if named else ""
+    print(f"     {mark} {_c(_DIM, who + _one_line(evidence.line(), 400))}")
 
 
 def _scope_line(cap: str) -> str:

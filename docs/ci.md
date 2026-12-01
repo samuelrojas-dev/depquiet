@@ -53,6 +53,11 @@ The action installs the depquiet version of the tag you reference, plus pip-audi
 
 The action automatically writes a **Job Summary** to the PR checks page with severity badges, EPSS scores, fix versions, and a filtered breakdown.
 
+`fix-evidence: true` adds, under each Python alert, the files its fix commit changed and
+whether the project's imports load them ([Fix evidence](fix-evidence.md)); it changes no
+verdict. On a uv project without a `.venv`, the action runs `uv sync --frozen
+--no-install-project` first: trusted code only, like `check-fixes`.
+
 For a uv project, `check-fixes: true` adds a "Can the fixes be installed?" table to the Job
 Summary: each upgrade uv's resolver accepts, with the command, and each it rejects, with what
 blocks it (your own pin, another package's pin, a Python floor or a cooldown). It installs uv
