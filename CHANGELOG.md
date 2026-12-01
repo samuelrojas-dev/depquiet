@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.1] - 2026-12-01
+
+### Fixed
+- `--fix-evidence` said `not_loaded` for modules a computed import can load. In langflow's
+  benchmark run, Pillow's format plugins (`DcxImagePlugin`, `EpsImagePlugin`, ...) came out
+  "not loaded", but `Image.open()` imports them through `Image.init()`, from the names in
+  `PIL/__init__.py`. Now:
+  - a computed import in an ordinary function makes every module of its package that the
+    package's code names "can load later"; only one inside `__getattr__` (PEP 562, urwid's
+    lazy loaders) stays gated by the attribute name;
+  - what a "can load later" module imports can load later too (Pillow's `PdfParser`, through
+    `PdfImagePlugin`), with the chain in the line;
+  - dict keys that are not attribute names no longer count as lazy-loader names.
+- A `not_loaded` line says when the project's files mention the package: usually a tool run
+  as a command (mlflow runs virtualenv), which imports do not cover.
+- mitmproxy, same environment: 2 setuptools alerts move from not loaded to can load later,
+  through mitmproxy's PyInstaller hook.
+
 ## [0.68.0] - 2026-12-01
 
 ### Changed
@@ -1884,7 +1902,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.1...HEAD
+[0.68.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.0...v0.68.1
 [0.68.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.1...v0.66.0

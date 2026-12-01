@@ -716,3 +716,46 @@ def test_an_unused_package_is_not_loaded_whatever_the_fix_changed(tmp_path: Path
     ev = fe.evidence_for("CVE-f", ["GHSA-f"], "filelock", "3.25.0", sources, analysis, env)
     assert ev.verdict == "not_loaded"
     assert "does not import filelock, and nothing it loads imports filelock" in ev.detail
+
+
+def test_a_computed_loader_reaches_the_names_its_package_lists(tmp_path: Path) -> None:
+    # Pillow's shape: the plugin names live in PIL/__init__.py, the computed
+    # import in PIL/Image.py, and a plugin imports a helper module.
+    make_env(
+        tmp_path,
+        "pillow",
+        "12.0",
+        {
+            "PIL/__init__.py": "_plugins = ['DcxImagePlugin', 'PdfImagePlugin']\n",
+            "PIL/Image.py": (
+                "from PIL import _plugins\n\n"
+                "def init():\n"
+                "    for plugin in _plugins:\n"
+                "        __import__(f'PIL.{plugin}')\n"
+            ),
+            "PIL/DcxImagePlugin.py": "",
+            "PIL/PdfImagePlugin.py": "from PIL import PdfParser\n",
+            "PIL/PdfParser.py": "",
+            "PIL/TarIO.py": "",
+        },
+    )
+    (tmp_path / "app.py").write_text("from PIL import Image\n")
+    verdict, detail, _ = judge(tmp_path, "PIL.DcxImagePlugin")
+    assert verdict == "on_demand"
+    assert "PIL.Image imports modules by a computed name in init() (line 5)" in detail
+    verdict, detail, chain = judge(tmp_path, "PIL.PdfParser")
+    assert verdict == "on_demand"
+    assert chain[-2:] == ["PIL.PdfImagePlugin", "PIL.PdfParser"]
+    assert judge(tmp_path, "PIL.TarIO")[0] == "not_loaded"
+
+
+def test_a_package_the_project_runs_as_a_command_is_named(tmp_path: Path) -> None:
+    make_env(
+        tmp_path, "virtualenv", "21.0", {"virtualenv/__init__.py": "", "virtualenv/run.py": ""}
+    )
+    (tmp_path / "app.py").write_text(
+        "import subprocess\n\nsubprocess.run(['python', '-m', 'virtualenv', 'env'])\n"
+    )
+    verdict, detail, _ = judge(tmp_path, "virtualenv.run")
+    assert verdict == "not_loaded"
+    assert "app.py:3 mentions virtualenv, and running it as a command is not an import" in detail

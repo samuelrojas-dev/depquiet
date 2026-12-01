@@ -348,8 +348,8 @@ depquiet would rather let a false positive through than dismiss a real vulnerabi
 
 It is evidence, not a filter: no alert changes verdict. Loaded chains, imports inside
 functions, lazy loaders, entry points and names in your settings are all followed, and each
-line says which one it found. On mitmproxy's 51 alerts: 15 loaded or imported, 1 can load
-later, 32 not loaded (urwid's web display and the dev tools), 3 with no fix commit (most read
+line says which one it found. On mitmproxy's 51 alerts: 15 loaded or imported, 3 can load
+later, 30 not loaded (urwid's web display and the dev tools), 3 with no fix commit (most read
 one release after the lock's; the page has the details). [Fix evidence](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md).
 
 ### What it is not
