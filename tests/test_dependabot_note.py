@@ -1,4 +1,4 @@
-"""The note on fixes Dependabot cannot open: their release needs a newer Python.
+"""The note on fixes whose release needs a newer Python.
 
 Dependabot resolves a uv project for the oldest Python requires-python allows
 and ignores [tool.uv] environments. A stac-auth-proxy contributor showed it
@@ -49,10 +49,12 @@ def test_fixes_that_need_a_newer_python_are_named(tmp_path, monkeypatch) -> None
     assert plan.needs_newer_python == {"pillow": "3.11", "soupsieve": "3.11.5"}
     assert plan.project_python == "3.10"
     note = plan.dependabot_note()
-    assert "oldest Python requires-python allows (3.10)" in note
+    assert "oldest Python allowed by requires-python is 3.10" in note
     assert "pillow 13.0.0 needs Python >=3.11" in note
     assert "soupsieve 4.0.0 needs Python >=3.11.5" in note
-    assert "does not read [tool.uv] environments (python_full_version >= '3.11.5')" in note
+    assert (
+        "uv restricts the lock to [tool.uv] environments (python_full_version >= '3.11.5')" in note
+    )
     assert "requests" not in note
 
 
@@ -82,7 +84,9 @@ def test_without_environments_the_note_says_the_lock_is_split(tmp_path, monkeypa
     plan = _plan()
     fp._note_newer_pythons(plan, project)
     assert plan.lock_environments == []
-    assert plan.dependabot_note().endswith("uv locks them only for the Pythons they support.")
+    assert plan.dependabot_note().endswith(
+        "uv locks these releases only for the Python versions they support."
+    )
 
 
 @pytest.mark.python_lookups
@@ -92,11 +96,12 @@ def test_the_pull_request_and_the_terminal_say_why(tmp_path, monkeypatch) -> Non
     plan = _plan()
     fp._note_newer_pythons(plan, project)
     body = fp.fix_plan_markdown(plan, ScanResult(".", "uv", 0, []))
-    assert "### Why Dependabot did not open this" in body
+    assert "### Python version requirements" in body
+    assert "Why Dependabot did not open this" not in body
     assert "pillow 13.0.0 needs Python >=3.11" in body
     out = io.StringIO()
     fp.print_fix_plan(plan, file=out)
-    assert "Dependabot resolves for the oldest Python" in out.getvalue()
+    assert "oldest Python allowed by requires-python is 3.10" in out.getvalue()
     data = json.loads(json.dumps(plan.to_dict()))
     assert data["dependabot_cannot"]["needs_newer_python"] == {"pillow": "3.11"}
     assert data["dependabot_cannot"]["requires_python_oldest"] == "3.10"
