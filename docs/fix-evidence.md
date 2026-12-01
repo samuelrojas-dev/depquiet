@@ -114,6 +114,38 @@ Limits). The 3 `on_demand` are pygments' lexer table and two setuptools modules 
 mitmproxy's PyInstaller hook (`mitmproxy/utils/pyinstaller/`) can load through
 `PyInstaller.utils.hooks`.
 
+## Eight popular projects
+
+The [fix-evidence benchmark](../.github/workflows/fix-evidence-bench.yml) runs depquiet 0.68.2
+on eight uv projects at pinned commits, each in a temporary environment synced from its
+`uv.lock` on GitHub Actions (run of December 1, 2026). One advisory per package counts once.
+
+| Project | Alerts | Imported or loaded | Can load later | Not loaded | Can't tell | No fix commit |
+|:--|--:|--:|--:|--:|--:|--:|
+| posthog | 257 | 163 | 12 | 17 | 25 | 40 |
+| langflow | 83 | 25 | 27 | 12 | 18 | 1 |
+| mitmproxy | 51 | 15 | 3 | 30 | 0 | 3 |
+| mlflow | 24 | 0 | 2 | 11 | 9 | 2 |
+| saleor | 7 | 7 | 0 | 0 | 0 | 0 |
+| **Total** | **422** | **210** | **44** | **70** | **52** | **46** |
+
+- **mealie and paperless-ngx: 0 Python alerts** at their commits (checked against PyPI's
+  advisory data too: 151 and 265 packages, none with an advisory).
+- **zulip: not measured.** Its environment did not build (`uv sync` failed on a package
+  build), so its 48 alerts are "can't tell".
+- Of the 324 alerts with a verdict, **65% change code the project loads**, 14% code it can
+  load later, and 22% code it does not load. 59 of the 70 "not loaded" are tools the projects
+  run rather than import: virtualenv (41), filelock (9), datamodel-code-generator (8), pytest (1).
+- "Can't tell" is mostly fixes in C or Rust (Pillow, cryptography) and packages a plain
+  `uv sync` does not install (posthog's transformers).
+
+So the evidence is not a way to ignore most alerts: two in three fixes touch loaded code. It
+says which ones, and why the others are not.
+
+Each verdict class was checked by hand on real code before these numbers: four false
+`not_loaded` found that way were fixed first (0.68.0 to 0.68.2: entry points, Pillow's
+plugin loader, what later-loaded modules import, dnspython's enum-built module names).
+
 ## Use
 
 ```bash
