@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.2] - 2026-12-01
+
+### Fixed
+- `--fix-evidence` said `not_loaded` for dnspython's record type modules
+  (`dns.rdtypes.IN.WKS` in langflow's benchmark run). `dns.rdata.get_rdata_class()` builds the
+  module name from the enum member names in `dns/rdatatype.py` (`WKS = 11`), not from a
+  string, so a DNS answer with that record type loads it. Names a package assigns at module
+  or class level now count with its strings, and every module of the package is matched, not
+  only the loaded ones: `dns.rdtypes.IN.WKS` is "can load later", through
+  `dns.rdata` (line 809).
+- A fix that changes no file the installed version has is `not_loaded` when nothing the
+  project loads touches the package, instead of "can't tell".
+
 ## [0.68.1] - 2026-12-01
 
 ### Fixed
@@ -1902,7 +1915,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.1...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.2...HEAD
+[0.68.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.1...v0.68.2
 [0.68.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.0...v0.68.1
 [0.68.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.67.0...v0.68.0
 [0.67.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.66.0...v0.67.0
