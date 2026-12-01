@@ -59,6 +59,7 @@ from typing import Any
 
 from depquiet import plantest
 from depquiet.fixcheck import FixCheck, _explain, _pep503, _run_lock, _write_lock, fix_targets
+from depquiet.fixevidence import markdown as evidence_markdown
 from depquiet.models import FilterReason, ScanResult, Verdict, clip, first_items, version_key
 
 _REQUIREMENT = re.compile(
@@ -3034,6 +3035,7 @@ def fix_plan_markdown(plan: FixPlan, result: ScanResult, version: str = "") -> s
             f"- `{cell(i.package)}` → {cell(i.version)}: {cell(clip(i.why, 360))}"
             for i in plan.left_out
         ]
+    lines += evidence_markdown(result.results)
     by = f" {version}" if version else ""
     lines += [
         "",

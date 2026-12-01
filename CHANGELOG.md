@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-01
+
+### Added
+- `--fix-evidence` works on a fresh clone: a uv project without a `.venv` gets a temporary
+  environment synced from `uv.lock` (`uv sync --frozen --no-install-project`), removed
+  afterwards; the project's folder is not touched. If the sync fails, the evidence says no
+  environment was found instead of reading depquiet's own packages.
+- The fix pull request description and the dashboard issue get an "Is the fixed code
+  loaded?" table when `--fix-evidence` ran: open alerts only, the loaded ones first.
+
+### Changed
+- The Action no longer runs `uv sync` itself for `fix-evidence`; depquiet does it in a
+  temporary folder.
+
 ## [0.66.0] - 2026-12-01
 
 ### Added
@@ -1852,7 +1866,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.66.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.67.0...HEAD
+[0.67.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.66.0...v0.67.0
 [0.66.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.1...v0.66.0
 [0.65.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.0...v0.65.1
 [0.65.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.1...v0.65.0

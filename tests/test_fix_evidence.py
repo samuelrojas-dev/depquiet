@@ -525,3 +525,139 @@ def test_cli_offline_skips_with_a_warning(
     captured = capsys.readouterr()
     assert "--fix-evidence needs network access; skipped (--offline)" in captured.err
     assert "fix changes" not in captured.out
+
+
+# ------------------------------------------------- a fresh clone, no .venv
+
+
+def _urwid_alert() -> tuple[SimpleNamespace, SimpleNamespace]:
+    vuln = SimpleNamespace(
+        cve="CVE-2026-103022",
+        aliases=["GHSA-cp25"],
+        package="urwid",
+        version="3.0.3",
+        package_manager="",
+    )
+    tr = SimpleNamespace(vuln=vuln)
+    return tr, SimpleNamespace(package_manager="uv", results=[tr])
+
+
+def _fresh_sources(tmp_path: Path) -> fe.Sources:
+    return fe.Sources(
+        tmp_path / "cache",
+        fetch=FakeNet({OSV + "GHSA-cp25": osv(COMMIT)}),
+        git=lambda u, s: [("modified", "urwid/display/web.py")],
+        token="",
+    )
+
+
+def test_a_uv_project_without_venv_gets_a_temporary_one(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    project = tmp_path / "clone"
+    project.mkdir()
+    (project / "uv.lock").write_text("version = 1\n")
+    (project / "app.py").write_text("import urwid\n")
+    synced: list[Path] = []
+
+    def sync(where: Path, target: Path) -> str | None:
+        synced.append(target)
+        urwid_env(target.parent)  # builds <target.parent>/.venv/...
+        (target.parent / ".venv").rename(target)
+        return None
+
+    tr, result = _urwid_alert()
+    out = fe.collect(result, project, sources=_fresh_sources(tmp_path), sync=sync)
+    assert out[id(tr)].verdict == "not_loaded"
+    assert len(synced) == 1 and not synced[0].exists()  # removed afterwards
+    assert not (project / ".venv").exists()  # the project's folder is untouched
+    assert "syncing a temporary one from uv.lock" in capsys.readouterr().err
+
+
+def test_a_failed_sync_never_falls_back_to_depquiets_own_packages(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    project = tmp_path / "clone"
+    project.mkdir()
+    (project / "uv.lock").write_text("version = 1\n")
+    (project / "app.py").write_text("import urwid\n")
+    tr, result = _urwid_alert()
+    out = fe.collect(
+        result, project, sources=_fresh_sources(tmp_path), sync=lambda p, t: "no network"
+    )
+    assert out[id(tr)].verdict == "unknown"
+    assert "no Python environment found" in out[id(tr)].detail
+    assert "that sync failed (no network)" in capsys.readouterr().err
+
+
+def test_an_existing_venv_is_used_as_is(tmp_path: Path) -> None:
+    urwid_env(tmp_path)
+    (tmp_path / "uv.lock").write_text("version = 1\n")
+    (tmp_path / "app.py").write_text("import urwid\n")
+
+    def sync(where: Path, target: Path) -> str | None:
+        raise AssertionError("no sync with a .venv present")
+
+    tr, result = _urwid_alert()
+    out = fe.collect(result, tmp_path, sources=_fresh_sources(tmp_path), sync=sync)
+    assert out[id(tr)].verdict == "not_loaded"
+
+
+# ------------------------------------------------ pull request and dashboard
+
+
+def _evidenced_scan(tmp_path: Path) -> object:
+    from depquiet.models import Verdict
+
+    result = _scan(tmp_path)
+    tr = result.results[0]  # type: ignore[attr-defined]
+    tr.fix_evidence = NOT_LOADED
+    loaded = fe.FixEvidence(
+        "CVE-2026-0001",
+        "loaded",
+        "importing ldap3 loads it (ldap3 → pyasn1.codec.ber.decoder); "
+        "proxyauth.py:5 imports ldap3.",
+        [],
+        ["pyasn1/codec/ber/decoder.py"],
+    )
+    from depquiet.models import Severity, TriageResult, Vulnerability
+
+    other = TriageResult(
+        vuln=Vulnerability(
+            cve="CVE-2026-0001", package="pyasn1", version="0.6.1", severity=Severity.HIGH
+        ),
+        verdict=Verdict.ACTION,
+    )
+    other.fix_evidence = loaded
+    hidden = TriageResult(
+        vuln=Vulnerability(
+            cve="CVE-2026-0002", package="filelock", version="3.0", severity=Severity.LOW
+        ),
+        verdict=Verdict.FILTERED,
+    )
+    hidden.fix_evidence = NOT_LOADED
+    result.results += [other, hidden]  # type: ignore[attr-defined]
+    return result
+
+
+def test_markdown_section_lists_open_alerts_loaded_first(tmp_path: Path) -> None:
+    lines = fe.markdown(_evidenced_scan(tmp_path).results)  # type: ignore[attr-defined]
+    text = "\n".join(lines)
+    assert "### Is the fixed code loaded?" in text
+    assert "Evidence only: it changes no verdict." in text
+    rows = [line for line in lines if line.startswith("| 🔴") or line.startswith("| 🟢")]
+    assert rows[0].startswith("| 🔴 | `pyasn1` | CVE-2026-0001 | `pyasn1/codec/ber/decoder.py`:")
+    assert rows[1].startswith("| 🟢 | `urwid` | CVE-2026-103022 | `urwid/display/web.py`:")
+    assert "filelock" not in text  # filtered alerts stay in the JSON only
+    assert fe.markdown([]) == []
+
+
+def test_pull_request_and_dashboard_carry_the_section(tmp_path: Path) -> None:
+    from depquiet.dashboard import dashboard_markdown
+    from depquiet.fixplan import FixPlan, fix_plan_markdown
+
+    result = _evidenced_scan(tmp_path)
+    plan = FixPlan(status="verified")
+    body = fix_plan_markdown(plan, result)  # type: ignore[arg-type]
+    assert body.index("### Is the fixed code loaded?") < body.index("### Before merging")
+    assert "### Is the fixed code loaded?" in dashboard_markdown(result, None)  # type: ignore[arg-type]

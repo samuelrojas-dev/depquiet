@@ -104,7 +104,7 @@ inputs:
     required: false
     default: "false"
   fix-evidence:
-    description: "Python alerts: read the files each advisory's fix commit changed and say whether the project's imports load that code (true/false). Evidence only: no alert is filtered. Needs the project's environment: on a uv project without a .venv, the action runs uv sync --frozen --no-install-project first, which can run build hooks (trusted code only, like check-fixes)."
+    description: "Python alerts: read the files each advisory's fix commit changed and say whether the project's imports load that code (true/false). Evidence only: no alert is filtered. Also adds the table to the fix pull request and the dashboard. On a uv project without a .venv, depquiet syncs a temporary one from uv.lock, which can run build hooks (trusted code only, like check-fixes)."
     required: false
     default: "false"
   install-pip-audit:
@@ -257,11 +257,7 @@ runs:
         fi
 
         if [ "$INPUT_FIX_EVIDENCE" = "true" ]; then
-          # The check reads the installed packages: build the environment from the lock.
-          if [ -f "$INPUT_PATH/uv.lock" ] && [ ! -d "$INPUT_PATH/.venv" ]; then
-            uv sync --frozen --no-install-project --project "$INPUT_PATH" || \
-              echo "::warning::depquiet: uv sync failed; fix evidence is reported without the environment."
-          fi
+          # depquiet syncs a temporary environment from uv.lock when there is no .venv.
           ARGS+=(--fix-evidence)
         fi
 
