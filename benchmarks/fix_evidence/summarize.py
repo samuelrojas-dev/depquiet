@@ -27,6 +27,15 @@ def summarize(report: dict) -> dict:
         seen.setdefault((entry.get("package", ""), entry.get("cve", "")), {**entry})
     counts = Counter(e["fix_evidence"]["verdict"] for e in seen.values())
     return {
+        "scan": {
+            "package_manager": report.get("package_manager"),
+            "scanned": report.get("scanned"),
+            "note": report.get("note"),
+            "results": len(report.get("results", [])),
+            "by_manager": dict(
+                Counter(e.get("package_manager") or "-" for e in report.get("results", []))
+            ),
+        },
         "alerts": len(seen),
         "verdicts": {v: counts.get(v, 0) for v in VERDICTS},
         "rows": [
@@ -34,7 +43,7 @@ def summarize(report: dict) -> dict:
                 "package": e.get("package"),
                 "version": e.get("version"),
                 "advisory": e.get("cve"),
-                "verdict": e["verdict"],
+                "alert_verdict": e.get("verdict"),
                 **e["fix_evidence"],
             }
             for e in seen.values()
@@ -47,12 +56,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("report", type=Path)
     parser.add_argument("--project", required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--log", type=Path, help="also write the scan and one line per alert, for the job log"
+    )
     args = parser.parse_args(argv)
     summary = summarize(json.loads(args.report.read_text(encoding="utf-8")))
     summary["project"] = args.project
     if args.output:
         args.output.write_text(json.dumps(summary, indent=1), encoding="utf-8")
     v = summary["verdicts"]
+    if args.log:
+        lines = [f"scan: {json.dumps(summary['scan'])}"]
+        for row in summary["rows"]:
+            files = ", ".join(row.get("files", [])[:3])
+            lines.append(
+                f"{row['verdict']:<11} {row['package']} {row['version']} {row['advisory']} "
+                f"[{files}] {row.get('detail', '')}"
+            )
+        args.log.write_text("\n".join(lines) + "\n", encoding="utf-8")
     cells = " | ".join(str(v[k]) for k in VERDICTS)
     print(f"| {args.project} | {summary['alerts']} | {cells} |")
     return 0
