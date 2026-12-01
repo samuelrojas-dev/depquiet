@@ -1,0 +1,62 @@
+"""Count ``--fix-evidence`` verdicts in one ``depquiet --json`` report.
+
+Used by the fix-evidence benchmark workflow: one report per project, a
+Markdown row for the job summary and a JSON file kept as the artifact.
+One advisory counts once per package, the way a maintainer reads them.
+
+    python benchmarks/fix_evidence/summarize.py report.json --project mitmproxy
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+VERDICTS = ["imported", "loaded", "on_demand", "not_loaded", "unknown", "no_commit", "unavailable"]
+
+
+def summarize(report: dict) -> dict:
+    seen: dict[tuple[str, str], dict] = {}
+    for entry in report.get("results", []):
+        evidence = entry.get("fix_evidence")
+        if evidence is None:
+            continue
+        seen.setdefault((entry.get("package", ""), entry.get("cve", "")), {**entry})
+    counts = Counter(e["fix_evidence"]["verdict"] for e in seen.values())
+    return {
+        "alerts": len(seen),
+        "verdicts": {v: counts.get(v, 0) for v in VERDICTS},
+        "rows": [
+            {
+                "package": e.get("package"),
+                "version": e.get("version"),
+                "advisory": e.get("cve"),
+                "verdict": e["verdict"],
+                **e["fix_evidence"],
+            }
+            for e in seen.values()
+        ],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--project", required=True)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    summary = summarize(json.loads(args.report.read_text(encoding="utf-8")))
+    summary["project"] = args.project
+    if args.output:
+        args.output.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    v = summary["verdicts"]
+    cells = " | ".join(str(v[k]) for k in VERDICTS)
+    print(f"| {args.project} | {summary['alerts']} | {cells} |")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
