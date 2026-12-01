@@ -50,6 +50,7 @@ _ALERT_FIELDS = (
     "python_scope",
     "epss_score",
     "url",
+    "fix_evidence",
 )
 
 
@@ -82,7 +83,7 @@ def _error(message: str, stderr: str = "") -> dict[str, Any]:
     return out
 
 
-def triage_alerts(path: str, offline: bool = False) -> dict[str, Any]:
+def triage_alerts(path: str, offline: bool = False, fix_evidence: bool = False) -> dict[str, Any]:
     """Scan a project and sort its dependency alerts into action, review and filtered."""
     project = _project(path)
     if isinstance(project, str):
@@ -90,6 +91,8 @@ def triage_alerts(path: str, offline: bool = False) -> dict[str, Any]:
     argv = ["--json", "--path", str(project)]
     if offline:
         argv.append("--offline")
+    if fix_evidence:
+        argv.append("--fix-evidence")
     _code, data, stderr = _run(argv)
     if data is None:
         return _error("depquiet could not scan this project.", stderr)

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-01
+
+### Added
+- `--fix-evidence` (Python): reads the files each advisory's fix commit changed (OSV.dev and
+  GitHub, cached) and says whether the project's imports load them in its `.venv`: imported,
+  loaded (with the import chain), can load later (an import inside a function, a lazy
+  loader whose name is used, an entry point, a name in your settings), not loaded, or can't
+  tell and why. Evidence only: no verdict changes. On the demo project, urwid's
+  CVE-2026-103022 is fixed in `urwid/display/web.py`, which `import urwid` does not load.
+  In the terminal, the JSON (`fix_evidence`), the Action (`fix-evidence: true`) and the MCP
+  server (`triage_alerts(fix_evidence=true)`). Docs: docs/fix-evidence.md.
+
 ## [0.65.1] - 2026-11-28
 
 ### Fixed
@@ -1840,7 +1852,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.1...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.66.0...HEAD
+[0.66.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.1...v0.66.0
 [0.65.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.65.0...v0.65.1
 [0.65.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.1...v0.65.0
 [0.64.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.64.0...v0.64.1

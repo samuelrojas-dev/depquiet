@@ -326,6 +326,24 @@ depquiet would rather let a false positive through than dismiss a real vulnerabi
   prove an imported package's vulnerable function is unused. For Go, `govulncheck` does
   symbol-level analysis and is the better tool.
 
+### Is the fixed code even loaded? (Python)
+
+`--fix-evidence` reads the files each advisory's fix commit changed and checks, in your
+`.venv`, whether your imports load them. On the demo project:
+
+```console
+   • urwid  1 alert  FIX: update to 4.0.7
+     CVE-2026-103022
+     🟢 fix changes urwid/display/web.py: your code imports urwid, which does not load
+        urwid.display.web; only using urwid.display.web or urwid.web_display would, and
+        nothing does.
+```
+
+It is evidence, not a filter: no alert changes verdict. Loaded chains, imports inside
+functions, lazy loaders, entry points and names in your settings are all followed, and each
+line says which one it found. On mitmproxy's 51 alerts: 15 loaded or imported, 13 can load
+later, 16 not loaded, 7 can't tell or have no fix commit (most read one release after the lock's; the page has the details). [Fix evidence](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md).
+
 ### What it is not
 
 depquiet's triage works at the level of packages, not functions. It cannot tell you that an
@@ -347,6 +365,7 @@ dependency path, EPSS and mixed npm/Python repositories.
 | When a fix is blocked | names the blocker and the change that lifts it, verified | names the conflicting dependency in the failed update's message | no |
 | Warns when the fix moves other packages back | yes | not documented | no |
 | Reachability | package level, 10 ecosystems | function level, JS/TS | no |
+| Is the fix's code loaded | Python: the modules the fix commit changed, followed through your imports in your `.venv` | no (the function-level preview covers JS/TS) | no |
 | Dev-only alerts | every group, by name and lockfile | a runtime/development scope on each alert | excluded (uv groups) |
 | Where it runs | anywhere: CLI, any CI, any scanner's report | GitHub (Enterprise Cloud for the preview) | anywhere |
 
@@ -358,6 +377,7 @@ Read from each tool's documentation in November 2026; preview features change.
 |:--|:--|
 | [Fix plans](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-plans.md) | `--check-fixes`, `--fix-plan`, `--test`, `--raise-python-floor`, `--fix-filtered`, Poetry, `fix-pr`, `exclude-newer`, `--fix` |
 | [How triage works](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/triage.md) | signals, workspaces, reachability per language, direct vs. transitive |
+| [Fix evidence](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md) | `--fix-evidence`: is the code an advisory's fix changed loaded by your imports (Python) |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |
 | [CI integration](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/ci.md) | the GitHub Action, its inputs and outputs, exit codes |

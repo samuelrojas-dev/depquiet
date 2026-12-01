@@ -34,6 +34,8 @@ from depquiet.engine import scan
 from depquiet.finding_identity import parse_report, validate_project_id
 from depquiet.fix import apply_fixes, print_fix_report
 from depquiet.fixcheck import _pep503, check_fixes
+from depquiet.fixevidence import collect as collect_fix_evidence
+from depquiet.fixevidence import summary as fix_evidence_summary
 from depquiet.fixplan import (
     UNSUPPORTED_NOTE as FIX_PLAN_UNSUPPORTED,
 )
@@ -663,6 +665,13 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "Like uv lock, it may run build hooks: use on trusted code only",
     )
     parser.add_argument(
+        "--fix-evidence",
+        action="store_true",
+        help="Python alerts: read the files each advisory's fix commit changed and say whether "
+        "your imports load that code (in the project's .venv). Evidence only: no alert is "
+        "filtered. Needs network access (OSV.dev, GitHub; GITHUB_TOKEN raises GitHub's limit)",
+    )
+    parser.add_argument(
         "--fix-plan",
         nargs="?",
         const="-",
@@ -1087,6 +1096,19 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                     test_timeout=args.test_timeout,
                 )
 
+    if args.fix_evidence:
+        if _offline_blocks_fix_evidence(merged):
+            warnings.append("depquiet: --fix-evidence needs network access; skipped (--offline).")
+        else:
+            found = collect_fix_evidence(result, args.path)
+            for tr in result.results:
+                tr.fix_evidence = found.get(id(tr))
+            line = fix_evidence_summary(found.values())
+            if line:
+                notices.append(line)
+            elif not found:
+                warnings.append("depquiet: --fix-evidence reads Python alerts; there are none.")
+
     # Compute license data before serializing so --json emits one document.
     license_report = None
     if merged.license or args.license_scan:
@@ -1478,6 +1500,11 @@ def _fails(action: list[TriageResult], fail_on: str | None) -> bool:
     return False
 
 
+def _offline_blocks_fix_evidence(merged: Any) -> bool:
+    """--offline: the evidence needs OSV.dev and GitHub."""
+    return bool(merged.offline)
+
+
 def _print_json(
     result: ScanResult,
     *,
@@ -1539,6 +1566,7 @@ def _print_json(
             "evidence": asdict(tr.evidence),
             "decision_trace": decision_trace_to_json(tr),
             **({"fix_check": tr.fix_check.to_dict()} if tr.fix_check is not None else {}),
+            **({"fix_evidence": tr.fix_evidence.to_dict()} if tr.fix_evidence is not None else {}),
         }
         if tr.kev_entry is not None:
             entry["kev"] = {

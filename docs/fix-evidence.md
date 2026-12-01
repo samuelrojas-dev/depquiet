@@ -1,0 +1,126 @@
+# Fix evidence: is the fixed code loaded? (Python)
+
+An advisory names a package. Its fix commit names files. `--fix-evidence` reads those files
+and checks, in the project's environment, whether your imports load them.
+
+```console
+$ depquiet --fix-evidence
+🔴 ACTION REQUIRED: 3 alerts
+   • idna  1 alert  FIX: update to 3.15
+     PYSEC-2026-215
+     → app.py
+     ⚪ fix: the advisory links no fix commit on GitHub.
+   • pygments  1 alert  FIX: update to 2.20.0
+     PYSEC-2026-2987
+     → app.py
+     🟡 fix changes pygments/lexers/archetype.py: not loaded at import, but
+        pygments.lexers._mapping names it in a string (line 12) and may import it by that name.
+   • urwid  1 alert  FIX: update to 4.0.7
+     CVE-2026-103022
+     → app.py
+     🟢 fix changes urwid/display/web.py: your code imports urwid, which does not load
+        urwid.display.web; only using urwid.display.web or urwid.web_display would, and
+        nothing does.
+
+Fix code of 3 Python alerts: 1 can load later, 1 not loaded by your imports, 1 no fix
+commit linked. Evidence only: no alert was filtered.
+```
+
+That is a real run on [depquiet-green-pr-demo](https://github.com/samuelrojas-dev/depquiet-green-pr-demo)
+(lines wrapped here). Each verdict was checked by running the code: after `import app`,
+neither `urwid.display.web` nor `pygments.lexers.archetype` is in `sys.modules`, and
+`get_lexer_by_name("adl")`, which the app's `lexer_name()` can call, imports the second.
+
+**Evidence only.** No alert changes verdict and none is hidden. A fix can land in a module
+other than the one with the bug, and code can be loaded in ways no reading of it sees.
+The line tells you where to look; you decide.
+
+## What it does
+
+1. **Fix commits.** The GitHub commit links in the advisory's OSV record (from OSV.dev;
+   for a GHSA id, GitHub's advisory API when OSV.dev does not answer). Of the 2,746 PyPI
+   advisories GitHub reviewed that were published in 2026 (as of November 28), 1,639 (60%)
+   link one.
+2. **Changed files.** From GitHub's API, or a shallow `git fetch` of the commit when the API
+   refuses (60 requests an hour without a token; `GITHUB_TOKEN` raises it). A commit never
+   changes, so the answer is cached in `~/.cache/depquiet/fix-evidence`.
+3. **Modules.** Each changed `.py` file the installed package ships, matched against the
+   package's `RECORD`. Tests, docs and repository scripts are skipped.
+4. **What loads them.** Every module your code imports (tests aside) and, from those,
+   everything imported at import time in the project's `.venv`: module-level imports and the
+   parents of every module, through every installed package. `if TYPE_CHECKING:` imports do
+   not count.
+
+Then what could load a module later, each one named in the line:
+
+- an import inside a function of a loaded module (it loads if that function runs);
+- a lazy loader: a loaded module that imports by a computed name and names the module, like
+  urwid's `__getattr__` (`web_display` → `urwid.display.web`); it counts when your code or
+  a loaded module uses that name, `from ... import *` included;
+- the module's dotted name as a string in a loaded module (pygments' lexer table), in an
+  entry point, in your code or in your settings files.
+
+## The verdicts
+
+| Line | Verdict | Meaning |
+|:--|:--|:--|
+| 🔴 | `imported` | your code imports a changed module, or uses a name that loads it |
+| 🔴 | `loaded` | importing what your code imports loads it; the chain is shown |
+| 🟡 | `on_demand` | not loaded at import, but something loaded can load it later |
+| 🟢 | `not_loaded` | not loaded by your imports, and nothing found can load it |
+| ⚪ | `unknown` | can't tell: no environment, compiled code, shell scripts or data files in the fix, a file your version does not have, a file that does not parse |
+| ⚪ | `no_commit` | the advisory links no fix commit on GitHub |
+| ⚪ | `unavailable` | the advisory or its commits could not be fetched |
+
+With several changed modules, the strongest verdict wins. When the installed version is not
+the one in the alert, the line says which version was read.
+
+A computed import in your code (`importlib.import_module(name)`) does not decide the
+verdict: its name comes from a literal or a setting, which are searched for, or from input at
+run time, which no reading of the code can know. A `not_loaded` line names it so you can
+check it.
+
+## On a real project
+
+mitmproxy at commit `0466185` (51 pip-audit alerts), read against the environment of its
+refreshed lock, so most packages were read one release after the one in the alert (each
+line says so):
+
+| Verdict | Alerts |
+|:--|--:|
+| imported | 3 |
+| loaded | 12 |
+| on_demand | 13 |
+| not_loaded | 16 |
+| unknown | 4 |
+| no_commit | 3 |
+
+`loaded` includes chains like `ldap3 → ldap3.core.connection → ... → pyasn1.codec.ber.decoder`,
+from `mitmproxy/addons/proxyauth.py`. The 16 `not_loaded` are urwid's web display and
+packages mitmproxy's `dev` group brings in: filelock and virtualenv through tox, setuptools
+through pyinstaller, and pytest. In that environment, none of their changed modules is named
+outside its own package except `_pytest.tmpdir`, by `pytest/__init__.py`, which only the
+tests import. The 4 `unknown` are virtualenv fixes that change shell activation scripts.
+
+## Use
+
+```bash
+uv sync                      # the check reads the installed packages
+depquiet --fix-evidence      # terminal: one line under each Python alert
+depquiet --fix-evidence --json   # "fix_evidence" on each result
+```
+
+In the GitHub Action, `fix-evidence: true`; on a uv project without a `.venv`, the action
+runs `uv sync --frozen --no-install-project` first, which can run build hooks (trusted code
+only, like `check-fixes`). In the MCP server, `triage_alerts` takes `fix_evidence: true`.
+
+## Limits
+
+- Python only. For JavaScript and TypeScript on GitHub Enterprise Cloud, GitHub's
+  [reachability analysis](https://github.blog/changelog/2026-10-28-prioritize-dependabot-alerts-with-reachability-analysis/)
+  goes to the function level.
+- Module level: a loaded module counts as loaded even when the vulnerable function in it is
+  never called.
+- Commits on GitHub only; a fix on GitLab or in a release tarball is `no_commit`.
+- Static: a plugin picked at run time, code run through `exec`, or a name assembled from
+  pieces is not seen.
