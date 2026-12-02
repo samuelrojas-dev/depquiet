@@ -413,3 +413,19 @@ def test_importing_the_projects_own_package_is_not_an_import_site(tmp_path: Path
         "Pulled in through the project's own packages: core." in note
         for note in finding.evidence.observations
     )
+
+
+def test_the_projects_own_packages_are_listed_apart_from_third_party_parents(tmp_path) -> None:
+    """langflow: "via cleanlab-tlm, langflow-base, lfx and 28 more" was one third-party package."""
+    from depquiet.engine import scan
+    from depquiet.output import _via
+
+    _uv_workspace(tmp_path)
+    report = {"dependencies": [{"name": "leaf", "version": "1.0", "vulns": [{"id": "CVE-LEAF"}]}]}
+    (finding,) = scan(tmp_path, audit_json=report, skip_epss=True).results
+    assert "core" not in finding.introduced_by
+    assert finding.own_parents == ["core"]
+    assert _via([], ["core"]) == "via the project's own packages: core"
+    assert _via(["cleanlab-tlm"], ["lfx", "lfx-bundles"]) == (
+        "via cleanlab-tlm (and 2 of the project's own packages)"
+    )

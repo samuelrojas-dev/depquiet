@@ -207,4 +207,6 @@ A wrong match only moves an alert from REVIEW to ACTION; it never hides one.
    `pip freeze` output.
 
 `depquiet explain <CVE>` shows the dependency type and the packages that pull it in, and
-`--json` output includes `dependency_type` and `introduced_by` for every alert.
+`--json` output includes `dependency_type` and `introduced_by` for every alert. In a
+workspace, the project's own members that pull a package in are listed apart, in
+`own_parents`: they are your code, not a dependency to upgrade.

@@ -515,6 +515,7 @@ def find_cve_in_json(data: dict[str, Any], cve_id: str) -> TriageResult | None:
         reachable_imports=entry.get("reachable_imports", []),
         dependency_type=entry.get("dependency_type", ""),
         introduced_by=entry.get("introduced_by", []),
+        own_parents=entry.get("own_parents", []),
         template_id=entry.get("template_id"),
         template_reason=entry.get("template_reason"),
         evidence=evidence,

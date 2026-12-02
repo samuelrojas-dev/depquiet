@@ -161,8 +161,8 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None
             print(f"   {_c(_RED, '•')} {'  '.join(parts)}")
 
             # Show where it's imported
-            if r.dependency_type == "transitive" and r.introduced_by:
-                print(f"     {_c(_DIM, 'via ' + first_items(r.introduced_by, 3))}")
+            if r.dependency_type == "transitive" and (r.introduced_by or r.own_parents):
+                print(f"     {_c(_DIM, _via(r.introduced_by, r.own_parents))}")
             if r.reachable_imports:
                 for imp in r.reachable_imports[:3]:
                     print(f"     {_c(_DIM, '→')} {imp}")
@@ -223,11 +223,11 @@ def _print_by_package(action: list[Any]) -> None:
         kev_str = f"  {_c(_RED, 'KNOWN EXPLOITED: ' + ', '.join(kev))}" if kev else ""
         print(f"   {_c(_RED, '•')} {package}  {noun}{fix_str}{kev_str}")
         print(f"     {_c(_DIM, first_items(ids, 4))}")
-        parents = sorted(
-            {p for r in rows if r.dependency_type == "transitive" for p in r.introduced_by or []}
-        )
-        if parents:
-            print(f"     {_c(_DIM, 'via ' + first_items(parents, 3))}")
+        transitive = [r for r in rows if r.dependency_type == "transitive"]
+        parents = sorted({p for r in transitive for p in r.introduced_by or []})
+        own = sorted({p for r in transitive for p in r.own_parents or []})
+        if parents or own:
+            print(f"     {_c(_DIM, _via(parents, own))}")
         for scope in sorted({r.python_scope for r in rows if r.python_scope}):
             scoped = sum(1 for r in rows if r.python_scope == scope)
             share = "" if scoped == len(rows) else f"{scoped} of {len(rows)}: "
@@ -252,6 +252,17 @@ def _print_fix_evidence(r: Any, *, named: bool = False) -> None:
     mark = marks.get(evidence.verdict, "⚪")
     who = f"{r.vuln.cve}: " if named else ""
     print(f"     {mark} {_c(_DIM, who + _one_line(evidence.line(), 400))}")
+
+
+def _via(parents: list[str], own: list[str]) -> str:
+    """``via a, b, c and 3 more`` for third-party parents; the project's own apart."""
+    if not parents:
+        return "via the project's own packages: " + first_items(own, 3)
+    line = "via " + first_items(parents, 3)
+    if own:
+        noun = "package" if len(own) == 1 else "packages"
+        line += f" (and {len(own)} of the project's own {noun})"
+    return line
 
 
 def _scope_line(cap: str) -> str:

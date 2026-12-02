@@ -72,6 +72,10 @@ class Alert(TypedDict, total=False):
     is_dev: bool
     dependency_type: Annotated[str, Field(description="direct, transitive or unknown.")]
     introduced_by: Annotated[list[str], Field(description="Dependency path to the package.")]
+    own_parents: Annotated[
+        list[str],
+        Field(description="The project's own workspace packages that also pull it in."),
+    ]
     python_scope: Annotated[
         str,
         Field(description='Like "<3.11.5": only Pythons below it install the vulnerable copy.'),
