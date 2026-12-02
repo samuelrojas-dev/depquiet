@@ -47,6 +47,7 @@ _ALERT_FIELDS = (
     "is_dev",
     "dependency_type",
     "introduced_by",
+    "own_parents",
     "python_scope",
     "epss_score",
     "url",

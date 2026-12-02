@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.70.2] - 2026-12-02
+
+### Changed
+- In a workspace, the project's own members that pull a package in are listed apart from its
+  third-party parents. On langflow, "via cleanlab-tlm, langflow-base, lfx and 28 more" is now
+  "via cleanlab-tlm (and 30 of the project's own packages)". The JSON report and the MCP tool
+  name them in a new `own_parents` field, and `introduced_by` keeps the third-party ones.
+
 ## [0.70.1] - 2026-12-02
 
 ### Fixed
@@ -1949,7 +1957,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.1...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.2...HEAD
+[0.70.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.1...v0.70.2
 [0.70.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.0...v0.70.1
 [0.70.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.2...v0.69.0

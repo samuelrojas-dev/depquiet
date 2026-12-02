@@ -351,6 +351,10 @@ class TriageResult:
     dependency_type: str = ""
     # For transitive packages: the direct dependencies that pull them in.
     introduced_by: list[str] = field(default_factory=list)
+    # The project's own packages (workspace members) that pull it in, kept out
+    # of ``introduced_by``: langflow's "via cleanlab-tlm, langflow-base, lfx and
+    # 28 more" was one third-party package and 30 of langflow's own.
+    own_parents: list[str] = field(default_factory=list)
     evidence: DependencyEvidence = field(default_factory=DependencyEvidence)
     decision_trace: list[DecisionChange] = field(default_factory=list)
     # depquiet.fixcheck.FixCheck when --check-fixes asked the resolver.

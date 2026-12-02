@@ -1560,6 +1560,7 @@ def _print_json(
             "reachable_imports": tr.reachable_imports,
             "dependency_type": tr.dependency_type,
             "introduced_by": tr.introduced_by,
+            "own_parents": tr.own_parents,
             "python_scope": f"<{tr.python_scope}" if tr.python_scope else None,
             "template_id": tr.template_id,
             "template_reason": tr.template_reason,

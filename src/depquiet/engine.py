@@ -404,7 +404,8 @@ def scan(
                     epss_percentile=_epss[1] if _epss else None,
                     reachable_imports=list(evidence.import_sites),
                     dependency_type=decision.dependency_type,
-                    introduced_by=decision.introduced_by,
+                    introduced_by=[p for p in decision.introduced_by if not graph.is_local(p)],
+                    own_parents=[p for p in decision.introduced_by if graph.is_local(p)],
                     evidence=evidence,
                     decision_trace=[
                         DecisionChange(
@@ -565,7 +566,8 @@ def scan(
                 template_id=template_id,
                 template_reason=template_reason,
                 dependency_type=decision.dependency_type,
-                introduced_by=decision.introduced_by,
+                introduced_by=[p for p in decision.introduced_by if not graph.is_local(p)],
+                own_parents=[p for p in decision.introduced_by if graph.is_local(p)],
                 evidence=evidence,
                 decision_trace=trace,
             )
