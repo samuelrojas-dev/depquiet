@@ -236,7 +236,7 @@ def dashboard_markdown(
                     capped = first_items([f"`{n}`" for n in unused[blocker]], 6)
                     line += (
                         f" Its newest wheel never imports {capped}: the change to ask "
-                        f"`{blocker}` for is dropping that requirement."
+                        f"`{blocker}` for is loosening or dropping that requirement."
                     )
                 lines.append(line)
     if change:

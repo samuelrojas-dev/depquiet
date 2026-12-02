@@ -151,8 +151,8 @@ class PlanItem:
     # change in them unblocks it (the dashboard groups alerts by them).
     blocked_by: list[str] = field(default_factory=list)
     # Of those, the ones whose capping release never imports the package
-    # (cleanlab-tlm 1.1.39 and semver): the cap guards nothing, so the fix
-    # belongs upstream, in dropping the requirement.
+    # (cleanlab-tlm 1.1.39 and semver): the cap is not there for their own code,
+    # so the fix belongs upstream, in loosening or dropping the requirement.
     unused_caps: list[str] = field(default_factory=list)
     # The project's own dependencies the fix would move back ("semgrep 1.187.0 →
     # 1.136.0"): an older release of them allows the fix, and moving back is the
@@ -1832,14 +1832,18 @@ def _unused_caps(releases: dict[str, str], package: str) -> list[str]:
 
 
 def _unused_caps_line(unused: list[str], releases: dict[str, str], package: str) -> str:
-    """Where the fix belongs when the cap guards nothing (cleanlab-tlm #137)."""
+    """Where the fix belongs when the cap is not for the blocker's own code (cleanlab-tlm #137).
+
+    Not "the cap guards nothing": pydrive2 1.21.3 caps pyOpenSSL without
+    importing it, for oauth2client, which broke on pyOpenSSL 24.3 (pydrive2 #361).
+    """
     wheels = ", ".join(f"{b} {releases[b]}" for b in unused)
     them = "its" if len(unused) == 1 else "their"
     return (
-        f"No file in the {wheels} wheel imports {package}, so the cap guards nothing: dropping "
-        f"the requirement from {them} dependencies fixes it upstream. An override in this "
-        f"project works too, but anything that installs without uv's overrides (pip, for one) "
-        f"then finds a conflict."
+        f"No file in the {wheels} wheel imports {package}, so the cap is not there for "
+        f"{them} own code: the fix belongs upstream, in loosening or dropping it. An override "
+        f"in this project works too, but anything that installs without uv's overrides (pip, "
+        f"for one) then finds a conflict."
     )
 
 

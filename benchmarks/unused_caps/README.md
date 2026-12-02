@@ -55,3 +55,67 @@ reported as such.
 The sample is small: 20 projects, 4 blocking caps. Most blocked fixes in these
 projects come from the project's own pins, not from a dependency's
 ([fix-check study](../fixcheck_study/summary.md): 45 of 72 blocked upgrades).
+
+## All of PyPI's top 15,000
+
+`pypi_index.py` asks the same question of the 15,000 most-downloaded PyPI projects
+([hugovk/top-pypi-packages](https://github.com/hugovk/top-pypi-packages), list of December 1,
+2026), with no project lock in between: which ones, in their newest release, cap a dependency
+below every fixed version of an advisory, so that everyone who installs them gets a vulnerable
+copy, and do they import it?
+
+```bash
+python benchmarks/unused_caps/pypi_index.py --top 15000 --out benchmarks/unused_caps
+```
+
+Run on December 2, 2026 (`pypi_index.json`):
+
+| Step | Count |
+|:--|--:|
+| Requirements with an upper bound whose marker holds on Python 3.10 to 3.14 | 43,200 |
+| ...that keep users below the capped package's newest release | 14,960 |
+| ...on a release with an advisory whose every fix the cap excludes | 1,718 |
+| ...still there in the Python 3 wheel's metadata (2 were only in a Python 2 wheel; 18 releases have no wheel metadata and keep PyPI's JSON) | 1,716 |
+| ...in the base requirements, so every user gets it (the rest are extras) | 365, in 213 packages |
+| ...and the package imports what it caps | 240 |
+| ...cannot tell (compiled code, the name in a data file, no wheel under 50 MB) | 61 |
+| ...never imports it | 64 |
+
+Of those 64, 27 are left out of the headline because the cap is there on purpose or the
+reading would mislead:
+
+- 22 come from packages that pin their whole environment (at least 10 base requirements, 80%
+  of them `==`): aider-chat pins `aiohttp==3.13.3` without importing it, on purpose.
+- 2 apply to one platform only, like `cryptography<49` on Intel macOS, where 49 has no wheel.
+- 2 apply to older Pythons only.
+- 1 is a meta-package: vertexai 1.71.1 is one `version.py` and a requirement on
+  google-cloud-aiplatform.
+
+The other **37 requirements, in 32 packages downloaded 5.7 million times in 30 days, keep every
+user on a release with a known advisory, of a package the requiring package never imports**
+(`pypi_headline.md`). Each was checked again by reading every line of the wheel that names
+the capped package: in all 37 the only mentions are the requirement itself, comments and
+docstrings.
+
+Never importing a package does not make the cap pointless. pydrive2 caps pyOpenSSL because
+oauth2client, which it depends on, broke on pyOpenSSL 24.3
+([PyDrive2 #361](https://github.com/iterative/PyDrive2/issues/361)). What the list shows is
+where the fix belongs: in the package that declares the cap, not in its users' projects.
+
+Three mistakes found by checking results by hand, and fixed in depquiet before this run:
+
+- Module names: a package can be imported under another name (protobuf as
+  `google.protobuf`), and reading the package name alone can miss those imports. The names
+  now come from the capped package's own wheel as well; with the same data, that turned 2 of
+  67 "never imports" results into something else.
+- Which wheel: PyPI's JSON gives one file's requirements for a release. cos-python-sdk-v5
+  1.9.46 ships a Python 2 wheel that caps certifi at 2021.10.8 and a Python 3 wheel that does
+  not (its `setup.py` picks requirements at build time). The study now checks every finding
+  against the metadata of the wheel a Python 3 install picks, and depquiet reads that wheel.
+- Developer extras (`dev`, `test`, `docs`): 712 findings reach only the package's own
+  developers and are counted apart, not checked.
+
+Limits: a cap can still be on purpose for a reason the metadata does not show (a transitive
+dependency's breakage, as with pydrive2). Advisories are PyPI's (the OSV data pip-audit uses);
+an advisory may not apply to how a package is used. Downloads are PyPI's 30-day counts, which
+include CI and mirrors.

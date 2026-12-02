@@ -164,31 +164,41 @@ platform (Windows 32-bit, ppc64le, musl) does not hold a fix back.
 When another package holds a fix back and no release of it allows the fix, the plan names
 its newest release and the requirement that caps it. It also reads that release's wheel
 from PyPI (read, never installed): when no file in it imports the package it caps, the cap
-guards nothing, and the plan says the fix belongs upstream. On langflow (`2a5a436`), whose
-only route to semver is cleanlab-tlm:
+is not there for its own code, and the plan says the fix belongs upstream. On langflow
+(`2a5a436`), whose only route to semver is cleanlab-tlm:
 
 ```
    ✗ semver → 3.1.3: blocked by cleanlab-tlm, and no release of it allows the fix: the
      newest, cleanlab-tlm 1.1.39 requires semver<3.0.0,>=2.13.0. No file in the
-     cleanlab-tlm 1.1.39 wheel imports semver, so the cap guards nothing: dropping the
-     requirement from its dependencies fixes it upstream. An override in this project works
-     too, but anything that installs without uv's overrides (pip, for one) then finds a
-     conflict.
+     cleanlab-tlm 1.1.39 wheel imports semver, so the cap is not there for its own code:
+     the fix belongs upstream, in loosening or dropping it. An override in this project
+     works too, but anything that installs without uv's overrides (pip, for one) then finds
+     a conflict.
 ```
+
+Not importing a package does not make its cap pointless: pydrive2 caps pyOpenSSL, which it
+never imports, because oauth2client broke on pyOpenSSL 24.3. So depquiet says where the fix
+belongs, not that it is free.
 
 That is what happened: langflow could not take the override, because its Mend scan installs
 without overrides and had just failed on one for cryptography (langflow #16749), and the fix
 went to cleanlab-tlm instead
 ([cleanlab-tlm #137](https://github.com/cleanlab/cleanlab-tlm/pull/137)). An `import`, or a
 string naming the module (`importlib.import_module("semver")`, `-mvirtualenv`), counts as
-using it. The name anywhere else in the wheel, a compiled module or a data file, means
+using it. The module names come from the capped package's own wheel as well as its name
+(protobuf is imported as `google.protobuf`), and the wheel read is the one a Python 3 install
+picks: cos-python-sdk-v5 1.9.46 ships a Python 2 wheel that caps certifi at 2021.10.8 and a
+Python 3 wheel that does not. The name anywhere else in the wheel, a compiled module or a data file, means
 depquiet cannot tell, and the plan says nothing. The JSON report lists such blockers in
 `unused_caps`, and the dashboard issue names the change to ask for.
 
 How often does it happen? In 20 real `uv.lock` files, 4 dependencies held a fix back in
 their newest release, and 2 of them never imported what they capped: cleanlab-tlm (semver)
 and azureml-core (paramiko, which it replaced with the `ssh` command and kept requiring).
-Small sample; method and results in
+Across PyPI's 15,000 most-downloaded packages, 37 base requirements in 32 packages (5.7
+million downloads in 30 days) keep every user on a release with a known advisory, of a
+package the requiring package never imports, after leaving out platform-only caps, packages
+that pin their whole environment and meta-packages. Method, numbers and limits in
 [benchmarks/unused_caps](../benchmarks/unused_caps/README.md).
 
 ## Testing the plan with your own command (`--test`, uv)

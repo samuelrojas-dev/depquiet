@@ -48,3 +48,4 @@ def _no_wheel_downloads(monkeypatch, tmp_path):
     """
     monkeypatch.setattr("depquiet.unusedcap._download_wheel", lambda *a, **k: None)
     monkeypatch.setattr("depquiet.unusedcap.CACHE", tmp_path / "unused-caps.json")
+    monkeypatch.setattr("depquiet.unusedcap.MODULES", tmp_path / "package-modules.json")

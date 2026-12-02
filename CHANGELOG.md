@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-02
+
+### Changed
+- The unused-cap note says the cap "is not there for its own code" and that the fix belongs
+  upstream "in loosening or dropping it", no longer that the cap "guards nothing". pydrive2
+  caps pyOpenSSL without importing it because oauth2client broke on pyOpenSSL 24.3.
+
+### Fixed
+- The unused-cap check reads the capped package's module names from its own wheel, so an
+  import under another name (protobuf as `google.protobuf`) counts.
+- It reads the wheel a Python 3 install picks, not a Python-2-only one first.
+  cos-python-sdk-v5 1.9.46's Python 2 wheel caps certifi at 2021.10.8 and its Python 3 wheel
+  does not. Verdicts cached by 0.70.x are not reused.
+
+### Added
+- `benchmarks/unused_caps/pypi_index.py`: the same question for PyPI's 15,000 most-downloaded
+  packages. 37 base requirements in 32 packages keep every user on a release with a known
+  advisory, of a package they never import; each checked by hand against the wheel.
+
 ## [0.70.2] - 2026-12-02
 
 ### Changed
@@ -1957,7 +1976,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.2...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.71.0...HEAD
+[0.71.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.2...v0.71.0
 [0.70.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.1...v0.70.2
 [0.70.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.0...v0.70.1
 [0.70.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.69.0...v0.70.0
