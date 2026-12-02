@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-01
+
+### Added
+- A scan-wide line for locks forked by Python version: how many alerts are in copies only
+  older Pythons install, and the `requires-python` that would drop them. In the terminal
+  notices and the dashboard issue. On langflow (main at `2a5a436`): "68 of 83 alerts are in
+  locked copies that only Python below 3.11 (65) or 3.11.5 (3) installs: requires-python
+  >=3.11.5 would drop those copies". Each alert already said it; nothing added them up.
+
 ## [0.68.2] - 2026-12-01
 
 ### Fixed
@@ -1915,7 +1924,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.2...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.69.0...HEAD
+[0.69.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.2...v0.69.0
 [0.68.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.1...v0.68.2
 [0.68.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.0...v0.68.1
 [0.68.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.67.0...v0.68.0

@@ -67,6 +67,33 @@ def python_scopes(project: Path) -> dict[tuple[str, str], str]:
     return scopes
 
 
+def scope_summary(result: ScanResult) -> str:
+    """One line for the whole scan: how many alerts only older Pythons install.
+
+    On langflow (2026-12-01) 68 of 83 alerts were in copies only Python below
+    3.11 or 3.11.5 installs; the per-alert lines said so, but nothing added
+    them up, and that total is what a maintainer weighs against dropping 3.10.
+    """
+    scoped = [r for r in result.results if r.python_scope]
+    if not scoped:
+        return ""
+    caps: dict[str, int] = {}
+    for r in scoped:
+        caps[r.python_scope] = caps.get(r.python_scope, 0) + 1
+    ordered = sorted(caps, key=version_key)
+    if len(ordered) == 1:
+        below = ordered[0]
+    else:
+        below = " or ".join(f"{cap} ({caps[cap]})" for cap in ordered)
+    top = ordered[-1]
+    total = len(result.results)
+    return (
+        f"🐍 {len(scoped)} of {total} alerts are in locked copies that only Python below {below} "
+        f"installs: requires-python >={top} would drop those copies "
+        "(depquiet --fix-plan --raise-python-floor checks it with the resolver)."
+    )
+
+
 def apply_python_scopes(result: ScanResult, project: Path) -> int:
     """Set ``python_scope`` on alerts whose copy only older Pythons install; returns how many."""
     scopes = python_scopes(project)

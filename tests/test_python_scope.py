@@ -132,3 +132,43 @@ def test_json_carries_the_scope(tmp_path, monkeypatch, capsys) -> None:
     main(["--stdin", "--offline", "--scanner", "pip", "--json", "--path", str(project)])
     [row] = json.loads(capsys.readouterr().out)["results"]
     assert row["python_scope"] == "<3.11.5" and row["verdict"] == "action"
+
+
+def test_scope_summary_adds_up_the_alerts_only_older_pythons_install() -> None:
+    from depquiet.models import ScanResult, Severity, TriageResult, Verdict, Vulnerability
+    from depquiet.pyscope import scope_summary
+
+    def alert(package: str, scope: str) -> TriageResult:
+        tr = TriageResult(
+            vuln=Vulnerability(
+                cve=f"X-{package}", package=package, version="1", severity=Severity.HIGH
+            ),
+            verdict=Verdict.ACTION,
+        )
+        tr.python_scope = scope
+        return tr
+
+    result = ScanResult(
+        project_path=".",
+        package_manager="uv",
+        total_dependencies=4,
+        results=[
+            alert("pillow", "3.11"),
+            alert("filelock", "3.11"),
+            alert("soupsieve", "3.11.5"),
+            alert("semver", ""),
+        ],
+    )
+    assert scope_summary(result) == (
+        "🐍 3 of 4 alerts are in locked copies that only Python below 3.11 (2) or 3.11.5 (1) "
+        "installs: requires-python >=3.11.5 would drop those copies "
+        "(depquiet --fix-plan --raise-python-floor checks it with the resolver)."
+    )
+    result.results = result.results[3:]
+    assert scope_summary(result) == ""
+
+    from depquiet.dashboard import dashboard_markdown
+
+    result.results = [alert("pillow", "3.11"), alert("semver", "")]
+    body = dashboard_markdown(result, None)
+    assert "1 of 2 alerts are in locked copies that only Python below 3.11 installs" in body

@@ -59,7 +59,7 @@ from depquiet.parsers.osv import parse_lockfiles
 from depquiet.parsers.sbom import SbomParser
 from depquiet.poetryplan import build_poetry_plan, is_poetry_project
 from depquiet.policy import load_policy
-from depquiet.pyscope import apply_python_scopes
+from depquiet.pyscope import apply_python_scopes, scope_summary
 from depquiet.sarif import write_sarif
 from depquiet.sbom import write_sbom
 from depquiet.summary import write_summary
@@ -960,7 +960,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
     warnings: list[str] = []
 
     # Which Pythons each vulnerable copy serves, in a lock forked by Python version.
-    apply_python_scopes(result, args.path)
+    if apply_python_scopes(result, args.path):
+        notices.append(scope_summary(result))
 
     # Apply suppressions (from CLI, config, or project default)
     ignore_file = load_ignore(args.path, ignore_path=merged.ignore)
