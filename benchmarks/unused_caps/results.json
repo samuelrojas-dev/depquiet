@@ -1,0 +1,283 @@
+{
+  "projects": [
+    {
+      "repo": "saleor/saleor",
+      "commit": "db4d503fa",
+      "lock": true,
+      "packages": 231,
+      "vulnerable": 1,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "zulip/zulip",
+      "commit": "8d5324294",
+      "lock": true,
+      "packages": 313,
+      "vulnerable": 10,
+      "blocked_advisories": 1
+    },
+    {
+      "repo": "mlflow/mlflow",
+      "commit": "ed38488a0",
+      "lock": true,
+      "packages": 390,
+      "vulnerable": 5,
+      "blocked_advisories": 1
+    },
+    {
+      "repo": "langflow-ai/langflow",
+      "commit": "3863c7fbf",
+      "lock": true,
+      "packages": 821,
+      "vulnerable": 7,
+      "blocked_advisories": 1
+    },
+    {
+      "repo": "pallets/flask",
+      "commit": "49943b5a9",
+      "lock": true,
+      "packages": 78,
+      "vulnerable": 7,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "getredash/redash",
+      "commit": "4b6a2fad4",
+      "lock": true,
+      "packages": 245,
+      "vulnerable": 19,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "ArchiveBox/ArchiveBox",
+      "commit": "55f43f376",
+      "lock": true,
+      "packages": 203,
+      "vulnerable": 0,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "Chainlit/chainlit",
+      "commit": "190ea7423",
+      "lock": true,
+      "packages": 299,
+      "vulnerable": 40,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "wger-project/wger",
+      "commit": "6a8c5f7d6",
+      "lock": true,
+      "packages": 111,
+      "vulnerable": 0,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "crewAIInc/crewAI",
+      "commit": "ae7e4dc6f",
+      "lock": true,
+      "packages": 532,
+      "vulnerable": 6,
+      "blocked_advisories": 58
+    },
+    {
+      "repo": "goauthentik/authentik",
+      "commit": "407ec098c",
+      "lock": true,
+      "packages": 272,
+      "vulnerable": 1,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "BerriAI/litellm",
+      "commit": "773de4991",
+      "lock": true,
+      "packages": 474,
+      "vulnerable": 4,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "pydantic/pydantic-ai",
+      "commit": "58eee378a",
+      "lock": true,
+      "packages": 446,
+      "vulnerable": 0,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "open-webui/open-webui",
+      "commit": "926f826ea",
+      "lock": true,
+      "packages": 333,
+      "vulnerable": 29,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "mitmproxy/mitmproxy",
+      "commit": "a8e2fe536",
+      "lock": true,
+      "packages": 116,
+      "vulnerable": 9,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "run-llama/llama_index",
+      "commit": "e108c7144",
+      "lock": true,
+      "packages": 142,
+      "vulnerable": 0,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "PrefectHQ/prefect",
+      "commit": "4c6a2852a",
+      "lock": true,
+      "packages": 357,
+      "vulnerable": 3,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "PostHog/posthog",
+      "commit": "93040101b",
+      "lock": true,
+      "packages": 619,
+      "vulnerable": 46,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "mealie-recipes/mealie",
+      "commit": "0e76d1f0a",
+      "lock": true,
+      "packages": 154,
+      "vulnerable": 0,
+      "blocked_advisories": 0
+    },
+    {
+      "repo": "paperless-ngx/paperless-ngx",
+      "commit": "fc2c32d2b",
+      "lock": true,
+      "packages": 263,
+      "vulnerable": 0,
+      "blocked_advisories": 0
+    }
+  ],
+  "caps": [
+    {
+      "blocker": "azureml-core",
+      "release": "1.61.0.post4",
+      "package": "paramiko",
+      "requirement": "paramiko<4.0.0,>=2.0.8",
+      "advisories": [
+        "GHSA-r374-rxx8-8654"
+      ],
+      "projects": {
+        "mlflow/mlflow": [
+          "3.5.1"
+        ]
+      },
+      "imports": "never"
+    },
+    {
+      "blocker": "cleanlab-tlm",
+      "release": "1.1.39",
+      "package": "semver",
+      "requirement": "semver<3.0.0,>=2.13.0",
+      "advisories": [
+        "GHSA-3qgw-g8j9-rcg4"
+      ],
+      "projects": {
+        "langflow-ai/langflow": [
+          "2.13.0"
+        ]
+      },
+      "imports": "never"
+    },
+    {
+      "blocker": "composio-core",
+      "release": "0.7.22",
+      "package": "pillow",
+      "requirement": "Pillow<11,>=10.2.0",
+      "advisories": [
+        "GHSA-22hg-r758-rrw9",
+        "GHSA-24rc-8hj2-v98c",
+        "GHSA-254f-3936-288h",
+        "GHSA-27h8-gf7j-v5hc",
+        "GHSA-332p-7hrc-92wf",
+        "GHSA-3j72-p6qg-6xp7",
+        "GHSA-462x-pgg6-55fp",
+        "GHSA-4rm8-3hmm-39fg",
+        "GHSA-4rr5-89j8-mwwm",
+        "GHSA-58r4-6rv3-gfh8",
+        "GHSA-5x8w-8jj5-q52h",
+        "GHSA-5xm2-6676-qcp9",
+        "GHSA-654x-cwwv-5j9c",
+        "GHSA-65qm-jvmh-6pqg",
+        "GHSA-74r2-7ff9-mjj2",
+        "GHSA-78g4-xqwv-q3g8",
+        "GHSA-7mwm-ghpf-9vrm",
+        "GHSA-9v9v-9qvf-h2hj",
+        "GHSA-c6hw-5grf-ff96",
+        "GHSA-cp9v-662q-vvx9",
+        "GHSA-f2g6-542v-9j58",
+        "GHSA-fc9g-5qg7-mf45",
+        "GHSA-g4qv-2jxx-769h",
+        "GHSA-g7cr-3p24-7wf7",
+        "GHSA-g842-9rc4-69pw",
+        "GHSA-gg2r-wvfm-q9rx",
+        "GHSA-j4m9-6w36-pw47",
+        "GHSA-jg86-v3jv-hrpm",
+        "GHSA-mrfp-p49p-3hf2",
+        "GHSA-p4wg-p73j-c528",
+        "GHSA-p8hx-v2p6-rp84",
+        "GHSA-pchr-8j38-3x4p",
+        "GHSA-q45j-58j2-45rg",
+        "GHSA-v9pv-5gc8-w2m6",
+        "GHSA-vx6w-vv9f-6gvg",
+        "GHSA-w889-685w-c8fh",
+        "GHSA-wqgw-9xfh-qf2g",
+        "GHSA-xcvg-w56q-r89m",
+        "GHSA-xgh8-jp6q-p5x8",
+        "PYSEC-2026-4326",
+        "PYSEC-2026-4327",
+        "PYSEC-2026-4328",
+        "PYSEC-2026-4329",
+        "PYSEC-2026-4330",
+        "PYSEC-2026-4331",
+        "PYSEC-2026-4332",
+        "PYSEC-2026-4333",
+        "PYSEC-2026-4334",
+        "PYSEC-2026-4335",
+        "PYSEC-2026-4336",
+        "PYSEC-2026-4337",
+        "PYSEC-2026-4338",
+        "PYSEC-2026-4339",
+        "PYSEC-2026-4340",
+        "PYSEC-2026-4341",
+        "PYSEC-2026-4342",
+        "PYSEC-2026-4343",
+        "PYSEC-2026-4363"
+      ],
+      "projects": {
+        "crewAIInc/crewAI": [
+          "12.3.0"
+        ]
+      },
+      "imports": "yes"
+    },
+    {
+      "blocker": "semgrep",
+      "release": "1.187.0",
+      "package": "wcmatch",
+      "requirement": "wcmatch~=8.3",
+      "advisories": [
+        "GHSA-53pm-wgxf-c6qf"
+      ],
+      "projects": {
+        "zulip/zulip": [
+          "8.5.2"
+        ]
+      },
+      "imports": "unknown"
+    }
+  ]
+}
