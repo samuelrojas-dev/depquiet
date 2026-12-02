@@ -185,6 +185,12 @@ using it. The name anywhere else in the wheel, a compiled module or a data file,
 depquiet cannot tell, and the plan says nothing. The JSON report lists such blockers in
 `unused_caps`, and the dashboard issue names the change to ask for.
 
+How often does it happen? In 20 real `uv.lock` files, 4 dependencies held a fix back in
+their newest release, and 2 of them never imported what they capped: cleanlab-tlm (semver)
+and azureml-core (paramiko, which it replaced with the `ssh` command and kept requiring).
+Small sample; method and results in
+[benchmarks/unused_caps](../benchmarks/unused_caps/README.md).
+
 ## Testing the plan with your own command (`--test`, uv)
 
 A resolver says the fixes install together; only your tests say the project still works.
