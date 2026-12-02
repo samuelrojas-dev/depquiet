@@ -252,6 +252,10 @@ def _print_fix_evidence(r: Any, *, named: bool = False) -> None:
     mark = marks.get(evidence.verdict, "⚪")
     who = f"{r.vuln.cve}: " if named else ""
     print(f"     {mark} {_c(_DIM, who + _one_line(evidence.line(), 400))}")
+    functions = getattr(evidence, "functions", None)
+    if functions is not None:
+        dot = {"referenced": "🔴", "not_referenced": "🟢"}.get(functions.verdict, "⚪")
+        print(f"       {dot} {_c(_DIM, _one_line('functions: ' + functions.detail, 400))}")
 
 
 def _via(parents: list[str], own: list[str]) -> str:

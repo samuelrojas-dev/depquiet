@@ -16,6 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 VERDICTS = ["imported", "loaded", "on_demand", "not_loaded", "unknown", "no_commit", "unavailable"]
+FUNCTIONS = ["referenced", "not_referenced", "unknown"]
 
 
 def summarize(report: dict) -> dict:
@@ -26,6 +27,11 @@ def summarize(report: dict) -> dict:
             continue
         seen.setdefault((entry.get("package", ""), entry.get("cve", "")), {**entry})
     counts = Counter(e["fix_evidence"]["verdict"] for e in seen.values())
+    functions = Counter(
+        (e["fix_evidence"].get("functions") or {}).get("verdict")
+        for e in seen.values()
+        if e["fix_evidence"].get("functions")
+    )
     return {
         "scan": {
             "package_manager": report.get("package_manager"),
@@ -38,6 +44,8 @@ def summarize(report: dict) -> dict:
         },
         "alerts": len(seen),
         "verdicts": {v: counts.get(v, 0) for v in VERDICTS},
+        # For loaded or loadable fixes: do the changed functions run?
+        "functions": {v: functions.get(v, 0) for v in FUNCTIONS},
         "rows": [
             {
                 "package": e.get("package"),
@@ -73,9 +81,15 @@ def main(argv: list[str] | None = None) -> int:
                 f"{row['verdict']:<11} {row['package']} {row['version']} {row['advisory']} "
                 f"[{files}] {row.get('detail', '')}"
             )
+            if row.get("functions"):
+                fn = row["functions"]
+                changed = ", ".join(fn.get("changed", [])[:4])
+                lines.append(f"    functions {fn['verdict']}: [{changed}] {fn.get('detail', '')}")
         args.log.write_text("\n".join(lines) + "\n", encoding="utf-8")
     cells = " | ".join(str(v[k]) for k in VERDICTS)
-    print(f"| {args.project} | {summary['alerts']} | {cells} |")
+    f = summary["functions"]
+    functions = " | ".join(str(f[k]) for k in FUNCTIONS)
+    print(f"| {args.project} | {summary['alerts']} | {cells} | {functions} |")
     return 0
 
 

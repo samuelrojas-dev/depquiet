@@ -72,8 +72,8 @@ jobs:
           # Artifacts are not always reachable: the job log carries the results too.
           cat row.md results.log
           {
-            echo "| Project | Alerts | imported | loaded | on_demand | not_loaded | unknown | no_commit | unavailable |"
-            echo "|:--|--:|--:|--:|--:|--:|--:|--:|--:|"
+            echo "| Project | Alerts | imported | loaded | on_demand | not_loaded | unknown | no_commit | unavailable | fn referenced | fn not referenced | fn unknown |"
+            echo "|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"
             cat row.md
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the report

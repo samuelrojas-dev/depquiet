@@ -36,7 +36,7 @@ def test_counts_each_advisory_once_and_prints_a_row(tmp_path: Path, capsys) -> N
     path.write_text(json.dumps(report))
     out = tmp_path / "summary.json"
     assert summarize.main([str(path), "--project", "demo", "--output", str(out)]) == 0
-    assert capsys.readouterr().out.strip() == "| demo | 2 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |"
+    assert capsys.readouterr().out.strip() == "| demo | 2 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |"
     data = json.loads(out.read_text())
     assert data["alerts"] == 2 and data["verdicts"]["loaded"] == 1
     assert data["scan"]["results"] == 4

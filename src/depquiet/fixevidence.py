@@ -44,7 +44,7 @@ import urllib.error
 import urllib.request
 import warnings
 from collections import deque
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -53,6 +53,16 @@ from typing import Any
 
 from depquiet.filters.dynamic_imports import python_dynamic_imports
 from depquiet.filters.reachability import _source_files, is_test_path
+from depquiet.fixsymbols import (
+    Change,
+    Index,
+    Reading,
+    Ref,
+    SymbolEvidence,
+    diff_change,
+    read_module,
+)
+from depquiet.fixsymbols import judge as judge_symbols
 from depquiet.pynames import pep503
 
 CACHE_DIR = Path.home() / ".cache" / "depquiet" / "fix-evidence"
@@ -135,6 +145,9 @@ class FixEvidence:
     modules: list[str] = field(default_factory=list)
     chain: list[str] = field(default_factory=list)
     checked_version: str = ""
+    # For a loaded or loadable fix: whether anything that runs refers to the
+    # functions it changes (depquiet.fixsymbols).
+    functions: SymbolEvidence | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -146,6 +159,7 @@ class FixEvidence:
             "modules": self.modules,
             "chain": self.chain,
             "checked_version": self.checked_version,
+            "functions": self.functions.to_dict() if self.functions else None,
         }
 
     def line(self) -> str:
@@ -215,6 +229,47 @@ def _git_files(url: str, sha: str) -> list[tuple[str, str]] | None:
         return out
 
 
+def _get_text(url: str) -> str | None:
+    """The text at ``url``; "" for a 404 (no such file there), None on failure."""
+    request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return str(response.read(4_000_000).decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as error:
+        return "" if error.code == 404 else None
+    except (urllib.error.URLError, OSError, ValueError, TimeoutError):
+        return None
+
+
+def _git_parent(url: str, sha: str) -> str | None:
+    """The first parent of ``sha``, from a shallow ``git fetch``."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return None
+    with tempfile.TemporaryDirectory(prefix="depquiet-fix-") as tmp:
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        try:
+            for args in (
+                ["init", "-q"],
+                ["fetch", "-q", "--depth=2", "--filter=blob:none", url, sha],
+            ):
+                done = subprocess.run(
+                    ["git", "-C", tmp, *args], capture_output=True, timeout=90, env=env
+                )
+                if done.returncode:
+                    return None
+            parent = subprocess.run(
+                ["git", "-C", tmp, "rev-parse", "FETCH_HEAD^1"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                env=env,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        found = parent.stdout.strip()
+        return found if parent.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", found) else None
+
+
 def _status(code: str) -> str:
     return {"A": "added", "D": "removed", "R": "renamed", "C": "copied"}.get(code[:1], "modified")
 
@@ -229,10 +284,15 @@ class Sources:
         fetch: Fetch = _get_json,
         git: Git = _git_files,
         token: str | None = None,
+        fetch_text: Callable[[str], str | None] | None = None,
+        git_parent: Callable[[str, str], str | None] | None = None,
     ) -> None:
         self.cache_dir = cache_dir or CACHE_DIR
         self.fetch = fetch
         self.git = git
+        # Looked up when called, so tests can replace the module's functions.
+        self.fetch_text = fetch_text or (lambda url: _get_text(url))
+        self.git_parent = git_parent or (lambda url, sha: _git_parent(url, sha))
         self.token = (
             token
             if token is not None
@@ -332,6 +392,42 @@ class Sources:
             self._write(path, found)
         # No file at all is not an answer to keep: a commit changes something.
         return found or None
+
+    def parent(self, commit: Commit) -> str | None:
+        """The commit's first parent: the code the fix changed is in it."""
+        path = self._cache("parents", commit.owner, commit.repo, f"{commit.sha}.json")
+        cached = self._read(path, None)
+        if isinstance(cached, str):
+            return cached
+        found: str | None = None
+        if not self.api_refused:
+            data = self.fetch(
+                f"https://api.github.com/repos/{commit.owner}/{commit.repo}/commits/{commit.sha}",
+                self._github_headers(),
+            )
+            if isinstance(data, dict) and isinstance(data.get("parents"), list):
+                parents = [p.get("sha") for p in data["parents"] if isinstance(p, dict)]
+                found = parents[0] if parents and isinstance(parents[0], str) else None
+            elif isinstance(data, dict) and data.get(HTTP_STATUS) in (403, 429):
+                self.api_refused = True
+        if found is None:
+            found = self.git_parent(f"https://github.com/{commit.owner}/{commit.repo}", commit.sha)
+        if found:
+            self._write(path, found)
+        return found
+
+    def text(self, commit: Commit, ref: str, path: str) -> str | None:
+        """A file of the commit's repository at ``ref``: "" when it is not there."""
+        cache = self._cache("blobs", commit.owner, commit.repo, ref, f"{path}.json")
+        cached = self._read(cache, None)
+        if isinstance(cached, str):
+            return cached
+        found = self.fetch_text(
+            f"https://raw.githubusercontent.com/{commit.owner}/{commit.repo}/{ref}/{path}"
+        )
+        if found is not None:
+            self._write(cache, found)
+        return found
 
 
 def fix_commits(references: Iterable[str]) -> list[Commit]:
@@ -851,7 +947,50 @@ class Analysis:
         # module -> (the module that imported it, where); None for the project's own imports
         self.parent: dict[str, tuple[str | None, str]] = {}
         self._later_cache: dict[str, tuple[str, str]] | None = None
+        self._read: dict[str, Reading | None] = {}  # module -> its reading
+        self._project_read: list[tuple[str, Reading]] | None = None
         self._close()
+
+    def read(self, name: str) -> Reading | None:
+        """A loaded module's references by function (depquiet.fixsymbols), cached."""
+        if name not in self._read:
+            module = self.env.find(name)
+            text = None
+            if module is not None and module.path is not None:
+                try:
+                    text = module.path.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    text = None
+            self._read[name] = (
+                read_module(text, name, package=module.package)
+                if text is not None and module is not None
+                else None
+            )
+        return self._read[name]
+
+    def outside(self, tops: set[str]) -> Iterator[tuple[str, Reading]]:
+        """(where, reading) for the project's files and every module that can run
+        outside the packages ``tops``: loaded at import, or loadable later."""
+        if self._project_read is None:
+            self._project_read = [(pf.rel, read_module(pf.text, "")) for pf in self.files]
+            # Config files name code too: "myapp.handlers:on_event", logging classes.
+            for rel, text in self.config:
+                names = re.findall(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+(?::[A-Za-z_]\w*)?", text)
+                if names:
+                    config = Reading("")
+                    config.module_level = [
+                        Ref("string", word, "?")
+                        for name in names
+                        for word in re.split(r"[.:]", name)
+                    ]
+                    self._project_read.append((rel, config))
+        yield from self._project_read
+        for name in [*self.parent, *self._later()]:
+            if name.split(".")[0] in tops:
+                continue
+            reading = self.read(name)
+            if reading is not None:
+                yield name, reading
 
     def _close(self) -> None:
         queue: deque[str] = deque()
@@ -1411,6 +1550,13 @@ def evidence_for(
     verdicts.sort(key=lambda v: -RANK[v[1]])
     if verdicts and RANK[verdicts[0][1]] >= RANK["on_demand"]:
         _, verdict, detail, chain = verdicts[0]
+        functions = (
+            symbol_evidence(commits, dist, analysis, sources)
+            if not (native or other or missing)
+            else SymbolEvidence(
+                "unknown", "can't tell: the fix also changes files this check does not read."
+            )
+        )
         return FixEvidence(
             advisory,
             verdict,
@@ -1420,6 +1566,7 @@ def evidence_for(
             modules,
             chain,
             checked,
+            functions,
         )
     # The whole package unused settles it, whatever the fix changed in it.
     unused = _package_not_loaded(dist, analysis)
@@ -1471,6 +1618,51 @@ def evidence_for(
     return FixEvidence(
         advisory, verdict, _sentence(detail, note), urls, shown, modules, chain, checked
     )
+
+
+def symbol_evidence(
+    commits: list[Commit], dist: Dist, analysis: Analysis, sources: Sources
+) -> SymbolEvidence:
+    """Whether anything that runs refers to the functions the fix changes."""
+    changes: dict[str, Change] = {}
+    for commit in commits:
+        files = sources.files(commit) or []
+        parent = sources.parent(commit)
+        if parent is None:
+            return SymbolEvidence(
+                "unknown", "can't tell: the fix commit's parent could not be read."
+            )
+        for status, path in files:
+            if status in {"removed", "added", "copied"} or _is_test(path):
+                continue  # a file the fix adds is not in the vulnerable version
+            record = _installed_as(path, dist)
+            if record is None or not record.endswith(".py"):
+                continue
+            old = sources.text(commit, parent, path)
+            new = sources.text(commit, commit.sha, path)
+            if not old or new is None:
+                return SymbolEvidence("unknown", f"can't tell: {path} could not be read.")
+            change = diff_change(old, new)
+            merged = changes.setdefault(_module_name(record), Change())
+            merged.functions |= change.functions
+            merged.classes |= change.classes
+            merged.module_level += change.module_level
+            merged.unparsed = merged.unparsed or change.unparsed
+    if not changes:
+        return SymbolEvidence("unknown", "can't tell: no changed Python file is installed.")
+    tops = set(_top_levels(dist))
+    package: dict[str, Reading] = {}
+    for record in dist.files:
+        if record.endswith(".py") and not record.startswith(".."):
+            name = _module_name(record)
+            reading = analysis.read(name)
+            if reading is not None:
+                package[name] = reading
+    reachable = set(analysis.parent) | set(analysis._later())
+    loaded = {name for name in package if name in reachable}
+    outside = list(analysis.outside(tops))
+    others = {where: reading for where, reading in outside if reading.name}
+    return judge_symbols(changes, Index(package, others), outside, loaded)
 
 
 def _top_levels(dist: Dist) -> list[str]:
@@ -1632,9 +1824,12 @@ def markdown(results: Iterable[Any]) -> list[str]:
         if len(ev.files) > 2:
             changed += f" and {len(ev.files) - 2} more"
         head = f"{changed}: " if changed else ""
+        functions = (
+            f" Functions: {cell(clip_text(ev.functions.detail, 220))}" if ev.functions else ""
+        )
         lines.append(
             f"| {MARKS.get(ev.verdict, '⚪')} | `{cell(tr.vuln.package)}` | {cell(tr.vuln.cve)} "
-            f"| {head}{cell(clip_text(ev.detail, 300))} |"
+            f"| {head}{cell(clip_text(ev.detail, 300))}{functions} |"
         )
     return lines
 
@@ -1646,7 +1841,8 @@ def clip_text(text: str, limit: int) -> str:
 def summary(evidence: Iterable[FixEvidence]) -> str:
     """'Fix evidence for 3 alerts: 1 not loaded, 1 loaded, 1 no fix commit.'"""
     counts: dict[str, int] = {}
-    for item in evidence:
+    items = list(evidence)
+    for item in items:
         counts[item.verdict] = counts.get(item.verdict, 0) + 1
     if not counts:
         return ""
@@ -1671,7 +1867,17 @@ def summary(evidence: Iterable[FixEvidence]) -> str:
     total = sum(counts.values())
     parts = [f"{counts[k]} {labels[k]}" for k in order if counts.get(k)]
     noun = "alert" if total == 1 else "alerts"
+    unreferenced = sum(
+        1 for item in items if item.functions and item.functions.verdict == "not_referenced"
+    )
+    checked = sum(1 for item in items if item.functions)
+    functions = (
+        f" Of the {checked} loaded or loadable, {unreferenced} change only functions nothing "
+        "the project runs refers to."
+        if checked
+        else ""
+    )
     return (
-        f"Fix code of {total} Python {noun}: {', '.join(parts)}. "
+        f"Fix code of {total} Python {noun}: {', '.join(parts)}.{functions} "
         "Evidence only: no alert was filtered."
     )

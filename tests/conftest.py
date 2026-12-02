@@ -49,3 +49,10 @@ def _no_wheel_downloads(monkeypatch, tmp_path):
     monkeypatch.setattr("depquiet.unusedcap._download_wheel", lambda *a, **k: None)
     monkeypatch.setattr("depquiet.unusedcap.CACHE", tmp_path / "unused-caps.json")
     monkeypatch.setattr("depquiet.unusedcap.MODULES", tmp_path / "package-modules.json")
+
+
+@pytest.fixture(autouse=True)
+def _no_fix_commit_downloads(monkeypatch):
+    """Fix evidence in tests reads no file or parent commit from GitHub unless a test fakes it."""
+    monkeypatch.setattr("depquiet.fixevidence._get_text", lambda url: None)
+    monkeypatch.setattr("depquiet.fixevidence._git_parent", lambda url, sha: None)

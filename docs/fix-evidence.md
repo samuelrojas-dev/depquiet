@@ -91,6 +91,55 @@ verdict: its name comes from a literal or a setting, which are searched for, or 
 run time, which no reading of the code can know. A `not_loaded` line names it so you can
 check it.
 
+## Down to the function
+
+A loaded module is not code that runs: most of a module is functions nobody calls. For a
+fix whose modules load (`imported`, `loaded`, `on_demand`), depquiet also reads the fix's
+diff and asks whether anything that runs refers to the functions it changes:
+
+1. The diff of each fix commit against its first parent (GitHub's raw files), mapped to the
+   functions that hold the changed lines. Every changed function counts, a superset of the
+   vulnerable one; a helper the fix adds counts through the existing code that calls it.
+2. Inside the vulnerable package, every function that may call a changed one joins it, until
+   nothing new joins.
+3. The project's code, its config files and every other module that can run are searched
+   for a reference to any of them.
+
+```
+     🔴 fix changes src/requests/utils.py: your code imports requests.
+       🔴 functions: app.py:4 uses get, which calls request in requests.api.
+```
+
+A project that imports `requests` but never sends a request gets instead:
+
+```
+       🟢 functions: nothing the project runs refers to the changed functions
+          (get_netrc_auth) or to the 24 functions of the package that call them.
+```
+
+References are resolved, not just matched by name: imports and re-exports
+(`requests.get` is `requests.api.get`), `self` and `super()` through class inheritance (the
+project's subclasses included), and local variables that hide a global of the same name.
+Where the type of an object is unknown, a call `x.name(...)` counts when it can hold the
+package's object: always in your code, in another library only if it imports the package,
+and for names every dict or file has (`get`, `read`) inside the package only where the class
+is imported.
+
+It errs toward "referenced", and says "can't tell" when it cannot follow the code:
+
+- a changed `__iter__`, `__enter__` or other special method stands for its whole class;
+- reading a changed property counts, like a call;
+- a change at module level runs at import;
+- a changed function with a decorator that may register it (`@app.route`) is "can't tell";
+- so is a computed lookup whose result is called (`getattr(obj, name)()`), in your code or in
+  the vulnerable package, unless it has a literal prefix (`"visit_" + kind`), which names
+  the methods it reaches;
+- a function the installed version does not have (the code moved) is "can't tell".
+
+Limits: another library that receives the package's object without importing the package,
+and calls a changed method on it, is missed. So is code reached only from a native extension
+or through `eval`. Evidence only, like the rest: it changes no verdict.
+
 ## On a real project
 
 mitmproxy at commit `0466185` (51 pip-audit alerts), read against the environment of its

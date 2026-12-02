@@ -1,0 +1,311 @@
+"""Function-level fix evidence: which functions a fix changes, and whether anything runs them.
+
+The real case behind the design: requests' fix for CVE-2024-47081 changes
+``utils.get_netrc_auth``. A project that calls ``requests.get`` reaches it
+through ``api.request`` -> ``Session.request`` -> ``Session.prepare_request``;
+a project that only imports ``requests.structures`` never does. Each test below
+is a way a "not referenced" could be wrong, and must not be.
+"""
+
+from __future__ import annotations
+
+import textwrap
+
+from depquiet.fixsymbols import Change, Index, diff_change, judge, read_module
+
+
+def change(module: str, *functions: str, classes: tuple[str, ...] = ()) -> dict[str, Change]:
+    return {module: Change(functions=set(functions), classes=set(classes))}
+
+
+def readings(**modules: str) -> dict:
+    out = {}
+    for name, text in modules.items():
+        dotted = name.replace("__", ".")
+        package = dotted.endswith(".__init__") or "." not in dotted
+        dotted = dotted.removesuffix(".__init__")
+        out[dotted] = read_module(textwrap.dedent(text), dotted, package=package)
+    return out
+
+
+def run(fix: dict[str, Change], package: dict, project: str, *, others: dict | None = None):
+    project_reading = read_module(textwrap.dedent(project), "")
+    outside = [("app.py", project_reading), *((others or {}).items())]
+    index = Index(package, {k: v for k, v in (others or {}).items()})
+    return judge(fix, index, outside, loaded=set(package))
+
+
+PKG = readings(
+    pkg="""
+    from .api import get
+    from .models import Thing
+    """,
+    pkg__api="""
+    from .sessions import Session
+
+    def request(method, url):
+        session = Session()
+        return session.request(method, url)
+
+    def get(url):
+        return request("GET", url)
+    """,
+    pkg__sessions="""
+    from .utils import get_netrc_auth
+
+    class Session:
+        def prepare_request(self, url):
+            return get_netrc_auth(url)
+
+        def request(self, method, url):
+            return self.prepare_request(url)
+    """,
+    pkg__utils="""
+    def get_netrc_auth(url):
+        return None
+
+    def check(version):
+        major, minor, patch = version.split(".")
+        return patch
+    """,
+    pkg__models="""
+    class Thing:
+        def __iter__(self):
+            return iter([])
+
+        @property
+        def size(self):
+            return 0
+    """,
+)
+
+
+def test_a_call_chain_from_the_project_reaches_the_changed_function() -> None:
+    found = run(change("pkg.utils", "get_netrc_auth"), PKG, "import pkg\npkg.get('u')\n")
+    assert found.verdict == "referenced"
+    assert found.where == "app.py:2"
+    assert "uses get, which calls request in pkg.api" in found.detail
+    assert "pkg.sessions.Session.prepare_request -> get_netrc_auth (name get_netrc_auth)" in (
+        found.callers
+    )
+
+
+def test_importing_the_package_without_reaching_the_function_is_not_referenced() -> None:
+    found = run(change("pkg.utils", "get_netrc_auth"), PKG, "from pkg.models import Thing\nThing\n")
+    assert found.verdict == "not_referenced"
+    assert "get_netrc_auth" in found.detail
+
+
+def test_a_local_variable_does_not_stand_for_the_global_of_that_name() -> None:
+    """requests.check_compatibility unpacks a local ``patch``; ``requests.patch`` is a function."""
+    package = readings(
+        pkg="""
+        from .api import patch
+
+        def check(version):
+            major, minor, patch = version.split(".")
+            return patch
+
+        check("1.2.3")
+        """,
+        pkg__api="""
+        def patch(url):
+            return url
+        """,
+    )
+    assert run(change("pkg.api", "patch"), package, "import pkg\n").verdict == "not_referenced"
+
+
+def test_a_dict_get_elsewhere_is_not_a_call_to_a_changed_get_method() -> None:
+    package = readings(
+        pkg="""
+        class Session:
+            def get(self, url):
+                return url
+        """
+    )
+    other = readings(
+        lib="""
+    def lookup(d):
+        return d.get("a")
+    """
+    )
+    found = run(change("pkg", "Session.get"), package, "import lib\n", others=other)
+    assert found.verdict == "not_referenced"
+    # The project's own code counts with any object: it may hold a Session.
+    assert run(change("pkg", "Session.get"), package, "x.get('a')\n").verdict == "referenced"
+
+
+def test_a_changed_dunder_counts_wherever_its_class_is_used() -> None:
+    found = run(change("pkg.models", "Thing.__iter__"), PKG, "import pkg\nlist(pkg.Thing())\n")
+    assert found.verdict == "referenced"
+    assert "Thing" in found.detail
+
+
+def test_reading_a_changed_property_counts() -> None:
+    found = run(change("pkg.models", "Thing.size"), PKG, "def f(t):\n    return t.size\n")
+    assert found.verdict == "referenced"
+
+
+def test_a_star_import_resolves() -> None:
+    found = run(change("pkg.api", "get"), PKG, "from pkg.api import *\nget('u')\n")
+    assert found.verdict == "referenced"
+
+
+def test_a_project_subclass_calling_the_method_on_self_counts() -> None:
+    project = """
+    from pkg.sessions import Session
+
+    class Mine(Session):
+        def go(self):
+            return self.prepare_request("u")
+    """
+    found = run(change("pkg.sessions", "Session.prepare_request"), PKG, project)
+    assert found.verdict == "referenced"
+
+
+def test_a_decorator_that_may_register_the_function_is_unknown() -> None:
+    package = readings(
+        pkg="""
+        from .hooks import register
+
+        @register
+        def on_event(payload):
+            return payload
+        """,
+        pkg__hooks="""
+        def register(f):
+            return f
+        """,
+    )
+    found = run(change("pkg", "on_event"), package, "import pkg\n")
+    assert found.verdict == "unknown"
+    assert "decorator" in found.detail
+
+
+def test_a_computed_lookup_is_unknown_only_when_what_it_finds_is_called() -> None:
+    dispatch = readings(
+        pkg="""
+        class Handler:
+            def on_quit(self):
+                return 1
+
+            def handle(self, name):
+                return getattr(self, name)()
+        """
+    )
+    assert run(change("pkg", "Handler.on_quit"), dispatch, "import pkg\n").verdict == "unknown"
+    pickling = readings(
+        pkg="""
+        class Handler:
+            names = ["a"]
+
+            def on_quit(self):
+                return 1
+
+            def __getstate__(self):
+                return {n: getattr(self, n, None) for n in self.names}
+        """
+    )
+    assert run(change("pkg", "Handler.on_quit"), pickling, "import pkg\n").verdict == (
+        "not_referenced"
+    )
+
+
+def test_a_prefix_lookup_reaches_methods_with_that_prefix() -> None:
+    package = readings(
+        pkg="""
+        class Visitor:
+            def visit_Call(self, node):
+                return node
+
+            def visit(self, node):
+                return getattr(self, "visit_" + type(node).__name__)(node)
+        """
+    )
+    assert run(change("pkg", "Visitor.visit_Call"), package, "import pkg\n").verdict == (
+        "referenced"
+    )
+
+
+def test_a_module_level_change_in_a_loaded_module_runs_at_import() -> None:
+    fix = {"pkg.utils": Change(module_level=[3])}
+    found = run(fix, PKG, "import pkg\n")
+    assert found.verdict == "referenced"
+    assert "imported" in found.detail
+
+
+def test_code_the_installed_version_does_not_have_is_unknown() -> None:
+    found = run(change("pkg.utils", "renamed_later"), PKG, "import pkg\n")
+    assert found.verdict == "unknown"
+    assert "the code moved" in found.detail
+
+
+def test_a_string_naming_the_function_counts() -> None:
+    found = run(change("pkg.utils", "get_netrc_auth"), PKG, 'HOOK = "pkg.utils:get_netrc_auth"\n')
+    assert found.verdict == "referenced"
+
+
+def test_the_diff_maps_lines_to_functions() -> None:
+    old = textwrap.dedent(
+        """
+        import os
+
+        LIMIT = 10
+
+        def parse(data):
+            # read it
+            return data
+
+        class Box:
+            size = 1
+
+            def open(self):
+                return self.size
+        """
+    )
+    new = textwrap.dedent(
+        """
+        import os
+        import re
+
+        LIMIT = 10
+
+        def _check(data):
+            return re.match("x", data)
+
+        def parse(data):
+            # read it, carefully
+            _check(data)
+            return data
+
+        class Box:
+            size = 1
+
+            def open(self):
+                return self.size
+        """
+    )
+    found = diff_change(old, new)
+    assert found.functions == {"parse"}  # _check is new: what calls it changed
+    assert found.module_level == []  # an added import and a comment run nothing new
+    moved = diff_change(old, old.replace("size = 1", "size = 2"))
+    assert moved.classes == {"Box"}
+    assert diff_change(old, old.replace("LIMIT = 10", "LIMIT = 5")).module_level
+
+
+def test_reading_an_attribute_of_that_name_is_not_a_call() -> None:
+    """requests' exceptions read ``response.request`` (data); ``Session.request`` is a method."""
+    package = readings(
+        pkg="""
+        class Session:
+            def request(self, url):
+                return url
+
+        class Error(Exception):
+            def __init__(self, response):
+                self.request = response.request
+        """
+    )
+    found = run(change("pkg", "Session.request"), package, "import pkg\nraise pkg.Error(None)\n")
+    assert found.verdict == "not_referenced"
