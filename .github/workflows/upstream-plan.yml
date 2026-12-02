@@ -46,8 +46,13 @@ jobs:
         run: |
           cd project
           echo "commit: $(git rev-parse HEAD)"
-          # Exit code 1 means alerts remain: expected.
-          depquiet --path . --fix --fix-plan-report ../plan.md --fix-evidence > ../out.txt 2>&1 || [ $? -eq 1 ]
+          # --fix-plan --apply is --fix; the report needs the long form. Exit code 1
+          # means alerts remain (expected); anything else fails after printing.
+          set +e
+          depquiet --path . --fix-plan --apply --fix-plan-report ../plan.md --fix-evidence > ../out.txt 2>&1
+          code=$?
+          set -e
+          echo "depquiet exit code: $code"
           git diff --stat
           git diff > ../change.patch
           echo "===== OUTPUT ====="
@@ -58,3 +63,4 @@ jobs:
           gzip -9 -c ../change.patch | base64 -w 0
           echo
           echo "===== END ====="
+          [ "$code" -le 1 ]
