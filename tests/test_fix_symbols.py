@@ -291,7 +291,12 @@ def test_the_diff_maps_lines_to_functions() -> None:
     assert found.module_level == []  # an added import and a comment run nothing new
     moved = diff_change(old, old.replace("size = 1", "size = 2"))
     assert moved.classes == {"Box"}
-    assert diff_change(old, old.replace("LIMIT = 10", "LIMIT = 5")).module_level
+    limit = diff_change(old, old.replace("LIMIT = 10", "LIMIT = 5"))
+    assert limit.constants == {"LIMIT"} and not limit.module_level
+    call = diff_change(old, old.replace("LIMIT = 10", "LIMIT = 10\nsetup()"))
+    assert call.module_level  # a new call runs at import
+    guarded = old + '\nif __name__ == "__main__":\n    parse(1)\n'
+    assert not diff_change(guarded, guarded.replace("parse(1)", "parse(2)")).module_level
 
 
 def test_reading_an_attribute_of_that_name_is_not_a_call() -> None:
@@ -309,3 +314,58 @@ def test_reading_an_attribute_of_that_name_is_not_a_call() -> None:
     )
     found = run(change("pkg", "Session.request"), package, "import pkg\nraise pkg.Error(None)\n")
     assert found.verdict == "not_referenced"
+
+
+VALUES = readings(
+    pkg="""
+    import re
+    from .decoder import decode
+
+    PATTERN = "[a-z]+"
+    WORD = re.compile(PATTERN)
+
+    def words(text):
+        return WORD.findall(text)
+
+    def unused():
+        return 1
+    """,
+    pkg__decoder="""
+    class Decoder:
+        def __call__(self, data):
+            return data
+
+    decode = Decoder()
+
+    class Fancy(Decoder):
+        pass
+    """,
+)
+
+
+def test_a_changed_constant_counts_where_it_is_used() -> None:
+    """soupsieve's fixes change regex constants; compiling one at import is not using it."""
+    fix = {"pkg": Change(constants={"PATTERN"})}
+    assert run(fix, VALUES, "import pkg\npkg.words('a')\n").verdict == "referenced"
+    assert run(fix, VALUES, "import pkg\npkg.unused()\n").verdict == "not_referenced"
+
+
+def test_an_object_built_at_import_stands_for_its_class() -> None:
+    """pyasn1: decode = Decoder() at import; Decoder.__call__ runs when decode is called."""
+    fix = change("pkg.decoder", "Decoder.__call__")
+    assert run(fix, VALUES, "from pkg import decode\ndecode(b'x')\n").verdict == "referenced"
+    found = run(fix, VALUES, "import pkg\npkg.unused()\n")
+    assert found.verdict == "not_referenced"  # built and subclassed at import, never called
+
+
+def test_reading_metadata_of_a_function_is_not_a_call() -> None:
+    """setuptools: setup.__doc__ = ... at import reads the function, calls nothing."""
+    package = readings(
+        pkg="""
+        def setup(**attrs):
+            return attrs
+
+        setup.__doc__ = "Set up."
+        """
+    )
+    assert run(change("pkg", "setup"), package, "import pkg\n").verdict == "not_referenced"

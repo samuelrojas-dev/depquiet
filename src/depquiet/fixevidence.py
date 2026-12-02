@@ -97,6 +97,10 @@ _TEXT_SUFFIXES = {".md", ".rst", ".txt", ".toml", ".cfg", ".ini", ".yml", ".yaml
 _NATIVE_SUFFIXES = {".c", ".h", ".cc", ".cpp", ".hpp", ".pyx", ".pxd", ".rs", ".go", ".f90"}
 
 # Strongest first: the verdict of an advisory is the strongest of its modules.
+# Function-level evidence stops after this long on one project (posthog loads
+# thousands of modules); the rest say "can't tell".
+SYMBOL_BUDGET = 900
+
 RANK = {"imported": 5, "loaded": 4, "on_demand": 3, "unknown": 2, "not_loaded": 1}
 
 Fetch = Callable[[str, dict[str, str]], Any]
@@ -949,6 +953,8 @@ class Analysis:
         self._later_cache: dict[str, tuple[str, str]] | None = None
         self._read: dict[str, Reading | None] = {}  # module -> its reading
         self._project_read: list[tuple[str, Reading]] | None = None
+        self._indexes: dict[str, tuple[Index, list[tuple[str, Reading]], set[str]]] = {}
+        self.symbol_seconds = 0.0  # time spent on function-level evidence
         self._close()
 
     def read(self, name: str) -> Reading | None:
@@ -967,6 +973,26 @@ class Analysis:
                 else None
             )
         return self._read[name]
+
+    def symbol_index(self, dist: Dist) -> tuple[Index, list[tuple[str, Reading]], set[str]]:
+        """The vulnerable package's readings, everything else that runs, and which
+        of the package's modules load: built once per package, for all its advisories."""
+        key = dist.name
+        if key not in self._indexes:
+            tops = set(_top_levels(dist))
+            package: dict[str, Reading] = {}
+            for record in dist.files:
+                if record.endswith(".py") and not record.startswith(".."):
+                    name = _module_name(record)
+                    reading = self.read(name)
+                    if reading is not None:
+                        package[name] = reading
+            reachable = set(self.parent) | set(self._later())
+            loaded = {name for name in package if name in reachable}
+            outside = list(self.outside(tops))
+            others = {where: reading for where, reading in outside if reading.name}
+            self._indexes[key] = (Index(package, others), outside, loaded)
+        return self._indexes[key]
 
     def outside(self, tops: set[str]) -> Iterator[tuple[str, Reading]]:
         """(where, reading) for the project's files and every module that can run
@@ -1624,6 +1650,22 @@ def symbol_evidence(
     commits: list[Commit], dist: Dist, analysis: Analysis, sources: Sources
 ) -> SymbolEvidence:
     """Whether anything that runs refers to the functions the fix changes."""
+    if analysis.symbol_seconds > SYMBOL_BUDGET:
+        return SymbolEvidence(
+            "unknown",
+            f"can't tell: skipped, the function check used its {SYMBOL_BUDGET // 60} minutes "
+            "on this project.",
+        )
+    started = time.monotonic()
+    try:
+        return _symbol_evidence(commits, dist, analysis, sources)
+    finally:
+        analysis.symbol_seconds += time.monotonic() - started
+
+
+def _symbol_evidence(
+    commits: list[Commit], dist: Dist, analysis: Analysis, sources: Sources
+) -> SymbolEvidence:
     changes: dict[str, Change] = {}
     for commit in commits:
         files = sources.files(commit) or []
@@ -1650,19 +1692,8 @@ def symbol_evidence(
             merged.unparsed = merged.unparsed or change.unparsed
     if not changes:
         return SymbolEvidence("unknown", "can't tell: no changed Python file is installed.")
-    tops = set(_top_levels(dist))
-    package: dict[str, Reading] = {}
-    for record in dist.files:
-        if record.endswith(".py") and not record.startswith(".."):
-            name = _module_name(record)
-            reading = analysis.read(name)
-            if reading is not None:
-                package[name] = reading
-    reachable = set(analysis.parent) | set(analysis._later())
-    loaded = {name for name in package if name in reachable}
-    outside = list(analysis.outside(tops))
-    others = {where: reading for where, reading in outside if reading.name}
-    return judge_symbols(changes, Index(package, others), outside, loaded)
+    index, outside, loaded = analysis.symbol_index(dist)
+    return judge_symbols(changes, index, outside, loaded)
 
 
 def _top_levels(dist: Dist) -> list[str]:

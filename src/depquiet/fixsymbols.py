@@ -141,6 +141,7 @@ class Change:
 
     functions: set[str] = field(default_factory=set)  # qualnames in the vulnerable version
     classes: set[str] = field(default_factory=set)  # class bodies changed outside methods
+    constants: set[str] = field(default_factory=set)  # module-level names assigned
     module_level: list[int] = field(default_factory=list)  # changed lines run at import
     unparsed: bool = False
 
@@ -161,15 +162,25 @@ def diff_change(old: str, new: str) -> Change:
     old_defs, new_defs = _defs(old_tree), _defs(new_tree)
     old_names = {d.qualname for d in old_defs}
     old_lines, new_lines = old.splitlines(), new.splitlines()
-    old_imports = _import_lines(old_tree)
-    new_imports = _import_lines(new_tree)
+    old_statements = _top_statements(old_tree)
+    new_statements = _top_statements(new_tree)
 
-    def mark(defs: list[_Def], line: int, text: str, imports: set[int], existed: bool) -> None:
-        if _trivial(text) or line in imports:
+    def mark(
+        defs: list[_Def], line: int, text: str, statements: list[_Statement], existed: bool
+    ) -> None:
+        if _trivial(text):
             return
         found = _enclosing(defs, line)
         if found is None:
-            change.module_level.append(line)
+            statement = next((st for st in statements if st.start <= line <= st.end), None)
+            kind = statement.kind if statement else "code"
+            if kind == "constant" and statement is not None:
+                # A changed constant matters where it is used, not at import.
+                change.constants.update(statement.names)
+            elif kind == "code":
+                change.module_level.append(line)
+            # import, metadata (__version__, __all__, docstring), __main__ and
+            # TYPE_CHECKING blocks change nothing the project runs at import.
         elif not existed and found.qualname not in old_names:
             # Inside a function the fix adds: what calls it changed too.
             outer = _outer_existing(defs, line, old_names)
@@ -185,10 +196,82 @@ def diff_change(old: str, new: str) -> Change:
         if tag == "equal":
             continue
         for i in range(i1, i2):
-            mark(old_defs, i + 1, old_lines[i], old_imports, True)
+            mark(old_defs, i + 1, old_lines[i], old_statements, True)
         for j in range(j1, j2):
-            mark(new_defs, j + 1, new_lines[j], new_imports, False)
+            mark(new_defs, j + 1, new_lines[j], new_statements, False)
+    # A constant the fix adds is new; only those that existed were changed.
+    old_constants = {n for st in old_statements if st.kind == "constant" for n in st.names}
+    change.constants &= old_constants
     return change
+
+
+@dataclass
+class _Statement:
+    start: int
+    end: int
+    kind: str  # import, meta, constant, code, main
+    names: list[str] = field(default_factory=list)
+
+
+_META = {"__all__", "__version__", "__version_info__", "__author__", "__license__", "__copyright__"}
+
+
+def _top_statements(tree: ast.AST) -> list[_Statement]:
+    """Module-level statements outside functions and classes, innermost first."""
+    out: list[_Statement] = []
+
+    def visit(body: list[ast.stmt], blocked: str = "") -> None:
+        for node in body:
+            end = node.end_lineno or node.lineno
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            if blocked:
+                out.append(_Statement(node.lineno, end, blocked))
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                out.append(_Statement(node.lineno, end, "import"))
+            elif isinstance(node, ast.If) and _is_main_or_typing(node.test):
+                out.append(_Statement(node.lineno, node.lineno, "main"))
+                visit(node.body, "main")
+                visit(node.orelse)
+            elif isinstance(node, (ast.If, ast.Try, ast.With, ast.For, ast.While)):
+                head_end = node.body[0].lineno - 1 if node.body else end
+                out.append(_Statement(node.lineno, max(node.lineno, head_end), "code"))
+                visit(node.body)
+                visit(getattr(node, "orelse", []) or [])
+                visit(getattr(node, "finalbody", []) or [])
+                for handler in getattr(node, "handlers", []) or []:
+                    out.append(_Statement(handler.lineno, handler.lineno, "import"))
+                    visit(handler.body)
+            elif isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+                out.append(_Statement(node.lineno, end, "meta"))  # a docstring
+            elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+                names = _assigned(node)
+                if names and all(n in _META for n in names):
+                    out.append(_Statement(node.lineno, end, "meta"))
+                elif names and isinstance(node, (ast.Assign, ast.AnnAssign)):
+                    out.append(_Statement(node.lineno, end, "constant", names))
+                else:
+                    out.append(_Statement(node.lineno, end, "code"))
+            else:
+                out.append(_Statement(node.lineno, end, "code"))
+
+    visit(getattr(tree, "body", []))
+    # Innermost first: a statement inside ``try:`` wins over the ``try`` line span.
+    return sorted(out, key=lambda st: st.end - st.start)
+
+
+def _is_main_or_typing(test: ast.expr) -> bool:
+    """``if __name__ == "__main__":`` or ``if TYPE_CHECKING:``: not run on import."""
+    if isinstance(test, ast.Name) and test.id == "TYPE_CHECKING":
+        return True
+    if isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING":
+        return True
+    return (
+        isinstance(test, ast.Compare)
+        and isinstance(test.left, ast.Name)
+        and test.left.id == "__name__"
+        and any(isinstance(c, ast.Constant) and c.value == "__main__" for c in test.comparators)
+    )
 
 
 def _outer_existing(defs: list[_Def], line: int, existed: set[str]) -> _Def | None:
@@ -202,15 +285,6 @@ def _add(change: Change, found: _Def) -> None:
         change.functions.add(found.qualname)
     else:
         change.classes.add(found.qualname)
-
-
-def _import_lines(tree: ast.AST) -> set[int]:
-    """Lines of module-level imports: a fix that adds ``import re`` changes no behavior there."""
-    out: set[int] = set()
-    for node in getattr(tree, "body", []):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            out.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
-    return out
 
 
 # ------------------------------------------------------------- references
@@ -242,6 +316,23 @@ class Reading:
     module_level: list[Ref] = field(default_factory=list)  # runs at import
     imported_modules: set[str] = field(default_factory=set)
     stars: list[str] = field(default_factory=list)  # from mod import *
+    # Module-level NAME = <expression>: the names it is built from. A name
+    # built from a changed constant or class (decode = Decoder()) stands for it.
+    assignments: dict[str, list[Ref]] = field(default_factory=dict)
+    _names: set[str] | None = None
+
+    def names(self) -> set[str]:
+        """Every name it refers to or imports: a quick test before reading refs."""
+        if self._names is None:
+            found = {r.name for r in self.module_level}
+            for refs in self.functions.values():
+                found.update(r.name for r in refs)
+            found.update(self.imports)
+            for refs in self.assignments.values():
+                found.update(r.name for r in refs)
+            self._names = found
+        return self._names
+
     dynamic: list[int] = field(default_factory=list)  # getattr(x, <computed>)
     prefixes: set[str] = field(default_factory=set)  # getattr(x, "visit_" + name)
     parsed: bool = True
@@ -268,8 +359,15 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
         computed: dict[int, int] = {}  # getattr(x, <computed>) -> line
         bound: dict[str, int] = {}  # f = getattr(x, <computed>)
         called_names: set[str] = set()
+        metadata: set[int] = set()  # setup.__doc__: reads the object, calls nothing
         for root in nodes:
             for node in ast.walk(root):
+                if (
+                    isinstance(node, ast.Attribute)
+                    and _is_dunder(node.attr)
+                    and isinstance(node.value, ast.Name)
+                ):
+                    metadata.add(id(node.value))
                 if isinstance(node, ast.Call):
                     called.add(id(node.func))
                     if isinstance(node.func, ast.Name):
@@ -283,7 +381,8 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
                         if isinstance(target, ast.Name):
                             bound[target.id] = id(node.value)
                 elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-                    if node.id not in local:  # a parameter or variable hides the global
+                    if node.id not in local and id(node) not in metadata:
+                        # a parameter or variable hides the global
                         into.append(Ref("name", node.id, line=node.lineno))
                 elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
                     into.append(
@@ -338,7 +437,8 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
                     reading.defined.add(node.name)
                 reading.classes[qual] = [b for b in (_dotted(x) for x in node.bases) if b]
                 if not in_function:
-                    refs_in([*node.decorator_list, *node.bases], reading.module_level)
+                    # Subclassing calls nothing: class Avif(ImageFile.ImageFile).
+                    refs_in(node.decorator_list, reading.module_level)
                     refs_in([k.value for k in node.keywords], reading.module_level)
                 walk(node.body, f"{qual}.", qual, in_function)
             elif in_function:
@@ -347,6 +447,12 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
                 _imports(node, reading)
             elif _is_all(node):
                 continue  # __all__ lists exports; it calls nothing
+            elif isinstance(node, ast.If) and _is_main_or_typing(node.test):
+                # Not run on import: __main__ runs as a script, TYPE_CHECKING never.
+                for child in node.body:
+                    if isinstance(child, (ast.Import, ast.ImportFrom)):
+                        _imports(child, reading)
+                walk(node.orelse, prefix, cls, False)
             elif isinstance(node, (ast.If, ast.Try, ast.With, ast.For, ast.While)):
                 heads = [getattr(node, a) for a in ("test", "iter", "target") if hasattr(node, a)]
                 heads += [i.context_expr for i in getattr(node, "items", [])]
@@ -359,6 +465,10 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
                 if not prefix:
                     for target in _assigned(node):
                         reading.defined.add(target)
+                        if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
+                            built: list[Ref] = []
+                            refs_in([node.value], built)
+                            reading.assignments[target] = built
                 refs_in([node], reading.module_level)
 
     walk(tree.body, "", "", False)
@@ -542,6 +652,7 @@ class Index:
         self.modules = {**others, **package}
         self.tops = {m.split(".")[0] for m in package}
         self._ancestors: dict[Target, frozenset[Target]] = {}
+        self._families: dict[Target, frozenset[Target]] = {}
 
     def canonical(self, dotted: str, depth: int = 0) -> Target | None:
         """(module, qualname) a dotted name points to, following re-exports."""
@@ -585,6 +696,18 @@ class Index:
                     return self.canonical(f"{star}.{dotted}")
             absolute = dotted
         return self.canonical(absolute)
+
+    def family(self, cls: Target) -> set[Target]:
+        """The class, its ancestors, and the package's classes that derive from it."""
+        if cls not in self._families:
+            related = self.ancestors(cls)
+            for module, reading in self.package.items():
+                for qual in reading.classes:
+                    candidate = (module, qual)
+                    if cls in self.ancestors(candidate):
+                        related.add(candidate)
+            self._families[cls] = frozenset(related)
+        return set(self._families[cls])
 
     def ancestors_of(self, reading: Reading, qual: str) -> set[Target]:
         """Ancestors of a class in any reading, the project's files included."""
@@ -639,6 +762,8 @@ def judge(
     """
     wanted: dict[Target, str] = {}  # target -> why it is wanted
     changed: list[str] = []
+    values: set[Target] = set()  # constants and objects: used, not called, at import
+    instances: set[Target] = set()  # classes wanted for a special method, not __init__
     for name, change in changes.items():
         if change.unparsed:
             return SymbolEvidence("unknown", f"can't tell: {name} did not parse.")
@@ -664,25 +789,25 @@ def judge(
             changed.append(f"{name}.{qual}")
             wanted[(name, qual)] = "changed by the fix"
             owner = qual.rpartition(".")[0]
-            if _is_dunder(qual.rpartition(".")[2]) and owner:
+            special = qual.rpartition(".")[2]
+            if _is_dunder(special) and owner:
                 # Python calls __iter__, __enter__, __eq__... on any instance.
                 wanted.setdefault((name, owner), f"has the changed {qual}")
+                if special not in _CONSTRUCTORS:
+                    instances.add((name, owner))
+        for constant in sorted(change.constants):
+            if reading is not None and constant not in reading.defined:
+                return SymbolEvidence(
+                    "unknown",
+                    f"can't tell: the installed version has no {name}.{constant} (the code moved).",
+                )
+            changed.append(f"{name}.{constant}")
+            wanted[(name, constant)] = "changed by the fix"
+            values.add((name, constant))
     if not wanted:
         return SymbolEvidence("unknown", "can't tell: the fix changes no function.")
 
-    families: dict[Target, set[Target]] = {}
-
-    def family(cls: Target) -> set[Target]:
-        """The class, its ancestors, and the package's classes that derive from it."""
-        if cls not in families:
-            related = index.ancestors(cls)
-            for module, reading in index.package.items():
-                for qual in reading.classes:
-                    candidate = (module, qual)
-                    if cls in index.ancestors(candidate):
-                        related.add(candidate)
-            families[cls] = related
-        return families[cls]
+    family = index.family
 
     def owner_of(target: Target) -> Target | None:
         module, qual = target
@@ -767,13 +892,27 @@ def judge(
                 return target
         return None
 
-    # Grow inside the package: a function that may call a wanted one is wanted.
+    # Grow inside the package: a function that may call a wanted one is wanted,
+    # and so is a module-level name built from one (RE = re.compile(PATTERN),
+    # decode = Decoder()).
     callers: list[str] = []
     grew = True
     refresh()
     while grew:
         grew = False
         for module, reading in index.package.items():
+            if not (reading.names() & short):
+                continue
+            for name, refs in reading.assignments.items():
+                if (module, name) in wanted:
+                    continue
+                hit = next((h for r in refs if (h := matches(reading, r, "")) is not None), None)
+                if hit is not None:
+                    wanted[(module, name)] = f"is built from {hit[1]}"
+                    values.add((module, name))
+                    callers.append(f"{module}.{name} -> {hit[1]} (built from)")
+                    refresh()
+                    grew = True
             for qual, refs in reading.functions.items():
                 if (module, qual) in wanted:
                     continue
@@ -808,9 +947,13 @@ def judge(
         reading = index.package.get(module)
         if reading is None:
             continue
+        if not (reading.names() & short):
+            continue
         for ref in reading.module_level:
             hit = matches(reading, ref, "")
-            if hit is not None:
+            # A constant used, or an object built, at import calls nothing changed:
+            # its uses are what count, and they joined above.
+            if hit is not None and hit not in values and hit not in instances:
                 return SymbolEvidence(
                     "referenced",
                     f"{module} uses {hit[1]} when it is imported (line {ref.line}), and the "
@@ -822,7 +965,9 @@ def judge(
 
     dynamic: list[str] = []
     for where, reading in outside:
-        found = first_hit(reading)
+        if not (reading.names() & short) and not reading.dynamic:
+            continue
+        found = first_hit(reading) if reading.names() & short else None
         if found is not None:
             ref, hit = found
             spot = f"{where}:{ref.line}"
@@ -871,6 +1016,10 @@ def judge(
             callers,
         )
     return SymbolEvidence("not_referenced", _nothing_refers(changed, callers), changed, callers)
+
+
+# Special methods an instantiation runs: Cls() calls them; the others need an instance used.
+_CONSTRUCTORS = {"__init__", "__new__", "__post_init__", "__init_subclass__", "__set_name__"}
 
 
 def _is_dunder(name: str) -> bool:

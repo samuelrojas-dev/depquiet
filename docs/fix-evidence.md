@@ -129,7 +129,11 @@ It errs toward "referenced", and says "can't tell" when it cannot follow the cod
 
 - a changed `__iter__`, `__enter__` or other special method stands for its whole class;
 - reading a changed property counts, like a call;
-- a change at module level runs at import;
+- a change at module level runs at import, except imports, metadata (`__version__`,
+  `__all__`, docstrings), `if __name__ == "__main__":` and `if TYPE_CHECKING:` blocks;
+- a changed constant counts where it is used, and so does a name built from it at import
+  (`WORD = re.compile(PATTERN)`, `decode = Decoder()`); building it is not using it;
+- subclassing a class, or reading `func.__doc__`, calls nothing;
 - a changed function with a decorator that may register it (`@app.route`) is "can't tell";
 - so is a computed lookup whose result is called (`getattr(obj, name)()`), in your code or in
   the vulnerable package, unless it has a literal prefix (`"visit_" + kind`), which names
@@ -138,7 +142,8 @@ It errs toward "referenced", and says "can't tell" when it cannot follow the cod
 
 Limits: another library that receives the package's object without importing the package,
 and calls a changed method on it, is missed. So is code reached only from a native extension
-or through `eval`. Evidence only, like the rest: it changes no verdict.
+or through `eval`. On a very large project the check stops after 15 minutes and the rest
+say "can't tell". Evidence only, like the rest: it changes no verdict.
 
 ## On a real project
 
