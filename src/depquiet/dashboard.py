@@ -29,6 +29,7 @@ from depquiet.fixcheck import _pep503
 from depquiet.fixevidence import markdown as evidence_markdown
 from depquiet.fixplan import FixPlan, PlanItem
 from depquiet.models import FilterReason, ScanResult, Verdict, first_items, version_key
+from depquiet.pyscope import scope_summary
 
 TITLE = "depquiet: dependency alerts"
 # The Action replaces it with the fix pull request's URL once it exists.
@@ -188,6 +189,9 @@ def dashboard_markdown(
     lines += [f"| {label} | {len(group)} | {advisories(group)} |" for label, group in rows if group]
     if not packages:
         lines = ["## Every open alert, and what to do about it", "", "No open advisories."]
+    scoped = scope_summary(result)
+    if scoped and packages:
+        lines += ["", scoped.removeprefix("🐍 ")]
 
     if fixed:
         link = PR_PLACEHOLDER if pr_line is None else pr_line
