@@ -117,14 +117,15 @@ def _names_module(source: bytes, modules: set[str]) -> bool | None:
 
 
 def _download_wheel(dist: str, version: str) -> bytes | None:
-    """The release's wheel from PyPI, a pure-Python one when there is one."""
+    """The release's wheel from PyPI: a pure-Python one when there is one, else the smallest."""
     try:
         with urllib.request.urlopen(
             f"https://pypi.org/pypi/{pep503(dist)}/{version}/json", timeout=15
         ) as response:
             files = json.load(response).get("urls") or []
         wheels = [f for f in files if str(f.get("filename", "")).endswith(".whl")]
-        wheels.sort(key=lambda f: not str(f["filename"]).endswith("-none-any.whl"))
+        # Pure Python first, then the smallest: any wheel of a release ships the same code.
+        wheels.sort(key=lambda f: (not f["filename"].endswith("-none-any.whl"), f.get("size") or 0))
         if not wheels or int(wheels[0].get("size") or 0) > MAX_WHEEL_BYTES:
             return None
         with urllib.request.urlopen(wheels[0]["url"], timeout=60) as response:
