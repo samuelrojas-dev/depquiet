@@ -150,6 +150,10 @@ class PlanItem:
     # Packages that hold this fix back and that no release of lets it in: only a
     # change in them unblocks it (the dashboard groups alerts by them).
     blocked_by: list[str] = field(default_factory=list)
+    # Of those, the ones whose capping release never imports the package
+    # (cleanlab-tlm 1.1.39 and semver): the cap guards nothing, so the fix
+    # belongs upstream, in dropping the requirement.
+    unused_caps: list[str] = field(default_factory=list)
     # The project's own dependencies the fix would move back ("semgrep 1.187.0 →
     # 1.136.0"): an older release of them allows the fix, and moving back is the
     # maintainer's call, so the plan leaves the fix out.
@@ -478,6 +482,7 @@ class FixPlan:
                     "why": i.why,
                     "held_by": i.held_by,
                     "blocked_by": i.blocked_by,
+                    "unused_caps": i.unused_caps,
                     "needs_older": i.needs_older,
                     "no_wheel_for": i.no_wheel_for,
                     "test_failure": i.test_failure or None,
@@ -1771,6 +1776,7 @@ def _explain_blockers(item: PlanItem, blockers: list[str], explain: str) -> None
     """
     newest = _newest_requirements(blockers, item.package)
     capped: dict[str, str] = {}  # blocker -> "semgrep 1.187.0 requires wcmatch~=8.3"
+    releases: dict[str, str] = {}  # blocker -> its newest release
     allowing: list[str] = []  # "crawl4ai 0.9.6"
     for blocker in blockers:
         found = newest.get(blocker)
@@ -1780,6 +1786,7 @@ def _explain_blockers(item: PlanItem, blockers: list[str], explain: str) -> None
         caps = list(dict.fromkeys(r for r in requirements if _caps(r, item.version)))
         if caps:
             capped[blocker] = f"{blocker} {release} requires {', '.join(caps)}"
+            releases[blocker] = release
         else:
             allowing.append(f"{blocker} {release}")
     if capped:
@@ -1791,6 +1798,10 @@ def _explain_blockers(item: PlanItem, blockers: list[str], explain: str) -> None
             f"blocked by {', '.join(capped)}, and no release of {them} allows the fix: "
             f"the newest, {'; '.join(capped.values())}."
         )
+        unused = _unused_caps(releases, item.package)
+        if unused:
+            item.unused_caps = unused
+            item.why += " " + _unused_caps_line(unused, releases, item.package)
     elif len(allowing) < len(blockers):
         them = "it" if len(blockers) == 1 else "them"
         item.why = (
@@ -1804,6 +1815,32 @@ def _explain_blockers(item: PlanItem, blockers: list[str], explain: str) -> None
             f"({', '.join(allowing)}): something else in the project keeps uv from moving to it. "
             f"uv: {explain}"
         )
+
+
+def _unused_caps(releases: dict[str, str], package: str) -> list[str]:
+    """The blockers whose capping release has no file that imports ``package`` (PyPI wheels)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from depquiet.unusedcap import imports_package
+
+    if not releases:
+        return []
+    names = list(releases)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        found = list(pool.map(lambda b: imports_package(b, releases[b], package), names))
+    return [b for b, uses in zip(names, found, strict=True) if uses is False]
+
+
+def _unused_caps_line(unused: list[str], releases: dict[str, str], package: str) -> str:
+    """Where the fix belongs when the cap guards nothing (cleanlab-tlm #137)."""
+    wheels = ", ".join(f"{b} {releases[b]}" for b in unused)
+    them = "its" if len(unused) == 1 else "their"
+    return (
+        f"No file in the {wheels} wheel imports {package}, so the cap guards nothing: dropping "
+        f"the requirement from {them} dependencies fixes it upstream. An override in this "
+        f"project works too, but anything that installs without uv's overrides (pip, for one) "
+        f"then finds a conflict."
+    )
 
 
 def _note_newer_pythons(plan: FixPlan, project: Path) -> None:

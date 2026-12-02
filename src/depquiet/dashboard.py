@@ -119,6 +119,8 @@ def dashboard_markdown(
     fixed: list[tuple[_Package, PlanItem]] = []
     # (blocker, "semgrep 1.187.0 → 1.136.0" when an older release of it allows the fix)
     held: dict[tuple[str, str], list[_Package]] = {}
+    # blocker -> packages whose cap it declares without importing them (cleanlab-tlm, semver)
+    unused: dict[str, list[str]] = {}
     change: list[tuple[_Package, str]] = []
     no_fix: list[_Package] = []
     has_fix: list[_Package] = []
@@ -134,6 +136,8 @@ def dashboard_markdown(
             for blocker in item.blocked_by:
                 older = next((n for n in item.needs_older if n.startswith(f"{blocker} ")), "")
                 held.setdefault((blocker, older), []).append(pkg)
+                if blocker in item.unused_caps:
+                    unused.setdefault(blocker, []).append(pkg.name)
         elif item is not None and floor is not None and item.package in floor.unblocked:
             option = f"raising requires-python to >={floor.floor} lets it install (verified)"
             if floor.lock_environment:
@@ -223,11 +227,18 @@ def dashboard_markdown(
                     "the fix pull request leaves it out."
                 )
             else:
-                lines.append(
+                line = (
                     f"- **`{blocker}`** holds back {names} ({count}). No release of `{blocker}` "
                     f"lets these fixes in yet, so only a change in `{blocker}` unblocks them: "
                     "nothing in this project can."
                 )
+                if blocker in unused:
+                    capped = first_items([f"`{n}`" for n in unused[blocker]], 6)
+                    line += (
+                        f" Its newest wheel never imports {capped}: the change to ask "
+                        f"`{blocker}` for is dropping that requirement."
+                    )
+                lines.append(line)
     if change:
         lines += ["", "### 🔧 Needs a change in your project", ""]
         lines += [f"- `{p.name}` ({_row(p)}): {why}" for p, why in change]

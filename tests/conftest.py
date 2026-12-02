@@ -38,3 +38,13 @@ def _no_pypi_python_lookups(request, monkeypatch):
     if request.node.get_closest_marker("python_lookups") is None:
         monkeypatch.setattr("depquiet.fixplan._release_pythons", lambda *a, **k: {})
         monkeypatch.setattr("depquiet.fixplan._newest_requirements", lambda *a, **k: {})
+
+
+@pytest.fixture(autouse=True)
+def _no_wheel_downloads(monkeypatch, tmp_path):
+    """Nothing in the tests downloads a wheel from PyPI or reads the user's verdict cache.
+
+    So a blocked fix never gets the unused-cap sentence unless a test fakes the wheel.
+    """
+    monkeypatch.setattr("depquiet.unusedcap._download_wheel", lambda *a, **k: None)
+    monkeypatch.setattr("depquiet.unusedcap.CACHE", tmp_path / "unused-caps.json")

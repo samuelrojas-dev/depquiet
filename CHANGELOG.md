@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-02
+
+### Added
+- A blocked fix whose blocker never imports the package it caps says so, and where the fix
+  belongs. depquiet reads the wheel of the blocker's newest release from PyPI (read, never
+  installed or run); when no file imports the package, the plan and the dashboard say the
+  cap guards nothing and that dropping it upstream fixes it, and the JSON report lists the
+  blocker in `unused_caps`. Real case: langflow stays on semver 2.13.0 (CVE-2026-140095)
+  only because cleanlab-tlm 1.1.39 requires `semver<3.0.0`, and nothing in cleanlab-tlm
+  imports semver ([cleanlab-tlm #137](https://github.com/cleanlab/cleanlab-tlm/pull/137)).
+  An import or a string naming the module counts as use; the name anywhere else (a compiled
+  module, a data file) means it cannot tell, and nothing is said.
+
 ## [0.69.0] - 2026-12-01
 
 ### Added
@@ -1924,7 +1937,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.69.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.0...HEAD
+[0.70.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.2...v0.69.0
 [0.68.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.1...v0.68.2
 [0.68.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.0...v0.68.1
