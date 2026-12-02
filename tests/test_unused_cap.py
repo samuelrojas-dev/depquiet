@@ -79,6 +79,7 @@ def test_verdicts_are_cached_and_unknown_is_not(tmp_path, monkeypatch) -> None:
         return wheel({"lib/__init__.py": "import pandas\n"}) if dist == "lib" else None
 
     monkeypatch.setattr(uc, "_download_wheel", download)
+    monkeypatch.setattr(uc, "_package_modules", lambda package: {"semver"})
     assert uc.imports_package("lib", "1.0", "semver") is False
     assert uc.imports_package("lib", "1.0", "semver") is False
     assert uc.imports_package("gone", "1.0", "semver") is None
@@ -168,8 +169,8 @@ def test_a_cap_that_guards_nothing_says_where_the_fix_belongs(tmp_path, monkeypa
     assert semver.blocked_by == ["cleanlab-tlm"]
     assert semver.unused_caps == ["cleanlab-tlm"]
     assert semver.why.endswith(
-        "No file in the cleanlab-tlm 1.1.39 wheel imports semver, so the cap guards nothing: "
-        "dropping the requirement from its dependencies fixes it upstream. An override in this "
+        "No file in the cleanlab-tlm 1.1.39 wheel imports semver, so the cap is not there for "
+        "its own code: the fix belongs upstream, in loosening or dropping it. An override in this "
         "project works too, but anything that installs without uv's overrides (pip, for one) "
         "then finds a conflict."
     )
@@ -177,7 +178,7 @@ def test_a_cap_that_guards_nothing_says_where_the_fix_belongs(tmp_path, monkeypa
     body = dashboard_markdown(_result(), plan, pr_line="")
     assert (
         "Its newest wheel never imports `semver`: the change to ask `cleanlab-tlm` for is "
-        "dropping that requirement." in body
+        "loosening or dropping that requirement." in body
     )
 
 
@@ -188,3 +189,54 @@ def test_only_a_definite_no_counts(monkeypatch) -> None:
     )
     assert fp._unused_caps({"a": "1", "b": "1", "c": "1"}, "semver") == ["a"]
     assert fp._unused_caps({}, "semver") == []
+
+
+def test_module_names_come_from_the_capped_packages_wheel() -> None:
+    """protobuf is imported as google.protobuf: the name alone would say "never imports"."""
+    protobuf = wheel({"google/protobuf/__init__.py": "", "google/protobuf/message.py": ""})
+    assert uc.wheel_modules(protobuf) == {"google.protobuf"}
+    yaml = wheel({"yaml/__init__.py": "", "_yaml/__init__.py": "", "six.py": ""})
+    assert uc.wheel_modules(yaml) == {"yaml", "_yaml", "six"}
+    assert uc.wheel_modules(b"not a zip") is None
+
+    def reads(source: str) -> bool | None:
+        return uc.read_wheel(wheel({"lib/__init__.py": source}), {"google.protobuf", "protobuf"})
+
+    assert reads("from google.protobuf import message\n") is True
+    assert reads("from google import protobuf\n") is True
+    assert reads("import google.cloud.storage\n") is False
+
+
+def test_a_capped_package_without_readable_modules_is_unknown(monkeypatch) -> None:
+    monkeypatch.setattr(uc, "_download_wheel", lambda dist, version: wheel({"lib/a.py": "x=1\n"}))
+    monkeypatch.setattr(uc, "_package_modules", lambda package: None)
+    assert uc.imports_package("lib", "1.0", "protobuf") is None
+
+
+def test_the_python3_wheel_is_read_before_a_python2_only_one(monkeypatch) -> None:
+    """cos-python-sdk-v5 1.9.46: the py2 wheel caps certifi, the py3 wheel does not."""
+    spec = importlib.util.spec_from_file_location("unusedcap_py3", uc.__file__)
+    assert spec and spec.loader
+    fresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fresh)
+    payload = {
+        "urls": [
+            {"filename": "cos-1.9.46-py2-none-any.whl", "url": "https://f/py2", "size": 1},
+            {"filename": "cos-1.9.46-py3-none-any.whl", "url": "https://f/py3", "size": 2},
+        ]
+    }
+    metadata = {
+        "https://f/py2.metadata": "Requires-Dist: certifi<=2021.10.8\nRequires-Dist: six\n",
+        "https://f/py3.metadata": "Requires-Dist: requests>=2.8\nRequires-Dist: six\n",
+    }
+
+    def urlopen(url, timeout):
+        if url.endswith("/json"):
+            return io.BytesIO(json.dumps(payload).encode())
+        return io.BytesIO(metadata[url].encode())
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    assert fresh.wheel_requirements("cos", "1.9.46") == ["requests>=2.8", "six"]
+    assert fresh._python2_only("x-1-py2-none-any.whl")
+    assert not fresh._python2_only("x-1-py2.py3-none-any.whl")
+    assert not fresh._python2_only("x-1-cp312-cp312-manylinux_2_28_x86_64.whl")
