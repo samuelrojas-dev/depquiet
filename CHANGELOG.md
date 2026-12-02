@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.70.1] - 2026-12-02
+
+### Fixed
+- In a workspace, a package that reaches the vulnerable one only through the project's own
+  members no longer lists every file that imports those members. On langflow (`2a5a436`) each
+  of the 66 actionable alerts listed 2,055 to 2,268 files, mostly langflow importing its own
+  `lfx` and `langflow-base`, so pillow, semver and accelerate showed the same three files.
+  Now: semver 2 files (the cleanlab components), accelerate 1, pillow 18, filelock 31,
+  soupsieve 10; dnspython keeps 842, through fastapi, pydantic and langchain. The evidence
+  names those members separately ("Pulled in through the project's own packages"). No
+  verdict changes: 66 actionable and 17 deprioritized before and after.
+
 ## [0.70.0] - 2026-12-02
 
 ### Added
@@ -1937,7 +1949,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.1...HEAD
+[0.70.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.0...v0.70.1
 [0.70.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.69.0...v0.70.0
 [0.69.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.2...v0.69.0
 [0.68.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.68.1...v0.68.2

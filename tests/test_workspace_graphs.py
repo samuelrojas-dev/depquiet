@@ -368,3 +368,48 @@ def test_no_workspace_keeps_legacy_nested_manifest_loading(tmp_path: Path) -> No
     assert graph.workspace_graphs == {}
     assert graph.direct == {"nested"}
     assert graph.sources == ["api/package.json"]
+
+
+def _uv_workspace(root: Path) -> None:
+    """An app that imports its own workspace package ``core``; ``core`` uses ``leaf``."""
+    _text(
+        root / "pyproject.toml",
+        '[project]\nname="app"\ndependencies=["core"]\n'
+        '[tool.uv.workspace]\nmembers=["packages/core"]\n[tool.uv.sources]\ncore={workspace=true}\n',
+    )
+    _text(root / "packages/core/pyproject.toml", '[project]\nname="core"\ndependencies=["leaf"]\n')
+    _text(root / "packages/core/core/__init__.py", "import leaf\n")
+    _text(root / "app/main.py", "import core\n")
+    _text(root / "app/cli.py", "from core import run\n")
+    _text(
+        root / "uv.lock",
+        'version=1\n[[package]]\nname="app"\nsource={virtual="."}\ndependencies=[{name="core"}]\n'
+        '[[package]]\nname="core"\nsource={editable="packages/core"}\ndependencies=[{name="leaf"}]\n'
+        '[[package]]\nname="leaf"\nversion="1.0"\n',
+    )
+
+
+def test_the_project_and_its_members_are_local(tmp_path: Path) -> None:
+    _uv_workspace(tmp_path)
+    graph = DependencyGraph.from_project(tmp_path)
+    assert graph.is_local("app") and graph.is_local("core")
+    assert graph.workspace_graphs["."].is_local("core")
+    assert not graph.is_local("leaf")
+
+
+def test_importing_the_projects_own_package_is_not_an_import_site(tmp_path: Path) -> None:
+    """langflow: 66 alerts each listed 2,055+ files, most of them langflow importing lfx."""
+    from depquiet.engine import scan
+    from depquiet.models import Verdict
+
+    _uv_workspace(tmp_path)
+    report = {"dependencies": [{"name": "leaf", "version": "1.0", "vulns": [{"id": "CVE-LEAF"}]}]}
+    result = scan(tmp_path, audit_json=report, skip_epss=True)
+    (finding,) = result.results
+    assert finding.verdict == Verdict.ACTION  # core imports leaf, and app uses core
+    sites = [Path(s).relative_to(tmp_path).as_posix() for s in finding.reachable_imports]
+    assert sites == ["packages/core/core/__init__.py"]
+    assert any(
+        "Pulled in through the project's own packages: core." in note
+        for note in finding.evidence.observations
+    )

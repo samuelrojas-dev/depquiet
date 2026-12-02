@@ -690,12 +690,25 @@ def _stale_dev_lock(vuln: Vulnerability, graph: DependencyGraph) -> bool:
 
 
 def _import_sites(
-    reachability: ReachabilityFilter, vuln: Vulnerability, decision: ReachabilityDecision
+    reachability: ReachabilityFilter,
+    vuln: Vulnerability,
+    decision: ReachabilityDecision,
+    graph: DependencyGraph,
 ) -> list[str]:
     """Where the vulnerable package enters the app: its own imports, or for a
-    transitive package, the imports of the direct dependencies that pull it in."""
+    transitive package, the imports of the direct dependencies that pull it in.
+
+    The project's own workspace packages are skipped: on langflow (``2a5a436``)
+    each of the 66 actionable alerts listed 2,055 to 2,268 files, mostly files
+    importing langflow's own ``lfx`` and ``langflow-base``. That says where
+    langflow imports itself, not where pillow comes in. Each member's own
+    imports are evaluated in its own workspace context, and verdicts do not
+    change: a member that pulls the package in still keeps the alert.
+    """
     sites = reachability.named_imports_for(vuln.package)
     for ancestor in decision.imported_ancestors:
+        if graph.is_local(ancestor):
+            continue
         found = reachability.named_imports_for(ancestor)
         sites += [s for s in found if s not in sites]
     return sites
@@ -719,7 +732,7 @@ def _collect_evidence(
     decision: ReachabilityDecision,
 ) -> DependencyEvidence:
     """Capture observed usage without asserting vulnerable code execution."""
-    sites = _import_sites(reachability, vuln, decision)
+    sites = _import_sites(reachability, vuln, decision, graph)
     used = bool(sites or decision.imported_ancestors) or reachability.is_used(vuln.package, graph)
     coverage_complete = reachability.analysis_coverage_complete and graph.coverage_complete
     usage = (
@@ -730,9 +743,13 @@ def _collect_evidence(
         else "unknown"
     )
     observations: list[str] = []
-    if decision.imported_ancestors:
+    third_party = [a for a in decision.imported_ancestors if not graph.is_local(a)]
+    local = [a for a in decision.imported_ancestors if graph.is_local(a)]
+    if third_party:
+        observations.append("Project references dependency roots: " + ", ".join(third_party) + ".")
+    if local:
         observations.append(
-            "Project references dependency roots: " + ", ".join(decision.imported_ancestors) + "."
+            "Pulled in through the project's own packages: " + ", ".join(local) + "."
         )
     if graph.is_executed(vuln.package):
         observations.append("Project commands reference this dependency's executable.")

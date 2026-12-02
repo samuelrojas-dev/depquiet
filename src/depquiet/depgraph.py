@@ -115,6 +115,10 @@ class DependencyGraph:
     # uv.lock's record of each project/workspace member: name -> (production
     # dependency names, development dependency names).
     lock_members: dict[str, tuple[list[str], list[str]]] = field(default_factory=dict)
+    # The project's own packages: the project and its workspace members, by
+    # both name keys. Importing one is the project importing itself, not a
+    # third-party package entering it (langflow-base imports lfx everywhere).
+    local_packages: set[str] = field(default_factory=set)
     _ecosystems: dict[str, set[str]] = field(default_factory=dict, repr=False)
 
     # -- construction -----------------------------------------------------
@@ -148,6 +152,7 @@ class DependencyGraph:
         self.coverage_observations.extend(other.coverage_observations)
         self.dynamic_projects |= other.dynamic_projects
         self.lock_members.update(other.lock_members)
+        self.local_packages |= other.local_packages
         # A name shared by two ecosystems (``glob`` on npm and crates.io) is one
         # node here. Its edges, roots and production declarations are the union
         # of both packages, so every filter that needs an absence (dev-only,
@@ -156,6 +161,10 @@ class DependencyGraph:
             self._ecosystems.setdefault(name, set()).update(ecosystems)
 
     # -- queries ----------------------------------------------------------
+
+    def is_local(self, package: str) -> bool:
+        """Whether ``package`` is the project itself or one of its workspace members."""
+        return bool(_keys(package) & self.local_packages)
 
     def directness(self, package: str) -> Directness:
         """Classify a package as direct, transitive or unknown."""
@@ -453,6 +462,7 @@ def _workspace_graph(
     for path in sorted(selected):
         _merge_source(shared, path, project, edges_only=True)
     scopes: dict[str, DependencyGraph] = {}
+    names: set[str] = set()  # every member's package name
     for member in sorted(members):
         scope = project / member
         local = _load_scope(
@@ -478,6 +488,7 @@ def _workspace_graph(
                 )
                 if isinstance(name, str) and name:
                     key = _norm(name) if filename == "package.json" else _pep503(name)
+                    names |= _keys(name)
                     if filename != "package.json" and key in shared.lock_members:
                         # uv.lock records what this member depends on, including
                         # dependencies its pyproject.toml leaves to the build
@@ -501,6 +512,7 @@ def _workspace_graph(
         scopes[member] = local
     for local in scopes.values():
         local.merge(shared)
+        local.local_packages |= names
         closure = set(local.direct)
         pending = deque(closure)
         while pending:
@@ -520,6 +532,7 @@ def _workspace_graph(
             if packages & closure
         }
         aggregate.merge(local)
+    aggregate.local_packages |= names
     aggregate.workspace_graphs = scopes
     return aggregate
 
@@ -1081,6 +1094,7 @@ def _load_uv_lock(path: Path) -> DependencyGraph:
         for pkg in packages
         if "virtual" in (pkg.get("source") or {}) or "editable" in (pkg.get("source") or {})
     }
+    g.local_packages |= {k for name in own for k in _keys(name)}
     for pkg in packages:
         name = pkg.get("name", "")
         source = pkg.get("source") or {}
