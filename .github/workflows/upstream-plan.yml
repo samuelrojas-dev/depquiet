@@ -20,6 +20,10 @@ on:
         description: "optional: space-separated packages to upgrade with uv lock --upgrade-package, instead of depquiet's plan"
         required: false
         default: ""
+      uv-version:
+        description: "uv version to lock with; match the project's, or a newer uv may rewrite its whole lock"
+        required: true
+        default: "0.13.8"
 
 permissions:
   contents: read
@@ -43,7 +47,11 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install depquiet from this commit
-        run: python -m pip install ./depquiet pip-audit==2.10.1 uv==0.13.8
+        env:
+          UV_VERSION: ${{ inputs.uv-version }}
+        run: |
+          case "$UV_VERSION" in *[!0-9.]*|"") echo "bad uv version: $UV_VERSION"; exit 2;; esac
+          python -m pip install ./depquiet pip-audit==2.10.1 "uv==$UV_VERSION"
       - name: Plan, apply, and print
         env:
           DEPQUIET_GITHUB_TOKEN: ${{ github.token }}
@@ -73,6 +81,9 @@ jobs:
           echo "depquiet exit code: $code"
           git diff --stat
           git diff > ../change.patch
+          echo "===== VERSION CHANGES ====="
+          # Locked versions before and after, so a format-only rewrite shows as none.
+          python ../depquiet/benchmarks/upstream/lock_changes.py . || true
           echo "===== OUTPUT ====="
           cat ../out.txt
           echo "===== PLAN REPORT ====="
