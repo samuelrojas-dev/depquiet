@@ -161,6 +161,30 @@ usestrix/strix, which caps `cryptography<49` because 49 dropped the universal2 m
 The JSON report names those platforms in `no_wheel_for`. Losing a wheel for a less common
 platform (Windows 32-bit, ppc64le, musl) does not hold a fix back.
 
+When another package holds a fix back and no release of it allows the fix, the plan names
+its newest release and the requirement that caps it. It also reads that release's wheel
+from PyPI (read, never installed): when no file in it imports the package it caps, the cap
+guards nothing, and the plan says the fix belongs upstream. On langflow (`2a5a436`), whose
+only route to semver is cleanlab-tlm:
+
+```
+   ✗ semver → 3.1.3: blocked by cleanlab-tlm, and no release of it allows the fix: the
+     newest, cleanlab-tlm 1.1.39 requires semver<3.0.0,>=2.13.0. No file in the
+     cleanlab-tlm 1.1.39 wheel imports semver, so the cap guards nothing: dropping the
+     requirement from its dependencies fixes it upstream. An override in this project works
+     too, but anything that installs without uv's overrides (pip, for one) then finds a
+     conflict.
+```
+
+That is what happened: langflow could not take the override, because its Mend scan installs
+without overrides and had just failed on one for cryptography (langflow #16749), and the fix
+went to cleanlab-tlm instead
+([cleanlab-tlm #137](https://github.com/cleanlab/cleanlab-tlm/pull/137)). An `import`, or a
+string naming the module (`importlib.import_module("semver")`, `-mvirtualenv`), counts as
+using it. The name anywhere else in the wheel, a compiled module or a data file, means
+depquiet cannot tell, and the plan says nothing. The JSON report lists such blockers in
+`unused_caps`, and the dashboard issue names the change to ask for.
+
 ## Testing the plan with your own command (`--test`, uv)
 
 A resolver says the fixes install together; only your tests say the project still works.
