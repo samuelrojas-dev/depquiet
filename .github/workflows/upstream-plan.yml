@@ -16,6 +16,10 @@ on:
         description: "branch, tag or commit"
         required: true
         default: "main"
+      packages:
+        description: "optional: space-separated packages to upgrade with uv lock --upgrade-package, instead of depquiet's plan"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -43,14 +47,28 @@ jobs:
       - name: Plan, apply, and print
         env:
           DEPQUIET_GITHUB_TOKEN: ${{ github.token }}
+          PACKAGES: ${{ inputs.packages }}
         run: |
           cd project
           echo "commit: $(git rev-parse HEAD)"
-          # --fix-plan --apply is --fix; the report needs the long form. Exit code 1
-          # means alerts remain (expected); anything else fails after printing.
           set +e
-          depquiet --path . --fix-plan --apply --fix-plan-report ../plan.md --fix-evidence > ../out.txt 2>&1
-          code=$?
+          if [ -n "$PACKAGES" ]; then
+            # Only these packages, the way a maintainer would: uv lock --upgrade-package.
+            args=()
+            for name in $PACKAGES; do
+              case "$name" in *[!A-Za-z0-9._-]*) echo "bad package name: $name"; exit 2;; esac
+              args+=(--upgrade-package "$name")
+            done
+            uv lock "${args[@]}" > ../out.txt 2>&1
+            code=$?
+            # What the scan says after, for the PR description.
+            depquiet --path . --offline >> ../out.txt 2>&1
+          else
+            # --fix-plan --apply is --fix; the report needs the long form. Exit code 1
+            # means alerts remain (expected); anything else fails after printing.
+            depquiet --path . --fix-plan --apply --fix-plan-report ../plan.md --fix-evidence > ../out.txt 2>&1
+            code=$?
+          fi
           set -e
           echo "depquiet exit code: $code"
           git diff --stat
