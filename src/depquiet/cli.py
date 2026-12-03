@@ -1129,7 +1129,12 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             warnings.append("depquiet: --range-check reads Python environments; this is not one.")
         else:
             range_check = collect_range_check(args.path)
-            notices.extend(range_check_lines(range_check))
+            if range_check is None:
+                warnings.append(
+                    "depquiet: --range-check could not build the project's environment; skipped."
+                )
+            else:
+                notices.extend(range_check_lines(range_check))
 
     # Compute license data before serializing so --json emits one document.
     license_report = None

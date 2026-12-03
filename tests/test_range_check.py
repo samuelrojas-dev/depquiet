@@ -278,3 +278,21 @@ def test_cli_range_check_needs_network_and_python(tmp_path, capsys, monkeypatch)
     captured = capsys.readouterr()
     assert "--range-check reads Python environments" in captured.err
     assert "Range check" not in captured.out
+
+
+def test_one_advisory_under_two_ids_is_reported_once(tmp_path) -> None:
+    """paperless-ngx's lock (December 3, 2026): GHSA-x9r9-c232-4q39 and PYSEC-2026-4174."""
+    pysec = {
+        **json.loads(json.dumps(ADVISORY)),
+        "id": "PYSEC-2026-4174",
+        "aliases": ["GHSA-x9r9-c232-4q39"],
+    }
+    pysec.pop("database_specific")
+    found = rc.check_sites([site(tmp_path, "5.13.1", OLD)], sources(tmp_path, [pysec, ADVISORY]))
+    assert [(m.advisory, m.severity) for m in found] == [("GHSA-x9r9-c232-4q39", "high")]
+
+
+def test_an_environment_that_cannot_be_built_is_not_a_clean_result(tmp_path, monkeypatch) -> None:
+    (tmp_path / "uv.lock").write_text("version = 1\n")
+    monkeypatch.setattr(rc, "_uv_sync", lambda project, target: "python-ldap needs lber.h")
+    assert rc.collect(tmp_path) is None

@@ -388,7 +388,9 @@ def still_has(removed: tuple[int, int], added: tuple[int, int]) -> bool:
 
 def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
     records = sources.advisories(dist.name) or []
-    out = []
+    # GitHub's record first: it carries the severity, and the PyPA alias is then skipped.
+    records = sorted(records, key=lambda r: not str(r.get("id", "")).startswith("GHSA-"))
+    out: list[Missed] = []
     for record in records:
         if record.get("withdrawn"):
             continue
@@ -431,7 +433,9 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
                 removed=removed,
                 added=added,
             )
-        if found is not None:
+        names = {found.advisory, *found.aliases} if found is not None else set()
+        # GHSA-x9r9-c232-4q39 and PYSEC-2026-4174 are one advisory: report it once.
+        if found is not None and not any(names & {m.advisory, *m.aliases} for m in out):
             out.append(found)
     return out
 
@@ -457,7 +461,7 @@ def check_sites(sites: Iterable[Path], sources: Sources | None = None) -> list[M
 
 def collect(
     project: Path, *, sources: Sources | None = None, sites: list[Path] | None = None
-) -> list[Missed]:
+) -> list[Missed] | None:
     """Missed releases in the project's environment (.venv, or one synced from uv.lock)."""
     if sites is not None:
         return check_sites(sites, sources)
@@ -476,7 +480,7 @@ def collect(
                 print(
                     f"depquiet: that sync failed ({error}); --range-check skipped.", file=sys.stderr
                 )
-                return []
+                return None
             return check_sites(_venv_sites(target), sources)
     return check_sites(site_dirs(project), sources)
 
