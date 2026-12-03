@@ -955,6 +955,7 @@ class Analysis:
         self._project_read: list[tuple[str, Reading]] | None = None
         self._indexes: dict[str, tuple[Index, list[tuple[str, Reading]], set[str]]] = {}
         self.symbol_seconds = 0.0  # time spent on function-level evidence
+        self.symbol_deadline: float | None = None  # when it stops, on this project
         self._close()
 
     def read(self, name: str) -> Reading | None:
@@ -1650,7 +1651,9 @@ def symbol_evidence(
     commits: list[Commit], dist: Dist, analysis: Analysis, sources: Sources
 ) -> SymbolEvidence:
     """Whether anything that runs refers to the functions the fix changes."""
-    if analysis.symbol_seconds > SYMBOL_BUDGET:
+    if analysis.symbol_deadline is None:
+        analysis.symbol_deadline = time.monotonic() + SYMBOL_BUDGET
+    if time.monotonic() > analysis.symbol_deadline:
         return SymbolEvidence(
             "unknown",
             f"can't tell: skipped, the function check used its {SYMBOL_BUDGET // 60} minutes "
@@ -1693,7 +1696,7 @@ def _symbol_evidence(
     if not changes:
         return SymbolEvidence("unknown", "can't tell: no changed Python file is installed.")
     index, outside, loaded = analysis.symbol_index(dist)
-    return judge_symbols(changes, index, outside, loaded)
+    return judge_symbols(changes, index, outside, loaded, analysis.symbol_deadline)
 
 
 def _top_levels(dist: Dist) -> list[str]:

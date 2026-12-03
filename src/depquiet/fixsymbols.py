@@ -27,8 +27,9 @@ from __future__ import annotations
 import ast
 import difflib
 import re
+import time
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 # Decorators that do not register the function anywhere: it still runs only
@@ -298,7 +299,7 @@ class Ref:
     name: str
     base: str = ""  # for attr: "self", "cls", "super", a dotted name, or "?"
     line: int = 0
-    called: bool = False  # for attr: x.name(...), not a read of x.name
+    called: bool = False  # name(...) or x.name(...), not a read of the object
 
 
 @dataclass
@@ -313,7 +314,10 @@ class Reading:
     functions: dict[str, list[Ref]] = field(default_factory=dict)
     owner: dict[str, str] = field(default_factory=dict)  # function qualname -> its class
     decorators: dict[str, list[str]] = field(default_factory=dict)
-    module_level: list[Ref] = field(default_factory=list)  # runs at import
+    module_level: list[Ref] = field(default_factory=list)  # called at import
+    # Passed, not called, at import: Image.register_save("AVIF", _save). It runs
+    # when the registry is used for that key: can't tell from the code.
+    registrations: list[Ref] = field(default_factory=list)
     imported_modules: set[str] = field(default_factory=set)
     stars: list[str] = field(default_factory=list)  # from mod import *
     # Module-level NAME = <expression>: the names it is built from. A name
@@ -324,7 +328,7 @@ class Reading:
     def names(self) -> set[str]:
         """Every name it refers to or imports: a quick test before reading refs."""
         if self._names is None:
-            found = {r.name for r in self.module_level}
+            found = {r.name for r in [*self.module_level, *self.registrations]}
             for refs in self.functions.values():
                 found.update(r.name for r in refs)
             found.update(self.imports)
@@ -383,7 +387,9 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
                 elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
                     if node.id not in local and id(node) not in metadata:
                         # a parameter or variable hides the global
-                        into.append(Ref("name", node.id, line=node.lineno))
+                        into.append(
+                            Ref("name", node.id, line=node.lineno, called=id(node) in called)
+                        )
                 elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
                     into.append(
                         Ref(
@@ -414,6 +420,14 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
             if call_id in called or any(bound.get(n) == call_id for n in called_names):
                 reading.dynamic.append(line)
 
+    def at_import(refs: list[Ref], assigned: bool) -> None:
+        """What a module-level statement calls runs at import; what it passes is registered."""
+        for ref in refs:
+            if ref.called:
+                reading.module_level.append(ref)
+            elif not assigned:
+                reading.registrations.append(ref)
+
     def walk(body: list[ast.stmt], prefix: str, cls: str, in_function: bool) -> None:
         for node in body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -426,10 +440,15 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
                 reading.owner[qual] = cls
                 reading.decorators[qual] = [_decorator_name(d) for d in node.decorator_list]
                 if not in_function:
-                    # Decorators and defaults run when the def runs, at import.
-                    refs_in(node.decorator_list, reading.module_level)
-                    defaults = [d for d in node.args.defaults + node.args.kw_defaults if d]
-                    refs_in(defaults, reading.module_level)
+                    # Decorators run when the def runs, at import; defaults are evaluated then.
+                    applied: list[Ref] = []
+                    refs_in(node.decorator_list, applied)
+                    reading.module_level.extend(
+                        replace(r, called=True) if r.kind == "name" else r for r in applied
+                    )
+                    defaults: list[Ref] = []
+                    refs_in([d for d in node.args.defaults + node.args.kw_defaults if d], defaults)
+                    at_import(defaults, assigned=False)
                 walk(node.body, f"{qual}.", "", True)
             elif isinstance(node, ast.ClassDef):
                 qual = f"{prefix}{node.name}"
@@ -438,8 +457,14 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
                 reading.classes[qual] = [b for b in (_dotted(x) for x in node.bases) if b]
                 if not in_function:
                     # Subclassing calls nothing: class Avif(ImageFile.ImageFile).
-                    refs_in(node.decorator_list, reading.module_level)
-                    refs_in([k.value for k in node.keywords], reading.module_level)
+                    applied = []
+                    refs_in(node.decorator_list, applied)
+                    reading.module_level.extend(
+                        replace(r, called=True) if r.kind == "name" else r for r in applied
+                    )
+                    keywords: list[Ref] = []
+                    refs_in([k.value for k in node.keywords], keywords)
+                    at_import(keywords, assigned=False)
                 walk(node.body, f"{qual}.", qual, in_function)
             elif in_function:
                 continue  # already among the enclosing function's names
@@ -456,20 +481,29 @@ def read_module(text: str, name: str = "", package: bool = False) -> Reading:
             elif isinstance(node, (ast.If, ast.Try, ast.With, ast.For, ast.While)):
                 heads = [getattr(node, a) for a in ("test", "iter", "target") if hasattr(node, a)]
                 heads += [i.context_expr for i in getattr(node, "items", [])]
-                refs_in(heads, reading.module_level)
+                tested: list[Ref] = []
+                refs_in(heads, tested)
+                reading.module_level.extend(r for r in tested if r.called)
                 for block in ("body", "orelse", "finalbody"):
                     walk(getattr(node, block, []) or [], prefix, cls, False)
                 for handler in getattr(node, "handlers", []) or []:
                     walk(handler.body, prefix, cls, False)
             else:
-                if not prefix:
-                    for target in _assigned(node):
-                        reading.defined.add(target)
-                        if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
-                            built: list[Ref] = []
-                            refs_in([node.value], built)
-                            reading.assignments[target] = built
-                refs_in([node], reading.module_level)
+                found: list[Ref] = []
+                if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
+                    refs_in([node.value], found)
+                    if not prefix:
+                        for target in _assigned(node):
+                            reading.defined.add(target)
+                            # WORD = re.compile(PATTERN), decode = Decoder(),
+                            # read = _deprecated(func): the name stands for them.
+                            reading.assignments[target] = found
+                    at_import(found, assigned=True)
+                else:
+                    if not prefix:
+                        reading.defined.update(_assigned(node))
+                    refs_in([node], found)
+                    at_import(found, assigned=False)
 
     walk(tree.body, "", "", False)
     return reading
@@ -752,6 +786,7 @@ def judge(
     index: Index,
     outside: Iterable[tuple[str, Reading]],
     loaded: set[str],
+    deadline: float | None = None,
 ) -> SymbolEvidence:
     """Whether code that can run refers to what the fix changed.
 
@@ -861,6 +896,8 @@ def judge(
                 return None
         # An object of unknown type: any wanted method of that name may be it; a
         # string may name a function too (getattr, dispatch tables, entry points).
+        if _is_dunder(ref.name):
+            return None  # x.__init__(): special methods resolve through classes, above
         if (
             ref.kind == "attr"
             and not ref.called
@@ -900,6 +937,8 @@ def judge(
     refresh()
     while grew:
         grew = False
+        if deadline is not None and time.monotonic() > deadline:
+            return _out_of_time()
         for module, reading in index.package.items():
             if not (reading.names() & short):
                 continue
@@ -919,6 +958,21 @@ def judge(
                 context = reading.owner.get(qual, "")
                 for ref in refs:
                     hit = matches(reading, ref, context)
+                    if (
+                        hit is not None
+                        and hit in instances
+                        and qual.rpartition(".")[2] in _CONSTRUCTORS
+                    ):
+                        # __init__ builds or keeps the object: its class now holds
+                        # one, and using that class's instances may call it.
+                        holder = (module, reading.owner.get(qual, ""))
+                        if holder[1] and holder not in wanted:
+                            wanted[holder] = f"holds a {hit[1]}"
+                            instances.add(holder)
+                            callers.append(f"{module}.{holder[1]} -> {hit[1]} (holds one)")
+                            refresh()
+                            grew = True
+                        continue
                     if hit is not None:
                         wanted[(module, qual)] = f"calls {hit[1]}"
                         owner = reading.owner.get(qual, "")
@@ -930,7 +984,9 @@ def judge(
                         break
 
     def first_hit(reading: Reading) -> tuple[Ref, Target] | None:
-        for ref in reading.module_level:
+        # Outside the package anything counts: a call, a registration, an assignment.
+        assigned = [r for refs in reading.assignments.values() for r in refs]
+        for ref in [*reading.module_level, *reading.registrations, *assigned]:
             hit = matches(reading, ref, "")
             if hit is not None:
                 return ref, hit
@@ -943,17 +999,22 @@ def judge(
         return None
 
     # At import: the package's own module-level code, in a module that loads.
+    registered_at: list[str] = []
     for module in sorted(loaded):
         reading = index.package.get(module)
         if reading is None:
             continue
         if not (reading.names() & short):
             continue
+        for ref in reading.registrations:
+            hit = matches(reading, ref, "")
+            if hit is not None and hit not in values and not registered_at:
+                registered_at.append(f"{module}:{ref.line} registers {hit[1]}")
         for ref in reading.module_level:
             hit = matches(reading, ref, "")
             # A constant used, or an object built, at import calls nothing changed:
             # its uses are what count, and they joined above.
-            if hit is not None and hit not in values and hit not in instances:
+            if hit is not None and ref.called and hit not in values and hit not in instances:
                 return SymbolEvidence(
                     "referenced",
                     f"{module} uses {hit[1]} when it is imported (line {ref.line}), and the "
@@ -964,7 +1025,9 @@ def judge(
                 )
 
     dynamic: list[str] = []
-    for where, reading in outside:
+    for count, (where, reading) in enumerate(outside):
+        if deadline is not None and count % 500 == 0 and time.monotonic() > deadline:
+            return _out_of_time()
         if not (reading.names() & short) and not reading.dynamic:
             continue
         found = first_hit(reading) if reading.names() & short else None
@@ -1008,6 +1071,14 @@ def judge(
             changed,
             callers,
         )
+    if registered_at:
+        return SymbolEvidence(
+            "unknown",
+            f"can't tell: {registered_at[0]} at import; it runs when that registry is used "
+            "for it (a file format, an event), which the code does not show.",
+            changed,
+            callers,
+        )
     if dynamic:
         return SymbolEvidence(
             "unknown",
@@ -1024,6 +1095,12 @@ _CONSTRUCTORS = {"__init__", "__new__", "__post_init__", "__init_subclass__", "_
 
 def _is_dunder(name: str) -> bool:
     return len(name) > 4 and name.startswith("__") and name.endswith("__")
+
+
+def _out_of_time() -> SymbolEvidence:
+    return SymbolEvidence(
+        "unknown", "can't tell: skipped, the function check ran out of time on this project."
+    )
 
 
 def _wanted_or_constructor(found: Target | None, wanted: dict[Target, str]) -> Target | None:

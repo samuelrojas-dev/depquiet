@@ -369,3 +369,70 @@ def test_reading_metadata_of_a_function_is_not_a_call() -> None:
         """
     )
     assert run(change("pkg", "setup"), package, "import pkg\n").verdict == "not_referenced"
+
+
+HOLDERS = readings(
+    pkg="""
+    from .codec import decode, save, read
+
+    def unused():
+        return 1
+    """,
+    pkg__codec="""
+    from .registry import register_save, deprecated
+
+    class Single:
+        def __call__(self, data):
+            return data
+
+    class Decoder:
+        def __init__(self):
+            self.single = Single()
+
+        def __call__(self, data):
+            return self.single(data)
+
+    decode = Decoder()
+
+    def save(image):
+        return image
+
+    register_save("AVIF", save)
+
+    def _read(path):
+        return path
+
+    read = deprecated(_read)
+    """,
+    pkg__registry="""
+    def register_save(name, func):
+        return func
+
+    def deprecated(func):
+        return func
+    """,
+)
+
+
+def test_an_object_kept_by_a_constructor_is_not_a_call() -> None:
+    """pyasn1: Decoder.__init__ keeps a SingleItemDecoder; its __call__ changed."""
+    fix = change("pkg.codec", "Single.__call__")
+    assert run(fix, HOLDERS, "import pkg\npkg.unused()\n").verdict == "not_referenced"
+    assert run(fix, HOLDERS, "from pkg import decode\ndecode(b'x')\n").verdict == "referenced"
+
+
+def test_a_function_registered_at_import_is_unknown() -> None:
+    """Pillow: Image.register_save("AVIF", _save) runs when an AVIF is saved."""
+    found = run(change("pkg.codec", "save"), HOLDERS, "import pkg\npkg.unused()\n")
+    assert found.verdict == "unknown"
+    assert "registers save" in found.detail
+    assert run(change("pkg.codec", "save"), HOLDERS, "import pkg\npkg.save(1)\n").verdict == (
+        "referenced"
+    )
+
+
+def test_a_function_wrapped_at_import_counts_where_the_wrapper_is_used() -> None:
+    """setuptools: read_configuration = _deprecation_notice(...) wraps, calls nothing."""
+    fix = change("pkg.codec", "_read")
+    assert run(fix, HOLDERS, "import pkg\npkg.unused()\n").verdict == "not_referenced"
+    assert run(fix, HOLDERS, "import pkg\npkg.read('p')\n").verdict == "referenced"

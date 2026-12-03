@@ -134,7 +134,11 @@ It errs toward "referenced", and says "can't tell" when it cannot follow the cod
 - a changed constant counts where it is used, and so does a name built from it at import
   (`WORD = re.compile(PATTERN)`, `decode = Decoder()`); building it is not using it;
 - subclassing a class, or reading `func.__doc__`, calls nothing;
-- a changed function with a decorator that may register it (`@app.route`) is "can't tell";
+- a changed function with a decorator that may register it (`@app.route`) is "can't tell",
+  and so is one the package registers at import (`Image.register_save("AVIF", _save)`): it
+  runs when that registry is used for it, a file format or an event the code does not show;
+- an object a constructor keeps (`self.single = SingleItemDecoder()`) is not a call: it
+  counts where the object that keeps it is used;
 - so is a computed lookup whose result is called (`getattr(obj, name)()`), in your code or in
   the vulnerable package, unless it has a literal prefix (`"visit_" + kind`), which names
   the methods it reaches;
