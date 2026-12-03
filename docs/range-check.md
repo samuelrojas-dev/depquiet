@@ -49,6 +49,14 @@ wrappers stop running unverified JAR files in 3.9.4. Its fix commits, which add
 `_verify_jar_sandbox` to `nltk/internals.py`, first shipped in 3.10.3 (the advisory links that
 release). The 3.9.4 to 3.10.2 wheels on PyPI do not have it.
 
+## Across GitHub
+
+[The range study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md)
+ran the same check on every PyPI advisory with a fix commit, then counted public repositories
+that lock one of the releases it found: at least 6,049, among them 2,138 on a transformers
+release that GHSA-x9r9-c232-4q39 leaves out. pydantic-ai moved its lock to 5.17.0
+([#16123](https://github.com/pydantic/pydantic-ai/pull/16123)).
+
 ## Eight popular projects
 
 The `range-check benchmark` workflow runs `--range-check` on the uv projects of the fix

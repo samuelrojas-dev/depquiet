@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-03",
+ "entries_with_candidates": 5154,
+ "verdicts": {
+  "has": 1741,
+  "no comparison": 285,
+  "unclear": 3126,
+  "lacks": 2
+ },
+ "confirmed_by_hand": [
+  {
+   "advisory": "GHSA-v2v2-hph8-q5xp",
+   "package": "@fastify/reply-from",
+   "version": "10.0.0",
+   "note": "released 2023-05-15, before the fix in 9.6.0 (2024-01); the advisory names 9.6.0 as patched; 10.0.0 has 9 of 9 removed lines and 0 of 7 added"
+  }
+ ],
+ "false_positive": [
+  {
+   "advisory": "GHSA-9q5w-79cv-947m",
+   "package": "remark-html",
+   "version": "14.0.0",
+   "note": "covered by a second affected entry the first version of the script did not merge; fixed in npm_tarballs.py"
+  }
+ ]
+}

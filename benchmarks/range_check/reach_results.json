@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-03",
+ "repositories": 6049,
+ "files": 6863,
+ "packages": {
+  "transformers": {
+   "repositories": 2138,
+   "files": {
+    "uv.lock": 1157,
+    "poetry.lock": 82,
+    "requirements": 1252
+   },
+   "search_total_unverified": 21711,
+   "queries_over_100": 29
+  },
+  "nltk": {
+   "repositories": 610,
+   "files": {
+    "uv.lock": 243,
+    "poetry.lock": 107,
+    "requirements": 347
+   },
+   "search_total_unverified": 7114,
+   "queries_over_100": 10
+  },
+  "lightrag-hku": {
+   "repositories": 7,
+   "files": {
+    "uv.lock": 2,
+    "requirements": 102
+   },
+   "search_total_unverified": 167,
+   "queries_over_100": 1
+  },
+  "django": {
+   "repositories": 1919,
+   "files": {
+    "uv.lock": 135,
+    "poetry.lock": 757,
+    "requirements": 1234
+   },
+   "search_total_unverified": 68972,
+   "queries_over_100": 23
+  },
+  "streamlit": {
+   "repositories": 1398,
+   "files": {
+    "uv.lock": 589,
+    "poetry.lock": 281,
+    "requirements": 575
+   },
+   "search_total_unverified": 16783,
+   "queries_over_100": 12
+  }
+ }
+}

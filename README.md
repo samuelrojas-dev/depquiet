@@ -28,6 +28,10 @@ uvx --with pip-audit depquiet --fix-plan
 The preview leaves your project files alone. A completed scan exits with code `1` when it finds an actionable alert.
 Add `--fix-evidence` to see, under each Python alert, whether your imports even load the
 code the advisory's fix changed ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md)).
+Add `--range-check` to find what scanners miss: installed releases an advisory's range
+leaves out that still have the code its fix removes. At least 6,049 public repositories lock
+such a release, 2,138 of them on transformers 5.9 to 5.16
+([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md)).
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
 I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer
