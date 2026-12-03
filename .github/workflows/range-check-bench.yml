@@ -1,0 +1,92 @@
+# Measures --range-check on popular uv projects, at pinned commits.
+#
+# Manual only: it installs each project's locked dependencies (uv sync), which
+# can run their build hooks. Nothing here has secrets or write access, and no
+# token is used.
+name: range-check benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: mitmproxy
+            repository: mitmproxy/mitmproxy
+            commit: 046618526875cad96d23043bef78b3ffd422b033
+          - project: saleor
+            repository: saleor/saleor
+            commit: d2f08adcb5a3ab90d29ca2b7a4ea35bcadcc2947
+          - project: zulip
+            repository: zulip/zulip
+            commit: 4b6fbb1a8f14df85854bc734449951ff03289c18
+          - project: mlflow
+            repository: mlflow/mlflow
+            commit: f27842ca87534127f65915b4b6a9d60bd1d53316
+          - project: paperless-ngx
+            repository: paperless-ngx/paperless-ngx
+            commit: b783d5e8957d3060c6686ba34944e1da0c1e3b41
+          - project: mealie
+            repository: mealie-recipes/mealie
+            commit: 7542673b264a4db2b3aa83e0052c7645648f3d2a
+          - project: langflow
+            repository: langflow-ai/langflow
+            commit: 2a5a4360e4192a658f0a53fdc48f6d0f0acbe4ea
+          - project: posthog
+            repository: PostHog/posthog
+            commit: 77c260eac93b9a914b66a9be450417e7861788b9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: depquiet
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.commit }}
+          path: project
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install depquiet from this commit
+        run: python -m pip install ./depquiet pip-audit==2.10.1 uv==0.13.8
+      - name: Run depquiet --range-check
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          # Exit code 1 means action alerts were found: expected here.
+          depquiet --path project --range-check --json > report.json || [ $? -eq 1 ]
+          # Artifacts are not always reachable: the job log carries the results too.
+          python - <<'PY' | tee row.md
+          import json, os
+          found = json.load(open("report.json")).get("range_check")
+          if found is None:
+              print(f"| {os.environ['PROJECT']} | not run | |")
+          else:
+              print(f"| {os.environ['PROJECT']} | {len(found)} | "
+                    + "; ".join(f"{m['package']} {m['version']} {m['advisory']}" for m in found) + " |")
+              for m in found:
+                  print(json.dumps(m))
+          PY
+          {
+            echo "| Project | Missed releases | Which |"
+            echo "|:--|--:|:--|"
+            head -1 row.md
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: range-check-${{ matrix.project }}
+          path: report.json
+          if-no-files-found: ignore
