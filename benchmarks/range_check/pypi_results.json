@@ -1,0 +1,1779 @@
+{
+ "date": "2026-12-03",
+ "confirmed": [
+  {
+   "advisory": "GHSA-hvm4-mc7m-22w4",
+   "package": "neutron",
+   "severity": "HIGH",
+   "published": "2022-05-24",
+   "kind": "missed",
+   "versions": [
+    "17.2.0"
+   ],
+   "first_release_with_fix": "19.0.0",
+   "checks": [
+    {
+     "version": "17.2.0",
+     "sha": "0a931391d899",
+     "share": 0.06,
+     "removed_share": 1.0,
+     "control": "19.0.0",
+     "control_share": 1.0,
+     "files": [
+      "neutron/plugins/ml2/drivers/linuxbridge/agent/arp_protect.py"
+     ]
+    },
+    {
+     "version": "17.2.0",
+     "sha": "cc0d28a3e2cc",
+     "share": 0.06,
+     "removed_share": 1.0,
+     "control": "19.0.0",
+     "control_share": 1.0,
+     "files": [
+      "neutron/plugins/ml2/drivers/linuxbridge/agent/arp_protect.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-vqwp-45wm-r9r5",
+   "package": "streamlit",
+   "severity": "LOW",
+   "published": "2026-06-04",
+   "kind": "missed",
+   "versions": [
+    "1.53.1",
+    "1.54.0",
+    "1.55.0",
+    "1.56.0",
+    "1.57.0",
+    "1.58.0"
+   ],
+   "first_release_with_fix": "1.59.0",
+   "checks": [
+    {
+     "version": "1.56.0",
+     "sha": "fec0f584dae9",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.59.0",
+     "control_share": 1.0,
+     "files": [
+      "lib/streamlit/runtime/caching/hashing.py"
+     ]
+    },
+    {
+     "version": "1.58.0",
+     "sha": "fec0f584dae9",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.59.0",
+     "control_share": 1.0,
+     "files": [
+      "lib/streamlit/runtime/caching/hashing.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-vqwp-45wm-r9r5",
+   "package": "streamlit",
+   "severity": "LOW",
+   "published": "2026-06-04",
+   "kind": "wrong_fixed",
+   "versions": [
+    "1.53.1"
+   ],
+   "first_release_with_fix": "1.59.0",
+   "checks": [
+    {
+     "version": "1.53.1",
+     "sha": "fec0f584dae9",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.59.0",
+     "control_share": 1.0,
+     "files": [
+      "lib/streamlit/runtime/caching/hashing.py"
+     ]
+    },
+    {
+     "version": "1.53.1",
+     "sha": "fec0f584dae9",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.59.0",
+     "control_share": 1.0,
+     "files": [
+      "lib/streamlit/runtime/caching/hashing.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-rpcg-f9q6-2mq6",
+   "package": "Zope",
+   "severity": "HIGH",
+   "published": "2021-06-08",
+   "kind": "wrong_fixed",
+   "versions": [
+    "4.6.1"
+   ],
+   "first_release_with_fix": "5.2.1",
+   "checks": [
+    {
+     "version": "4.6.1",
+     "sha": "1d897910139e",
+     "share": 0.18,
+     "removed_share": 0.8,
+     "control": "5.2.1",
+     "control_share": 1.0,
+     "files": [
+      "src/OFS/zpt/main.zpt",
+      "src/Products/PageTemplates/Expressions.py",
+      "src/Products/PageTemplates/expression.py"
+     ]
+    },
+    {
+     "version": "4.6.1",
+     "sha": "1d897910139e",
+     "share": 0.18,
+     "removed_share": 0.8,
+     "control": "5.2.1",
+     "control_share": 1.0,
+     "files": [
+      "src/OFS/zpt/main.zpt",
+      "src/Products/PageTemplates/Expressions.py",
+      "src/Products/PageTemplates/expression.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-x9r9-c232-4q39",
+   "package": "transformers",
+   "severity": "HIGH",
+   "published": "2026-09-01",
+   "kind": "missed",
+   "versions": [
+    "5.9.0",
+    "5.10.1",
+    "5.10.2",
+    "5.11.0",
+    "5.12.0",
+    "5.12.1",
+    "5.13.0",
+    "5.13.1",
+    "5.14.0",
+    "5.14.1",
+    "5.15.0",
+    "5.15.1",
+    "5.16.0",
+    "5.16.1"
+   ],
+   "first_release_with_fix": "5.17.0",
+   "checks": [
+    {
+     "version": "5.9.0",
+     "sha": "cbc1651a032b",
+     "share": 0.1,
+     "removed_share": 1.0,
+     "control": "5.17.0",
+     "control_share": 1.0,
+     "files": [
+      "src/transformers/generation/utils.py"
+     ]
+    },
+    {
+     "version": "5.13.1",
+     "sha": "cbc1651a032b",
+     "share": 0.1,
+     "removed_share": 1.0,
+     "control": "5.17.0",
+     "control_share": 1.0,
+     "files": [
+      "src/transformers/generation/utils.py"
+     ]
+    },
+    {
+     "version": "5.16.1",
+     "sha": "cbc1651a032b",
+     "share": 0.1,
+     "removed_share": 1.0,
+     "control": "5.17.0",
+     "control_share": 1.0,
+     "files": [
+      "src/transformers/generation/utils.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-8g72-gq68-6gqh",
+   "package": "Products.CMFPlone",
+   "severity": "MODERATE",
+   "published": "2022-05-14",
+   "kind": "wrong_fixed",
+   "versions": [
+    "5.1.0"
+   ],
+   "first_release_with_fix": "4.3.17",
+   "checks": [
+    {
+     "version": "5.1.0",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-859j-668v-mrr6",
+   "package": "Products.CMFPlone",
+   "severity": "MODERATE",
+   "published": "2022-05-14",
+   "kind": "wrong_fixed",
+   "versions": [
+    "5.1.0"
+   ],
+   "first_release_with_fix": "4.3.17",
+   "checks": [
+    {
+     "version": "5.1.0",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-v9w6-9hq9-33ch",
+   "package": "lightrag-hku",
+   "severity": "MODERATE",
+   "published": "2025-06-27",
+   "kind": "missed",
+   "versions": [
+    "1.3.8",
+    "1.3.9"
+   ],
+   "first_release_with_fix": "1.4.0",
+   "checks": [
+    {
+     "version": "1.3.9",
+     "sha": "60777d535b71",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.4.0",
+     "control_share": 0.84,
+     "files": [
+      "lightrag/api/routers/document_routes.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-v9w6-9hq9-33ch",
+   "package": "lightrag-hku",
+   "severity": "MODERATE",
+   "published": "2025-06-27",
+   "kind": "wrong_fixed",
+   "versions": [
+    "1.3.8"
+   ],
+   "first_release_with_fix": "1.4.0",
+   "checks": [
+    {
+     "version": "1.3.8",
+     "sha": "60777d535b71",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.4.0",
+     "control_share": 0.84,
+     "files": [
+      "lightrag/api/routers/document_routes.py"
+     ]
+    },
+    {
+     "version": "1.3.8",
+     "sha": "60777d535b71",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.4.0",
+     "control_share": 0.84,
+     "files": [
+      "lightrag/api/routers/document_routes.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-c7fc-cm7p-92r2",
+   "package": "ironic-inspector",
+   "severity": "HIGH",
+   "published": "2022-05-24",
+   "kind": "missed",
+   "versions": [
+    "5.0.2",
+    "6.0.3",
+    "7.3.0"
+   ],
+   "first_release_with_fix": "7.2.4",
+   "checks": [
+    {
+     "version": "7.3.0",
+     "sha": "17c796b49171",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "7.3.0",
+     "sha": "67ff87ebca10",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "7.3.0",
+     "sha": "97f9d34f8376",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "7.3.0",
+     "sha": "9d107900b2e0",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-c7fc-cm7p-92r2",
+   "package": "ironic-inspector",
+   "severity": "HIGH",
+   "published": "2022-05-24",
+   "kind": "wrong_fixed",
+   "versions": [
+    "5.0.2",
+    "6.0.3"
+   ],
+   "first_release_with_fix": "7.2.4",
+   "checks": [
+    {
+     "version": "5.0.2",
+     "sha": "17c796b49171",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "6.0.3",
+     "sha": "17c796b49171",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "5.0.2",
+     "sha": "17c796b49171",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "6.0.3",
+     "sha": "17c796b49171",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "5.0.2",
+     "sha": "67ff87ebca10",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "6.0.3",
+     "sha": "67ff87ebca10",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "5.0.2",
+     "sha": "67ff87ebca10",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "6.0.3",
+     "sha": "67ff87ebca10",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "5.0.2",
+     "sha": "97f9d34f8376",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "6.0.3",
+     "sha": "97f9d34f8376",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "5.0.2",
+     "sha": "97f9d34f8376",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "6.0.3",
+     "sha": "97f9d34f8376",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "5.0.2",
+     "sha": "9d107900b2e0",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "6.0.3",
+     "sha": "9d107900b2e0",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "5.0.2",
+     "sha": "9d107900b2e0",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    },
+    {
+     "version": "6.0.3",
+     "sha": "9d107900b2e0",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "7.2.4",
+     "control_share": 1.0,
+     "files": [
+      "ironic_inspector/node_cache.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-92pw-mff9-jqgm",
+   "package": "salt",
+   "severity": "MODERATE",
+   "published": "2022-05-17",
+   "kind": "missed",
+   "versions": [
+    "2015.5"
+   ],
+   "first_release_with_fix": "2014.7.4",
+   "checks": [
+    {
+     "version": "2015.5",
+     "sha": "e11298d7155e",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2014.7.4",
+     "control_share": 1.0,
+     "files": [
+      "salt/modules/serverdensity_device.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-q2x6-8gfj-hjxw",
+   "package": "salt",
+   "severity": "MODERATE",
+   "published": "2022-05-17",
+   "kind": "missed",
+   "versions": [
+    "2015.8"
+   ],
+   "first_release_with_fix": "2015.5.5",
+   "checks": [
+    {
+     "version": "2015.8",
+     "sha": "28aa9b105804",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2015.5.5",
+     "control_share": 1.0,
+     "files": [
+      "salt/modules/git.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-6r97-cj55-9hrq",
+   "package": "Django",
+   "severity": "CRITICAL",
+   "published": "2019-08-16",
+   "kind": "missed",
+   "versions": [
+    "2.0",
+    "2.0.1",
+    "2.0.2",
+    "2.0.3",
+    "2.0.4",
+    "2.0.5",
+    "2.0.6",
+    "2.0.7",
+    "2.0.8",
+    "2.0.9",
+    "2.0.10",
+    "2.0.12",
+    "2.0.13"
+   ],
+   "first_release_with_fix": "1.11.23",
+   "checks": [
+    {
+     "version": "2.0",
+     "sha": "4f5b58f5cd3c",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    },
+    {
+     "version": "2.0.6",
+     "sha": "4f5b58f5cd3c",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    },
+    {
+     "version": "2.0.13",
+     "sha": "4f5b58f5cd3c",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    },
+    {
+     "version": "2.0",
+     "sha": "ed682a24fca7",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    },
+    {
+     "version": "2.0.6",
+     "sha": "ed682a24fca7",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    },
+    {
+     "version": "2.0.13",
+     "sha": "ed682a24fca7",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    },
+    {
+     "version": "2.0",
+     "sha": "f74b3ae3628c",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    },
+    {
+     "version": "2.0.6",
+     "sha": "f74b3ae3628c",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    },
+    {
+     "version": "2.0.13",
+     "sha": "f74b3ae3628c",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "1.11.23",
+     "control_share": 1.0,
+     "files": [
+      "django/contrib/postgres/fields/hstore.py",
+      "django/contrib/postgres/fields/jsonb.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-vrcr-9hj9-jcg6",
+   "package": "Django",
+   "severity": "MODERATE",
+   "published": "2025-12-02",
+   "kind": "missed",
+   "versions": [
+    "5.0",
+    "5.0.1",
+    "5.0.2",
+    "5.0.3",
+    "5.0.4",
+    "5.0.6",
+    "5.0.7",
+    "5.0.8",
+    "5.0.9",
+    "5.0.10",
+    "5.0.11",
+    "5.0.12",
+    "5.0.13",
+    "5.0.14"
+   ],
+   "first_release_with_fix": "4.2.27",
+   "checks": [
+    {
+     "version": "5.0",
+     "sha": "0db9ea466931",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0.8",
+     "sha": "0db9ea466931",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0.14",
+     "sha": "0db9ea466931",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0",
+     "sha": "1dbd07a608e4",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0.8",
+     "sha": "1dbd07a608e4",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0.14",
+     "sha": "1dbd07a608e4",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0",
+     "sha": "4d2b8803bebc",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0.8",
+     "sha": "4d2b8803bebc",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0.14",
+     "sha": "4d2b8803bebc",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0",
+     "sha": "99e7d22f5549",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0.8",
+     "sha": "99e7d22f5549",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    },
+    {
+     "version": "5.0.14",
+     "sha": "99e7d22f5549",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/core/serializers/xml_serializer.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-95rw-fx8r-36v6",
+   "package": "Django",
+   "severity": "MODERATE",
+   "published": "2022-02-04",
+   "kind": "missed",
+   "versions": [
+    "3.0",
+    "3.0.1",
+    "3.0.2",
+    "3.0.3",
+    "3.0.4",
+    "3.0.5",
+    "3.0.6",
+    "3.0.7",
+    "3.0.8",
+    "3.0.9",
+    "3.0.10",
+    "3.0.11",
+    "3.0.12",
+    "3.0.13",
+    "3.0.14",
+    "3.1",
+    "3.1.1",
+    "3.1.2",
+    "3.1.3",
+    "3.1.4",
+    "3.1.5",
+    "3.1.6",
+    "3.1.7",
+    "3.1.8",
+    "3.1.9",
+    "3.1.10",
+    "3.1.11",
+    "3.1.12",
+    "3.1.13",
+    "3.1.14"
+   ],
+   "first_release_with_fix": "2.2.27",
+   "checks": [
+    {
+     "version": "3.0",
+     "sha": "01422046065d",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    },
+    {
+     "version": "3.1",
+     "sha": "01422046065d",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    },
+    {
+     "version": "3.1.14",
+     "sha": "01422046065d",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    },
+    {
+     "version": "3.0",
+     "sha": "1a1e8278c464",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    },
+    {
+     "version": "3.1",
+     "sha": "1a1e8278c464",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    },
+    {
+     "version": "3.1.14",
+     "sha": "1a1e8278c464",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    },
+    {
+     "version": "3.0",
+     "sha": "c27a7eb9f40b",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    },
+    {
+     "version": "3.1",
+     "sha": "c27a7eb9f40b",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    },
+    {
+     "version": "3.1.14",
+     "sha": "c27a7eb9f40b",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "2.2.27",
+     "control_share": 1.0,
+     "files": [
+      "django/template/defaulttags.py"
+     ]
+    }
+   ]
+  },
+  {
+   "advisory": "GHSA-9r6g-266r-89x4",
+   "package": "nltk",
+   "severity": null,
+   "published": "2026-07-04",
+   "kind": "wrong_fixed and missed",
+   "versions": [
+    "3.9.4",
+    "3.10.0",
+    "3.10.1",
+    "3.10.2"
+   ],
+   "first_release_with_fix": "3.10.3",
+   "note": "One of its two fix commits (the merge, 24777f0) only adds lines; the other (006f4b8) shows the removed lines still there (91-95%) and 5% of the added ones. The study counted an advisory only when every commit said \"lacks\", so it left nltk as mixed; depquiet --range-check reports a release when one commit does and none has the fix, and found it in posthog. Checked by hand on the 3.9.4, 3.10.0, 3.10.1 and 3.10.2 wheels: none has _verify_jar_sandbox."
+  }
+ ],
+ "excluded_by_hand": [
+  {
+   "advisory": "GHSA-5w5x-q9p5-9qg3",
+   "package": "OctoPrint",
+   "severity": "LOW",
+   "published": "2022-08-16",
+   "kind": "missed",
+   "versions": [
+    "1.8.0",
+    "1.8.1",
+    "1.8.2"
+   ],
+   "first_release_with_fix": "1.9.0",
+   "checks": [
+    {
+     "version": "1.8.0",
+     "sha": "82c892ba40b3",
+     "share": 0.0,
+     "removed_share": 0.86,
+     "control": "1.9.0",
+     "control_share": 0.83,
+     "files": [
+      "setup.py",
+      "src/octoprint/server/__init__.py",
+      "src/octoprint/server/api/__init__.py"
+     ]
+    },
+    {
+     "version": "1.8.1",
+     "sha": "82c892ba40b3",
+     "share": 0.0,
+     "removed_share": 0.86,
+     "control": "1.9.0",
+     "control_share": 0.83,
+     "files": [
+      "setup.py",
+      "src/octoprint/server/__init__.py",
+      "src/octoprint/server/api/__init__.py"
+     ]
+    },
+    {
+     "version": "1.8.2",
+     "sha": "82c892ba40b3",
+     "share": 0.0,
+     "removed_share": 0.86,
+     "control": "1.9.0",
+     "control_share": 0.83,
+     "files": [
+      "setup.py",
+      "src/octoprint/server/__init__.py",
+      "src/octoprint/server/api/__init__.py"
+     ]
+    }
+   ],
+   "excluded": "the fix changes setup.py (a dependency pin), not shipped code"
+  },
+  {
+   "advisory": "GHSA-mq4v-6vg4-796c",
+   "package": "apache-airflow-providers-apache-drill",
+   "severity": "HIGH",
+   "published": "2023-08-11",
+   "kind": "missed",
+   "versions": [
+    "2.4.3",
+    "2.5.0",
+    "2.6.0",
+    "2.6.1",
+    "2.7.0",
+    "2.7.1",
+    "2.7.2",
+    "2.7.3"
+   ],
+   "first_release_with_fix": "2.4.4",
+   "checks": [
+    {
+     "version": "2.7.0",
+     "sha": "394a727ac2c1",
+     "share": 0.15,
+     "removed_share": 1.0,
+     "control": "2.4.4",
+     "control_share": 1.0,
+     "files": [
+      "airflow/providers/apache/drill/hooks/drill.py"
+     ]
+    },
+    {
+     "version": "2.7.3",
+     "sha": "394a727ac2c1",
+     "share": 0.15,
+     "removed_share": 1.0,
+     "control": "2.4.4",
+     "control_share": 1.0,
+     "files": [
+      "airflow/providers/apache/drill/hooks/drill.py"
+     ]
+    }
+   ],
+   "excluded": "tags of other airflow providers were read as this one's versions"
+  },
+  {
+   "advisory": "GHSA-8g72-gq68-6gqh",
+   "package": "Plone",
+   "severity": "MODERATE",
+   "published": "2022-05-14",
+   "kind": "wrong_fixed",
+   "versions": [
+    "4.3.16",
+    "5.1.0"
+   ],
+   "first_release_with_fix": "4.3.17",
+   "checks": [
+    {
+     "version": "4.3.16",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    }
+   ],
+   "excluded": "Plone is a meta-package: CMFPlone tags are not its versions"
+  },
+  {
+   "advisory": "GHSA-859j-668v-mrr6",
+   "package": "Plone",
+   "severity": "MODERATE",
+   "published": "2022-05-14",
+   "kind": "wrong_fixed",
+   "versions": [
+    "4.3.16",
+    "5.1.0"
+   ],
+   "first_release_with_fix": "4.3.17",
+   "checks": [
+    {
+     "version": "4.3.16",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "05a943ecbcdd",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "0e50e1e67ea3",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "236b62b756ff",
+     "share": 0.0,
+     "removed_share": 0.83,
+     "control": "4.3.17",
+     "control_share": 0.91,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "4.3.16",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    },
+    {
+     "version": "5.1.0",
+     "sha": "7db5b2c8fb68",
+     "share": 0.0,
+     "removed_share": 1.0,
+     "control": "4.3.17",
+     "control_share": 1.0,
+     "files": [
+      "Products/CMFPlone/URLTool.py"
+     ]
+    }
+   ],
+   "excluded": "Plone is a meta-package: CMFPlone tags are not its versions"
+  },
+  {
+   "advisory": "GHSA-6c4r-fmh3-7rh8",
+   "package": "vllm",
+   "severity": "MODERATE",
+   "published": "2026-07-17",
+   "kind": "missed",
+   "versions": [
+    "0.18.0",
+    "0.18.1"
+   ],
+   "first_release_with_fix": "0.19.0",
+   "checks": [
+    {
+     "version": "0.18.1",
+     "sha": "c7f98b4d0a63",
+     "share": 0.05,
+     "removed_share": 1.0,
+     "control": "0.19.0",
+     "control_share": 0.99,
+     "files": [
+      "requirements/test.in",
+      "vllm/assets/audio.py",
+      "vllm/assets/video.py"
+     ]
+    }
+   ],
+   "excluded": "the fix changes requirements/test.in, not shipped code"
+  },
+  {
+   "advisory": "GHSA-6c4r-fmh3-7rh8",
+   "package": "vllm",
+   "severity": "MODERATE",
+   "published": "2026-07-17",
+   "kind": "wrong_fixed",
+   "versions": [
+    "0.18.0"
+   ],
+   "first_release_with_fix": "0.19.0",
+   "checks": [
+    {
+     "version": "0.18.0",
+     "sha": "c7f98b4d0a63",
+     "share": 0.05,
+     "removed_share": 1.0,
+     "control": "0.19.0",
+     "control_share": 0.99,
+     "files": [
+      "requirements/test.in",
+      "vllm/assets/audio.py",
+      "vllm/assets/video.py"
+     ]
+    },
+    {
+     "version": "0.18.0",
+     "sha": "c7f98b4d0a63",
+     "share": 0.05,
+     "removed_share": 1.0,
+     "control": "0.19.0",
+     "control_share": 0.99,
+     "files": [
+      "requirements/test.in",
+      "vllm/assets/audio.py",
+      "vllm/assets/video.py"
+     ]
+    }
+   ],
+   "excluded": "the fix changes requirements/test.in, not shipped code"
+  }
+ ],
+ "code_check_verdicts": {
+  "missed: has": 84,
+  "wrong_fixed: has": 123,
+  "missed: unclear": 29,
+  "wrong_fixed: unclear": 16,
+  "missed: only_adds": 54,
+  "wrong_fixed: only_adds": 41,
+  "missed: lacks": 13,
+  "wrong_fixed: lacks": 9
+ }
+}
