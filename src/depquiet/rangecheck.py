@@ -1,0 +1,567 @@
+"""Installed releases an advisory's range leaves out, that still have the code its fix removes.
+
+An advisory without a patched release ends its range at the newest release its
+authors knew of (``last_affected``). Releases published later, before the fix,
+fall outside it, and every scanner that reads the range calls them clean.
+
+Real case (December 3, 2026): GHSA-x9r9-c232-4q39 says transformers from 4.49.0
+to 5.8.1 downloads custom generation code before the user agrees to run it,
+and names no patched release. Its fix, commit cbc1651, shipped in 5.17.0 on
+2026-09-09. The fifteen releases from 5.9.0 to 5.16.1 still have every line
+that commit removes from ``generation/utils.py`` and one of the ten it adds;
+pip-audit and Dependabot report them clean.
+
+For each installed distribution, depquiet asks OSV.dev for every advisory of
+the package and keeps those that leave the installed release out while either
+ending below it with ``last_affected`` (no patched release named), or naming a
+patched release at or below it although the installed release came out before
+the advisory was published (LightRAG 1.3.9 and GHSA-v9w6-9hq9-33ch, which says
+1.3.8 is patched; the fix shipped in 1.4.0). For each fix commit it links on
+GitHub, it reads the commit's diff and the installed files it changes:
+
+- missed: the installed files have at least 80% of the lines the fix removes,
+  and at most 20% of the lines it adds (lines of 12 characters or more,
+  outside tests and docs; at least 3 removed lines);
+- anything else says nothing: a fix that only adds lines cannot show that the
+  code it replaces is still there (litellm's CVE-2024-6825 commit only adds a
+  check), and code that moved or was rewritten cannot be compared.
+
+A release can have the fix without the commit (a backport): its files then
+have the added lines, and it is not reported.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from depquiet.fixevidence import (
+    Commit,
+    Dist,
+    _dists,
+    _installed_as,
+    _repo_only,
+    _uv_sync,
+    _venv_sites,
+    fix_commits,
+    project_site_dirs,
+    site_dirs,
+)
+from depquiet.pynames import pep503
+
+CACHE_DIR = Path.home() / ".cache" / "depquiet" / "range-check"
+ADVISORY_TTL = 24 * 3600
+MIN_LINE = 12
+MIN_REMOVED = 3
+STILL_HAS = 0.8
+LACKS = 0.2
+
+PostJson = Callable[[str, dict[str, Any]], Any]
+GetText = Callable[[str], str | None]
+GitDiff = Callable[[Commit], str | None]
+
+
+@dataclass
+class Missed:
+    """An installed release outside an advisory's range that still has the code its fix removes."""
+
+    advisory: str
+    package: str
+    version: str
+    summary: str
+    severity: str
+    range: str
+    commit: str
+    files: list[str]
+    removed: tuple[int, int]  # (found, total)
+    added: tuple[int, int]
+    aliases: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "advisory": self.advisory,
+            "aliases": self.aliases,
+            "package": self.package,
+            "version": self.version,
+            "summary": self.summary,
+            "severity": self.severity,
+            "range": self.range,
+            "commit": self.commit,
+            "files": self.files,
+            "removed_lines_found": list(self.removed),
+            "added_lines_found": list(self.added),
+        }
+
+    def line(self) -> str:
+        files = ", ".join(self.files[:2]) + (
+            f" and {len(self.files) - 2} more" if len(self.files) > 2 else ""
+        )
+        return (
+            f"{self.package} {self.version}: {self.advisory} ({self.range}) leaves it out, "
+            f"but {files} still has {self.removed[0]} of the {self.removed[1]} lines its fix "
+            f"removes and {self.added[0]} of the {self.added[1]} it adds ({self.commit})."
+        )
+
+
+# --------------------------------------------------------------------- network
+
+
+def _post_json(url: str, body: dict[str, Any]) -> Any:
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json", "User-Agent": "depquiet"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except (urllib.error.URLError, OSError, ValueError, TimeoutError):
+        return None
+
+
+def _get_text(url: str) -> str | None:
+    request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data: bytes = response.read(20 * 1024 * 1024)
+            return data.decode("utf-8", "replace")
+    except (urllib.error.URLError, OSError, ValueError, TimeoutError):
+        return None
+
+
+def _git_diff(commit: Commit) -> str | None:
+    """The commit's diff against its first parent, from a shallow ``git fetch``."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit.sha):
+        return None
+    with tempfile.TemporaryDirectory(prefix="depquiet-range-") as tmp:
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+
+        def git(*args: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                ["git", "-C", tmp, *args],
+                capture_output=True,
+                text=True,
+                timeout=180,
+                env=env,
+                check=False,
+            )
+
+        try:
+            if git("init", "-q").returncode:
+                return None
+            url = f"https://github.com/{commit.owner}/{commit.repo}"
+            if git("fetch", "-q", "--depth=2", url, commit.sha).returncode:
+                return None
+            done = git("diff", "--unified=0", "--no-renames", "FETCH_HEAD^1", "FETCH_HEAD")
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return done.stdout if done.returncode == 0 else None
+
+
+class Sources:
+    """Advisories by package and commit diffs, with a disk cache."""
+
+    def __init__(
+        self,
+        cache_dir: Path | None = None,
+        *,
+        post: PostJson = _post_json,
+        get_text: GetText = _get_text,
+        git_diff: GitDiff = _git_diff,
+    ) -> None:
+        self.cache_dir = cache_dir or CACHE_DIR
+        self.post = post
+        self.get_text = get_text
+        self.git_diff = git_diff
+
+    def _path(self, *parts: str) -> Path:
+        return self.cache_dir.joinpath(*[re.sub(r"[^A-Za-z0-9_.-]", "_", p) for p in parts])
+
+    def _read(self, path: Path, ttl: float | None) -> Any:
+        try:
+            if ttl is not None and time.time() - path.stat().st_mtime > ttl:
+                return None
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def _write(self, path: Path, data: Any) -> None:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(data), encoding="utf-8")
+        except OSError:
+            pass
+
+    def advisories(self, package: str) -> list[dict[str, Any]] | None:
+        """Every OSV record of a PyPI package; None when OSV.dev did not answer."""
+        path = self._path("packages", f"{pep503(package)}.json")
+        cached = self._read(path, ADVISORY_TTL)
+        if isinstance(cached, list):
+            return cached
+        records: list[dict[str, Any]] = []
+        token = None
+        for _ in range(20):
+            body: dict[str, Any] = {"package": {"name": package, "ecosystem": "PyPI"}}
+            if token:
+                body["page_token"] = token
+            answer = self.post("https://api.osv.dev/v1/query", body)
+            if not isinstance(answer, dict):
+                return None
+            records += [v for v in answer.get("vulns", []) if isinstance(v, dict)]
+            token = answer.get("next_page_token")
+            if not token:
+                break
+        self._write(path, records)
+        return records
+
+    def released(self, package: str, version: str) -> str | None:
+        """The day a release was first uploaded to PyPI (YYYY-MM-DD), or None."""
+        path = self._path("releases", f"{pep503(package)}-{version}.json")
+        cached = self._read(path, None)
+        if isinstance(cached, str):
+            return cached
+        text = self.get_text(f"https://pypi.org/pypi/{pep503(package)}/{version}/json")
+        try:
+            data = json.loads(text or "")
+        except ValueError:
+            return None
+        files = data.get("urls") if isinstance(data, dict) else None
+        times = [
+            f.get("upload_time_iso_8601") or f.get("upload_time")
+            for f in files or []
+            if isinstance(f, dict)
+        ]
+        days = sorted(t[:10] for t in times if isinstance(t, str) and len(t) >= 10)
+        if not days:
+            return None
+        self._write(path, days[0])
+        return days[0]
+
+    def diff(self, commit: Commit) -> str | None:
+        """The commit's diff; a commit never changes, so it is cached for good."""
+        path = self._path("diffs", commit.owner, commit.repo, f"{commit.sha}.json")
+        cached = self._read(path, None)
+        if isinstance(cached, str):
+            return cached
+        text = self.get_text(
+            f"https://github.com/{commit.owner}/{commit.repo}/commit/{commit.sha}.diff"
+        )
+        if not text or not text.startswith("diff --git"):
+            text = self.git_diff(commit)
+        if text:
+            self._write(path, text)
+        return text or None
+
+
+# ------------------------------------------------------------------- versions
+
+
+def _key(version: str) -> tuple[Any, ...] | None:
+    """A sort key for a PEP 440 release; None for pre-releases and what does not parse.
+
+    A local label (``2.7.0+cpu``) is the release it was built from.
+    """
+    match = re.fullmatch(r"v?(\d+(?:\.\d+)*)(?:\.?post\d+)?", version.strip().split("+")[0], re.I)
+    if not match:
+        return None
+    parts = [int(p) for p in match[1].split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def _loose_key(version: str) -> tuple[Any, ...] | None:
+    """Like ``_key``, but a pre-release counts as its release (bounds in advisories)."""
+    match = re.match(r"v?(\d+(?:\.\d+)*)", version.strip(), re.I)
+    if not match:
+        return None
+    parts = [int(p) for p in match[1].split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def covered(affected: list[dict[str, Any]], version: str) -> bool:
+    """True when a range or the version list of the advisory covers ``version``."""
+    key = _key(version)
+    for entry in affected:
+        if version in entry.get("versions", []):
+            return True
+        if key is None:
+            continue
+        for rng in entry.get("ranges", []):
+            if rng.get("type") not in ("ECOSYSTEM", "SEMVER"):
+                continue
+            low = None
+            for event in rng.get("events", []):
+                if "introduced" in event:
+                    low = _loose_key(event["introduced"]) or (0,)
+                elif low is not None and ("fixed" in event or "last_affected" in event):
+                    high = _loose_key(event.get("fixed") or event.get("last_affected"))
+                    if (
+                        high is not None
+                        and low <= key
+                        and (key < high if "fixed" in event else key <= high)
+                    ):
+                        return True
+                    low = None
+            if low is not None and key >= low:
+                return True
+    return False
+
+
+def open_ended_below(affected: list[dict[str, Any]], version: str) -> str | None:
+    """The range text when a range without a patched release ends below ``version``."""
+    key = _key(version)
+    if key is None:
+        return None
+    for entry in affected:
+        for rng in entry.get("ranges", []):
+            events = rng.get("events", [])
+            if any("fixed" in e for e in events):
+                continue
+            introduced = next((e["introduced"] for e in events if "introduced" in e), "0")
+            last = next((e["last_affected"] for e in events if "last_affected" in e), None)
+            last_key = _loose_key(last) if last else None
+            low = _loose_key(introduced) or (0,)
+            if last_key is not None and low <= last_key < key:
+                return f"affected from {introduced} to {last}, no patched release named"
+    return None
+
+
+def fixed_below(affected: list[dict[str, Any]], version: str) -> list[str]:
+    """The patched releases the advisory names at or below ``version``."""
+    key = _key(version)
+    if key is None:
+        return []
+    out = []
+    for entry in affected:
+        for rng in entry.get("ranges", []):
+            for event in rng.get("events", []):
+                fixed = event.get("fixed")
+                fixed_key = _loose_key(fixed) if isinstance(fixed, str) else None
+                if fixed_key is not None and fixed_key <= key and fixed not in out:
+                    out.append(fixed)
+    return sorted(out, key=lambda v: _loose_key(v) or (0,))
+
+
+# ------------------------------------------------------------------- the diff
+
+
+def changed_lines(diff: str) -> dict[str, tuple[list[str], list[str]]]:
+    """path -> (removed lines, added lines), stripped, for files a package ships.
+
+    A line both removed and added (moved) is dropped from both: it says nothing
+    about which side the installed file is on.
+    """
+    out: dict[str, tuple[list[str], list[str]]] = {}
+    path: str | None = None
+    for line in diff.splitlines():
+        if line.startswith("diff --git "):
+            path = None
+        elif line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else None
+            if path and _repo_only(path):
+                path = None
+            if path:
+                out.setdefault(path, ([], []))
+        elif line.startswith("--- "):
+            continue
+        elif path and line[:1] in "+-" and len(line[1:].strip()) >= MIN_LINE:
+            out[path][0 if line[0] == "-" else 1].append(line[1:].strip())
+    cleaned = {}
+    for file, (removed, added) in out.items():
+        both = set(removed) & set(added)
+        removed = [x for x in removed if x not in both]
+        added = [x for x in added if x not in both]
+        if removed or added:
+            cleaned[file] = (removed, added)
+    return cleaned
+
+
+def compare(diff: str, dist: Dist) -> tuple[list[str], tuple[int, int], tuple[int, int]] | None:
+    """(installed files, removed found/total, added found/total), or None when nothing compares."""
+    files: list[str] = []
+    removed_found = removed_total = added_found = added_total = 0
+    for path, (removed, added) in changed_lines(diff).items():
+        record = _installed_as(path, dist)
+        if record is None:
+            continue
+        try:
+            text = (dist.site / record).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        lines = {line.strip() for line in text.splitlines()}
+        files.append(record)
+        removed_total += len(removed)
+        removed_found += sum(1 for line in removed if line in lines)
+        added_total += len(added)
+        added_found += sum(1 for line in added if line in lines)
+    if not files:
+        return None
+    return files, (removed_found, removed_total), (added_found, added_total)
+
+
+def has_fix(added: tuple[int, int]) -> bool:
+    return added[1] >= MIN_REMOVED and added[0] >= STILL_HAS * added[1]
+
+
+def still_has(removed: tuple[int, int], added: tuple[int, int]) -> bool:
+    found, total = removed
+    if total < MIN_REMOVED or found < STILL_HAS * total:
+        return False
+    return added[1] == 0 or added[0] <= LACKS * added[1]
+
+
+# --------------------------------------------------------------------- checking
+
+
+def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
+    records = sources.advisories(dist.name) or []
+    # GitHub's record first: it carries the severity, and the PyPA alias is then skipped.
+    records = sorted(records, key=lambda r: not str(r.get("id", "")).startswith("GHSA-"))
+    out: list[Missed] = []
+    for record in records:
+        if record.get("withdrawn"):
+            continue
+        affected = [
+            a
+            for a in record.get("affected", [])
+            if (a.get("package") or {}).get("ecosystem") == "PyPI"
+            and pep503((a.get("package") or {}).get("name", "")) == pep503(dist.name)
+        ]
+        if not affected or covered(affected, dist.version):
+            continue
+        text = open_ended_below(affected, dist.version)
+        if text is None:
+            text = _released_before(record, affected, dist, sources)
+        if text is None:
+            continue
+        refs = [r.get("url", "") for r in record.get("references", []) if isinstance(r, dict)]
+        found = None
+        for commit in fix_commits(refs):
+            diff = sources.diff(commit)
+            if not diff:
+                continue
+            compared = compare(diff, dist)
+            if compared is None:
+                continue
+            files, removed, added = compared
+            if has_fix(added):
+                found = None  # this commit's change is there (a backport): say nothing
+                break
+            if not still_has(removed, added):
+                continue  # a commit that only adds, or code that moved: no evidence either way
+            found = found or Missed(
+                advisory=record.get("id", ""),
+                aliases=[a for a in record.get("aliases", []) if isinstance(a, str)],
+                package=dist.name,
+                version=dist.version,
+                summary=str(record.get("summary", "")),
+                severity=_severity(record),
+                range=text,
+                commit=commit.url,
+                files=files,
+                removed=removed,
+                added=added,
+            )
+        names = {found.advisory, *found.aliases} if found is not None else set()
+        # GHSA-x9r9-c232-4q39 and PYSEC-2026-4174 are one advisory: report it once.
+        if found is not None and not any(names & {m.advisory, *m.aliases} for m in out):
+            out.append(found)
+    return out
+
+
+def _released_before(
+    record: dict[str, Any], affected: list[dict[str, Any]], dist: Dist, sources: Sources
+) -> str | None:
+    """The range text when the advisory names a patched release at or below the installed
+    one, and the installed one came out before the advisory was published.
+
+    A release that came out after the fix was known is left alone. One that came out
+    before can be on a branch the advisory does not list (Django 5.0.x for
+    GHSA-vrcr-9hj9-jcg6), or the named patched release can lack the fix (LightRAG
+    1.3.8 for GHSA-v9w6-9hq9-33ch): the files decide.
+    """
+    fixes = fixed_below(affected, dist.version)
+    published = str(record.get("published", ""))[:10]
+    if not fixes or len(published) < 10:
+        return None
+    released = sources.released(dist.name, dist.version)
+    if released is None or released >= published:
+        return None
+    return (
+        f"the advisory names {', '.join(fixes)} as patched; {dist.version} came out on "
+        f"{released}, before the advisory was published on {published}"
+    )
+
+
+def _severity(record: dict[str, Any]) -> str:
+    specific = record.get("database_specific") or {}
+    value = specific.get("severity") if isinstance(specific, dict) else None
+    return str(value).lower() if value else "unknown"
+
+
+def check_sites(sites: Iterable[Path], sources: Sources | None = None) -> list[Missed]:
+    sources = sources or Sources()
+    dists: dict[str, Dist] = {}
+    for site in sites:
+        for key, dist in _dists(site).items():
+            dists.setdefault(key, dist)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        found = list(pool.map(lambda d: check_dist(d, sources), dists.values()))
+    return sorted(
+        (m for group in found for m in group), key=lambda m: (m.package.lower(), m.advisory)
+    )
+
+
+def collect(
+    project: Path, *, sources: Sources | None = None, sites: list[Path] | None = None
+) -> list[Missed] | None:
+    """Missed releases in the project's environment (.venv, or one synced from uv.lock)."""
+    if sites is not None:
+        return check_sites(sites, sources)
+    if project_site_dirs(project):
+        return check_sites(project_site_dirs(project), sources)
+    if (project / "uv.lock").is_file():
+        with tempfile.TemporaryDirectory(prefix="depquiet-env-") as scratch:
+            print(
+                "depquiet: no .venv here; syncing a temporary one from uv.lock "
+                "for --range-check...",
+                file=sys.stderr,
+            )
+            target = Path(scratch) / "venv"
+            error = _uv_sync(project, target)
+            if error:
+                print(
+                    f"depquiet: that sync failed ({error}); --range-check skipped.", file=sys.stderr
+                )
+                return None
+            return check_sites(_venv_sites(target), sources)
+    return check_sites(site_dirs(project), sources)
+
+
+def range_check_lines(found: list[Missed]) -> list[str]:
+    """The terminal report: one line per missed release, or one saying there is none."""
+    if not found:
+        return [
+            "🔍 Range check: no installed release outside an advisory's range still has the "
+            "code its fix removes."
+        ]
+    head = (
+        f"🔍 Range check: {len(found)} installed release(s) that an advisory's range leaves out "
+        "still have the code its fix removes (scanners report them clean):"
+    )
+    return [head, *(f"   🔴 {m.line()}" for m in found)]
