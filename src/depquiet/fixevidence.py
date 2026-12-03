@@ -47,7 +47,7 @@ from collections import deque
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +56,8 @@ from depquiet.filters.reachability import _source_files, is_test_path
 from depquiet.fixsymbols import (
     Change,
     Index,
+    Lazy,
+    Pending,
     Reading,
     Ref,
     SymbolEvidence,
@@ -100,6 +102,7 @@ _NATIVE_SUFFIXES = {".c", ".h", ".cc", ".cpp", ".hpp", ".pyx", ".pxd", ".rs", ".
 # Function-level evidence stops after this long on one project (posthog loads
 # thousands of modules); the rest say "can't tell".
 SYMBOL_BUDGET = 900
+_WORD = re.compile(r"[A-Za-z_]\w*")
 
 RANK = {"imported": 5, "loaded": 4, "on_demand": 3, "unknown": 2, "not_loaded": 1}
 
@@ -952,8 +955,9 @@ class Analysis:
         self.parent: dict[str, tuple[str | None, str]] = {}
         self._later_cache: dict[str, tuple[str, str]] | None = None
         self._read: dict[str, Reading | None] = {}  # module -> its reading
-        self._project_read: list[tuple[str, Reading]] | None = None
-        self._indexes: dict[str, tuple[Index, list[tuple[str, Reading]], set[str]]] = {}
+        self._project_read: list[tuple[str, Reading | Pending]] | None = None
+        self._words: dict[str, frozenset[str]] = {}
+        self._indexes: dict[str, tuple[Index, list[tuple[str, Reading | Pending]], set[str]]] = {}
         self.symbol_seconds = 0.0  # time spent on function-level evidence
         self.symbol_deadline: float | None = None  # when it stops, on this project
         self._close()
@@ -975,7 +979,9 @@ class Analysis:
             )
         return self._read[name]
 
-    def symbol_index(self, dist: Dist) -> tuple[Index, list[tuple[str, Reading]], set[str]]:
+    def symbol_index(
+        self, dist: Dist
+    ) -> tuple[Index, list[tuple[str, Reading | Pending]], set[str]]:
         """The vulnerable package's readings, everything else that runs, and which
         of the package's modules load: built once per package, for all its advisories."""
         key = dist.name
@@ -991,13 +997,29 @@ class Analysis:
             reachable = set(self.parent) | set(self._later())
             loaded = {name for name in package if name in reachable}
             outside = list(self.outside(tops))
-            others = {where: reading for where, reading in outside if reading.name}
+            others = Lazy(
+                [where for where, item in outside if isinstance(item, Pending)], self.read
+            )
             self._indexes[key] = (Index(package, others), outside, loaded)
         return self._indexes[key]
 
-    def outside(self, tops: set[str]) -> Iterator[tuple[str, Reading]]:
+    def words(self, name: str) -> frozenset[str]:
+        """Every identifier in a module's text, cached: a quick test before parsing it."""
+        if name not in self._words:
+            module = self.env.find(name)
+            text = ""
+            if module is not None and module.path is not None:
+                try:
+                    text = module.path.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    text = ""
+            self._words[name] = frozenset(sys.intern(w) for w in _WORD.findall(text))
+        return self._words[name]
+
+    def outside(self, tops: set[str]) -> Iterator[tuple[str, Reading | Pending]]:
         """(where, reading) for the project's files and every module that can run
-        outside the packages ``tops``: loaded at import, or loadable later."""
+        outside the packages ``tops``: loaded at import, or loadable later.
+        Modules come unread (``Pending``): most never need parsing."""
         if self._project_read is None:
             self._project_read = [(pf.rel, read_module(pf.text, "")) for pf in self.files]
             # Config files name code too: "myapp.handlers:on_event", logging classes.
@@ -1015,9 +1037,7 @@ class Analysis:
         for name in [*self.parent, *self._later()]:
             if name.split(".")[0] in tops:
                 continue
-            reading = self.read(name)
-            if reading is not None:
-                yield name, reading
+            yield name, Pending(partial(self.words, name), partial(self.read, name))
 
     def _close(self) -> None:
         queue: deque[str] = deque()
@@ -1651,12 +1671,13 @@ def symbol_evidence(
     commits: list[Commit], dist: Dist, analysis: Analysis, sources: Sources
 ) -> SymbolEvidence:
     """Whether anything that runs refers to the functions the fix changes."""
+    budget = _symbol_budget()
     if analysis.symbol_deadline is None:
-        analysis.symbol_deadline = time.monotonic() + SYMBOL_BUDGET
+        analysis.symbol_deadline = time.monotonic() + budget
     if time.monotonic() > analysis.symbol_deadline:
         return SymbolEvidence(
             "unknown",
-            f"can't tell: skipped, the function check used its {SYMBOL_BUDGET // 60} minutes "
+            f"can't tell: skipped, the function check used its {budget // 60} minutes "
             "on this project.",
         )
     started = time.monotonic()
@@ -1664,6 +1685,14 @@ def symbol_evidence(
         return _symbol_evidence(commits, dist, analysis, sources)
     finally:
         analysis.symbol_seconds += time.monotonic() - started
+
+
+def _symbol_budget() -> int:
+    """Seconds for the function check on one project; the benchmark may raise it."""
+    try:
+        return max(1, int(os.environ.get("DEPQUIET_SYMBOL_BUDGET", "")))
+    except ValueError:
+        return SYMBOL_BUDGET
 
 
 def _symbol_evidence(
@@ -1695,8 +1724,21 @@ def _symbol_evidence(
             merged.unparsed = merged.unparsed or change.unparsed
     if not changes:
         return SymbolEvidence("unknown", "can't tell: no changed Python file is installed.")
+    started = time.monotonic()
     index, outside, loaded = analysis.symbol_index(dist)
-    return judge_symbols(changes, index, outside, loaded, analysis.symbol_deadline)
+    built = time.monotonic()
+    evidence = judge_symbols(changes, index, outside, loaded, analysis.symbol_deadline)
+    if os.environ.get("DEPQUIET_SYMBOL_PROBE"):
+        # The benchmark's ceiling: what a type-aware analysis could say at best.
+        evidence.probe = {"index_seconds": f"{built - started:.1f}"}
+        evidence.probe["judge_seconds"] = f"{time.monotonic() - built:.1f}"
+        for name, assume in (("typed", {"typed"}), ("typed_static", {"typed", "static"})):
+            ceiling = judge_symbols(
+                changes, index, outside, loaded, analysis.symbol_deadline, frozenset(assume)
+            )
+            evidence.probe[name] = ceiling.verdict
+            evidence.probe[f"{name}_detail"] = ceiling.detail
+    return evidence
 
 
 def _top_levels(dist: Dist) -> list[str]:

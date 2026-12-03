@@ -32,7 +32,21 @@ def summarize(report: dict) -> dict:
         for e in seen.values()
         if e["fix_evidence"].get("functions")
     )
+    # With DEPQUIET_SYMBOL_PROBE: how many a type-aware analysis could clear at best.
+    probes = [
+        e["fix_evidence"]["functions"]["probe"]
+        for e in seen.values()
+        if (e["fix_evidence"].get("functions") or {}).get("probe")
+    ]
+    ceiling = {
+        "probed": len(probes),
+        "typed_not_referenced": sum(p.get("typed") == "not_referenced" for p in probes),
+        "typed_static_not_referenced": sum(
+            p.get("typed_static") == "not_referenced" for p in probes
+        ),
+    }
     return {
+        "ceiling": ceiling,
         "scan": {
             "package_manager": report.get("package_manager"),
             "scanned": report.get("scanned"),
@@ -85,6 +99,15 @@ def main(argv: list[str] | None = None) -> int:
                 fn = row["functions"]
                 changed = ", ".join(fn.get("changed", [])[:4])
                 lines.append(f"    functions {fn['verdict']}: [{changed}] {fn.get('detail', '')}")
+                probe = fn.get("probe")
+                if probe:
+                    lines.append(
+                        f"    ceiling typed={probe.get('typed')} "
+                        f"typed+static={probe.get('typed_static')} "
+                        f"index={probe.get('index_seconds')}s judge={probe.get('judge_seconds')}s"
+                        f" | {probe.get('typed_static_detail', '')}"
+                    )
+        lines.append(f"ceiling: {json.dumps(summary['ceiling'])}")
         args.log.write_text("\n".join(lines) + "\n", encoding="utf-8")
     cells = " | ".join(str(v[k]) for k in VERDICTS)
     f = summary["functions"]

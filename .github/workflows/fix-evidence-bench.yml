@@ -15,7 +15,7 @@ jobs:
   measure:
     name: ${{ matrix.project }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +64,9 @@ jobs:
         env:
           DEPQUIET_GITHUB_TOKEN: ${{ github.token }}
           PROJECT: ${{ matrix.project }}
+          # The best a type-aware function check could do, measured beside the real one.
+          DEPQUIET_SYMBOL_PROBE: "1"
+          DEPQUIET_SYMBOL_BUDGET: "2400"
         run: |
           # Exit code 1 means action alerts were found: expected here.
           depquiet --path project --fix-evidence --json > report.json || [ $? -eq 1 ]

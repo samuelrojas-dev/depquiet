@@ -9,6 +9,7 @@ is a way a "not referenced" could be wrong, and must not be.
 
 from __future__ import annotations
 
+import re
 import textwrap
 
 from depquiet.fixsymbols import Change, Index, diff_change, judge, read_module
@@ -473,3 +474,64 @@ def test_a_method_of_an_outside_module_is_not_a_changed_method() -> None:
     # An object kept in a module-level name has an unknown type: its calls count.
     kept = "import pkg\nLOOP = pkg.Loop\nloop = LOOP()\nloop.run()\n"
     assert run(fix, package, kept).verdict == "referenced"
+
+
+def test_the_ceiling_drops_untyped_matches_and_dynamic_lookups() -> None:
+    """Measurement only (the benchmark): the best a type-aware analysis could say."""
+    package = readings(
+        pkg="""
+        class Runner:
+            def run(self):
+                return 1
+        """
+    )
+    project = "import pkg\n\ndef main(job):\n    return job.run()\n"
+    fix = change("pkg", "Runner.run")
+    assert run(fix, package, project).verdict == "referenced"  # job may be a Runner
+    outside = [("app.py", read_module(project, ""))]
+    typed = judge(fix, Index(package, {}), outside, set(package), assume=frozenset({"typed"}))
+    assert typed.verdict == "not_referenced"
+    dispatch = readings(
+        pkg="""
+        class Handler:
+            def on_quit(self):
+                return 1
+
+            def handle(self, name):
+                return getattr(self, name)()
+        """
+    )
+    fix = change("pkg", "Handler.on_quit")
+    assert run(fix, dispatch, "import pkg\n").verdict == "unknown"
+    both = frozenset({"typed", "static"})
+    assert judge(fix, Index(dispatch, {}), [], set(dispatch), assume=both).verdict == (
+        "not_referenced"
+    )
+
+
+def test_modules_are_parsed_only_when_their_words_matter() -> None:
+    from depquiet.fixsymbols import Lazy, Pending
+
+    parsed: list[str] = []
+    texts = {
+        "other.util": "import pkg\n\ndef go(r):\n    return r.read()\n",
+        "other.noise": "def unrelated():\n    return 1\n",
+    }
+
+    def load(name: str):
+        parsed.append(name)
+        return read_module(texts[name], name)
+
+    outside = [
+        (
+            name,
+            Pending(lambda t=text: frozenset(re.findall(r"\w+", t)), lambda n=name: load(n)),
+        )
+        for name, text in texts.items()
+    ]
+    package = readings(pkg="class Stream:\n    def read(self):\n        return 1\n")
+    found = judge(
+        change("pkg", "Stream.read"), Index(package, Lazy(texts, load)), outside, set(package)
+    )
+    assert found.verdict == "referenced"
+    assert "other.noise" not in parsed

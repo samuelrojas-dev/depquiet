@@ -29,7 +29,7 @@ import difflib
 import itertools
 import re
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -71,15 +71,19 @@ class SymbolEvidence:
     changed: list[str] = field(default_factory=list)  # "urllib3.response.HTTPResponse._decode"
     callers: list[str] = field(default_factory=list)  # package functions that reach them
     where: str = ""  # first reference found outside the package
+    probe: dict[str, str] = field(default_factory=dict)  # benchmark measurements only
 
     def to_dict(self) -> dict[str, object]:
-        return {
+        out: dict[str, object] = {
             "verdict": self.verdict,
             "detail": self.detail,
             "changed": self.changed,
             "callers": self.callers,
             "where": self.where,
         }
+        if self.probe:
+            out["probe"] = self.probe
+        return out
 
 
 # ------------------------------------------------------------------ the diff
@@ -680,12 +684,72 @@ GENERIC = {
 Target = tuple[str, str]  # (module, qualname)
 
 
+@dataclass(frozen=True)
+class Pending:
+    """A module read only when its text has a name that matters.
+
+    An environment like posthog's loads thousands of modules; parsing them all
+    took minutes. A reference's name is an identifier in the module's text,
+    so a module whose words share none with the wanted names cannot refer to
+    them, and is never parsed.
+    """
+
+    words: Callable[[], frozenset[str]]
+    load: Callable[[], Reading | None]
+
+
+class Lazy(Mapping[str, Reading]):
+    """Readings by module name, read on first use; a module that cannot be read is absent."""
+
+    def __init__(self, names: Iterable[str], load: Callable[[str], Reading | None]) -> None:
+        self._names = set(names)
+        self._load = load
+
+    def __getitem__(self, name: str) -> Reading:
+        reading = self._load(name) if name in self._names else None
+        if reading is None:
+            raise KeyError(name)
+        return reading
+
+    def __contains__(self, name: object) -> bool:
+        return isinstance(name, str) and name in self._names and self._load(name) is not None
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._names)
+
+    def __len__(self) -> int:
+        return len(self._names)
+
+
+class _Layers(Mapping[str, Reading]):
+    """The package's readings, then the others': the package wins a name both have."""
+
+    def __init__(self, first: Mapping[str, Reading], second: Mapping[str, Reading]) -> None:
+        self._first = first
+        self._second = second
+
+    def __getitem__(self, name: str) -> Reading:
+        if name in self._first:
+            return self._first[name]
+        return self._second[name]
+
+    def __contains__(self, name: object) -> bool:
+        return name in self._first or name in self._second
+
+    def __iter__(self) -> Iterator[str]:
+        yield from self._first
+        yield from (n for n in self._second if n not in self._first)
+
+    def __len__(self) -> int:
+        return sum(1 for _ in self)
+
+
 class Index:
     """Readings of the vulnerable package and of everything else that can run."""
 
-    def __init__(self, package: dict[str, Reading], others: dict[str, Reading]) -> None:
+    def __init__(self, package: dict[str, Reading], others: Mapping[str, Reading]) -> None:
         self.package = package
-        self.modules = {**others, **package}
+        self.modules: Mapping[str, Reading] = _Layers(package, others)
         self.tops = {m.split(".")[0] for m in package}
         self._ancestors: dict[Target, frozenset[Target]] = {}
         self._families: dict[Target, frozenset[Target]] = {}
@@ -786,9 +850,10 @@ class Index:
 def judge(
     changes: dict[str, Change],
     index: Index,
-    outside: Iterable[tuple[str, Reading]],
+    outside: Iterable[tuple[str, Reading | Pending]],
     loaded: set[str],
     deadline: float | None = None,
+    assume: frozenset[str] = frozenset(),
 ) -> SymbolEvidence:
     """Whether code that can run refers to what the fix changed.
 
@@ -796,6 +861,11 @@ def judge(
     the vulnerable package and of other modules. ``outside``: (where, reading)
     for the project's files and every other module that can run. ``loaded``:
     the package's modules the project's imports load, now or later.
+
+    ``assume`` is for measuring, never for a report: "typed" drops matches on
+    objects of unknown type, as if every type were known and none were the
+    changed class; "static" ignores registrations and computed lookups. With
+    both, the verdict is the best a type-aware analysis could reach.
     """
     wanted: dict[Target, str] = {}  # target -> why it is wanted
     changed: list[str] = []
@@ -906,6 +976,8 @@ def judge(
         # string may name a function too (getattr, dispatch tables, entry points).
         if _is_dunder(ref.name):
             return None  # x.__init__(): special methods resolve through classes, above
+        if "typed" in assume and ref.kind != "string":
+            return None
         named = by_short.get(ref.name, ())
         if ref.kind == "attr" and not ref.called and not any(_is_property(index, t) for t in named):
             return None  # x.name read, not called: data, unless it is a property
@@ -1008,7 +1080,12 @@ def judge(
             continue
         for ref in reading.registrations:
             hit = matches(reading, ref, "")
-            if hit is not None and hit not in values and not registered_at:
+            if (
+                hit is not None
+                and hit not in values
+                and not registered_at
+                and "static" not in assume
+            ):
                 registered_at.append(f"{module}:{ref.line} registers {hit[1]}")
         for ref in reading.module_level:
             hit = matches(reading, ref, "")
@@ -1025,9 +1102,18 @@ def judge(
                 )
 
     dynamic: list[str] = []
-    for count, (where, reading) in enumerate(outside):
+    for count, (where, item) in enumerate(outside):
         if deadline is not None and count % 500 == 0 and time.monotonic() > deadline:
             return _out_of_time()
+        if isinstance(item, Pending):
+            if not (item.words() & short):
+                continue
+            loaded_reading = item.load()
+            if loaded_reading is None:
+                continue
+            reading = loaded_reading
+        else:
+            reading = item
         if not (reading.names() & short) and not reading.dynamic:
             continue
         found = first_hit(reading) if reading.names() & short else None
@@ -1041,7 +1127,7 @@ def judge(
                 callers,
                 spot,
             )
-        if reading.dynamic and where.endswith(".py"):
+        if reading.dynamic and where.endswith(".py") and "static" not in assume:
             dynamic.append(f"{where}:{reading.dynamic[0]}")
     for module, reading in index.package.items():
         if module not in loaded:
@@ -1056,7 +1142,7 @@ def judge(
                     callers,
                     module,
                 )
-        if reading.dynamic:
+        if reading.dynamic and "static" not in assume:
             dynamic.append(f"{module}:{reading.dynamic[0]}")
     registered = [
         f"{module}.{qual}"
@@ -1064,7 +1150,7 @@ def judge(
         for decorators in [index.modules[module].decorators.get(qual, [])]
         if any(d and d not in _PLAIN_DECORATORS for d in decorators)
     ]
-    if registered:
+    if registered and "static" not in assume:
         return SymbolEvidence(
             "unknown",
             f"can't tell: {sorted(registered)[0]} has a decorator that may register it.",
