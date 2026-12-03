@@ -226,6 +226,18 @@ def test_a_prefix_lookup_reaches_methods_with_that_prefix() -> None:
     assert run(change("pkg", "Visitor.visit_Call"), package, "import pkg\n").verdict == (
         "referenced"
     )
+    # django.forms.widgets: getattr(self, "_" + name) names no method in particular.
+    private = readings(
+        pkg="""
+        class Media:
+            def _handle(self):
+                return 1
+
+            def get(self, name):
+                return getattr(self, "_" + name)()
+        """
+    )
+    assert run(change("pkg", "Media._handle"), private, "import pkg\n").verdict == "unknown"
 
 
 def test_a_module_level_change_in_a_loaded_module_runs_at_import() -> None:
@@ -436,3 +448,28 @@ def test_a_function_wrapped_at_import_counts_where_the_wrapper_is_used() -> None
     fix = change("pkg.codec", "_read")
     assert run(fix, HOLDERS, "import pkg\npkg.unused()\n").verdict == "not_referenced"
     assert run(fix, HOLDERS, "import pkg\npkg.read('p')\n").verdict == "referenced"
+
+
+def test_a_method_of_an_outside_module_is_not_a_changed_method() -> None:
+    """Pillow: re.compile() at import is not FontFile.compile; subprocess.run() not Loop.run."""
+    package = readings(
+        pkg="""
+        import re
+
+        PATTERN = re.compile("x")
+
+        class FontFile:
+            def compile(self):
+                return 1
+
+        class Loop:
+            def run(self):
+                return 1
+        """
+    )
+    fix = change("pkg", "FontFile.compile", "Loop.run")
+    project = "import subprocess\nimport pkg\nsubprocess.run(['ls'])\n"
+    assert run(fix, package, project).verdict == "not_referenced"
+    # An object kept in a module-level name has an unknown type: its calls count.
+    kept = "import pkg\nLOOP = pkg.Loop\nloop = LOOP()\nloop.run()\n"
+    assert run(fix, package, kept).verdict == "referenced"

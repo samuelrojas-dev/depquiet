@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import ast
 import difflib
+import itertools
 import re
 import time
 from collections.abc import Callable, Iterable
@@ -631,7 +632,8 @@ def _dynamic(call: ast.Call, reading: Reading) -> bool:
         and isinstance(arg.left.value, str)
     ):
         prefix = arg.left.value
-    if prefix and _IDENT.fullmatch(prefix):
+    # "_" + name reaches any private method: no better than a name not known at all.
+    if prefix.strip("_") and _IDENT.fullmatch(prefix):
         reading.prefixes.add(prefix)
         return False
     return True
@@ -850,11 +852,16 @@ def judge(
         cls = reading.owner.get(qual, "") if reading else ""
         return (module, cls) if cls else None
 
-    short: set[str] = set()
+    # Wanted targets by their last name part, kept up to date as ``wanted`` grows:
+    # every reference is tested against the few targets of its name, not all of them.
+    by_short: dict[str, list[Target]] = {}
+    short = by_short.keys()
+    indexed = [0]
 
     def refresh() -> None:
-        short.clear()
-        short.update(q.rpartition(".")[2] for _, q in wanted)
+        for target in itertools.islice(wanted, indexed[0], None):
+            by_short.setdefault(target[1].rpartition(".")[2], []).append(target)
+        indexed[0] = len(wanted)
 
     def matches(reading: Reading, ref: Ref, context: str) -> Target | None:
         """The wanted target this reference may reach, if any."""
@@ -869,49 +876,40 @@ def judge(
         if ref.base in {"self", "cls", "super"} and context:
             here = (reading.name, context)
             above = index.ancestors_of(reading, context)
-            for module, qual in wanted:
+            for module, qual in by_short.get(ref.name, ()):
                 cls = owner_of((module, qual))
-                if (
-                    qual.rpartition(".")[2] == ref.name
-                    and cls is not None
-                    and (cls in above or here in family(cls))
-                ):
+                if cls is not None and (cls in above or here in family(cls)):
                     return (module, qual)
             return None
         if ref.base not in {"?", "self", "cls", "super"}:
             found = index.resolve(reading, ref.base)
-            if found is not None:
+            first = ref.base.split(".")[0]
+            if found is None and first in reading.imports:
+                # Imported from outside what can run here (re, subprocess, os):
+                # re.compile() is not FontFile.compile, subprocess.run() not Loop.run.
+                if reading.imports[first].split(".")[0] not in index.tops:
+                    return None
+            elif found is not None:
                 module, qual = found
                 if not qual:  # a module: mod.attr
                     target = index.canonical(f"{module}.{ref.name}")
                     return _wanted_or_constructor(target, wanted)
-                for w_module, w_qual in wanted:  # a class: Class.attr
-                    cls = owner_of((w_module, w_qual))
-                    if (
-                        cls is not None
-                        and w_qual.rpartition(".")[2] == ref.name
-                        and found in family(cls)
-                    ):
-                        return (w_module, w_qual)
-                return None
+                holder = index.modules.get(module)
+                if holder is not None and qual in holder.classes:  # a class: Class.attr
+                    for w_module, w_qual in by_short.get(ref.name, ()):
+                        cls = owner_of((w_module, w_qual))
+                        if cls is not None and found in family(cls):
+                            return (w_module, w_qual)
+                    return None
+                # A module-level object (_pool = PoolManager()): its type is unknown here.
         # An object of unknown type: any wanted method of that name may be it; a
         # string may name a function too (getattr, dispatch tables, entry points).
         if _is_dunder(ref.name):
             return None  # x.__init__(): special methods resolve through classes, above
-        if (
-            ref.kind == "attr"
-            and not ref.called
-            and not any(
-                t[1].rpartition(".")[2] == ref.name and _is_property(index, t) for t in wanted
-            )
-        ):
+        named = by_short.get(ref.name, ())
+        if ref.kind == "attr" and not ref.called and not any(_is_property(index, t) for t in named):
             return None  # x.name read, not called: data, unless it is a property
-        candidates = [
-            t
-            for t in wanted
-            if t[1].rpartition(".")[2] == ref.name
-            and (ref.kind == "string" or owner_of(t) is not None)
-        ]
+        candidates = [t for t in named if ref.kind == "string" or owner_of(t) is not None]
         if not candidates:
             return None
         if not reading.name:
@@ -939,7 +937,9 @@ def judge(
         grew = False
         if deadline is not None and time.monotonic() > deadline:
             return _out_of_time()
-        for module, reading in index.package.items():
+        for count, (module, reading) in enumerate(index.package.items()):
+            if deadline is not None and count % 200 == 0 and time.monotonic() > deadline:
+                return _out_of_time()
             if not (reading.names() & short):
                 continue
             for name, refs in reading.assignments.items():
