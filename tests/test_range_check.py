@@ -1,0 +1,280 @@
+"""Installed releases an advisory's range leaves out, that still have the code its fix removes.
+
+Real case (December 3, 2026): GHSA-x9r9-c232-4q39 ends at transformers 5.8.1
+with no patched release; its fix (commit cbc1651) shipped in 5.17.0, and 5.9.0
+to 5.16.1 still have every line it removes. Every scanner calls them clean.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+import depquiet.rangecheck as rc
+from depquiet.fixevidence import _dists
+
+SHA = "cbc1651a032b923da7f4b44b3d0e6f68e6ba6b55"
+
+OLD = """\
+def load_custom_generate(path, **kwargs):
+    # Fetches the generate.py file from the model repo.
+    try:
+        module = get_cached_module_file(path, module_file="custom_generate/generate.py", **kwargs)
+    except OSError:
+        raise OSError("no custom generate")
+    check_python_requirements(path, requirements_file="custom_generate/requirements.txt", **kwargs)
+    return module
+"""
+
+NEW = """\
+def load_custom_generate(path, **kwargs):
+    custom_generate_file = "custom_generate/generate.py"
+    if not has_file(path, custom_generate_file, **kwargs):
+        raise OSError("no custom generate")
+    module = get_cached_module_file(path, module_file=custom_generate_file, **kwargs)
+    check_python_requirements(path, requirements_file="custom_generate/requirements.txt", **kwargs)
+    return module
+"""
+
+DIFF = """diff --git a/src/transformers/generation/utils.py b/src/transformers/generation/utils.py
+index 8ce2edf..39ff89a 100644
+--- a/src/transformers/generation/utils.py
++++ b/src/transformers/generation/utils.py
+@@ -1,7 +1,6 @@
+-    # Fetches the generate.py file from the model repo.
+-    try:
+-        module = get_cached_module_file(path, module_file="custom_generate/generate.py", **kwargs)
+-    except OSError:
++    custom_generate_file = "custom_generate/generate.py"
++    if not has_file(path, custom_generate_file, **kwargs):
++    module = get_cached_module_file(path, module_file=custom_generate_file, **kwargs)
+diff --git a/tests/generation/test_utils.py b/tests/generation/test_utils.py
+--- a/tests/generation/test_utils.py
++++ b/tests/generation/test_utils.py
+@@ -1 +1 @@
+-    assert load_custom_generate("x") is not None  # old
++    assert load_custom_generate("x") is None  # new
+"""
+
+ADVISORY = {
+    "id": "GHSA-x9r9-c232-4q39",
+    "aliases": ["CVE-2026-0001"],
+    "summary": "Transformers downloads custom generation code before trust consent",
+    "database_specific": {"severity": "HIGH"},
+    "affected": [
+        {
+            "package": {"ecosystem": "PyPI", "name": "transformers"},
+            "ranges": [
+                {
+                    "type": "ECOSYSTEM",
+                    "events": [{"introduced": "4.49.0"}, {"last_affected": "5.8.1"}],
+                }
+            ],
+        }
+    ],
+    "references": [
+        {"type": "WEB", "url": f"https://github.com/huggingface/transformers/commit/{SHA}"}
+    ],
+}
+
+
+def site(tmp_path: Path, version: str, source: str) -> Path:
+    root = tmp_path / version
+    package = root / "transformers" / "generation"
+    package.mkdir(parents=True, exist_ok=True)
+    (package / "utils.py").write_text(source, encoding="utf-8")
+    info = root / f"transformers-{version}.dist-info"
+    info.mkdir(exist_ok=True)
+    (info / "METADATA").write_text(
+        f"Metadata-Version: 2.1\nName: transformers\nVersion: {version}\n"
+    )
+    (info / "RECORD").write_text("transformers/generation/utils.py,,\n")
+    _dists.cache_clear()
+    return root
+
+
+def sources(tmp_path: Path, records: list[dict], diff: str = DIFF) -> rc.Sources:
+    asked: list[str] = []
+
+    def post(url: str, body: dict) -> dict:
+        asked.append(body["package"]["name"])
+        return {"vulns": records}
+
+    return rc.Sources(
+        tmp_path / "cache", post=post, get_text=lambda url: diff, git_diff=lambda commit: None
+    )
+
+
+def test_a_release_after_the_range_that_still_has_the_old_code_is_reported(tmp_path) -> None:
+    found = rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path, [ADVISORY]))
+    assert len(found) == 1
+    missed = found[0]
+    assert (missed.advisory, missed.package, missed.version) == (
+        "GHSA-x9r9-c232-4q39",
+        "transformers",
+        "5.12.0",
+    )
+    assert missed.removed == (3, 3)  # "try:" is too short to count
+    assert missed.added == (0, 3)
+    assert missed.files == ["transformers/generation/utils.py"]
+    assert missed.range == "affected from 4.49.0 to 5.8.1, no patched release named"
+    assert missed.line() == (
+        "transformers 5.12.0: GHSA-x9r9-c232-4q39 (affected from 4.49.0 to 5.8.1, no patched "
+        "release named) leaves it out, but transformers/generation/utils.py still has 3 of the "
+        "3 lines its fix removes and 0 of the 3 it adds "
+        f"(https://github.com/huggingface/transformers/commit/{SHA})."
+    )
+    assert json.loads(json.dumps(missed.to_dict()))["removed_lines_found"] == [3, 3]
+
+
+def test_a_release_with_the_fix_is_not_reported(tmp_path) -> None:
+    """5.17.0 has the fix; so would a release that got it as a backport."""
+    assert rc.check_sites([site(tmp_path, "5.17.0", NEW)], sources(tmp_path, [ADVISORY])) == []
+
+
+def test_a_release_the_range_covers_is_left_to_the_scanners(tmp_path) -> None:
+    assert rc.check_sites([site(tmp_path, "5.8.1", OLD)], sources(tmp_path, [ADVISORY])) == []
+
+
+def test_a_range_with_a_patched_release_is_not_second_guessed(tmp_path) -> None:
+    fixed = json.loads(json.dumps(ADVISORY))
+    fixed["affected"][0]["ranges"][0]["events"] = [{"introduced": "4.49.0"}, {"fixed": "5.9.0"}]
+    assert rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path, [fixed])) == []
+
+
+def test_a_fix_that_only_adds_lines_proves_nothing(tmp_path) -> None:
+    """litellm's CVE-2024-6825 commit only adds a check: nothing shows the old code is there."""
+    only_adds = "\n".join(
+        line
+        for line in DIFF.splitlines()
+        if not (line.startswith("-") and not line.startswith("---"))
+    )
+    assert (
+        rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path, [ADVISORY], only_adds))
+        == []
+    )
+
+
+def test_a_fix_in_tests_only_or_in_files_not_installed_says_nothing(tmp_path) -> None:
+    tests_only = DIFF[DIFF.index("diff --git a/tests") :]
+    assert (
+        rc.check_sites(
+            [site(tmp_path, "5.12.0", OLD)], sources(tmp_path / "one", [ADVISORY], tests_only)
+        )
+        == []
+    )
+    elsewhere = DIFF.replace("transformers/generation/utils.py", "transformers/other.py")
+    assert (
+        rc.check_sites(
+            [site(tmp_path, "5.12.0", OLD)], sources(tmp_path / "two", [ADVISORY], elsewhere)
+        )
+        == []
+    )
+
+
+def test_withdrawn_and_other_packages_records_are_skipped(tmp_path) -> None:
+    withdrawn = {**ADVISORY, "withdrawn": "2026-10-01T00:00:00Z"}
+    other = json.loads(json.dumps(ADVISORY))
+    other["affected"][0]["package"]["name"] = "tokenizers"
+    assert (
+        rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path, [withdrawn, other])) == []
+    )
+
+
+@pytest.mark.parametrize(
+    ("version", "covered"),
+    [("4.48.9", False), ("4.49.0", True), ("5.8.1", True), ("5.8.2", False), ("5.10.0+cpu", False)],
+)
+def test_range_bounds(version, covered) -> None:
+    assert rc.covered(ADVISORY["affected"], version) is covered
+
+
+def test_advisories_are_cached_and_paged(tmp_path) -> None:
+    pages = [{"vulns": [{"id": "A"}], "next_page_token": "t"}, {"vulns": [{"id": "B"}]}]
+    bodies: list[dict] = []
+
+    def post(url: str, body: dict) -> dict:
+        bodies.append(body)
+        return pages[len(bodies) - 1]
+
+    source = rc.Sources(tmp_path, post=post)
+    assert [r["id"] for r in source.advisories("Transformers") or []] == ["A", "B"]
+    assert [r["id"] for r in source.advisories("transformers") or []] == ["A", "B"]
+    assert len(bodies) == 2 and bodies[1]["page_token"] == "t"
+    assert rc.Sources(tmp_path / "other", post=lambda url, body: None).advisories("x") is None
+
+
+def test_the_diff_falls_back_to_git_and_is_cached(tmp_path) -> None:
+    from depquiet.fixevidence import Commit
+
+    commit = Commit("huggingface", "transformers", SHA)
+    calls: list[str] = []
+    source = rc.Sources(
+        tmp_path,
+        get_text=lambda url: "<html>rate limited</html>",
+        git_diff=lambda c: calls.append(c.sha) or DIFF,
+    )
+    assert source.diff(commit) == DIFF
+    assert source.diff(commit) == DIFF
+    assert calls == [SHA]
+
+
+# ------------------------------------------------------------------ the CLI
+
+
+def _run_cli(tmp_path: Path, *extra: str, manager: str = "uv", found: list | None = None) -> int:
+    from unittest.mock import patch
+
+    from depquiet.cli import main
+    from depquiet.config import Config
+    from depquiet.models import ScanResult
+
+    result = ScanResult(
+        project_path=str(tmp_path), package_manager=manager, total_dependencies=3, results=[]
+    )
+    with (
+        patch("depquiet.cli.scan", return_value=result),
+        patch("depquiet.cli.load_config", return_value=Config()),
+        patch("depquiet.cli.load_policy", return_value=None),
+        patch("depquiet.cli.load_ignore", return_value=None),
+        patch("depquiet.cli.collect_range_check", return_value=found or []),
+    ):
+        return main(["--path", str(tmp_path), "--offline", *extra])
+
+
+MISSED = rc.Missed(
+    advisory="GHSA-x9r9-c232-4q39",
+    package="transformers",
+    version="5.12.0",
+    summary="Transformers downloads custom generation code before trust consent",
+    severity="high",
+    range="affected from 4.49.0 to 5.8.1, no patched release named",
+    commit=f"https://github.com/huggingface/transformers/commit/{SHA}",
+    files=["transformers/generation/utils.py"],
+    removed=(6, 6),
+    added=(1, 10),
+)
+
+
+def test_cli_reports_missed_releases_in_text_and_json(tmp_path, capsys, monkeypatch) -> None:
+    monkeypatch.setattr("depquiet.cli._offline_blocks_fix_evidence", lambda merged: False)
+    _run_cli(tmp_path, "--range-check", found=[MISSED])
+    out = capsys.readouterr().out
+    assert "🔍 Range check: 1 installed release(s) that an advisory's range leaves out" in out
+    assert "   🔴 transformers 5.12.0: GHSA-x9r9-c232-4q39 (affected from 4.49.0 to 5.8.1" in out
+    _run_cli(tmp_path, "--range-check", "--json", found=[MISSED])
+    data = json.loads(capsys.readouterr().out)
+    assert data["range_check"][0]["advisory"] == "GHSA-x9r9-c232-4q39"
+    assert data["range_check"][0]["removed_lines_found"] == [6, 6]
+
+
+def test_cli_range_check_needs_network_and_python(tmp_path, capsys, monkeypatch) -> None:
+    _run_cli(tmp_path, "--range-check", found=[MISSED])
+    assert "--range-check needs network access; skipped (--offline)" in capsys.readouterr().err
+    monkeypatch.setattr("depquiet.cli._offline_blocks_fix_evidence", lambda merged: False)
+    _run_cli(tmp_path, "--range-check", manager="npm", found=[MISSED])
+    captured = capsys.readouterr()
+    assert "--range-check reads Python environments" in captured.err
+    assert "Range check" not in captured.out

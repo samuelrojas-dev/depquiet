@@ -60,6 +60,8 @@ from depquiet.parsers.sbom import SbomParser
 from depquiet.poetryplan import build_poetry_plan, is_poetry_project
 from depquiet.policy import load_policy
 from depquiet.pyscope import apply_python_scopes, scope_summary
+from depquiet.rangecheck import Missed, range_check_lines
+from depquiet.rangecheck import collect as collect_range_check
 from depquiet.sarif import write_sarif
 from depquiet.sbom import write_sbom
 from depquiet.summary import write_summary
@@ -672,6 +674,14 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "filtered. Needs network access (OSV.dev, GitHub; GITHUB_TOKEN raises GitHub's limit)",
     )
     parser.add_argument(
+        "--range-check",
+        action="store_true",
+        help="Python projects: find installed releases that an advisory's range leaves out "
+        "(it names no patched release and ends below yours) but whose files still have the "
+        "code the advisory's fix commit removes. Scanners report those releases clean. Reads "
+        "the project's .venv; needs network access (OSV.dev, GitHub)",
+    )
+    parser.add_argument(
         "--fix-plan",
         nargs="?",
         const="-",
@@ -1110,6 +1120,17 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             elif not found:
                 warnings.append("depquiet: --fix-evidence reads Python alerts; there are none.")
 
+    range_check: list[Missed] | None = None
+    if args.range_check:
+        python = {"pip", "uv", "poetry"} & set(result.package_manager.split("+"))
+        if _offline_blocks_fix_evidence(merged):
+            warnings.append("depquiet: --range-check needs network access; skipped (--offline).")
+        elif not python:
+            warnings.append("depquiet: --range-check reads Python environments; this is not one.")
+        else:
+            range_check = collect_range_check(args.path)
+            notices.extend(range_check_lines(range_check))
+
     # Compute license data before serializing so --json emits one document.
     license_report = None
     if merged.license or args.license_scan:
@@ -1119,7 +1140,9 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
 
     # Output
     if args.json_output:
-        _print_json(result, license_report=license_report, fix_plan=fix_plan)
+        _print_json(
+            result, license_report=license_report, fix_plan=fix_plan, range_check=range_check
+        )
     else:
         print_scan_result(result, plan_follows=fix_plan is not None)
         if fix_plan is None and not args.check_fixes and not (args.fix or args.dry_run):
@@ -1511,6 +1534,7 @@ def _print_json(
     *,
     license_report: LicenseReport | None = None,
     fix_plan: FixPlan | None = None,
+    range_check: list[Missed] | None = None,
 ) -> None:
     """Print machine-readable JSON output."""
     results_list: list[dict[str, Any]] = []
@@ -1587,6 +1611,8 @@ def _print_json(
         out["license"] = _license_json(license_report)
     if fix_plan is not None:
         out["fix_plan"] = fix_plan.to_dict()
+    if range_check is not None:
+        out["range_check"] = [m.to_dict() for m in range_check]
 
     json.dump(out, sys.stdout, indent=2)
     print()  # trailing newline

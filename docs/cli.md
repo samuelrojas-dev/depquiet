@@ -29,6 +29,9 @@ depquiet --offline
 # Python: is the code each advisory's fix changed loaded by your imports? (evidence only)
 depquiet --fix-evidence
 
+# Python: installed releases an advisory's range leaves out that still have the vulnerable code
+depquiet --range-check
+
 # A repo with both package-lock.json and uv.lock: both are scanned by default.
 # To scan only one:
 depquiet --scanner pip
