@@ -138,10 +138,50 @@ def test_a_release_the_range_covers_is_left_to_the_scanners(tmp_path) -> None:
     assert rc.check_sites([site(tmp_path, "5.8.1", OLD)], sources(tmp_path, [ADVISORY])) == []
 
 
-def test_a_range_with_a_patched_release_is_not_second_guessed(tmp_path) -> None:
-    fixed = json.loads(json.dumps(ADVISORY))
-    fixed["affected"][0]["ranges"][0]["events"] = [{"introduced": "4.49.0"}, {"fixed": "5.9.0"}]
-    assert rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path, [fixed])) == []
+def _patched(published: str | None) -> dict:
+    record = json.loads(json.dumps(ADVISORY))
+    record["affected"][0]["ranges"][0]["events"] = [{"introduced": "4.49.0"}, {"fixed": "5.9.0"}]
+    if published:
+        record["published"] = published + "T00:00:00Z"
+    return record
+
+
+def _released(tmp_path: Path, day: str, record: dict) -> rc.Sources:
+    def get_text(url: str) -> str:
+        if url.startswith("https://pypi.org/"):
+            return json.dumps({"urls": [{"upload_time_iso_8601": day + "T10:00:00Z"}]})
+        return DIFF
+
+    return rc.Sources(tmp_path / day, post=lambda url, body: {"vulns": [record]}, get_text=get_text)
+
+
+@pytest.mark.parametrize(
+    ("published", "released", "reported"),
+    [
+        # LightRAG 1.3.9 (GHSA-v9w6-9hq9-33ch): out before the advisory, still vulnerable.
+        ("2026-09-01", "2026-06-12", True),
+        # Out after the advisory: the fix was known, the release is left alone.
+        ("2026-09-01", "2026-09-02", False),
+        # No publication date: nothing to compare.
+        (None, "2026-06-12", False),
+    ],
+)
+def test_a_named_patched_release_is_checked_for_releases_older_than_the_advisory(
+    tmp_path, published, released, reported
+) -> None:
+    source = _released(tmp_path, released, _patched(published))
+    found = rc.check_sites([site(tmp_path, "5.12.0", OLD)], source)
+    assert bool(found) is reported
+    if reported:
+        assert found[0].range == (
+            "the advisory names 5.9.0 as patched; 5.12.0 came out on 2026-06-12, before the "
+            "advisory was published on 2026-09-01"
+        )
+
+
+def test_a_named_patched_release_with_the_fix_is_clean(tmp_path) -> None:
+    source = _released(tmp_path, "2026-06-12", _patched("2026-09-01"))
+    assert rc.check_sites([site(tmp_path, "5.12.0", NEW)], source) == []
 
 
 def test_a_fix_that_only_adds_lines_proves_nothing(tmp_path) -> None:

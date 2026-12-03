@@ -12,8 +12,11 @@ that commit removes from ``generation/utils.py`` and one of the ten it adds;
 pip-audit and Dependabot report them clean.
 
 For each installed distribution, depquiet asks OSV.dev for every advisory of
-the package and keeps those whose range ends below the installed release with
-``last_affected`` (no patched release named). For each fix commit it links on
+the package and keeps those that leave the installed release out while either
+ending below it with ``last_affected`` (no patched release named), or naming a
+patched release at or below it although the installed release came out before
+the advisory was published (LightRAG 1.3.9 and GHSA-v9w6-9hq9-33ch, which says
+1.3.8 is patched; the fix shipped in 1.4.0). For each fix commit it links on
 GitHub, it reads the commit's diff and the installed files it changes:
 
 - missed: the installed files have at least 80% of the lines the fix removes,
@@ -223,6 +226,29 @@ class Sources:
         self._write(path, records)
         return records
 
+    def released(self, package: str, version: str) -> str | None:
+        """The day a release was first uploaded to PyPI (YYYY-MM-DD), or None."""
+        path = self._path("releases", f"{pep503(package)}-{version}.json")
+        cached = self._read(path, None)
+        if isinstance(cached, str):
+            return cached
+        text = self.get_text(f"https://pypi.org/pypi/{pep503(package)}/{version}/json")
+        try:
+            data = json.loads(text or "")
+        except ValueError:
+            return None
+        files = data.get("urls") if isinstance(data, dict) else None
+        times = [
+            f.get("upload_time_iso_8601") or f.get("upload_time")
+            for f in files or []
+            if isinstance(f, dict)
+        ]
+        days = sorted(t[:10] for t in times if isinstance(t, str) and len(t) >= 10)
+        if not days:
+            return None
+        self._write(path, days[0])
+        return days[0]
+
     def diff(self, commit: Commit) -> str | None:
         """The commit's diff; a commit never changes, so it is cached for good."""
         path = self._path("diffs", commit.owner, commit.repo, f"{commit.sha}.json")
@@ -315,6 +341,22 @@ def open_ended_below(affected: list[dict[str, Any]], version: str) -> str | None
     return None
 
 
+def fixed_below(affected: list[dict[str, Any]], version: str) -> list[str]:
+    """The patched releases the advisory names at or below ``version``."""
+    key = _key(version)
+    if key is None:
+        return []
+    out = []
+    for entry in affected:
+        for rng in entry.get("ranges", []):
+            for event in rng.get("events", []):
+                fixed = event.get("fixed")
+                fixed_key = _loose_key(fixed) if isinstance(fixed, str) else None
+                if fixed_key is not None and fixed_key <= key and fixed not in out:
+                    out.append(fixed)
+    return sorted(out, key=lambda v: _loose_key(v) or (0,))
+
+
 # ------------------------------------------------------------------- the diff
 
 
@@ -404,6 +446,8 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
             continue
         text = open_ended_below(affected, dist.version)
         if text is None:
+            text = _released_before(record, affected, dist, sources)
+        if text is None:
             continue
         refs = [r.get("url", "") for r in record.get("references", []) if isinstance(r, dict)]
         found = None
@@ -438,6 +482,30 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
         if found is not None and not any(names & {m.advisory, *m.aliases} for m in out):
             out.append(found)
     return out
+
+
+def _released_before(
+    record: dict[str, Any], affected: list[dict[str, Any]], dist: Dist, sources: Sources
+) -> str | None:
+    """The range text when the advisory names a patched release at or below the installed
+    one, and the installed one came out before the advisory was published.
+
+    A release that came out after the fix was known is left alone. One that came out
+    before can be on a branch the advisory does not list (Django 5.0.x for
+    GHSA-vrcr-9hj9-jcg6), or the named patched release can lack the fix (LightRAG
+    1.3.8 for GHSA-v9w6-9hq9-33ch): the files decide.
+    """
+    fixes = fixed_below(affected, dist.version)
+    published = str(record.get("published", ""))[:10]
+    if not fixes or len(published) < 10:
+        return None
+    released = sources.released(dist.name, dist.version)
+    if released is None or released >= published:
+        return None
+    return (
+        f"the advisory names {', '.join(fixes)} as patched; {dist.version} came out on "
+        f"{released}, before the advisory was published on {published}"
+    )
 
 
 def _severity(record: dict[str, Any]) -> str:
