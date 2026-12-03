@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.72.0] - 2026-12-03
+
+### Added
+- `--range-check` (Python): installed releases an advisory leaves out whose files still have
+  the code its fix commit removes. Every scanner that reads the advisory reports them clean.
+  Two cases are checked: an advisory with no patched release that ends below the installed
+  release (GHSA-x9r9-c232-4q39 ends at transformers 5.8.1; 5.9.0 to 5.16.1 still have the
+  vulnerable code, fixed in 5.17.0), and an advisory that names a patched release at or below
+  the installed one, which came out before the advisory (GHSA-9r6g-266r-89x4 says nltk 3.9.4
+  is patched; the fix shipped in 3.10.3). A release is reported only when its files have at
+  least 80% of the lines the fix removes (3 or more) and at most 20% of those it adds.
+  Reports only: no alert is filtered and the exit code does not change.
+- `range-check benchmark` workflow: `--range-check` on eight uv projects. At pinned commits it
+  found transformers 5.13.1 in paperless-ngx and nltk 3.9.4 in posthog, both checked by hand;
+  zulip and mealie could not be synced and are reported as not run.
+
 ## [0.71.0] - 2026-12-02
 
 ### Changed
@@ -1976,7 +1992,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.71.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.72.0...HEAD
+[0.72.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.2...v0.71.0
 [0.70.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.1...v0.70.2
 [0.70.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.0...v0.70.1

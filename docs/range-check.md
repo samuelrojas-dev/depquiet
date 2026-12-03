@@ -43,6 +43,26 @@ For these, a release is checked only when the advisory names a patched release a
 and the release came out on PyPI before the advisory was published. A release that came out
 after the fix was known is left alone.
 
+A third case, found by the benchmark below:
+[GHSA-9r6g-266r-89x4](https://github.com/advisories/GHSA-9r6g-266r-89x4) says nltk's Stanford
+wrappers stop running unverified JAR files in 3.9.4. Its fix commits, which add
+`_verify_jar_sandbox` to `nltk/internals.py`, first shipped in 3.10.3 (the advisory links that
+release). The 3.9.4 to 3.10.2 wheels on PyPI do not have it.
+
+## Eight popular projects
+
+The `range-check benchmark` workflow runs `--range-check` on the uv projects of the fix
+evidence benchmark, at pinned commits (December 3, 2026):
+
+| Project | Reported |
+|:--|:--|
+| paperless-ngx | transformers 5.13.1, GHSA-x9r9-c232-4q39 |
+| posthog | nltk 3.9.4, GHSA-9r6g-266r-89x4 |
+| mlflow, mitmproxy, saleor, langflow | nothing |
+| zulip, mealie | not run: `uv sync` failed (python-ldap needs a system library) |
+
+Both reports were checked by hand against the wheels on PyPI.
+
 ## How it works
 
 For each distribution installed in the project's environment (its `.venv`; for a uv project
