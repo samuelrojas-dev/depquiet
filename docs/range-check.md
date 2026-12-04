@@ -132,4 +132,7 @@ It stays quiet when:
   removed lines, not only the added ones, is what keeps such commits from producing a report.
 - Compiled code is not read: a fix in C or Rust says nothing here.
 - It reports, never filters, and does not change the exit code.
+- With `--json`, each result keeps the advisory's `advisory_published` and `advisory_modified`
+  as read. A later correction of the range shows up as a newer `modified`, so a result can be
+  checked again against the advisory as it is then.
 - It needs network access (OSV.dev, GitHub) and is skipped with `--offline`.

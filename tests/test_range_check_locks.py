@@ -73,6 +73,7 @@ def advisory(
         "aliases": ["CVE-2026-27195"],
         "summary": "Wasmtime can panic when adding excessive fields",
         "published": "2026-02-24T00:00:00Z",
+        "modified": "2026-03-02T00:00:00Z",
         "database_specific": {"severity": "MODERATE"},
         "affected": [
             {
@@ -271,6 +272,9 @@ def test_a_locked_crate_without_the_fix_is_reported(tmp_path: Path) -> None:
     ]
     assert found[0].files == ["crates/wasmtime/src/fields.rs"]
     assert "names 40.0.4 as patched; 41.0.3 came out on 2026-02-04" in found[0].range
+    data = found[0].to_dict()
+    assert data["advisory_published"] == "2026-02-24T00:00:00Z"
+    assert data["advisory_modified"] == "2026-03-02T00:00:00Z"
 
 
 def test_no_report_without_a_control_release_that_has_the_fix(tmp_path: Path) -> None:

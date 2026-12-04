@@ -88,11 +88,17 @@ class Missed:
     removed: tuple[int, int]  # (found, total)
     added: tuple[int, int]
     aliases: list[str] = field(default_factory=list)
+    # When the advisory was published and last modified, as read: a later change to its
+    # range shows up as a newer ``modified``, so a result can be checked again.
+    published: str = ""
+    modified: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "advisory": self.advisory,
             "aliases": self.aliases,
+            "advisory_published": self.published,
+            "advisory_modified": self.modified,
             "package": self.package,
             "version": self.version,
             "summary": self.summary,
@@ -467,6 +473,8 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
             found = found or Missed(
                 advisory=record.get("id", ""),
                 aliases=[a for a in record.get("aliases", []) if isinstance(a, str)],
+                published=str(record.get("published", "")),
+                modified=str(record.get("modified", "")),
                 package=dist.name,
                 version=dist.version,
                 summary=str(record.get("summary", "")),
