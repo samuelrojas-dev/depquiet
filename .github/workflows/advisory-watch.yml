@@ -1,8 +1,10 @@
-# Weekly: new PyPI advisories whose range leaves out releases that still lack the fix.
+# Weekly: new advisories whose range leaves out releases that still lack the fix,
+# for PyPI (watch.py) and for crates.io, Go and Packagist (ecosystems.py).
 #
-# Reads GitHub's reviewed advisories, PyPI and the fix commits; downloads wheels and
-# reads them, never installs or runs them. Files nothing: the findings go to the job
-# summary and an artifact, to be checked by hand before proposing a correction.
+# Reads GitHub's reviewed advisories, the registries and the fix commits; downloads
+# wheels, crates and tagged files and reads them, never installs or runs them. Files
+# nothing: the findings go to the job summary and an artifact, to be checked by hand
+# before proposing a correction.
 name: advisory watch
 
 on:
@@ -39,6 +41,24 @@ jobs:
             --out advisory-watch.md --json advisory-watch.json
           cat advisory-watch.md >> "$GITHUB_STEP_SUMMARY"
           cat advisory-watch.md
+      - name: Fetch GitHub's reviewed advisories of this year and last
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse \
+            https://github.com/github/advisory-database adb
+          this=$(date -u +%Y)
+          git -C adb sparse-checkout set \
+            "advisories/github-reviewed/$((this - 1))" "advisories/github-reviewed/$this"
+      - name: Watch Rust, Go and PHP
+        env:
+          DAYS: ${{ inputs.days || '30' }}
+        run: |
+          for eco in crates.io Go Packagist; do
+            python benchmarks/range_check/ecosystems.py --adb adb --ecosystem "$eco" \
+              --work "work-$eco" --out "watch-$eco.json" --days "$DAYS" \
+              --report "watch-$eco.md" || echo "$eco: the study failed" >> "watch-$eco.md"
+            cat "watch-$eco.md" >> "$GITHUB_STEP_SUMMARY"
+            cat "watch-$eco.md"
+          done
       - name: Upload the findings
         if: always()
         uses: actions/upload-artifact@v7
@@ -47,4 +67,6 @@ jobs:
           path: |
             advisory-watch.md
             advisory-watch.json
+            watch-*.md
+            watch-*.json
           if-no-files-found: ignore

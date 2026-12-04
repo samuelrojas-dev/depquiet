@@ -35,6 +35,7 @@ import threading
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -553,8 +554,12 @@ def main() -> int:
     parser.add_argument(
         "--since", default="", help="only advisories published on or after this day"
     )
+    parser.add_argument("--days", type=int, help="only advisories of the last N days")
+    parser.add_argument("--report", type=Path, help="Markdown list of findings to check")
     parser.add_argument("--threads", type=int, default=4)
     args = parser.parse_args()
+    if args.days:
+        args.since = (datetime.now(UTC) - timedelta(days=args.days)).strftime("%Y-%m-%d")
     args.work.mkdir(parents=True, exist_ok=True)
     entries = [e for e in entries_of(args.adb, args.ecosystem) if e["published"] >= args.since]
     source: Any = (
@@ -586,14 +591,58 @@ def main() -> int:
 
     with ThreadPoolExecutor(args.threads) as pool:
         list(pool.map(one, todo))
-    rows = list(done.values())
+    keys = {(e["id"], e["package"]) for e in entries}
+    rows = [r for k, r in done.items() if k in keys]
     counts: dict[str, int] = {}
     for r in rows:
         key = r["result"].split(":")[0]
         counts[key] = counts.get(key, 0) + 1
     args.out.write_text(json.dumps(dict(counts=counts, rows=rows), indent=1))
     print(json.dumps(counts, indent=1))
+    if args.report:
+        args.report.write_text(report(args.ecosystem, entries, rows), encoding="utf-8")
     return 0
+
+
+def report(ecosystem: str, entries: list[dict[str, Any]], rows: list[dict[str, Any]]) -> str:
+    """Findings on regular releases, for checking by hand: prereleases are left out."""
+    info = {(e["id"], e["package"]): e for e in entries}
+    lines = [f"## {ecosystem}: {len(entries)} advisory entries with a fix commit", ""]
+    found = []
+    for r in rows:
+        if r["result"] != "confirmed":
+            continue
+        lacking = [
+            c
+            for c in r.get("checks", [])
+            if c["result"] == "lacks the fix" and (k := vkey(c["version"])) and k[1] == 1
+        ]
+        if lacking:
+            found.append((info[(r["id"], r["package"])], r, lacking))
+    if not found:
+        return "\n".join([*lines, "No findings."]) + "\n"
+    lines += [
+        "| Advisory | Package | Severity | Lacks the fix (removed, added lines found) "
+        "| A later release with the fix | Fix commit |",
+        "|:--|:--|:--|:--|:--|:--|",
+    ]
+    for e, r, lacking in found:
+        checks = ", ".join(
+            f"{c['version']} ({c['removed'][0]}/{c['removed'][1]}, {c['added'][0]}/{c['added'][1]})"
+            for c in lacking
+        )
+        lines.append(
+            f"| [{e['id']}](https://github.com/advisories/{e['id']}) | {e['package']} "
+            f"| {e.get('severity') or ''} | {checks} | {r.get('control')} "
+            f"| {lacking[0]['commit']} |"
+        )
+    lines += [
+        "",
+        "Check each by hand (the vendor's text, branches, where the code moved) "
+        "before proposing a correction.",
+        "",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":
