@@ -557,11 +557,13 @@ def range_check_lines(found: list[Missed]) -> list[str]:
     """The terminal report: one line per missed release, or one saying there is none."""
     if not found:
         return [
-            "🔍 Range check: no installed release outside an advisory's range still has the "
+            "🔍 Range check: no installed or locked release outside an advisory's range still "
+            "has the "
             "code its fix removes."
         ]
     head = (
-        f"🔍 Range check: {len(found)} installed release(s) that an advisory's range leaves out "
+        f"🔍 Range check: {len(found)} installed or locked release(s) that an advisory's range "
+        "leaves out "
         "still have the code its fix removes (scanners report them clean):"
     )
     return [head, *(f"   🔴 {m.line()}" for m in found)]

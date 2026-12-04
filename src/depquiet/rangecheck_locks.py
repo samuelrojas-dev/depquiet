@@ -1,0 +1,549 @@
+"""The range check for Rust, Go and PHP projects: Cargo.lock, go.mod, composer.lock.
+
+Same question as ``rangecheck`` asks of a Python environment: does a locked release
+that an advisory's range leaves out still have the code its fix commit removes?
+Found on GitHub's reviewed advisories (December 4, 2026), among others:
+
+- kyverno GHSA-f9g8-6ppc-pqq4 says fixed in 1.17.0; the fix (April 9) shipped in
+  1.17.2, and the report itself was tested on 1.17.1;
+- nornicdb GHSA-2hp7-65r3-wv54 says fixed in ``1.0.42-hotfix``, a pre-release that
+  semver orders before 1.0.42, so 1.0.42, which lacks the fix, counts as patched;
+- wasmtime GHSA-243v-98vx-264h names 41.0.4 as patched in its text, but no range
+  covers 41.0.0 to 41.0.3.
+
+What is read as the locked release, since nothing is installed:
+
+- Rust: the published ``.crate`` from crates.io, placed at its folder in the
+  repository by ``.cargo_vcs_info.json`` (a workspace has many ``src/lib.rs``);
+- Go: the file at the release's tag on GitHub (a module version is its tag);
+- PHP: the file at the commit Packagist records for the release.
+
+Stricter than the Python check, because these ecosystems showed more ways for a
+linked commit to mislead (benchmarks/range_check/README.md, "Rejected by hand"):
+a fix commit in another repository than the package's is skipped, so is a merge
+commit (its diff is the whole merged branch), and a report needs a control: the
+newest release has the fix.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import re
+import subprocess
+import tarfile
+import tempfile
+import tomllib
+import urllib.error
+import urllib.request
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+from depquiet.fixevidence import Commit, Dist, fix_commits
+from depquiet.rangecheck import Missed, Sources, compare, has_fix, still_has
+
+ECOSYSTEMS = {"Cargo.lock": "crates.io", "go.mod": "Go", "composer.lock": "Packagist"}
+
+GetJson = Callable[[str], Any]
+GetBytes = Callable[[str], bytes | None]
+IsMerge = Callable[[Commit], bool | None]
+
+_SEMVER = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?(?:[-.]?([0-9A-Za-z.-]+))?$")
+
+
+# ------------------------------------------------------------------- versions
+
+
+def vkey(version: str) -> tuple[Any, ...] | None:
+    """A semver-like sort key (``v1.2.3``, ``1.2.3-rc.1``); None for Go pseudo-versions
+    and what does not parse. A pre-release sorts before its release, as semver says."""
+    if version in ("", "0"):
+        return ((0, 0, 0, 0), 1, ())
+    match = _SEMVER.match(version.strip())
+    if not match:
+        return None
+    nums = tuple(int(x or 0) for x in match.group(1, 2, 3, 4))
+    pre = match.group(5)
+    if pre and re.fullmatch(r"\d{14}-[0-9a-f]{12}", pre.split(".")[-1]):
+        return None
+    if not pre:
+        return (nums, 1, ())
+    parts = tuple((0, int(p), "") if p.isdigit() else (1, 0, p.lower()) for p in pre.split("."))
+    # Composer's "p1"/"patch" suffixes come after the release; anything else before it.
+    after = re.match(r"(post|patch|pl|p\d)", pre.lower()) is not None
+    return (nums, 2 if after else 0, parts)
+
+
+def is_regular(version: str) -> bool:
+    key = vkey(version)
+    return key is not None and key[1] == 1
+
+
+def covered(affected: list[dict[str, Any]], version: str) -> bool:
+    key = vkey(version)
+    if key is None:
+        return True  # unknown: never reported
+    for entry in affected:
+        if version in (entry.get("versions") or []):
+            return True
+        for rng in entry.get("ranges", []):
+            low = None
+            for event in rng.get("events", []):
+                if "introduced" in event:
+                    low = vkey(event["introduced"])
+                elif low is not None and "fixed" in event:
+                    high = vkey(event["fixed"])
+                    if high and low <= key < high:
+                        return True
+                    low = None
+                elif low is not None and "last_affected" in event:
+                    high = vkey(event["last_affected"])
+                    if high and low <= key <= high:
+                        return True
+                    low = None
+            if low is not None and low <= key:
+                return True
+    return False
+
+
+def _bounds(affected: list[dict[str, Any]], kind: str) -> list[str]:
+    return [
+        event[kind]
+        for entry in affected
+        for rng in entry.get("ranges", [])
+        for event in rng.get("events", [])
+        if kind in event and vkey(event[kind])
+    ]
+
+
+def range_text(
+    affected: list[dict[str, Any]], version: str, released: str | None, published: str
+) -> str | None:
+    """Why the range leaves ``version`` out in a way worth checking, or None.
+
+    Either a range ends below it with ``last_affected`` (no patched release named),
+    or the advisory names a patched release at or below it while the release came
+    out before the advisory was published.
+    """
+    key = vkey(version)
+    if key is None or covered(affected, version):
+        return None
+    last = [b for b in _bounds(affected, "last_affected") if vkey(b) < key]  # type: ignore[operator]
+    if last:
+        return f"affected up to {max(last, key=vkey)}, no patched release named"  # type: ignore[arg-type]
+    fixed = [b for b in _bounds(affected, "fixed") if vkey(b) <= key]  # type: ignore[operator]
+    if fixed and released and len(published) >= 10 and released < published:
+        return (
+            f"the advisory names {', '.join(sorted(set(fixed), key=vkey))} as patched; "  # type: ignore[arg-type]
+            f"{version} came out on {released}, before the advisory was published on {published}"
+        )
+    return None
+
+
+# ------------------------------------------------------------------- lockfiles
+
+
+def locked(project: Path) -> list[tuple[str, str, str]]:
+    """(ecosystem, name, version) for each registry package the project's lockfiles pin."""
+    out: list[tuple[str, str, str]] = []
+    cargo = project / "Cargo.lock"
+    if cargo.is_file():
+        try:
+            data = tomllib.loads(cargo.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        for pkg in data.get("package", []):
+            if str(pkg.get("source", "")).startswith(("registry+", "sparse+")):
+                out.append(("crates.io", str(pkg.get("name")), str(pkg.get("version"))))
+    composer = project / "composer.lock"
+    if composer.is_file():
+        try:
+            data = json.loads(composer.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        for pkg in [*data.get("packages", []), *data.get("packages-dev", [])]:
+            version = str(pkg.get("version", "")).removeprefix("v")
+            if pkg.get("name") and vkey(version):
+                out.append(("Packagist", str(pkg["name"]), version))
+    gomod = project / "go.mod"
+    if gomod.is_file():
+        try:
+            text = gomod.read_text(encoding="utf-8")
+        except OSError:
+            text = ""
+        block = False
+        for raw in text.splitlines():
+            line = raw.split("//")[0].strip()
+            if line.startswith("require ("):
+                block = True
+                continue
+            if block and line == ")":
+                block = False
+                continue
+            if line.startswith("require "):
+                line = line[len("require ") :].strip()
+            elif not block:
+                continue
+            parts = line.split()
+            if len(parts) >= 2 and vkey(parts[1]):
+                out.append(("Go", parts[0], parts[1].removeprefix("v")))
+    return sorted(set(out))
+
+
+# ------------------------------------------------------------------- sources
+
+
+def _get_json(url: str) -> Any:
+    request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except (urllib.error.URLError, OSError, ValueError, TimeoutError):
+        return None
+
+
+def _get_bytes(url: str) -> bytes | None:
+    request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data: bytes = response.read(80 * 1024 * 1024)
+            return data
+    except (urllib.error.URLError, OSError, ValueError, TimeoutError):
+        return None
+
+
+def _is_merge(commit: Commit) -> bool | None:
+    """Whether a commit has more than one parent, from a shallow fetch of it alone."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit.sha):
+        return None
+    with tempfile.TemporaryDirectory(prefix="depquiet-parents-") as tmp:
+
+        def git(*args: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run(
+                ["git", "-C", tmp, *args],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                env={"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/bin:/usr/local/bin"},
+                check=False,
+            )
+
+        try:
+            git("init", "-q", "--bare")
+            url = f"https://github.com/{commit.owner}/{commit.repo}"
+            git("fetch", "-q", "--depth=1", "--filter=tree:0", url, commit.sha)
+            body = git("cat-file", "-p", commit.sha)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if body.returncode:
+            return None
+        return sum(1 for line in body.stdout.splitlines() if line.startswith("parent ")) > 1
+
+
+def _go_escape(module: str) -> str:
+    return re.sub(r"[A-Z]", lambda m: "!" + m.group(0).lower(), module)
+
+
+def _unminify(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Packagist's p2 metadata lists each release as changes to the previous one."""
+    out: list[dict[str, Any]] = []
+    current: dict[str, Any] = {}
+    for entry in entries:
+        current = {**current, **entry}
+        current = {k: v for k, v in current.items() if v != "__unset"}
+        out.append(dict(current))
+    return out
+
+
+class LockSources:
+    """Registry metadata and release files; every fetcher can be replaced in tests."""
+
+    def __init__(
+        self,
+        sources: Sources | None = None,
+        *,
+        get_json: GetJson = _get_json,
+        get_bytes: GetBytes = _get_bytes,
+        is_merge: IsMerge = _is_merge,
+    ) -> None:
+        self.sources = sources or Sources()
+        self.get_json = get_json
+        self.get_bytes = get_bytes
+        self.is_merge = is_merge
+        self._meta: dict[tuple[str, str], Any] = {}
+
+    def advisories(self, ecosystem: str, name: str) -> list[dict[str, Any]]:
+        records: list[dict[str, Any]] = []
+        token = None
+        for _ in range(20):
+            body: dict[str, Any] = {"package": {"name": name, "ecosystem": ecosystem}}
+            if token:
+                body["page_token"] = token
+            answer = self.sources.post("https://api.osv.dev/v1/query", body)
+            if not isinstance(answer, dict):
+                break
+            records += [v for v in answer.get("vulns", []) if isinstance(v, dict)]
+            token = answer.get("next_page_token")
+            if not token:
+                break
+        return records
+
+    def _packagist(self, name: str) -> list[dict[str, Any]]:
+        key = ("Packagist", name)
+        if key not in self._meta:
+            data = self.get_json(f"https://repo.packagist.org/p2/{name}.json") or {}
+            entries = (data.get("packages") or {}).get(name) or []
+            self._meta[key] = _unminify([e for e in entries if isinstance(e, dict)])
+        return self._meta[key]  # type: ignore[no-any-return]
+
+    def released(self, ecosystem: str, name: str, version: str) -> str | None:
+        """The release day (YYYY-MM-DD) from the registry, or None."""
+        if ecosystem == "crates.io":
+            data = self.get_json(f"https://crates.io/api/v1/crates/{name}/{version}") or {}
+            day = str((data.get("version") or {}).get("created_at") or "")[:10]
+        elif ecosystem == "Go":
+            data = self.get_json(f"https://proxy.golang.org/{_go_escape(name)}/@v/v{version}.info")
+            day = str((data or {}).get("Time") or "")[:10]
+        else:
+            day = next(
+                (
+                    str(e.get("time", ""))[:10]
+                    for e in self._packagist(name)
+                    if str(e.get("version", "")).removeprefix("v") == version
+                ),
+                "",
+            )
+        return day if len(day) == 10 else None
+
+    def newest(self, ecosystem: str, name: str) -> str | None:
+        """The newest regular release, for the control."""
+        if ecosystem == "crates.io":
+            data = self.get_json(f"https://crates.io/api/v1/crates/{name}") or {}
+            return (data.get("crate") or {}).get("max_stable_version")
+        if ecosystem == "Go":
+            data = self.get_json(f"https://proxy.golang.org/{_go_escape(name)}/@latest") or {}
+            version = str(data.get("Version") or "").removeprefix("v")
+            return version if is_regular(version) else None
+        versions = [str(e.get("version", "")).removeprefix("v") for e in self._packagist(name)]
+        regular = [v for v in versions if is_regular(v)]
+        return max(regular, key=vkey) if regular else None  # type: ignore[arg-type]
+
+    def dist(
+        self,
+        ecosystem: str,
+        name: str,
+        version: str,
+        commit: Commit,
+        paths: list[str],
+        scratch: Path,
+    ) -> Dist | None:
+        target = scratch / re.sub(r"[^A-Za-z0-9_.-]", "_", f"{ecosystem}-{name}-{version}")
+        files: list[str] = []
+        if ecosystem == "crates.io":
+            data = self.get_bytes(f"https://static.crates.io/crates/{name}/{name}-{version}.crate")
+            if not data:
+                return None
+            try:
+                with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+                    members = [m for m in archive.getmembers() if m.isfile()]
+                    prefix = None
+                    for m in members:
+                        if m.name.endswith("/.cargo_vcs_info.json"):
+                            info = json.loads(archive.extractfile(m).read() or b"{}")  # type: ignore[union-attr]
+                            prefix = str(info.get("path_in_vcs") or "").strip("/")
+                    if prefix is None:
+                        return None  # no record of the crate's folder in the repository
+                    for m in members:
+                        rel = m.name.split("/", 1)[1] if "/" in m.name else m.name
+                        path = f"{prefix}/{rel}" if prefix else rel
+                        if ".." in rel or path not in paths:
+                            continue
+                        out = target / path
+                        out.parent.mkdir(parents=True, exist_ok=True)
+                        out.write_bytes(archive.extractfile(m).read())  # type: ignore[union-attr]
+                        files.append(path)
+            except (tarfile.TarError, OSError, ValueError):
+                return None
+        else:
+            ref = self._ref(ecosystem, name, version, commit)
+            if not ref:
+                return None
+            for path in paths:
+                data = self.get_bytes(
+                    f"https://raw.githubusercontent.com/{commit.owner}/{commit.repo}/{ref}/{path}"
+                )
+                if data is None:
+                    continue
+                out = target / path
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(data)
+                files.append(path)
+        return Dist(name, version, target, files) if files else None
+
+    def _ref(self, ecosystem: str, name: str, version: str, commit: Commit) -> str | None:
+        if ecosystem == "Go":
+            base = f"github.com/{commit.owner}/{commit.repo}".lower()
+            sub = (
+                name.lower().removeprefix(base).strip("/") if name.lower().startswith(base) else ""
+            )
+            sub = re.sub(r"(^|/)v\d+$", "", sub)
+            return f"{sub}/v{version}" if sub else f"v{version}"
+        for entry in self._packagist(name):
+            if str(entry.get("version", "")).removeprefix("v") == version:
+                ref = (entry.get("source") or {}).get("reference")
+                return str(ref) if ref else None
+        return None
+
+
+def same_project(ecosystem: str, package: str, commit: Commit) -> bool:
+    """Whether the fix commit's repository is the one the package's releases come from."""
+    owner, repo, pkg = commit.owner.lower(), commit.repo.lower(), package.lower()
+    if ecosystem == "Go":
+        base = f"github.com/{owner}/{repo}"
+        if pkg.startswith("github.com/"):
+            return pkg == base or pkg.startswith(base + "/")
+        parts = re.sub(r"/v\d+$", "", pkg).split("/")
+        if len(parts) > 2 and not (parts[0] == "golang.org" and parts[1] == "x"):
+            return False
+        return repo in {parts[-1], f"{parts[-1]}-go"} or (
+            len(parts) == 2 and repo in parts[0].split(".")
+        )
+    if ecosystem == "Packagist":
+        vendor, _, name = pkg.partition("/")
+        return (owner, repo) == (vendor, name) or repo == name or owner == vendor == repo
+    return True  # crates are placed by path_in_vcs, which settles it
+
+
+# ------------------------------------------------------------------- checking
+
+
+def _severity(record: dict[str, Any]) -> str:
+    specific = record.get("database_specific") or {}
+    value = specific.get("severity") if isinstance(specific, dict) else None
+    return str(value).lower() if value else "unknown"
+
+
+def _diff_paths(diff: str) -> list[str]:
+    return [line[6:] for line in diff.splitlines() if line.startswith("+++ b/")]
+
+
+def check_package(
+    ecosystem: str, name: str, version: str, src: LockSources, scratch: Path
+) -> list[Missed]:
+    if not is_regular(version):
+        return []
+    records = src.advisories(ecosystem, name)
+    out: list[Missed] = []
+    released: str | None = None
+    fetched = False  # the release day is fetched once, when an advisory needs it
+    for record in sorted(records, key=lambda r: not str(r.get("id", "")).startswith("GHSA-")):
+        if record.get("withdrawn"):
+            continue
+        affected = [
+            a
+            for a in record.get("affected", [])
+            if (a.get("package") or {}).get("ecosystem") == ecosystem
+            and str((a.get("package") or {}).get("name", "")).lower() == name.lower()
+        ]
+        if not affected or covered(affected, version):
+            continue
+        published = str(record.get("published", ""))[:10]
+        if not fetched and _bounds(affected, "fixed"):
+            released, fetched = src.released(ecosystem, name, version), True
+        text = range_text(affected, version, released, published)
+        if text is None:
+            continue
+        refs = [r.get("url", "") for r in record.get("references", []) if isinstance(r, dict)]
+        commits = [
+            c
+            for c in fix_commits(refs)
+            if same_project(ecosystem, name, c) and src.is_merge(c) is False
+        ]
+        diffs = [(c, d) for c in commits if (d := src.sources.diff(c))]
+        if not diffs:
+            continue
+        found = _evidence(ecosystem, name, version, diffs, src, scratch)
+        if found is None or not _control(ecosystem, name, version, diffs, src, scratch):
+            continue
+        commit, (files, removed, added) = found
+        names = {record.get("id"), *record.get("aliases", [])}
+        if any(names & {m.advisory, *m.aliases} for m in out):
+            continue
+        out.append(
+            Missed(
+                advisory=str(record.get("id", "")),
+                aliases=[a for a in record.get("aliases", []) if isinstance(a, str)],
+                package=name,
+                version=version,
+                summary=str(record.get("summary", "")),
+                severity=_severity(record),
+                range=text,
+                commit=commit.url,
+                files=files,
+                removed=removed,
+                added=added,
+            )
+        )
+    return out
+
+
+def _evidence(
+    ecosystem: str,
+    name: str,
+    version: str,
+    diffs: list[tuple[Commit, str]],
+    src: LockSources,
+    scratch: Path,
+) -> tuple[Commit, tuple[list[str], tuple[int, int], tuple[int, int]]] | None:
+    hit = None
+    for commit, diff in diffs:
+        dist = src.dist(ecosystem, name, version, commit, _diff_paths(diff), scratch)
+        compared = compare(diff, dist) if dist else None
+        if compared is None:
+            continue
+        if has_fix(compared[2]):
+            return None  # this release has the change (a backport): say nothing
+        if hit is None and still_has(compared[1], compared[2]):
+            hit = (commit, compared)
+    return hit
+
+
+def _control(
+    ecosystem: str,
+    name: str,
+    version: str,
+    diffs: list[tuple[Commit, str]],
+    src: LockSources,
+    scratch: Path,
+) -> bool:
+    """The newest release has the fix: the commit's lines do tell fixed from unfixed here."""
+    newest = src.newest(ecosystem, name)
+    if not newest or vkey(newest) <= vkey(version):  # type: ignore[operator]
+        return False
+    for commit, diff in diffs:
+        dist = src.dist(ecosystem, name, newest, commit, _diff_paths(diff), scratch)
+        compared = compare(diff, dist) if dist else None
+        if compared is None:
+            continue
+        _, removed, added = compared
+        if has_fix(added) or (
+            added[1] and removed[0] <= 0.2 * removed[1] and added[0] >= 0.5 * added[1]
+        ):
+            return True
+    return False
+
+
+def collect(project: Path, *, src: LockSources | None = None) -> list[Missed]:
+    """Missed releases among the packages the project's Cargo.lock, go.mod and
+    composer.lock pin."""
+    src = src or LockSources()
+    packages = locked(project)
+    with tempfile.TemporaryDirectory(prefix="depquiet-range-") as tmp:
+        scratch = Path(tmp)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            found = list(
+                pool.map(lambda p: check_package(p[0], p[1], p[2], src, scratch), packages)
+            )
+    return sorted((m for g in found for m in g), key=lambda m: (m.package.lower(), m.advisory))

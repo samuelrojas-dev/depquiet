@@ -22,7 +22,7 @@ line that commit removes from `generation/utils.py`, and one of the ten it adds.
 transformers 5.12.0 gets no alert from any of those tools.
 
 ```text
-🔍 Range check: 1 installed release(s) that an advisory's range leaves out still have the code its fix removes (scanners report them clean):
+🔍 Range check: 1 installed or locked release(s) that an advisory's range leaves out still have the code its fix removes (scanners report them clean):
    🔴 transformers 5.12.0: GHSA-x9r9-c232-4q39 (affected from 4.49.0 to 5.8.1, no patched release named) leaves it out, but transformers/generation/utils.py still has 6 of the 6 lines its fix removes and 1 of the 10 it adds (https://github.com/huggingface/transformers/commit/cbc1651a032b923da7f4b44b3d0e6f68e6ba6b55).
 ```
 
@@ -48,6 +48,33 @@ A third case, found by the benchmark below:
 wrappers stop running unverified JAR files in 3.9.4. Its fix commits, which add
 `_verify_jar_sandbox` to `nltk/internals.py`, first shipped in 3.10.3 (the advisory links that
 release). The 3.9.4 to 3.10.2 wheels on PyPI do not have it.
+
+## Rust, Go and PHP
+
+`--range-check` also reads `Cargo.lock`, `go.mod` and `composer.lock`. Nothing is
+installed there, so it reads the code of each pinned release where it is published:
+
+- Rust: the `.crate` from crates.io, placed at its folder in the repository by its
+  `.cargo_vcs_info.json`, so one crate's `src/lib.rs` is not read as another's;
+- Go: the file at the module version's tag on GitHub;
+- PHP: the file at the commit Packagist records for the release.
+
+It is stricter than the Python check, because the study of these ecosystems showed more ways
+for a linked commit to mislead: a fix commit in another repository than the package's is
+skipped, so is a merge commit (its diff is the whole merged branch: that is how Symfony's YAML
+advisory looked wrong when it was not), and a report needs the newest release to have the
+fix. Release days come from crates.io, proxy.golang.org and Packagist.
+
+```text
+🔍 Range check: 2 installed or locked release(s) that an advisory's range leaves out still have the code its fix removes (scanners report them clean):
+   🔴 github.com/kyverno/kyverno 1.17.1: GHSA-f9g8-6ppc-pqq4 (the advisory names 1.17.0 as patched; 1.17.1 came out on 2026-02-19, before the advisory was published on 2026-04-16) leaves it out, but pkg/engine/apicall/executor.go still has 3 of the 3 lines its fix removes and 0 of the 6 it adds (https://github.com/kyverno/kyverno/commit/c2eab00033e635bda4e4efb58c1b472b41728bb6).
+   🔴 wasmtime 41.0.3: GHSA-243v-98vx-264h (the advisory names 24.0.6, 36.0.6, 40.0.4 as patched; 41.0.3 came out on 2026-02-04, before the advisory was published on 2026-02-24) leaves it out, but crates/wasmtime/src/runtime/component/func/options.rs, crates/wasmtime/src/runtime/component/func/typed.rs and 3 more still has 7 of the 8 lines its fix removes and 3 of the 110 it adds (https://github.com/bytecodealliance/wasmtime/commit/301dc7162cca51def19131019af1187f45901c0a).
+```
+
+The Rust case above was run on a real `Cargo.lock` against crates.io; the Go one with the
+release day and newest release from the tags, as proxy.golang.org was not reachable where it
+was written. [The study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md#beyond-pypi-rust-go-and-php)
+lists the 13 advisories found this way and the 7 rejected by hand.
 
 ## Across GitHub
 
@@ -100,7 +127,7 @@ It stays quiet when:
 
 ## Limits
 
-- Only advisories that link a fix commit on GitHub.
+- Only advisories that link a fix commit on GitHub (and, for Go and PHP, packages whose code is on GitHub).
 - A commit linked as the fix can be a test or a hardening next to the real fix. Requiring the
   removed lines, not only the added ones, is what keeps such commits from producing a report.
 - Compiled code is not read: a fix in C or Rust says nothing here.
