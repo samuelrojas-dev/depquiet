@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import subprocess
 import tarfile
@@ -215,9 +216,16 @@ def _get_bytes(url: str) -> bytes | None:
 
 
 def _is_merge(commit: Commit) -> bool | None:
-    """Whether a commit has more than one parent, from a shallow fetch of it alone."""
+    """Whether a commit has more than one parent; None when neither GitHub's API nor
+    git could say (the commit is then not compared)."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit.sha):
         return None
+    data = _get_json(
+        f"https://api.github.com/repos/{commit.owner}/{commit.repo}/commits/{commit.sha}"
+    )
+    if isinstance(data, dict) and isinstance(data.get("parents"), list):
+        return len(data["parents"]) > 1
+    # The API allows 60 unauthenticated requests an hour; git has no such limit.
     with tempfile.TemporaryDirectory(prefix="depquiet-parents-") as tmp:
 
         def git(*args: str) -> subprocess.CompletedProcess[str]:
@@ -226,7 +234,7 @@ def _is_merge(commit: Commit) -> bool | None:
                 capture_output=True,
                 text=True,
                 timeout=120,
-                env={"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/bin:/usr/local/bin"},
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
                 check=False,
             )
 
