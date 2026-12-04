@@ -7,7 +7,8 @@ open-ended range's last affected release or at or above a named patched release.
 Each candidate's wheel is downloaded and compared with the fix commit's diff the
 same way (``rangecheck.compare``): at least 80% of the lines the fix removes (3 or
 more) and at most 20% of those it adds. A finding also needs a control: a later
-release whose wheel has the fix's added lines.
+release whose wheel has the fix (its added lines, or most of them with the removed
+lines gone), tried on the newest release and the three after the candidates.
 
 Nothing is filed anywhere: the output is a Markdown report of findings to check
 by hand and, if they hold, to propose as corrections to the advisory.
@@ -179,6 +180,14 @@ def _drop(dist: Dist | None) -> None:
         shutil.rmtree(dist.site, ignore_errors=True)
 
 
+def _fixed(removed: tuple[int, int], added: tuple[int, int]) -> bool:
+    """A control release: it has the fix's added lines, or most of them with the
+    removed ones gone (code edited since, as nltk's internals.py was by 3.10.4)."""
+    if has_fix(added):
+        return True
+    return bool(added[1]) and removed[0] <= 0.2 * removed[1] and added[0] >= 0.5 * added[1]
+
+
 def check(advisory: dict[str, Any], sources: Sources, scratch: Path) -> list[dict[str, Any]]:
     refs = [r.get("url", "") for r in advisory.get("references", [])]
     commits = fix_commits(refs)
@@ -205,10 +214,12 @@ def check(advisory: dict[str, Any], sources: Sources, scratch: Path) -> list[dic
         if not diffs:
             continue
         control = None
-        for version in later[:3]:
+        # The newest release first: the fix can ship several releases after the
+        # advisory (nltk's shipped four releases after the one it names).
+        for version in dict.fromkeys([*later[-1:], *later[:3]]):
             dist = wheel_dist(package, version, releases[version], scratch)
             fixed = bool(dist) and any(
-                (r := compare(d, dist)) and has_fix(r[2])
+                (r := compare(d, dist)) and _fixed(r[1], r[2])
                 for _, d in diffs  # type: ignore[arg-type]
             )
             _drop(dist)
@@ -238,7 +249,7 @@ def check(advisory: dict[str, Any], sources: Sources, scratch: Path) -> list[dic
                         package=package,
                         version=version,
                         candidates=cands,
-                        first_with_fix=control,
+                        with_fix=control,
                         commit=commit.url,
                         files=files,
                         removed=removed,
@@ -270,7 +281,7 @@ def report(findings: list[dict[str, Any]], checked: int, days: int) -> str:
         lines.append(
             f"| [{f['advisory']}](https://github.com/advisories/{f['advisory']}) | {f['package']} "
             f"| {left_out} | {f['version']} | {f['removed'][0]}/{f['removed'][1]} "
-            f"| {f['added'][0]}/{f['added'][1]} | {f['first_with_fix']} |"
+            f"| {f['added'][0]}/{f['added'][1]} | {f['with_fix']} |"
         )
     lines += ["", "Fix commits:", ""]
     lines += [
