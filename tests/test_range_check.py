@@ -62,6 +62,7 @@ ADVISORY = {
     "id": "GHSA-x9r9-c232-4q39",
     "aliases": ["CVE-2026-0001"],
     "summary": "Transformers downloads custom generation code before trust consent",
+    "modified": "2026-09-30T23:40:28Z",
     "database_specific": {"severity": "HIGH"},
     "affected": [
         {
@@ -126,7 +127,10 @@ def test_a_release_after_the_range_that_still_has_the_old_code_is_reported(tmp_p
         "3 lines its fix removes and 0 of the 3 it adds "
         f"(https://github.com/huggingface/transformers/commit/{SHA})."
     )
-    assert json.loads(json.dumps(missed.to_dict()))["removed_lines_found"] == [3, 3]
+    data = json.loads(json.dumps(missed.to_dict()))
+    assert data["removed_lines_found"] == [3, 3]
+    # What was read, so the result can be checked again once the range changes.
+    assert data["advisory_modified"] == "2026-09-30T23:40:28Z"
 
 
 def test_a_release_with_the_fix_is_not_reported(tmp_path) -> None:

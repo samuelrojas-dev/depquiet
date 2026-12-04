@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.0] - 2026-12-04
+
+### Added
+- `--range-check --json`: each result keeps when the advisory was published and last modified
+  (`advisory_published`, `advisory_modified`), as read at scan time. Advisory ranges get
+  corrected (wasmtime's GHSA-243v-98vx-264h and pebble's GHSA-4685-2x5r-65pj were confirmed by
+  their maintainers on December 4), and a newer `modified` tells a result is worth checking
+  again. Suggested by Arun Rajkumar.
+
 ## [0.73.1] - 2026-12-04
 
 ### Fixed

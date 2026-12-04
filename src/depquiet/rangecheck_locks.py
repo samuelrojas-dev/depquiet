@@ -483,6 +483,8 @@ def check_package(
             Missed(
                 advisory=str(record.get("id", "")),
                 aliases=[a for a in record.get("aliases", []) if isinstance(a, str)],
+                published=str(record.get("published", "")),
+                modified=str(record.get("modified", "")),
                 package=name,
                 version=version,
                 summary=str(record.get("summary", "")),
