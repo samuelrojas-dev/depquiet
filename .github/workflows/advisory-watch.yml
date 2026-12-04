@@ -1,0 +1,50 @@
+# Weekly: new PyPI advisories whose range leaves out releases that still lack the fix.
+#
+# Reads GitHub's reviewed advisories, PyPI and the fix commits; downloads wheels and
+# reads them, never installs or runs them. Files nothing: the findings go to the job
+# summary and an artifact, to be checked by hand before proposing a correction.
+name: advisory watch
+
+on:
+  schedule:
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Advisories published in the last N days"
+        default: "30"
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install depquiet from this commit
+        run: python -m pip install .
+      - name: Watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAYS: ${{ inputs.days || '30' }}
+        run: |
+          python benchmarks/range_check/watch.py --days "$DAYS" \
+            --out advisory-watch.md --json advisory-watch.json
+          cat advisory-watch.md >> "$GITHUB_STEP_SUMMARY"
+          cat advisory-watch.md
+      - name: Upload the findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: advisory-watch
+          path: |
+            advisory-watch.md
+            advisory-watch.json
+          if-no-files-found: ignore
