@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.1] - 2026-12-04
+
+### Fixed
+- Lockfile scans (via OSV.dev) showed the fix of an advisory's first range, whatever the
+  installed release: kyverno 1.17.1 was told "update to 1.16.4", a lower release. The fix
+  shown is now the one of the range that holds the installed release, else the lowest fixed
+  release above it, and never one below it.
+
 ## [0.74.0] - 2026-12-04
 
 ### Added
