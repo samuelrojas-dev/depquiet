@@ -379,6 +379,42 @@ class TestExtractFixVersion:
         }
         assert _extract_fix_version(vuln, "lodash") == "4.17.21"
 
+    def test_the_fix_of_the_installed_releases_branch(self) -> None:
+        """kyverno 1.17.1 was told "update to 1.16.4": the first range's fix, a lower release."""
+        vuln = {
+            "affected": [
+                {
+                    "package": {"name": "github.com/kyverno/kyverno"},
+                    "ranges": [
+                        {"events": [{"introduced": "0"}, {"fixed": "1.16.4"}]},
+                        {"events": [{"introduced": "1.17.0"}, {"fixed": "1.17.3"}]},
+                    ],
+                }
+            ]
+        }
+        name = "github.com/kyverno/kyverno"
+        assert _extract_fix_version(vuln, name, "1.17.1") == "1.17.3"
+        assert _extract_fix_version(vuln, name, "1.16.2") == "1.16.4"
+        assert _extract_fix_version(vuln, name, "1.17.0-rc.1") == "1.17.3"
+
+    def test_never_a_release_below_the_installed_one(self) -> None:
+        vuln = {
+            "affected": [
+                {
+                    "package": {"name": "pkg"},
+                    "ranges": [
+                        {"events": [{"introduced": "0"}, {"fixed": "2.0.5"}]},
+                        {"events": [{"introduced": "3.0.0"}, {"fixed": "3.1.0"}]},
+                    ],
+                    "versions": ["2.9.0"],
+                }
+            ]
+        }
+        # Listed by version only, between two ranges: the next fix above it.
+        assert _extract_fix_version(vuln, "pkg", "2.9.0") == "3.1.0"
+        assert _extract_fix_version(vuln, "pkg", "4.0.0") == ""
+        assert _extract_fix_version(vuln, "pkg", "not-a-version") == "2.0.5"
+
     def test_no_fix(self) -> None:
         vuln = {
             "affected": [

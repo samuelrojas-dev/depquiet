@@ -71,9 +71,8 @@ fix. Release days come from crates.io, proxy.golang.org and Packagist.
    🔴 wasmtime 41.0.3: GHSA-243v-98vx-264h (the advisory names 24.0.6, 36.0.6, 40.0.4 as patched; 41.0.3 came out on 2026-02-04, before the advisory was published on 2026-02-24) leaves it out, but crates/wasmtime/src/runtime/component/func/options.rs, crates/wasmtime/src/runtime/component/func/typed.rs and 3 more still has 7 of the 8 lines its fix removes and 3 of the 110 it adds (https://github.com/bytecodealliance/wasmtime/commit/301dc7162cca51def19131019af1187f45901c0a).
 ```
 
-The Rust case above was run on a real `Cargo.lock` against crates.io; the Go one with the
-release day and newest release from the tags, as proxy.golang.org was not reachable where it
-was written. [The study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md#beyond-pypi-rust-go-and-php)
+Both cases above were run for real: the Rust one on a `Cargo.lock` against crates.io, the Go
+one on Windows against OSV.dev, proxy.golang.org and GitHub (December 4, 2026). [The study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md#beyond-pypi-rust-go-and-php)
 lists the 13 advisories found this way and the 7 rejected by hand.
 
 ## Across GitHub

@@ -481,18 +481,54 @@ def _osv_severity(vuln_data: dict[str, Any]) -> Severity | None:
     return None
 
 
-def _extract_fix_version(vuln_data: dict[str, Any], package_name: str) -> str:
-    """Extract fix version from OSV affected[].ranges[].events[]."""
+def _vkey(version: str) -> tuple[Any, ...] | None:
+    """A loose sort key: the release numbers, then 0 for a pre-release, 1 otherwise."""
+    match = re.match(r"v?(\d+(?:\.\d+)*)(.*)", version.strip())
+    if not match:
+        return None
+    parts = [int(p) for p in match[1].split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    rest = match[2].lstrip(".-+_").lower()
+    pre = bool(rest) and not re.match(r"(post|patch|pl|p\d|\d)", rest)
+    return (tuple(parts), 0 if pre else 1)
+
+
+def _extract_fix_version(vuln_data: dict[str, Any], package_name: str, installed: str = "") -> str:
+    """The release that fixes ``installed``, from OSV affected[].ranges[].events[].
+
+    An advisory has one range per release branch (kyverno: 1.16 fixed in 1.16.4, 1.17
+    in a 1.17 release). The fix is the one of the range that holds ``installed``; else
+    the lowest fixed release above it; else nothing, never a release below it (the
+    first range's fix used to be shown, "update to 1.16.4" for kyverno 1.17.1).
+    """
+    fixes: list[str] = []
+    key = _vkey(installed) if installed else None
     for affected in vuln_data.get("affected", []):
         pkg = affected.get("package", {})
         if pkg.get("name", "").lower() != package_name.lower():
             continue
         for range_info in affected.get("ranges", []):
+            low: tuple[Any, ...] | None = None
             for event in range_info.get("events", []):
-                fixed = event.get("fixed", "")
-                if fixed:
-                    return str(fixed)
-    return ""
+                if "introduced" in event:
+                    low = _vkey(str(event["introduced"]) or "0") or ((0,), 1)
+                fixed = str(event.get("fixed", ""))
+                if not fixed:
+                    if "last_affected" in event:
+                        low = None
+                    continue
+                fixes.append(fixed)
+                high = _vkey(fixed)
+                if key is not None and low is not None and high is not None and low <= key < high:
+                    return fixed
+                low = None
+    if not fixes:
+        return ""
+    if key is None:
+        return fixes[0]
+    above = [f for f in fixes if (k := _vkey(f)) is not None and k > key]
+    return min(above, key=lambda f: _vkey(f) or ((0,), 0)) if above else ""
 
 
 def _osv_request(req: urllib.request.Request, timeout: int) -> dict[str, Any]:
@@ -595,7 +631,7 @@ def parse_osv_response(
             title = summary or short_title(details, 200) or cve
 
             measured = _osv_severity(osv_vuln)
-            fix_version = _extract_fix_version(osv_vuln, pkg_name)
+            fix_version = _extract_fix_version(osv_vuln, pkg_name, pkg_version)
 
             # URL: prefer the first reference of type WEB or ADVISORY
             url = ""
