@@ -1,0 +1,427 @@
+"""The range check for Cargo.lock, go.mod and composer.lock, offline.
+
+Modeled on cases found on GitHub's reviewed advisories (December 4, 2026):
+kyverno GHSA-f9g8-6ppc-pqq4 says fixed in 1.17.0 though the fix shipped in
+1.17.2, and wasmtime GHSA-243v-98vx-264h names 41.0.4 as patched in its text
+but no range covers 41.0.0 to 41.0.3.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import tarfile
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+import depquiet.rangecheck_locks as rl
+from depquiet.fixevidence import Commit
+from depquiet.rangecheck import Sources
+
+SHA = "301dc7162cca51def19131019af1187f45901c0a"
+OTHER = "2cfceabaa6ff0af65b312dcb9bcbe84691b9d507"
+
+OLD = """\
+pub fn append(&mut self, name: HeaderName, value: HeaderValue) {
+    self.map.append(name, value);
+    self.count_fields_without_any_limit();
+    tracing::debug!("appended a header field");
+}
+"""
+
+NEW = """\
+pub fn append(&mut self, name: HeaderName, value: HeaderValue) -> Result<(), Trap> {
+    if self.map.len() >= MAX_FIELDS_ALLOWED_HERE {
+        return Err(Trap::new("too many header fields were added"));
+    }
+    self.map.try_append(name, value).map_err(Trap::from_capacity)?;
+    tracing::debug!("appended a header field");
+    Ok(())
+}
+"""
+
+DIFF = """\
+diff --git a/crates/wasmtime/src/fields.rs b/crates/wasmtime/src/fields.rs
+--- a/crates/wasmtime/src/fields.rs
++++ b/crates/wasmtime/src/fields.rs
+@@ -1,5 +1,8 @@
+-pub fn append(&mut self, name: HeaderName, value: HeaderValue) {
+-    self.map.append(name, value);
+-    self.count_fields_without_any_limit();
++pub fn append(&mut self, name: HeaderName, value: HeaderValue) -> Result<(), Trap> {
++    if self.map.len() >= MAX_FIELDS_ALLOWED_HERE {
++        return Err(Trap::new("too many header fields were added"));
++    }
++    self.map.try_append(name, value).map_err(Trap::from_capacity)?;
+     tracing::debug!("appended a header field");
++    Ok(())
+ }
+"""
+
+
+def advisory(
+    ecosystem: str,
+    name: str,
+    events: list[dict[str, str]],
+    sha: str = SHA,
+    repo: str = "bytecodealliance/wasmtime",
+) -> dict[str, Any]:
+    return {
+        "id": "GHSA-243v-98vx-264h",
+        "aliases": ["CVE-2026-27195"],
+        "summary": "Wasmtime can panic when adding excessive fields",
+        "published": "2026-02-24T00:00:00Z",
+        "database_specific": {"severity": "MODERATE"},
+        "affected": [
+            {
+                "package": {"ecosystem": ecosystem, "name": name},
+                "ranges": [{"type": "ECOSYSTEM", "events": events}],
+            }
+        ],
+        "references": [{"url": f"https://github.com/{repo}/commit/{sha}"}],
+    }
+
+
+WASMTIME = advisory("crates.io", "wasmtime", [{"introduced": "37.0.0"}, {"fixed": "40.0.4"}])
+
+
+def crate(files: dict[str, str], path_in_vcs: str | None = "crates/wasmtime") -> bytes:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+        entries = dict(files)
+        if path_in_vcs is not None:
+            entries[".cargo_vcs_info.json"] = json.dumps({"path_in_vcs": path_in_vcs})
+        for name, text in entries.items():
+            data = text.encode()
+            info = tarfile.TarInfo(f"wasmtime-x/{name}")
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    return buffer.getvalue()
+
+
+class Fake:
+    """OSV, crates.io, GitHub and git, answered from dictionaries."""
+
+    def __init__(
+        self,
+        records: list[dict[str, Any]],
+        diffs: dict[str, str],
+        json_answers: dict[str, Any],
+        bytes_answers: dict[str, bytes],
+        merges: frozenset[str] = frozenset(),
+    ) -> None:
+        self.records, self.diffs = records, diffs
+        self.json_answers, self.bytes_answers, self.merges = json_answers, bytes_answers, merges
+
+    def sources(self, tmp: Path) -> rl.LockSources:
+        def post(url: str, body: dict[str, Any]) -> Any:
+            p = body["package"]
+            return {
+                "vulns": [
+                    r
+                    for r in self.records
+                    if any(
+                        (a["package"]["ecosystem"], a["package"]["name"])
+                        == (p["ecosystem"], p["name"])
+                        for a in r["affected"]
+                    )
+                ]
+            }
+
+        def get_text(url: str) -> str | None:
+            return next((d for sha, d in self.diffs.items() if sha in url), None)
+
+        return rl.LockSources(
+            Sources(cache_dir=tmp / "cache", post=post, get_text=get_text, git_diff=lambda c: None),
+            get_json=self.json_answers.get,
+            get_bytes=self.bytes_answers.get,
+            is_merge=lambda c: c.sha in self.merges,
+        )
+
+
+def crates_answers(installed: str, newest: str, newest_text: str) -> tuple[dict, dict]:
+    return (
+        {
+            f"https://crates.io/api/v1/crates/wasmtime/{installed}": {
+                "version": {"created_at": "2026-02-04T00:00:00Z"}
+            },
+            "https://crates.io/api/v1/crates/wasmtime": {"crate": {"max_stable_version": newest}},
+        },
+        {
+            f"https://static.crates.io/crates/wasmtime/wasmtime-{installed}.crate": crate(
+                {"src/fields.rs": OLD}
+            ),
+            f"https://static.crates.io/crates/wasmtime/wasmtime-{newest}.crate": crate(
+                {"src/fields.rs": newest_text}
+            ),
+        },
+    )
+
+
+def write_cargo_lock(path: Path, version: str) -> Path:
+    (path / "Cargo.lock").write_text(
+        'version = 3\n\n[[package]]\nname = "demo"\nversion = "0.1.0"\n\n'
+        f'[[package]]\nname = "wasmtime"\nversion = "{version}"\n'
+        'source = "registry+https://github.com/rust-lang/crates.io-index"\n'
+    )
+    return path
+
+
+# ------------------------------------------------------------------- versions
+
+
+def test_semver_order_puts_a_hotfix_prerelease_before_its_release() -> None:
+    """nornicdb GHSA-2hp7-65r3-wv54 names 1.0.42-hotfix: 1.0.42 then counts as patched."""
+    assert rl.vkey("1.0.42-hotfix") < rl.vkey("1.0.42") < rl.vkey("1.0.43")  # type: ignore[operator]
+    assert rl.vkey("0.1.0-pre.1") < rl.vkey("0.1.0")  # type: ignore[operator]
+    assert rl.vkey("4.4.0-p1") > rl.vkey("4.4.0")  # type: ignore[operator]
+    assert rl.vkey("0.0.0-20250204093451-1f4db20199b8") is None
+    advisory_range = [{"ranges": [{"events": [{"introduced": "0"}, {"fixed": "1.0.42-hotfix"}]}]}]
+    assert not rl.covered(advisory_range, "1.0.42")
+
+
+def test_range_text_names_why_a_release_is_left_out() -> None:
+    open_ended = [{"ranges": [{"events": [{"introduced": "0"}, {"last_affected": "0.13.3"}]}]}]
+    assert rl.range_text(open_ended, "0.14.1", None, "2026-03-05") == (
+        "affected up to 0.13.3, no patched release named"
+    )
+    fixed = [{"ranges": [{"events": [{"introduced": "0"}, {"fixed": "1.17.0"}]}]}]
+    assert "names 1.17.0 as patched; 1.17.1 came out on 2026-02-19" in str(
+        rl.range_text(fixed, "1.17.1", "2026-02-19", "2026-04-16")
+    )
+    # Released after the advisory: the fix was known, nothing to say.
+    assert rl.range_text(fixed, "1.17.1", "2026-05-01", "2026-04-16") is None
+    assert rl.range_text(fixed, "1.17.1", None, "2026-04-16") is None
+
+
+# ------------------------------------------------------------------- lockfiles
+
+
+def test_lockfiles_give_registry_packages_with_their_versions(tmp_path: Path) -> None:
+    (tmp_path / "Cargo.lock").write_text(
+        'version = 3\n\n[[package]]\nname = "local"\nversion = "0.1.0"\n\n'
+        '[[package]]\nname = "ammonia"\nversion = "4.1.1"\n'
+        'source = "registry+https://github.com/rust-lang/crates.io-index"\n\n'
+        '[[package]]\nname = "forked"\nversion = "1.0.0"\n'
+        'source = "git+https://github.com/x/forked#abc"\n'
+    )
+    (tmp_path / "go.mod").write_text(
+        "module demo\n\ngo 1.24\n\nrequire github.com/gravitl/netmaker v1.5.0\n\nrequire (\n"
+        "\tgithub.com/kyverno/kyverno v1.17.1 // indirect\n"
+        "\tgolang.org/x/net v0.0.0-20250204093451-1f4db20199b8\n)\n"
+    )
+    (tmp_path / "composer.lock").write_text(
+        json.dumps(
+            {
+                "packages": [{"name": "pimcore/pimcore", "version": "v12.3.9"}],
+                "packages-dev": [{"name": "nukeviet/nukeviet", "version": "4.5.07"}],
+            }
+        )
+    )
+    assert rl.locked(tmp_path) == [
+        ("Go", "github.com/gravitl/netmaker", "1.5.0"),
+        ("Go", "github.com/kyverno/kyverno", "1.17.1"),
+        ("Packagist", "nukeviet/nukeviet", "4.5.07"),
+        ("Packagist", "pimcore/pimcore", "12.3.9"),
+        ("crates.io", "ammonia", "4.1.1"),
+    ]
+
+
+def test_packagist_metadata_is_unminified() -> None:
+    entries = [
+        {"version": "2026.1.6", "time": "2026-06-25", "source": {"reference": "aaa"}},
+        {"version": "2026.1.5", "source": {"reference": "bbb"}},
+        {"version": "12.3.9", "time": "__unset"},
+    ]
+    out = rl._unminify(entries)
+    assert out[1]["time"] == "2026-06-25" and out[1]["source"] == {"reference": "bbb"}
+    assert "time" not in out[2] and out[2]["source"] == {"reference": "bbb"}
+
+
+@pytest.mark.parametrize(
+    ("ecosystem", "package", "repo", "same"),
+    [
+        ("Go", "github.com/kyverno/kyverno", "kyverno/kyverno", True),
+        ("Go", "github.com/coder/coder/v2", "coder/coder", True),
+        ("Go", "google.golang.org/grpc", "grpc/grpc-go", True),
+        ("Go", "gogs.io/gogs", "gogs/gogs", True),
+        ("Go", "github.com/CosmWasm/wasmvm", "CosmWasm/cosmwasm", False),
+        ("Go", "cosmossdk.io/x/tx", "cosmos/cosmos-sdk", False),
+        ("Packagist", "symfony/yaml", "symfony/symfony", True),
+        ("Packagist", "manogi/nova-tiptap", "marshmallow-packages/nova-tiptap", True),
+        ("Packagist", "drupal/core", "acme/other", False),
+    ],
+)
+def test_a_fix_in_another_repository_is_not_compared(ecosystem, package, repo, same) -> None:
+    owner, name = repo.split("/")
+    assert rl.same_project(ecosystem, package, Commit(owner, name, SHA)) is same
+
+
+# ------------------------------------------------------------------- checking
+
+
+def test_a_locked_crate_without_the_fix_is_reported(tmp_path: Path) -> None:
+    json_answers, bytes_answers = crates_answers("41.0.3", "41.0.4", NEW)
+    src = Fake([WASMTIME], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    found = rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=src)
+    assert [(m.package, m.version, m.removed, m.added) for m in found] == [
+        ("wasmtime", "41.0.3", (3, 3), (0, 4))
+    ]
+    assert found[0].files == ["crates/wasmtime/src/fields.rs"]
+    assert "names 40.0.4 as patched; 41.0.3 came out on 2026-02-04" in found[0].range
+
+
+def test_no_report_without_a_control_release_that_has_the_fix(tmp_path: Path) -> None:
+    """If the newest release lacks the commit's lines too, they tell nothing apart."""
+    json_answers, bytes_answers = crates_answers("41.0.3", "41.0.4", OLD)
+    src = Fake([WASMTIME], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    assert rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=src) == []
+
+
+def test_a_merge_commit_is_not_compared(tmp_path: Path) -> None:
+    """Symfony's GHSA-2v3c-qxhr-7vpv links three merges; their diff is a whole branch."""
+    json_answers, bytes_answers = crates_answers("41.0.3", "41.0.4", NEW)
+    fake = Fake([WASMTIME], {SHA: DIFF}, json_answers, bytes_answers, merges=frozenset({SHA}))
+    assert rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=fake.sources(tmp_path)) == []
+
+
+def test_a_release_with_the_fix_is_not_reported(tmp_path: Path) -> None:
+    json_answers, bytes_answers = crates_answers("41.0.3", "42.0.0", NEW)
+    bytes_answers["https://static.crates.io/crates/wasmtime/wasmtime-41.0.3.crate"] = crate(
+        {"src/fields.rs": NEW}
+    )
+    src = Fake([WASMTIME], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    assert rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=src) == []
+
+
+def test_a_crate_without_vcs_info_is_not_guessed(tmp_path: Path) -> None:
+    """Without path_in_vcs, a workspace's src/lib.rs could be another crate's."""
+    json_answers, bytes_answers = crates_answers("41.0.3", "41.0.4", NEW)
+    bytes_answers["https://static.crates.io/crates/wasmtime/wasmtime-41.0.3.crate"] = crate(
+        {"src/fields.rs": OLD}, path_in_vcs=None
+    )
+    src = Fake([WASMTIME], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    assert rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=src) == []
+
+
+def test_a_go_module_is_read_at_its_tag(tmp_path: Path) -> None:
+    """kyverno GHSA-f9g8-6ppc-pqq4: says fixed in 1.17.0, the fix is in 1.17.2."""
+    record = advisory(
+        "Go",
+        "github.com/kyverno/kyverno",
+        [{"introduced": "0"}, {"fixed": "1.17.0"}],
+        sha=OTHER,
+        repo="kyverno/kyverno",
+    )
+    record["published"] = "2026-04-16T00:00:00Z"
+    diff = DIFF.replace("crates/wasmtime/src/fields.rs", "pkg/engine/apicall/executor.go")
+    raw = "https://raw.githubusercontent.com/kyverno/kyverno"
+    fake = Fake(
+        [record],
+        {OTHER: diff},
+        {
+            "https://proxy.golang.org/github.com/kyverno/kyverno/@v/v1.17.1.info": {
+                "Time": "2026-02-19T00:00:00Z"
+            },
+            "https://proxy.golang.org/github.com/kyverno/kyverno/@latest": {"Version": "v1.20.0"},
+        },
+        {
+            f"{raw}/v1.17.1/pkg/engine/apicall/executor.go": OLD.encode(),
+            f"{raw}/v1.20.0/pkg/engine/apicall/executor.go": NEW.encode(),
+        },
+    )
+    (tmp_path / "go.mod").write_text("module demo\n\nrequire github.com/kyverno/kyverno v1.17.1\n")
+    found = rl.collect(tmp_path, src=fake.sources(tmp_path))
+    assert [(m.package, m.version) for m in found] == [("github.com/kyverno/kyverno", "1.17.1")]
+    assert found[0].files == ["pkg/engine/apicall/executor.go"]
+
+
+def test_a_composer_package_is_read_at_its_recorded_commit(tmp_path: Path) -> None:
+    """nukeviet GHSA-64rr-pp78-62ww: ends at 4.4.01, its text says fixed in 4.5.08."""
+    record = advisory(
+        "Packagist",
+        "nukeviet/nukeviet",
+        [{"introduced": "0"}, {"last_affected": "4.4.01"}],
+        sha=OTHER,
+        repo="nukeviet/nukeviet",
+    )
+    diff = DIFF.replace("crates/wasmtime/src/fields.rs", "includes/core/Request.php")
+    raw = "https://raw.githubusercontent.com/nukeviet/nukeviet"
+    fake = Fake(
+        [record],
+        {OTHER: diff},
+        {
+            "https://repo.packagist.org/p2/nukeviet/nukeviet.json": {
+                "packages": {
+                    "nukeviet/nukeviet": [
+                        {
+                            "version": "4.5.08",
+                            "time": "2026-05-07",
+                            "source": {"reference": "c" * 40},
+                        },
+                        {
+                            "version": "4.5.07",
+                            "time": "2025-10-19",
+                            "source": {"reference": "d" * 40},
+                        },
+                    ]
+                }
+            }
+        },
+        {
+            f"{raw}/{'d' * 40}/includes/core/Request.php": OLD.encode(),
+            f"{raw}/{'c' * 40}/includes/core/Request.php": NEW.encode(),
+        },
+    )
+    (tmp_path / "composer.lock").write_text(
+        json.dumps({"packages": [{"name": "nukeviet/nukeviet", "version": "4.5.07"}]})
+    )
+    found = rl.collect(tmp_path, src=fake.sources(tmp_path))
+    assert [(m.version, m.range) for m in found] == [
+        ("4.5.07", "affected up to 4.4.01, no patched release named")
+    ]
+
+
+# ------------------------------------------------------------------- the CLI
+
+
+def test_cli_range_check_reads_lockfiles_without_python(tmp_path, capsys, monkeypatch) -> None:
+    from unittest.mock import patch
+
+    from depquiet.cli import main
+    from depquiet.config import Config
+    from depquiet.models import ScanResult
+    from depquiet.rangecheck import Missed
+
+    write_cargo_lock(tmp_path, "41.0.3")
+    missed = Missed(
+        advisory="GHSA-243v-98vx-264h",
+        package="wasmtime",
+        version="41.0.3",
+        summary="",
+        severity="moderate",
+        range="the advisory names 40.0.4 as patched",
+        commit="c",
+        files=["crates/wasmtime/src/fields.rs"],
+        removed=(3, 3),
+        added=(0, 4),
+    )
+    monkeypatch.setattr("depquiet.cli._offline_blocks_fix_evidence", lambda merged: False)
+    result = ScanResult(
+        project_path=str(tmp_path), package_manager="cargo", total_dependencies=1, results=[]
+    )
+    with (
+        patch("depquiet.cli.scan", return_value=result),
+        patch("depquiet.cli.load_config", return_value=Config()),
+        patch("depquiet.cli.load_policy", return_value=None),
+        patch("depquiet.cli.load_ignore", return_value=None),
+        patch("depquiet.cli.collect_lock_range_check", return_value=[missed]) as locks,
+        patch("depquiet.cli.collect_range_check") as python,
+    ):
+        main(["--path", str(tmp_path), "--offline", "--range-check"])
+    out = capsys.readouterr().out
+    assert "🔴 wasmtime 41.0.3: GHSA-243v-98vx-264h" in out
+    locks.assert_called_once()
+    python.assert_not_called()

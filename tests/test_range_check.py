@@ -302,7 +302,7 @@ def test_cli_reports_missed_releases_in_text_and_json(tmp_path, capsys, monkeypa
     monkeypatch.setattr("depquiet.cli._offline_blocks_fix_evidence", lambda merged: False)
     _run_cli(tmp_path, "--range-check", found=[MISSED])
     out = capsys.readouterr().out
-    assert "🔍 Range check: 1 installed release(s) that an advisory's range leaves out" in out
+    assert "🔍 Range check: 1 installed or locked release(s) that an advisory's range" in out
     assert "   🔴 transformers 5.12.0: GHSA-x9r9-c232-4q39 (affected from 4.49.0 to 5.8.1" in out
     _run_cli(tmp_path, "--range-check", "--json", found=[MISSED])
     data = json.loads(capsys.readouterr().out)
@@ -316,7 +316,7 @@ def test_cli_range_check_needs_network_and_python(tmp_path, capsys, monkeypatch)
     monkeypatch.setattr("depquiet.cli._offline_blocks_fix_evidence", lambda merged: False)
     _run_cli(tmp_path, "--range-check", manager="npm", found=[MISSED])
     captured = capsys.readouterr()
-    assert "--range-check reads Python environments" in captured.err
+    assert "--range-check reads Python environments, Cargo.lock, go.mod" in captured.err
     assert "Range check" not in captured.out
 
 

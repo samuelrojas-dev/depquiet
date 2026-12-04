@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-04
+
+### Added
+- `--range-check` now reads `Cargo.lock`, `go.mod` and `composer.lock` too. For each pinned
+  release an advisory's range leaves out, it compares the fix commit with the release's code:
+  the published `.crate` (placed by `.cargo_vcs_info.json`), the Go module's tag, or the
+  commit Packagist records. Stricter than the Python check: a fix commit in another repository
+  or a merge commit is skipped, and a report needs the newest release to have the fix. Cases
+  it reports: kyverno 1.17.1 (GHSA-f9g8-6ppc-pqq4 says fixed in 1.17.0; the fix shipped in
+  1.17.2), wasmtime 41.0.3 (GHSA-243v-98vx-264h names 41.0.4 as patched but no range covers
+  the 41 series), nornicdb 1.0.42 (`1.0.42-hotfix` sorts before 1.0.42 in semver).
+- The range study covers crates.io, Go and Packagist: 13 more advisories confirmed by hand, 7
+  rejected with the reason (`benchmarks/range_check/README.md`, "Beyond PyPI").
+- The weekly `advisory watch` workflow checks new crates.io, Go and Packagist advisories as
+  well as PyPI ones.
+
 ## [0.72.0] - 2026-12-03
 
 ### Added

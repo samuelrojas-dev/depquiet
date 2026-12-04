@@ -62,6 +62,8 @@ from depquiet.policy import load_policy
 from depquiet.pyscope import apply_python_scopes, scope_summary
 from depquiet.rangecheck import Missed, range_check_lines
 from depquiet.rangecheck import collect as collect_range_check
+from depquiet.rangecheck_locks import ECOSYSTEMS as LOCK_ECOSYSTEMS
+from depquiet.rangecheck_locks import collect as collect_lock_range_check
 from depquiet.sarif import write_sarif
 from depquiet.sbom import write_sbom
 from depquiet.summary import write_summary
@@ -1123,18 +1125,28 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
     range_check: list[Missed] | None = None
     if args.range_check:
         python = {"pip", "uv", "poetry"} & set(result.package_manager.split("+"))
+        lockfiles = [n for n in LOCK_ECOSYSTEMS if (args.path / n).is_file()]
         if _offline_blocks_fix_evidence(merged):
             warnings.append("depquiet: --range-check needs network access; skipped (--offline).")
-        elif not python:
-            warnings.append("depquiet: --range-check reads Python environments; this is not one.")
+        elif not python and not lockfiles:
+            warnings.append(
+                "depquiet: --range-check reads Python environments, Cargo.lock, go.mod and "
+                "composer.lock; this project has none of them."
+            )
         else:
-            range_check = collect_range_check(args.path)
-            if range_check is None:
-                warnings.append(
-                    "depquiet: --range-check could not build the project's environment; skipped."
-                )
-            else:
-                notices.extend(range_check_lines(range_check))
+            range_check = []
+            if python:
+                python_found = collect_range_check(args.path)
+                if python_found is None:
+                    warnings.append(
+                        "depquiet: --range-check could not build the project's environment; "
+                        "the Python part was skipped."
+                    )
+                else:
+                    range_check += python_found
+            if lockfiles:
+                range_check += collect_lock_range_check(args.path)
+            notices.extend(range_check_lines(range_check))
 
     # Compute license data before serializing so --json emits one document.
     license_report = None
