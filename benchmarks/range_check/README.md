@@ -34,17 +34,31 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 ## Corrections proposed
 
-Each of the five advisories above now has a proposed correction in
-[github/advisory-database](https://github.com/github/advisory-database), all open as of
-December 3, 2026. Until GitHub accepts them, the ranges, and every scanner, stay as they are.
+Every advisory confirmed here, in this table and in *Beyond PyPI* below, now has a proposed
+correction in [github/advisory-database](https://github.com/github/advisory-database), all
+open as of December 4, 2026. Until GitHub accepts them, the ranges, and every scanner, stay
+as they are.
 
-| Advisory | Proposed change | Pull request |
+| Advisory | Package | Pull request |
 |:--|:--|:--|
-| transformers GHSA-x9r9-c232-4q39 | patched in 5.17.0 (was: last affected 5.8.1) | [#12228](https://github.com/github/advisory-database/pull/12228) |
-| Django GHSA-vrcr-9hj9-jcg6 | add 5.0a1 to 5.0.14, no patched release | [#12230](https://github.com/github/advisory-database/pull/12230) |
-| streamlit GHSA-vqwp-45wm-r9r5 | patched in 1.59.0 (was: 1.53.1) | [#12229](https://github.com/github/advisory-database/pull/12229) |
-| nltk GHSA-9r6g-266r-89x4 | patched in 3.10.3 (was: 3.9.4) | [#10796](https://github.com/github/advisory-database/pull/10796), opened by someone else in October |
-| lightrag-hku GHSA-v9w6-9hq9-33ch | patched in 1.4.0 (was: 1.3.8) | [#12225](https://github.com/github/advisory-database/pull/12225) |
+| GHSA-x9r9-c232-4q39 | transformers | [#12228](https://github.com/github/advisory-database/pull/12228) |
+| GHSA-vrcr-9hj9-jcg6 | Django | [#12230](https://github.com/github/advisory-database/pull/12230) |
+| GHSA-vqwp-45wm-r9r5 | streamlit | [#12229](https://github.com/github/advisory-database/pull/12229) |
+| GHSA-9r6g-266r-89x4 | nltk | [#10796](https://github.com/github/advisory-database/pull/10796) (opened by someone else in October) |
+| GHSA-v9w6-9hq9-33ch | lightrag-hku | [#12225](https://github.com/github/advisory-database/pull/12225) |
+| GHSA-qpv2-rwc8-c993 | netmaker | [#12239](https://github.com/github/advisory-database/pull/12239) |
+| GHSA-2hp7-65r3-wv54 | nornicdb | [#12240](https://github.com/github/advisory-database/pull/12240) |
+| GHSA-f9g8-6ppc-pqq4 | kyverno | [#12241](https://github.com/github/advisory-database/pull/12241) |
+| GHSA-8qqm-fp2q-v734 | skipper | [#12242](https://github.com/github/advisory-database/pull/12242) |
+| GHSA-7p36-fq2r-4h7r | pimcore | [#12243](https://github.com/github/advisory-database/pull/12243) |
+| GHSA-64rr-pp78-62ww | nukeviet | [#12244](https://github.com/github/advisory-database/pull/12244) |
+| GHSA-vgjm-2cpf-4g7c | gogs | [#12245](https://github.com/github/advisory-database/pull/12245) |
+| GHSA-vgvf-m4fw-938j | gogs | [#12246](https://github.com/github/advisory-database/pull/12246) |
+| GHSA-x9p5-w45c-7ffc | gogs | [#12247](https://github.com/github/advisory-database/pull/12247) |
+| GHSA-4685-2x5r-65pj | pebble | [#12248](https://github.com/github/advisory-database/pull/12248) |
+| GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249) |
+| GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250) |
+| GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
