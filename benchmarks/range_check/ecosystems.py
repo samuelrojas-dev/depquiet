@@ -391,6 +391,42 @@ def entries_of(adb: Path, ecosystem: str) -> list[dict[str, Any]]:
     return out
 
 
+_MERGES: dict[str, bool] = {}
+_MERGE_LOCK = threading.Lock()
+
+
+def is_merge(commit: Any, scratch: Path) -> bool:
+    """Whether a linked fix commit is a merge. Its diff against the first parent is
+    the whole merged branch, not the fix (Symfony's YAML advisory links three)."""
+    key = f"{commit.owner}/{commit.repo}@{commit.sha}"
+    with _MERGE_LOCK:
+        if key in _MERGES:
+            return _MERGES[key]
+    repo = scratch / "parents" / f"{commit.owner}__{commit.repo}".lower()
+    env = {"GIT_TERMINAL_PROMPT": "0", "PATH": "/usr/bin:/bin:/usr/local/bin"}
+
+    def git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["git", "-C", str(repo), *args],
+            capture_output=True,
+            text=True,
+            timeout=180,
+            env=env,
+            check=False,
+        )
+
+    if not repo.exists():
+        repo.mkdir(parents=True)
+        git("init", "-q", "--bare")
+        git("remote", "add", "origin", f"https://github.com/{commit.owner}/{commit.repo}")
+    git("fetch", "-q", "--depth=1", "--filter=tree:0", "origin", commit.sha)
+    body = git("cat-file", "-p", commit.sha).stdout
+    merge = sum(1 for line in body.splitlines() if line.startswith("parent ")) > 1
+    with _MERGE_LOCK:
+        _MERGES[key] = merge
+    return merge
+
+
 def same_project(ecosystem: str, package: str, commit: Any) -> bool:
     """Whether the fix commit's repository is the one the package's tags come from.
 
@@ -443,6 +479,8 @@ def study(entry: dict[str, Any], source: Any, sources: Sources) -> dict[str, Any
     if not cands:
         row["result"] = "no candidates"
         return row
+    scratch = getattr(source, "scratch", Path("."))
+    commits = [c for c in commits if not is_merge(c, scratch)]
     diffs = [(c, _code_only(d)) for c in commits if (d := sources.diff(c))]
     diffs = [(c, d) for c, d in diffs if _paths(d)]
     if not diffs:

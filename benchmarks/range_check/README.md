@@ -53,6 +53,61 @@ New advisories get the same check every week: the `advisory watch` workflow
 what it finds for checking by hand. On the 1,182 published in the 160 days to December 3, it
 found transformers and nltk and nothing else.
 
+## Beyond PyPI: Rust, Go and PHP
+
+The same check, run on December 4, 2026 by [`ecosystems.py`](ecosystems.py) on every
+GitHub-reviewed advisory that links a fix commit: 799 for crates.io, 3,657 for Go, and
+the 1,904 Packagist ones published since 2024. A release is read from the published
+`.crate` for Rust and from the git tag for Go and Composer, where the tag is what gets
+installed.
+
+**13 more advisories leave out releases that lack their fix**, each checked by hand
+against the release files and the date of the fix commit:
+
+| Package | Ecosystem | Advisory | Severity | What is wrong with the range |
+|:--|:--|:--|:--|:--|
+| netmaker | Go | [GHSA-qpv2-rwc8-c993](https://github.com/advisories/GHSA-qpv2-rwc8-c993) | critical | says fixed in 1.5.0; the fix (February 24) is in 1.5.1, 1.5.0 came out February 11 |
+| nornicdb | Go | [GHSA-2hp7-65r3-wv54](https://github.com/advisories/GHSA-2hp7-65r3-wv54) | critical | says fixed in `1.0.42-hotfix`, which semver orders before 1.0.42, so 1.0.42 (without the fix) counts as patched; first release with it: 1.0.43 |
+| kyverno | Go | [GHSA-f9g8-6ppc-pqq4](https://github.com/advisories/GHSA-f9g8-6ppc-pqq4) | high | says fixed in 1.17.0; the fix (April 9) shipped in 1.17.2, and the report itself was tested on 1.17.1 |
+| skipper | Go | [GHSA-8qqm-fp2q-v734](https://github.com/advisories/GHSA-8qqm-fp2q-v734) | high | says fixed in 0.27.26; 0.27.26 to 0.27.34 lack it, 0.27.35 has it |
+| pimcore | PHP | [GHSA-7p36-fq2r-4h7r](https://github.com/advisories/GHSA-7p36-fq2r-4h7r) | high | ends at 12.3.8; 12.3.9 and 2026.1.0 to 2026.1.5 lack the fix (12.3.10, 2026.1.6 have it) |
+| nukeviet | PHP | [GHSA-64rr-pp78-62ww](https://github.com/advisories/GHSA-64rr-pp78-62ww) | high | ends at 4.4.01; its text says fixed in 4.5.08, and 4.4.02 to 4.5.07 lack the fix |
+| gogs | Go | [GHSA-vgjm-2cpf-4g7c](https://github.com/advisories/GHSA-vgjm-2cpf-4g7c), [GHSA-vgvf-m4fw-938j](https://github.com/advisories/GHSA-vgvf-m4fw-938j), [GHSA-x9p5-w45c-7ffc](https://github.com/advisories/GHSA-x9p5-w45c-7ffc) | high, moderate | end at 0.13.3; the text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fixes |
+| pebble | Go | [GHSA-4685-2x5r-65pj](https://github.com/advisories/GHSA-4685-2x5r-65pj) | moderate | says fixed in 1.7.3; the fix is in 1.7.4 |
+| wasmtime | Rust | [GHSA-243v-98vx-264h](https://github.com/advisories/GHSA-243v-98vx-264h) | moderate | its text names 41.0.4 as patched, but no range covers the 41 series: 41.0.0 to 41.0.3 lack the fix |
+| dolibarr | PHP | [GHSA-7fg5-vc77-69fp](https://github.com/advisories/GHSA-7fg5-vc77-69fp) | low | ends at 15.0.3; its text says "up to 23.0.1", and 16.0.0 to 23.0.1 lack the fix |
+| ammonia | Rust | [GHSA-m6mh-2hw2-555x](https://github.com/advisories/GHSA-m6mh-2hw2-555x) | moderate | the 4.1 range starts at 4.1.2; 4.1.0 and 4.1.1 have the same unfixed code (likely, not confirmed by the maintainers) |
+
+Most of the Go and PHP packages are applications (servers, Kubernetes controllers, CMSs),
+not libraries, so lockfile searches say little about who runs them; the exposure is in
+container and binary scanners that read the same ranges. For the two Rust libraries, at
+least 58 public `Cargo.lock` files pin wasmtime 41.0.0 to 41.0.3 and at least 79 pin
+ammonia 4.1.0 or 4.1.1.
+
+### Rejected by hand
+
+Seven flagged advisories were not errors, and show where the method stops:
+
+- symfony/yaml [GHSA-2v3c-qxhr-7vpv](https://github.com/advisories/GHSA-2v3c-qxhr-7vpv): three of its four linked commits are merges, whose diff is the whole merged branch. The 6.4, 7.4 and 8.1 releases it names do have the fix. `ecosystems.py` now skips merge commits.
+- typo3/cms-backend [GHSA-68jx-f42c-7599](https://github.com/advisories/GHSA-68jx-f42c-7599): v14 is covered under `typo3/cms-core`, where the code moved.
+- nomad [GHSA-c866-8gpw-p3mv](https://github.com/advisories/GHSA-c866-8gpw-p3mv) and zitadel [GHSA-cfjq-28r2-4jv5](https://github.com/advisories/GHSA-cfjq-28r2-4jv5): the vendor lists the affected releases explicitly; the left-out ones have the old code but, most likely, not the change that made it exploitable.
+- contrast [GHSA-f5p4-p5q5-jv3h](https://github.com/advisories/GHSA-f5p4-p5q5-jv3h): the advisory calls the release it names a partial fix, on purpose.
+- kyverno [GHSA-8p9x-46gm-qfx2](https://github.com/advisories/GHSA-8p9x-46gm-qfx2) and [GHSA-r2rj-wwm5-x6mq](https://github.com/advisories/GHSA-r2rj-wwm5-x6mq): the release left out is a stray `v1.15.20` tag outside the 1.15 branch's sequence.
+
+### What the automatic pass flagged
+
+| | crates.io | Go | Packagist (2024+) |
+|:--|--:|--:|--:|
+| Advisory entries with a fix commit | 799 | 3,657 | 1,904 |
+| Fix in another repository (skipped) | 0 | 436 | 360 |
+| Flagged on a stable release | 2 | 26 | 15 |
+| Of those, published since 2025 and checked by hand | 2 | 12 (+ 2 older) | 14 |
+
+Not yet checked by hand: the older flags, and from 2025 on, coder (an unsupported branch),
+moodle 4.2 (four advisories, an unsupported branch), nova-tiptap, craftcms and AVideo
+(two). Prereleases were flagged too (alphas and release candidates on side branches) and
+are left out: nobody should be running them.
+
 ## How it was measured
 
 ### PyPI: ranges against fix commits (`pypi_tags.py`, `pypi_code.py`)
@@ -100,3 +155,7 @@ Each script takes a work directory. `pypi_tags.py` and `npm_tarballs.py` read
 (`git clone --depth 1 --filter=blob:none --sparse ...; git sparse-checkout set advisories/github-reviewed`),
 and `pypi_tags.py` needs `<dir>/stale/repos/<owner>__<repo>`, a `--bare --filter=tree:0`
 clone of each fix repository. `reach.py` uses `gh api` (code search needs a token).
+
+`ecosystems.py --adb <clone> --ecosystem crates.io|Go|Packagist --work <dir> --out <file>`
+reads the same clone; it needs network access to crates.io (Rust), GitHub's git service
+and raw.githubusercontent.com. It resumes from `<file>.partial.jsonl`.
