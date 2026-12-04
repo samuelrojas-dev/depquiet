@@ -425,3 +425,25 @@ def test_cli_range_check_reads_lockfiles_without_python(tmp_path, capsys, monkey
     assert "🔴 wasmtime 41.0.3: GHSA-243v-98vx-264h" in out
     locks.assert_called_once()
     python.assert_not_called()
+
+
+def test_merge_check_asks_github_then_git_with_the_real_path(monkeypatch) -> None:
+    """A fixed Linux PATH found no git on Windows, and every commit was then skipped."""
+    commit = Commit("symfony", "symfony", "116287c3b5bc057e7a0420d2e52d384e14ea9417")
+    monkeypatch.setattr(rl, "_get_json", lambda url: {"parents": [{"sha": "a"}, {"sha": "b"}]})
+    assert rl._is_merge(commit) is True
+    monkeypatch.setattr(rl, "_get_json", lambda url: {"parents": [{"sha": "a"}]})
+    assert rl._is_merge(commit) is False
+
+    seen: list[dict[str, str]] = []
+
+    def run(args, **kwargs):  # type: ignore[no-untyped-def]
+        seen.append(kwargs["env"])
+        out = "tree t\nparent a\nparent b\n" if "cat-file" in args else ""
+        return rl.subprocess.CompletedProcess(args, 0, stdout=out, stderr="")
+
+    monkeypatch.setattr(rl, "_get_json", lambda url: None)  # API rate limit reached
+    monkeypatch.setattr(rl.subprocess, "run", run)
+    monkeypatch.setenv("PATH", r"C:\Program Files\Git\cmd")
+    assert rl._is_merge(commit) is True
+    assert all(env["PATH"] == r"C:\Program Files\Git\cmd" for env in seen)

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.73.1] - 2026-12-04
+
+### Fixed
+- `--range-check` on Cargo.lock, go.mod and composer.lock: the merge-commit check ran git with
+  a fixed Linux PATH, so on Windows it found no git and skipped every fix commit, reporting
+  nothing. It now asks GitHub's API for the commit's parents first, then runs git with the
+  system's PATH.
+
 ## [0.73.0] - 2026-12-04
 
 ### Added
