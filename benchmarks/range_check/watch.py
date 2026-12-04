@@ -67,17 +67,17 @@ def advisories_from_api(days: int) -> list[dict[str, Any]]:
             "gh",
             "api",
             "--paginate",
+            "--slurp",
             f"/advisories?type=reviewed&ecosystem=pip&published=>={since}&per_page=100",
         ],
         capture_output=True,
         text=True,
         check=True,
     )
-    out: list[dict[str, Any]] = []
-    for chunk in done.stdout.replace("][", "]\n[").splitlines():
-        if chunk.strip():
-            out += json.loads(chunk)
-    return [_osv_from_api(a) for a in out]
+    # --slurp: one JSON array of pages. Splitting the raw output on "][" broke on
+    # advisory descriptions that contain Markdown reference links.
+    pages = json.loads(done.stdout or "[]")
+    return [_osv_from_api(a) for page in pages for a in page]
 
 
 def _osv_from_api(a: dict[str, Any]) -> dict[str, Any]:
