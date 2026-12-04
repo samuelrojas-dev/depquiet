@@ -32,10 +32,26 @@ one needs its Stanford wrappers. The point is that no scanner lets anyone ask.
 The first project to act on it: [pydantic-ai #16123](https://github.com/pydantic/pydantic-ai/pull/16123)
 moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.com/pydantic/pydantic-ai/issues/16108).
 
-Some of these gaps were seen before: corrections were proposed for nltk
-([github/advisory-database #10796](https://github.com/github/advisory-database/pull/10796),
-open) and transformers (#10502, closed without a change). As of December 3 both advisories
-still have their original ranges.
+## Corrections proposed
+
+Each of the five advisories above now has a proposed correction in
+[github/advisory-database](https://github.com/github/advisory-database), all open as of
+December 3, 2026. Until GitHub accepts them, the ranges, and every scanner, stay as they are.
+
+| Advisory | Proposed change | Pull request |
+|:--|:--|:--|
+| transformers GHSA-x9r9-c232-4q39 | patched in 5.17.0 (was: last affected 5.8.1) | [#12228](https://github.com/github/advisory-database/pull/12228) |
+| Django GHSA-vrcr-9hj9-jcg6 | add 5.0a1 to 5.0.14, no patched release | [#12230](https://github.com/github/advisory-database/pull/12230) |
+| streamlit GHSA-vqwp-45wm-r9r5 | patched in 1.59.0 (was: 1.53.1) | [#12229](https://github.com/github/advisory-database/pull/12229) |
+| nltk GHSA-9r6g-266r-89x4 | patched in 3.10.3 (was: 3.9.4) | [#10796](https://github.com/github/advisory-database/pull/10796), opened by someone else in October |
+| lightrag-hku GHSA-v9w6-9hq9-33ch | patched in 1.4.0 (was: 1.3.8) | [#12225](https://github.com/github/advisory-database/pull/12225) |
+
+An earlier correction for transformers (#10502) was closed by its author without review.
+
+New advisories get the same check every week: the `advisory watch` workflow
+([`watch.py`](watch.py)) runs it on the PyPI advisories published in the last 30 days and lists
+what it finds for checking by hand. On the 1,182 published in the 160 days to December 3, it
+found transformers and nltk and nothing else.
 
 ## How it was measured
 
