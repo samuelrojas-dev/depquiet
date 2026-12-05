@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -196,30 +197,19 @@ def _parse_go_sum(path: Path) -> list[PackageInfo]:
 
 
 def _parse_cargo_lock(path: Path) -> list[PackageInfo]:
-    """Parse Cargo.lock (TOML-like, no external dependency needed)."""
+    """Parse Cargo.lock with tomllib.
+
+    Real lockfiles start with a bare ``version = 3`` (or 4) line, so only the
+    ``[[package]]`` tables are read.
+    """
     results: list[PackageInfo] = []
     seen: set[str] = set()
-    text = path.read_text()
-
-    name = ""
-    version = ""
-    for line in text.splitlines():
-        line = line.strip()
-        if line == "[[package]]":
-            if name and version:
-                k = f"{name}@{version}"
-                if k not in seen:
-                    seen.add(k)
-                    results.append((name, version, _ECOSYSTEM_CARGO))
-            name = ""
-            version = ""
-        elif line.startswith("name = "):
-            name = line.split('"')[1]
-        elif line.startswith("version = "):
-            version = line.split('"')[1]
-
-    # Last package
-    if name and version:
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    for pkg in data.get("package", []):
+        name = pkg.get("name")
+        version = pkg.get("version")
+        if not isinstance(name, str) or not isinstance(version, str):
+            continue
         k = f"{name}@{version}"
         if k not in seen:
             seen.add(k)
