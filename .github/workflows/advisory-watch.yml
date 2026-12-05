@@ -1,5 +1,5 @@
 # Weekly: new advisories whose range leaves out releases that still lack the fix,
-# for PyPI (watch.py) and for crates.io, Go and Packagist (ecosystems.py).
+# for PyPI (watch.py) and for crates.io, Go, Packagist and RubyGems (ecosystems.py).
 #
 # Reads GitHub's reviewed advisories, the registries and the fix commits; downloads
 # wheels, crates and tagged files and reads them, never installs or runs them. Files
@@ -48,11 +48,11 @@ jobs:
           this=$(date -u +%Y)
           git -C adb sparse-checkout set \
             "advisories/github-reviewed/$((this - 1))" "advisories/github-reviewed/$this"
-      - name: Watch Rust, Go and PHP
+      - name: Watch Rust, Go, PHP and Ruby
         env:
           DAYS: ${{ inputs.days || '30' }}
         run: |
-          for eco in crates.io Go Packagist; do
+          for eco in crates.io Go Packagist RubyGems; do
             python benchmarks/range_check/ecosystems.py --adb adb --ecosystem "$eco" \
               --work "work-$eco" --out "watch-$eco.json" --days "$DAYS" \
               --report "watch-$eco.md" || echo "$eco: the study failed" >> "watch-$eco.md"
