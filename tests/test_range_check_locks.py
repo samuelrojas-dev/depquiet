@@ -439,7 +439,7 @@ def test_cli_range_check_reads_lockfiles_without_python(tmp_path, capsys, monkey
     assert "🔴 wasmtime 41.0.3: GHSA-243v-98vx-264h" in out
     locks.assert_called_once()
     python.assert_not_called()
-    sarif = json.loads((tmp_path / "out.sarif").read_text())
+    sarif = json.loads((tmp_path / "out.sarif").read_text(encoding="utf-8"))
     assert [r["ruleId"] for r in sarif["runs"][0]["results"]] == ["GHSA-243v-98vx-264h"]
 
 
@@ -466,15 +466,15 @@ def test_the_job_summary_shows_range_check_findings(tmp_path: Path) -> None:
     )
     out = tmp_path / "summary.md"
     write_summary(result, out, [missed])
-    text = out.read_text()
+    text = out.read_text(encoding="utf-8")
     assert "### 🔍 Range check: 1 release(s) scanners report clean" in text
     assert "| wasmtime | 41.0.3 | [GHSA-243v-98vx-264h]" in text
     assert "7 of 8 removed, 3 of 110 added" in text
     assert "patched \\| 41 left out" in text  # a pipe cannot break the table
     write_summary(result, out, [])
-    assert "No installed or locked release outside" in out.read_text()
+    assert "No installed or locked release outside" in out.read_text(encoding="utf-8")
     write_summary(result, out)
-    assert "Range check" not in out.read_text()
+    assert "Range check" not in out.read_text(encoding="utf-8")
 
 
 def test_merge_check_asks_github_then_git_with_the_real_path(monkeypatch) -> None:
