@@ -59,6 +59,8 @@ as they are. Four were confirmed on their pull request by a maintainer of the pa
 | GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249), approved by its maintainer |
 | GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250) |
 | GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251), approved by its maintainer ("4.1.0 was vulnerable") |
+| GHSA-pv87-r9qf-x56p | AVideo | [#12260](https://github.com/github/advisory-database/pull/12260) |
+| GHSA-fj74-qxj7-r3vc | AVideo | [#12261](https://github.com/github/advisory-database/pull/12261) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
@@ -67,7 +69,7 @@ New advisories get the same check every week: the `advisory watch` workflow
 what it finds for checking by hand. On the 1,182 published in the 160 days to December 3, it
 found transformers and nltk and nothing else.
 
-## Beyond PyPI: Rust, Go and PHP
+## Beyond PyPI: Rust, Go, PHP and Ruby
 
 The same check, run on December 4, 2026 by [`ecosystems.py`](ecosystems.py) on every
 GitHub-reviewed advisory that links a fix commit: 799 for crates.io, 3,657 for Go, and
@@ -75,7 +77,7 @@ the 1,904 Packagist ones published since 2024. A release is read from the publis
 `.crate` for Rust and from the git tag for Go and Composer, where the tag is what gets
 installed.
 
-**13 more advisories leave out releases that lack their fix**, each checked by hand
+**16 more advisories leave out releases that lack their fix**, each checked by hand
 against the release files and the date of the fix commit:
 
 | Package | Ecosystem | Advisory | Severity | What is wrong with the range |
@@ -90,6 +92,9 @@ against the release files and the date of the fix commit:
 | pebble | Go | [GHSA-4685-2x5r-65pj](https://github.com/advisories/GHSA-4685-2x5r-65pj) | moderate | says fixed in 1.7.3; the fix is in 1.7.4 |
 | wasmtime | Rust | [GHSA-243v-98vx-264h](https://github.com/advisories/GHSA-243v-98vx-264h) | moderate | its text names 41.0.4 as patched, but no range covers the 41 series: 41.0.0 to 41.0.3 lack the fix |
 | dolibarr | PHP | [GHSA-7fg5-vc77-69fp](https://github.com/advisories/GHSA-7fg5-vc77-69fp) | low | ends at 15.0.3; its text says "up to 23.0.1", and 16.0.0 to 23.0.1 lack the fix |
+| AVideo | PHP | [GHSA-pv87-r9qf-x56p](https://github.com/advisories/GHSA-pv87-r9qf-x56p) | critical | ends at 21.0.0; its text says fixed in version 23, which never came out: 22.0 lacks the fix, 24.0 has it |
+| AVideo | PHP | [GHSA-fj74-qxj7-r3vc](https://github.com/advisories/GHSA-fj74-qxj7-r3vc) | high | says fixed in 26.0 (March 18); the fix commit is from March 24 and first shipped in 29.0 |
+| katello | Ruby | [GHSA-fwj4-6wgp-mpxm](https://github.com/advisories/GHSA-fwj4-6wgp-mpxm) | moderate | one range, before 4.19.1 (a backport); 4.20.0 came out before the fix and lacks it, the 4.20 series is fixed in 4.20.1 |
 | ammonia | Rust | [GHSA-m6mh-2hw2-555x](https://github.com/advisories/GHSA-m6mh-2hw2-555x) | moderate | the 4.1 range starts at 4.1.2; 4.1.0 and 4.1.1 have the same unfixed code |
 
 Most of the Go and PHP packages are applications (servers, Kubernetes controllers, CMSs),
@@ -108,6 +113,10 @@ Seven flagged advisories were not errors, and show where the method stops:
 - contrast [GHSA-f5p4-p5q5-jv3h](https://github.com/advisories/GHSA-f5p4-p5q5-jv3h): the advisory calls the release it names a partial fix, on purpose.
 - kyverno [GHSA-8p9x-46gm-qfx2](https://github.com/advisories/GHSA-8p9x-46gm-qfx2) and [GHSA-r2rj-wwm5-x6mq](https://github.com/advisories/GHSA-r2rj-wwm5-x6mq): the release left out is a stray `v1.15.20` tag outside the 1.15 branch's sequence.
 
+RubyGems was added on December 5: 740 advisory entries with a fix commit, read at the git tag
+like Go. Four were flagged on regular releases; katello is the recent one. The other three are
+from 2013 to 2015 releases of mail and fat_free_crm and were not checked further.
+
 ### What the automatic pass flagged
 
 | | crates.io | Go | Packagist (2024+) |
@@ -117,10 +126,12 @@ Seven flagged advisories were not errors, and show where the method stops:
 | Flagged on a stable release | 2 | 26 | 15 |
 | Of those, published since 2025 and checked by hand | 2 | 12 (+ 2 older) | 14 |
 
-Not yet checked by hand: the older flags, and from 2025 on, coder (an unsupported branch),
-moodle 4.2 (four advisories, an unsupported branch), nova-tiptap, craftcms and AVideo
-(two). Prereleases were flagged too (alphas and release candidates on side branches) and
-are left out: nobody should be running them.
+Every flag from 2025 on was then checked by hand. Not filed: coder and moodle 4.2 (four
+advisories), unsupported branches like Django 5.0, until GitHub decides on that one; craftcms,
+whose range is right (the advisory is a bypass of an earlier fix, so only releases with that
+fix are affected); nova-tiptap, whose left-out releases belong to the package's new name, which
+the advisory covers. Prereleases were flagged too (alphas and release candidates on side
+branches) and are left out: nobody should be running them.
 
 ## How it was measured
 

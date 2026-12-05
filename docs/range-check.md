@@ -72,8 +72,8 @@ fix. Release days come from crates.io, proxy.golang.org and Packagist.
 ```
 
 Both cases above were run for real: the Rust one on a `Cargo.lock` against crates.io, the Go
-one on Windows against OSV.dev, proxy.golang.org and GitHub (December 4, 2026). [The study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md#beyond-pypi-rust-go-and-php)
-lists the 13 advisories found this way and the 7 rejected by hand.
+one on Windows against OSV.dev, proxy.golang.org and GitHub (December 4, 2026). [The study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md#beyond-pypi-rust-go-php-and-ruby)
+lists the advisories found this way and the ones rejected by hand.
 
 ## Across GitHub
 
