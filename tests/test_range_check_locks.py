@@ -451,3 +451,59 @@ def test_merge_check_asks_github_then_git_with_the_real_path(monkeypatch) -> Non
     monkeypatch.setenv("PATH", r"C:\Program Files\Git\cmd")
     assert rl._is_merge(commit) is True
     assert all(env["PATH"] == r"C:\Program Files\Git\cmd" for env in seen)
+
+
+# ------------------------------------------------------------------- Ruby
+
+
+def test_gemfile_lock_gives_gem_server_gems_without_platforms(tmp_path: Path) -> None:
+    (tmp_path / "Gemfile.lock").write_text(
+        "GIT\n  remote: https://github.com/acme/forked.git\n  specs:\n    forked (0.3.0)\n\n"
+        "GEM\n  remote: https://rubygems.org/\n  specs:\n"
+        "    katello (4.20.0)\n      rails (~> 7.0)\n"
+        "    nokogiri (1.16.2-x86_64-linux)\n    rails (7.1.3.rc1)\n\n"
+        "PLATFORMS\n  x86_64-linux\n"
+    )
+    assert rl.locked(tmp_path) == [
+        ("RubyGems", "katello", "4.20.0"),
+        ("RubyGems", "nokogiri", "1.16.2"),
+        ("RubyGems", "rails", "7.1.3.rc1"),
+    ]
+    assert rl.vkey("7.1.3.rc1") < rl.vkey("7.1.3")  # type: ignore[operator]
+
+
+def test_a_gem_is_read_at_its_tag_with_or_without_v(tmp_path: Path) -> None:
+    """katello GHSA-fwj4-6wgp-mpxm: one range, before 4.19.1 (a backport); 4.20.0
+    came out before the fix and lacks it."""
+    record = advisory(
+        "RubyGems",
+        "katello",
+        [{"introduced": "0"}, {"fixed": "4.19.1"}],
+        sha=OTHER,
+        repo="Katello/katello",
+    )
+    record["published"] = "2026-03-17T00:00:00Z"
+    path = "app/controllers/katello/api/v2/host_bootc_images_controller.rb"
+    diff = DIFF.replace("crates/wasmtime/src/fields.rs", path)
+    raw = "https://raw.githubusercontent.com/Katello/katello"
+    fake = Fake(
+        [record],
+        {OTHER: diff},
+        {
+            "https://rubygems.org/api/v1/versions/katello.json": [
+                {"number": "5.1.0.rc1", "prerelease": True, "created_at": "2026-11-20T00:00:00Z"},
+                {"number": "5.0.1", "prerelease": False, "created_at": "2026-10-05T00:00:00Z"},
+                {"number": "4.20.0", "prerelease": False, "created_at": "2026-03-11T00:00:00Z"},
+            ]
+        },
+        {  # Katello tags releases without a "v"
+            f"{raw}/4.20.0/{path}": OLD.encode(),
+            f"{raw}/5.0.1/{path}": NEW.encode(),
+        },
+    )
+    (tmp_path / "Gemfile.lock").write_text(
+        "GEM\n  remote: https://rubygems.org/\n  specs:\n    katello (4.20.0)\n"
+    )
+    found = rl.collect(tmp_path, src=fake.sources(tmp_path))
+    assert [(m.package, m.version, m.files) for m in found] == [("katello", "4.20.0", [path])]
+    assert "4.20.0 came out on 2026-03-11" in found[0].range

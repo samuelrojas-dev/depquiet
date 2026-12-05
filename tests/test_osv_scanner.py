@@ -239,6 +239,42 @@ PLATFORMS
         assert "rack" in names
         assert all(r[2] == "RubyGems" for r in result)
 
+    def test_platform_suffix_and_git_and_path_gems(self, tmp_path: Path) -> None:
+        """OSV knows nokogiri 1.16.2, not "1.16.2-x86_64-linux": it was never queried."""
+        content = """GIT
+  remote: https://github.com/acme/forked_gem.git
+  revision: 0123456789abcdef
+  specs:
+    forked_gem (0.3.0)
+
+PATH
+  remote: engines/billing
+  specs:
+    billing (0.1.0)
+
+GEM
+  remote: https://rubygems.org/
+  specs:
+    nokogiri (1.16.2-x86_64-linux)
+      racc (~> 1.4)
+    nokogiri (1.16.2-arm64-darwin)
+      racc (~> 1.4)
+    jruby-openssl (0.14.2-java)
+    rails (7.1.3.rc1)
+    racc (1.7.3)
+
+PLATFORMS
+  x86_64-linux
+"""
+        p = tmp_path / "Gemfile.lock"
+        p.write_text(content)
+        assert sorted(_parse_gemfile_lock(p)) == [
+            ("jruby-openssl", "0.14.2", "RubyGems"),
+            ("nokogiri", "1.16.2", "RubyGems"),
+            ("racc", "1.7.3", "RubyGems"),
+            ("rails", "7.1.3.rc1", "RubyGems"),
+        ]
+
 
 class TestParseComposerLock:
     def test_basic(self, tmp_path: Path) -> None:
