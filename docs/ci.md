@@ -59,6 +59,19 @@ verdict. With `fix-pr` or `dashboard`, the pull request and the dashboard issue 
 the fixed code loaded?" table. On a uv project without a `.venv`, depquiet syncs a temporary
 one from `uv.lock`: trusted code only, like `check-fixes`.
 
+`range-check: true` adds what no other scanner reports: releases an advisory's version range
+leaves out that still have the code its fix removes, in Python environments, `Cargo.lock`,
+`go.mod`, `composer.lock` and `Gemfile.lock` ([Range check](range-check.md)). The findings get
+their own table in the Job Summary and, with `sarif`, become code scanning alerts on the
+lockfile. It never filters an alert or changes the exit code.
+
+```yaml
+- uses: samuelrojas-dev/depquiet@v0
+  with:
+    sarif: results.sarif
+    range-check: true
+```
+
 For a uv project, `check-fixes: true` adds a "Can the fixes be installed?" table to the Job
 Summary: each upgrade uv's resolver accepts, with the command, and each it rejects, with what
 blocks it (your own pin, another package's pin, a Python floor or a cooldown). It installs uv
@@ -72,7 +85,7 @@ that holds secrets while checking out outside contributions.
     check-fixes: true
 ```
 
-**Action inputs:** `path`, `scanner`, `epss-threshold`, `offline`, `sarif`, `templates`, `policy`, `sbom`, `sbom-format`, `from-sbom`, `ignore`, `license`, `baseline`, `kev`, `kev-file`, `html`, `annotations`, `vex`, `diff-base`, `pr-comment`, `check-fixes`, `fail-on-action`, `fail-on`, `python-version`, `install-pip-audit`, `fix-pr`, `fix-pr-test`, `fix-pr-branch`, `fix-pr-token`.
+**Action inputs:** `path`, `scanner`, `epss-threshold`, `offline`, `sarif`, `templates`, `policy`, `sbom`, `sbom-format`, `from-sbom`, `ignore`, `license`, `baseline`, `kev`, `kev-file`, `html`, `annotations`, `vex`, `diff-base`, `pr-comment`, `check-fixes`, `fix-evidence`, `range-check`, `fail-on-action`, `fail-on`, `python-version`, `install-pip-audit`, `fix-pr`, `fix-pr-test`, `fix-pr-branch`, `fix-pr-token`.
 
 **Action outputs:** `total`, `action`, `review`, `filtered` (alert counts), `sarif-file` and
 `sbom-file` (paths, when generated), `diff-new` and `diff-fixed` (when `diff-base` is set),

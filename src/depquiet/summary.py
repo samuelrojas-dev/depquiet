@@ -11,6 +11,7 @@ from pathlib import Path
 
 from depquiet.fixcheck import FixCheck
 from depquiet.models import FilterReason, ScanResult, epss_percent
+from depquiet.rangecheck import Missed
 
 
 def render_summary(result: ScanResult) -> str:
@@ -175,10 +176,39 @@ def _cell(text: str) -> str:
     return text if len(text) <= 300 else text[:297] + "..."
 
 
-def write_summary(result: ScanResult, path: Path) -> None:
+def write_summary(result: ScanResult, path: Path, range_check: list[Missed] | None = None) -> None:
     """Write the GFM summary to a file (typically $GITHUB_STEP_SUMMARY)."""
     md = render_summary(result)
+    if range_check is not None:
+        md += "\n\n" + render_range_check(range_check)
     path.write_text(md + "\n", encoding="utf-8")
+
+
+def render_range_check(found: list[Missed]) -> str:
+    """The --range-check findings: releases every scanner reports clean."""
+    if not found:
+        return (
+            "### 🔍 Range check\n\nNo installed or locked release outside an advisory's "
+            "range still has the code its fix removes."
+        )
+    lines = [
+        f"### 🔍 Range check: {len(found)} release(s) scanners report clean",
+        "",
+        "An advisory's version range leaves these out, but their code still has what the "
+        "fix removes. Evidence only: no alert or exit code changes.",
+        "",
+        "| Package | Version | Advisory | Why the range leaves it out | Fix lines found | Fix |",
+        "|:--|:--|:--|:--|:--|:--|",
+    ]
+    for m in found:
+        lines.append(
+            f"| {_cell(m.package)} | {_cell(m.version)} "
+            f"| [{m.advisory}](https://osv.dev/vulnerability/{m.advisory}) "
+            f"| {_cell(m.range)} "
+            f"| {m.removed[0]} of {m.removed[1]} removed, {m.added[0]} of {m.added[1]} added "
+            f"| [commit]({m.commit}) |"
+        )
+    return "\n".join(lines)
 
 
 def _severity_badge(severity: str) -> str:

@@ -107,6 +107,10 @@ inputs:
     description: "Python alerts: read the files each advisory's fix commit changed and say whether the project's imports load that code (true/false). Evidence only: no alert is filtered. Also adds the table to the fix pull request and the dashboard. On a uv project without a .venv, depquiet syncs a temporary one from uv.lock, which can run build hooks (trusted code only, like check-fixes)."
     required: false
     default: "false"
+  range-check:
+    description: "Report releases an advisory's version range leaves out that still have the code its fix removes, which every scanner reports clean (true/false). Reads Python environments, Cargo.lock, go.mod, composer.lock and Gemfile.lock. Evidence only: it never filters an alert or changes the exit code. With sarif, the findings are code scanning alerts on the lockfile. On a uv project without a .venv, depquiet syncs a temporary one from uv.lock, which can run build hooks (trusted code only, like check-fixes)."
+    required: false
+    default: "false"
   install-pip-audit:
     description: "Install pip-audit so Python projects are audited (set false if your workflow installs it, or to use uv audit)"
     required: false
@@ -187,6 +191,7 @@ runs:
         INPUT_CHECK_FIXES: ${{ inputs.check-fixes }}
         INPUT_FIX_PR: ${{ inputs.fix-pr }}
         INPUT_FIX_EVIDENCE: ${{ inputs.fix-evidence }}
+        INPUT_RANGE_CHECK: ${{ inputs.range-check }}
         INPUT_PATH: ${{ inputs.path }}
       # Install the action's own code, so @v0.35.0 runs 0.35.0 and a fresh
       # tag works before PyPI's index lists it. pip-audit is depquiet's
@@ -200,7 +205,7 @@ runs:
         if [ "$INPUT_INSTALL_PIP_AUDIT" = "true" ]; then
           python -m pip install --disable-pip-version-check pip-audit==2.10.1
         fi
-        if { [ "$INPUT_CHECK_FIXES" = "true" ] || [ "$INPUT_FIX_PR" = "true" ] || [ "$INPUT_FIX_EVIDENCE" = "true" ]; } && ! command -v uv >/dev/null 2>&1; then
+        if { [ "$INPUT_CHECK_FIXES" = "true" ] || [ "$INPUT_FIX_PR" = "true" ] || [ "$INPUT_FIX_EVIDENCE" = "true" ] || [ "$INPUT_RANGE_CHECK" = "true" ]; } && ! command -v uv >/dev/null 2>&1; then
           python -m pip install --disable-pip-version-check uv==0.13.8
         fi
         # A Poetry project's fixes are verified with Poetry's own resolver.
@@ -240,6 +245,7 @@ runs:
         INPUT_FIX_PR_INCLUDE_FILTERED: ${{ inputs.fix-pr-include-filtered }}
         INPUT_FIX_PR_TEST: ${{ inputs.fix-pr-test }}
         INPUT_FIX_EVIDENCE: ${{ inputs.fix-evidence }}
+        INPUT_RANGE_CHECK: ${{ inputs.range-check }}
         # Raises GitHub's API limit for --fix-evidence's commit lookups (read-only use).
         DEPQUIET_GITHUB_TOKEN: ${{ github.token }}
         INPUT_DASHBOARD: ${{ inputs.dashboard }}
@@ -259,6 +265,10 @@ runs:
         if [ "$INPUT_FIX_EVIDENCE" = "true" ]; then
           # depquiet syncs a temporary environment from uv.lock when there is no .venv.
           ARGS+=(--fix-evidence)
+        fi
+
+        if [ "$INPUT_RANGE_CHECK" = "true" ]; then
+          ARGS+=(--range-check)
         fi
 
         if [ -n "$INPUT_SCANNER" ]; then

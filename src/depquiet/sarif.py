@@ -18,10 +18,16 @@ from typing import Any
 from depquiet import __version__
 from depquiet.assessment import assess_finding, decision_trace_to_json
 from depquiet.models import ScanResult, TriageResult, Verdict
+from depquiet.rangecheck import Missed
 
 
-def to_sarif(result: ScanResult) -> dict[str, Any]:
-    """Convert a ScanResult to a SARIF v2.1.0 document."""
+def to_sarif(result: ScanResult, range_check: list[Missed] | None = None) -> dict[str, Any]:
+    """Convert a ScanResult to a SARIF v2.1.0 document.
+
+    ``range_check`` (from --range-check) adds one result per release an advisory's range
+    leaves out that still has the vulnerable code: every scanner reports those clean,
+    so code scanning would never show them otherwise.
+    """
     if not result.scanned:
         raise ValueError("Cannot generate SARIF from an incomplete scan.")
     rules: list[dict[str, Any]] = []
@@ -77,6 +83,48 @@ def to_sarif(result: ScanResult) -> dict[str, Any]:
 
         results.append(sarif_result)
 
+    for missed in range_check or []:
+        rule_id = missed.advisory
+        level = _RANGE_LEVELS.get(missed.severity, "warning")
+        if rule_id not in rule_index:
+            rule_index[rule_id] = len(rules)
+            rules.append(
+                {
+                    "id": rule_id,
+                    "shortDescription": {
+                        "text": f"{missed.summary or missed.advisory} "
+                        "(outside the advisory's range)"
+                    },
+                    "defaultConfiguration": {"level": level},
+                    "helpUri": f"https://osv.dev/vulnerability/{missed.advisory}",
+                }
+            )
+        results.append(
+            {
+                "ruleId": rule_id,
+                "ruleIndex": rule_index[rule_id],
+                "level": level,
+                "message": {
+                    "text": "depquiet range check: "
+                    + missed.line()
+                    + " Scanners report this release clean."
+                },
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {
+                                "uri": _join(
+                                    _repo_prefix(result.project_path),
+                                    missed.lockfile or _python_lockfile(result.project_path),
+                                )
+                            }
+                        }
+                    }
+                ],
+                "properties": {"range_check": True, **missed.to_dict()},
+            }
+        )
+
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
@@ -96,9 +144,18 @@ def to_sarif(result: ScanResult) -> dict[str, Any]:
     }
 
 
-def write_sarif(result: ScanResult, path: Path) -> None:
+_RANGE_LEVELS = {"critical": "error", "high": "error", "moderate": "warning", "low": "note"}
+
+
+def _python_lockfile(project_path: str) -> str:
+    """Where a Python environment's packages are pinned: the first file the project has."""
+    names = ["uv.lock", "poetry.lock", "requirements.txt", "pyproject.toml"]
+    return next((n for n in names if (Path(project_path) / n).exists()), names[-1])
+
+
+def write_sarif(result: ScanResult, path: Path, range_check: list[Missed] | None = None) -> None:
     """Write SARIF output to a file."""
-    sarif = to_sarif(result)
+    sarif = to_sarif(result, range_check)
     path.write_text(json.dumps(sarif, indent=2))
 
 

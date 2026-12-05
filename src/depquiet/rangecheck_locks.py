@@ -550,6 +550,7 @@ def check_package(
                 aliases=[a for a in record.get("aliases", []) if isinstance(a, str)],
                 published=str(record.get("published", "")),
                 modified=str(record.get("modified", "")),
+                lockfile=next(f for f, e in ECOSYSTEMS.items() if e == ecosystem),
                 package=name,
                 version=version,
                 summary=str(record.get("summary", "")),

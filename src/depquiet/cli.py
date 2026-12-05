@@ -1269,7 +1269,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                     file=sys.stderr,
                 )
     if merged.sarif:
-        write_sarif(result, merged.sarif)
+        write_sarif(result, merged.sarif, range_check)
 
     if merged.sbom:
         sbom_fmt = merged.sbom_format
@@ -1338,7 +1338,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         )
 
     if merged.summary:
-        write_summary(result, merged.summary)
+        write_summary(result, merged.summary, range_check)
 
     if merged.html:
         write_html(result, merged.html)
