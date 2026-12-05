@@ -1,4 +1,5 @@
-"""The range check for Rust, Go and PHP projects: Cargo.lock, go.mod, composer.lock.
+"""The range check for Rust, Go, PHP and Ruby projects: Cargo.lock, go.mod,
+composer.lock and Gemfile.lock.
 
 Same question as ``rangecheck`` asks of a Python environment: does a locked release
 that an advisory's range leaves out still have the code its fix commit removes?
@@ -16,7 +17,9 @@ What is read as the locked release, since nothing is installed:
 - Rust: the published ``.crate`` from crates.io, placed at its folder in the
   repository by ``.cargo_vcs_info.json`` (a workspace has many ``src/lib.rs``);
 - Go: the file at the release's tag on GitHub (a module version is its tag);
-- PHP: the file at the commit Packagist records for the release.
+- PHP: the file at the commit Packagist records for the release;
+- Ruby: the file at the release's tag on GitHub (``v1.2.3``, else ``1.2.3``); a gem is
+  built from the files at its tag.
 
 Stricter than the Python check, because these ecosystems showed more ways for a
 linked commit to mislead (benchmarks/range_check/README.md, "Rejected by hand"):
@@ -45,7 +48,12 @@ from typing import Any
 from depquiet.fixevidence import Commit, Dist, fix_commits
 from depquiet.rangecheck import Missed, Sources, compare, has_fix, still_has
 
-ECOSYSTEMS = {"Cargo.lock": "crates.io", "go.mod": "Go", "composer.lock": "Packagist"}
+ECOSYSTEMS = {
+    "Cargo.lock": "crates.io",
+    "go.mod": "Go",
+    "composer.lock": "Packagist",
+    "Gemfile.lock": "RubyGems",
+}
 
 GetJson = Callable[[str], Any]
 GetBytes = Callable[[str], bytes | None]
@@ -190,7 +198,35 @@ def locked(project: Path) -> list[tuple[str, str, str]]:
             parts = line.split()
             if len(parts) >= 2 and vkey(parts[1]):
                 out.append(("Go", parts[0], parts[1].removeprefix("v")))
+    out += gemfile_lock(project / "Gemfile.lock")
     return sorted(set(out))
+
+
+def gemfile_lock(path: Path) -> list[tuple[str, str, str]]:
+    """The gems a Gemfile.lock takes from a gem server (its GEM sections, not GIT or
+    PATH), without the platform suffix: ``nokogiri (1.16.2-x86_64-linux)`` is 1.16.2."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    out: list[tuple[str, str, str]] = []
+    section = ""
+    for line in text.splitlines():
+        if line and not line.startswith(" "):
+            section = line.strip()
+            continue
+        if section != "GEM":
+            continue
+        match = re.match(r"^ {4}([A-Za-z0-9_.-]+) \(([^)\s]+)\)$", line)
+        if match:
+            out.append(("RubyGems", match[1], gem_version(match[2])))
+    return out
+
+
+def gem_version(raw: str) -> str:
+    """A Gemfile.lock version without its platform: RubyGems marks pre-releases with
+    a dot (``1.0.0.rc1``), so a dash starts the platform (``-x86_64-linux``, ``-java``)."""
+    return raw.split("-", 1)[0]
 
 
 # ------------------------------------------------------------------- sources
@@ -298,6 +334,13 @@ class LockSources:
                 break
         return records
 
+    def _gems(self, name: str) -> list[dict[str, Any]]:
+        key = ("RubyGems", name)
+        if key not in self._meta:
+            data = self.get_json(f"https://rubygems.org/api/v1/versions/{name}.json")
+            self._meta[key] = [v for v in data or [] if isinstance(v, dict)]
+        return self._meta[key]  # type: ignore[no-any-return]
+
     def _packagist(self, name: str) -> list[dict[str, Any]]:
         key = ("Packagist", name)
         if key not in self._meta:
@@ -314,6 +357,15 @@ class LockSources:
         elif ecosystem == "Go":
             data = self.get_json(f"https://proxy.golang.org/{_go_escape(name)}/@v/v{version}.info")
             day = str((data or {}).get("Time") or "")[:10]
+        elif ecosystem == "RubyGems":
+            day = next(
+                (
+                    str(v.get("created_at", ""))[:10]
+                    for v in self._gems(name)
+                    if v.get("number") == version
+                ),
+                "",
+            )
         else:
             day = next(
                 (
@@ -334,6 +386,10 @@ class LockSources:
             data = self.get_json(f"https://proxy.golang.org/{_go_escape(name)}/@latest") or {}
             version = str(data.get("Version") or "").removeprefix("v")
             return version if is_regular(version) else None
+        if ecosystem == "RubyGems":
+            gems = [str(v.get("number", "")) for v in self._gems(name) if not v.get("prerelease")]
+            regular = [v for v in gems if is_regular(v)]
+            return max(regular, key=vkey) if regular else None  # type: ignore[arg-type]
         versions = [str(e.get("version", "")).removeprefix("v") for e in self._packagist(name)]
         regular = [v for v in versions if is_regular(v)]
         return max(regular, key=vkey) if regular else None  # type: ignore[arg-type]
@@ -375,19 +431,24 @@ class LockSources:
             except (tarfile.TarError, OSError, ValueError):
                 return None
         else:
-            ref = self._ref(ecosystem, name, version, commit)
-            if not ref:
-                return None
-            for path in paths:
-                data = self.get_bytes(
-                    f"https://raw.githubusercontent.com/{commit.owner}/{commit.repo}/{ref}/{path}"
-                )
-                if data is None:
-                    continue
-                out = target / path
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_bytes(data)
-                files.append(path)
+            refs = (
+                [f"v{version}", version]
+                if ecosystem == "RubyGems"
+                else [r for r in [self._ref(ecosystem, name, version, commit)] if r]
+            )
+            for ref in refs:
+                for path in paths:
+                    data = self.get_bytes(
+                        f"https://raw.githubusercontent.com/{commit.owner}/{commit.repo}/{ref}/{path}"
+                    )
+                    if data is None:
+                        continue
+                    out = target / path
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_bytes(data)
+                    files.append(path)
+                if files:
+                    break
         return Dist(name, version, target, files) if files else None
 
     def _ref(self, ecosystem: str, name: str, version: str, commit: Commit) -> str | None:
@@ -421,6 +482,10 @@ def same_project(ecosystem: str, package: str, commit: Commit) -> bool:
     if ecosystem == "Packagist":
         vendor, _, name = pkg.partition("/")
         return (owner, repo) == (vendor, name) or repo == name or owner == vendor == repo
+    if ecosystem == "RubyGems":
+        # The gem's own repository, or a monorepo whose tags version every gem in it
+        # (rails/rails tags v7.1.3 for actionpack, activerecord and the rest).
+        return repo in {pkg, pkg.replace("_", "-"), pkg.replace("-", "_")} or owner == repo
     return True  # crates are placed by path_in_vcs, which settles it
 
 

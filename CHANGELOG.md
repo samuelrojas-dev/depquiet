@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-12-05
+
+### Added
+- `--range-check` reads `Gemfile.lock`: each gem is compared with its fix commit at the
+  release's tag on GitHub, with release days from rubygems.org. It reports katello 4.20.0:
+  GHSA-fwj4-6wgp-mpxm has one range, before 4.19.1 (a backport), and 4.20.0 came out before
+  the fix (correction proposed: github/advisory-database#12262).
+- The range study and the weekly advisory watch cover RubyGems.
+
+### Fixed
+- Gemfile.lock scans queried OSV with the platform in the version (`1.16.2-x86_64-linux`), a
+  version OSV does not know, so compiled gems such as nokogiri were never matched. The
+  platform is now dropped. Gems from GIT and PATH sections, which are not on a gem server, are
+  no longer queried.
+
 ## [0.74.1] - 2026-12-04
 
 ### Fixed

@@ -30,7 +30,7 @@ Add `--fix-evidence` to see, under each Python alert, whether your imports even 
 code the advisory's fix changed ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md)).
 Add `--range-check` to find what scanners miss: installed or locked releases an advisory's
 range leaves out that still have the code its fix removes (Python environments, `Cargo.lock`,
-`go.mod`, `composer.lock`). At least 6,049 public repositories lock
+`go.mod`, `composer.lock`, `Gemfile.lock`). At least 6,049 public repositories lock
 such a release, 2,138 of them on transformers 5.9 to 5.16
 ([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md)).
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
@@ -229,7 +229,7 @@ depquiet                                 # triage: npm, pnpm and Python in one r
 depquiet explain GHSA-3jp2-3mrg-2vxc     # why this alert got its verdict
 depquiet --check-fixes                   # uv projects: can each fix actually be installed?
 depquiet --fix-evidence                  # Python: does your code even load what each fix changed?
-depquiet --range-check                   # vulnerable releases every scanner calls clean (Python, Rust, Go, PHP)
+depquiet --range-check                   # vulnerable releases every scanner calls clean (Python, Rust, Go, PHP, Ruby)
 depquiet --fix-plan plan.diff --fix-plan-report plan.md   # uv, Poetry, npm: the diff, and a pull request description
 ```
 
@@ -395,7 +395,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Fix plans](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-plans.md) | `--check-fixes`, `--fix-plan`, `--test`, `--raise-python-floor`, `--fix-filtered`, Poetry, `fix-pr`, `exclude-newer`, `--fix` |
 | [How triage works](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/triage.md) | signals, workspaces, reachability per language, direct vs. transitive |
 | [Fix evidence](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md) | `--fix-evidence`: is the code an advisory's fix changed loaded by your imports (Python) |
-| [Range check](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/range-check.md) | `--range-check`: installed releases an advisory's range leaves out that still have the code its fix removes (Python, Cargo.lock, go.mod, composer.lock) |
+| [Range check](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/range-check.md) | `--range-check`: installed releases an advisory's range leaves out that still have the code its fix removes (Python, Cargo.lock, go.mod, composer.lock, Gemfile.lock) |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |
 | [CI integration](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/ci.md) | the GitHub Action, its inputs and outputs, exit codes |

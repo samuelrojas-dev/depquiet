@@ -251,34 +251,26 @@ def _parse_pubspec_lock(path: Path) -> list[PackageInfo]:
 
 
 def _parse_gemfile_lock(path: Path) -> list[PackageInfo]:
-    """Parse Gemfile.lock (GEM section)."""
+    """Parse Gemfile.lock: the gems of its GEM sections (GIT and PATH gems are not on a
+    gem server), with the platform dropped (``nokogiri (1.16.2-x86_64-linux)`` is
+    nokogiri 1.16.2; OSV knows no version "1.16.2-x86_64-linux")."""
     results: list[PackageInfo] = []
     seen: set[str] = set()
-    text = path.read_text()
-    in_specs = False
-
-    for line in text.splitlines():
-        if line.strip() == "GEM":
+    section = ""
+    for line in path.read_text().splitlines():
+        if line and not line.startswith(" "):
+            section = line.strip()
             continue
-        if line.strip() == "specs:":
-            in_specs = True
+        if section != "GEM":
             continue
-        if in_specs and line.startswith("      "):
-            # Dependency of a gem, skip
+        match = re.match(r"^ {4}([A-Za-z0-9_.-]+) \(([^)\s]+)\)$", line)
+        if not match:
             continue
-        if in_specs and line.startswith("    "):
-            # "    gem_name (version)"
-            match = re.match(r"^\s{4}(\S+)\s+\(([^)]+)\)", line)
-            if match:
-                name = match.group(1)
-                version = match.group(2)
-                k = f"{name}@{version}"
-                if k not in seen:
-                    seen.add(k)
-                    results.append((name, version, _ECOSYSTEM_RUBYGEMS))
-        elif in_specs and not line.startswith(" "):
-            in_specs = False
-
+        name, version = match.group(1), match.group(2).split("-", 1)[0]
+        k = f"{name}@{version}"
+        if k not in seen:
+            seen.add(k)
+            results.append((name, version, _ECOSYSTEM_RUBYGEMS))
     return results
 
 
