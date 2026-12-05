@@ -61,6 +61,7 @@ as they are. Four were confirmed on their pull request by a maintainer of the pa
 | GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251), approved by its maintainer ("4.1.0 was vulnerable") |
 | GHSA-pv87-r9qf-x56p | AVideo | [#12260](https://github.com/github/advisory-database/pull/12260) |
 | GHSA-fj74-qxj7-r3vc | AVideo | [#12261](https://github.com/github/advisory-database/pull/12261) |
+| GHSA-fwj4-6wgp-mpxm | katello | [#12262](https://github.com/github/advisory-database/pull/12262) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
