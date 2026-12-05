@@ -19,8 +19,8 @@ what does it offer instead, and is there a smaller fix it misses?
 **The semver-major fix is often a downgrade.** npm audit proposes 408 distinct semver-major
 fixes (per repo); 399 could be compared with the lock, and **221 of them move a package to
 an older version** than the lock has. They come up in **80 of the 100** repos with such a fix. For example,
-in OpenHands, `@tailwindcss/typography` 0.5.20 → 0.5.4, and in showdown, `@eslint/js`
-10.0.1 → 9.39.5. This is what `npm audit fix --force` applies.
+`@tailwindcss/typography` 0.5.20 → 0.5.4 in one repo, and `@eslint/js` 10.0.1 → 9.39.5 in
+another. This is what `npm audit fix --force` applies.
 
 **A smaller fix often exists.** In 42 repos, at least one of these packages (semver-major or
 no fix) has a fixed release on the same compatible line as the installed one, for example
@@ -41,31 +41,31 @@ to that clone with `--apply`, and npm audit run before and after.
 
 | Project | npm audit vulnerable packages, before → after | Fixed / left out |
 |---|--:|--:|
-| upscayl | 49 → 20 | 25 / 8 |
-| nodemon | 64 → 48 | 19 / 12 |
-| OpenHands | 25 → 15 | 10 / 1 |
-| mathjs | 16 → 14 | 3 / 5 |
+| A | 49 → 20 | 25 / 8 |
+| B | 64 → 48 | 19 / 12 |
+| C | 25 → 15 | 10 / 1 |
+| D | 16 → 14 | 3 / 5 |
 | **Total** | **154 → 97** | **57 / 26** |
 
 No package moved to an older version, no override crossed a major version, and no
 dependency the project declares was moved to a new major version. What was left out, by
 reason:
 
-- **Bundled inside another package's tarball** (`inBundle`): nodemon's dependency on npm
+- **Bundled inside another package's tarball** (`inBundle`): project B's dependency on npm
   11.10.1 ships glob, tar, sigstore, pacote and others; only a new npm release changes them.
 - **Every fixed release is on a newer major line, below a parent's pin**: for example
   diff 1.4.0 under mocha 2.5.3 (2016), tough-cookie 2.4.3 under request, and glob
   10.3.10 under @next/eslint-plugin-next. The plan names the parent to upgrade.
 - **Every fixed release is on a newer major line of the project's own dependency**:
-  upscayl's electron (`^33.2.1`, fixed only in 42.x) and exiftool-vendored (`^29.3.0`).
+  project A's electron (`^33.2.1`, fixed only in 42.x) and exiftool-vendored (`^29.3.0`).
   The plan names the jump and leaves it to the project.
 - **No fixed release published**: request 2.88.0 and extract-zip 2.0.1.
-- **The project's own override pins a vulnerable version**: OpenHands overrides qs under
+- **The project's own override pins a vulnerable version**: project C overrides qs under
   typed-rest-client to 6.15.3, which is inside an advisory; the plan names 6.16.1.
 
 Earlier runs the same day (0.56.0 to 0.56.2) found problems that are fixed in 0.56.3:
 copies bundled in npm reported as "npm still locks"; advisories bounded by prereleases
-(next, electron, semver) read as covering every release; and, in 0.56.2, upscayl's own
+(next, electron, semver) read as covering every release; and, in 0.56.2, project A's own
 electron widened from `^33.2.1` to `^42.11.16` and exiftool-vendored to a new major as if
 they were lockfile fixes. The CHANGELOG has each one.
 
@@ -89,10 +89,9 @@ depquiet. Measured on one case, not on the 119 repos.
 ## Method
 
 1. GitHub search: the 200 most-starred TypeScript and 200 most-starred JavaScript repos with
-   more than 5,000 stars, pushed since 1 November 2026, not archived
-   ([`repos_candidates.txt`](repos_candidates.txt)).
+   more than 5,000 stars, pushed since 1 November 2026, not archived.
 2. `fetch.sh`: `package.json` and `package-lock.json` from the root of the default branch,
-   when the lock exists ([`repos_with_lock.txt`](repos_with_lock.txt)).
+   when the lock exists. The repository lists are not published (counts only).
 3. `audit.sh`: `npm audit --json --package-lock-only --ignore-scripts` (npm 10.9). It reads the
    lock and asks the registry; nothing is installed or run.
 4. `tally.py` counts `fixAvailable`; `downgrades.py` compares each semver-major target with

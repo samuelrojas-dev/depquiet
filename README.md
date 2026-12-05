@@ -212,7 +212,7 @@ older ones, with no advisory the locked release did not have
 ([study](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-11-forked-fixes);
 an earlier version of this line said 460, which counted 14 fixes that bring new advisories).
 
-**npm:** on four popular projects (upscayl, nodemon, OpenHands, mathjs; 2026-11-21), the
+**npm:** on four popular projects (2026-11-21), the
 plan, applied to a clone, took npm audit from 154 to 97 vulnerable packages, with no
 downgrade and no major upgrade. Where npm audit's only fix was semver-major, it was a
 downgrade in 221 of 399 cases in a pilot of 153 lockfiles
