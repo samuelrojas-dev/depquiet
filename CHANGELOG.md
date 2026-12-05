@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   showed the releases every scanner reports clean.
 - `--range-check --summary`: a "Range check" table in the Job Summary.
 
+### Fixed
+- The built-in OSV scan stopped with "could not read Cargo.lock (list index out of range)" on
+  any Cargo.lock written by cargo since Rust 1.53: those start with a bare `version = 3` (or 4)
+  line, which the reader took for a package version. So Rust projects were never scanned
+  unless osv-scanner was installed. Cargo.lock is now read with `tomllib`, packages only.
+  Found by the new range-check job in the benchmark workflow, on its own fixture.
+
 ## [0.75.0] - 2026-12-05
 
 ### Added
