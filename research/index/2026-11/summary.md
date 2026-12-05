@@ -15,4 +15,4 @@ fixed release reaches on their oldest supported Python. Method and limits:
 | *Action* alerts blocked | 2910 of 16082 |
 | soupsieve 3.11.5 trap: repos / already requiring 3.11 | 65 / 32 |
 
-Per-copy data: [`blocked_copies.csv`](blocked_copies.csv). Sample: [`repos.txt`](repos.txt).
+Only counts are published; the repositories are not named.

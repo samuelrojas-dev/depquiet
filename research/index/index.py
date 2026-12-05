@@ -1,7 +1,8 @@
 """One month of the Python floor index, from a sample made by 2026-11-python-floor/collect.sh.
 
-Writes <out>/summary.md, <out>/blocked_copies.csv and <out>/repos.txt, and adds (or
-replaces) the month's row in history.csv. Read-only: it only reads the collected scans.
+Writes <out>/summary.md and adds (or replaces) the month's row in history.csv. Only counts
+are published: no file names the repositories or their vulnerable packages. Read-only: it
+only reads the collected scans.
 
 Usage: python index.py STUDY_DIR OUT_DIR HISTORY_CSV MONTH
 """
@@ -10,8 +11,6 @@ from __future__ import annotations
 
 import csv
 import json
-import shutil
-import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -90,7 +89,7 @@ fixed release reaches on their oldest supported Python. Method and limits:
 | *Action* alerts blocked | {m["blocked_alerts"]} of {m["action_alerts"]} |
 | soupsieve 3.11.5 trap: repos / already requiring 3.11 | {trap} |
 
-Per-copy data: [`blocked_copies.csv`](blocked_copies.csv). Sample: [`repos.txt`](repos.txt).
+Only counts are published; the repositories are not named.
 """
 
 
@@ -102,13 +101,6 @@ def main() -> None:
         sys.argv[4],
     )
     out.mkdir(parents=True, exist_ok=True)
-    here = Path(__file__).resolve().parent.parent / "2026-11-python-floor"
-    subprocess.run(
-        [sys.executable, str(here / "summarize.py"), str(study), str(out / "blocked_copies.csv")],
-        check=True,
-        stdout=subprocess.DEVNULL,
-    )
-    shutil.copy(study / "withlock.txt", out / "repos.txt")
     m = measure(study)
     (out / "summary.md").write_text(summary(month, m))
     previous = []
