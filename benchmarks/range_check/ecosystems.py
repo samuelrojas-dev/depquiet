@@ -9,9 +9,9 @@ What is read as "the release":
 
 - crates.io: the published ``.crate`` (source), placed at its folder in the repository
   by ``.cargo_vcs_info.json`` so a workspace's many ``src/lib.rs`` are not confused;
-- Go and Packagist: the git tag. A Go module version and a Composer release are the
-  tag itself, so the tag's files are what gets installed (Composer may drop files
-  through ``.gitattributes``, never change them).
+- Go, Packagist and RubyGems: the git tag. A Go module version and a Composer release
+  are the tag itself (Composer may drop files through ``.gitattributes``, never change
+  them); a gem is built from the tag's files, the ones its gemspec lists.
 
 Candidates, as in the PyPI study: releases no range covers, published before the
 advisory, above an open-ended range's last affected release or at or above a named
@@ -46,9 +46,9 @@ from depquiet.fixevidence import Dist, fix_commits  # noqa: E402
 from depquiet.rangecheck import Sources, compare, has_fix, still_has  # noqa: E402
 
 UA = {"User-Agent": "depquiet-range-study (https://github.com/samuelrojas-dev/depquiet)"}
-ECOSYSTEMS = ("crates.io", "Go", "Packagist")
+ECOSYSTEMS = ("crates.io", "Go", "Packagist", "RubyGems")
 _TEST_PATH = re.compile(
-    r"(^|/)(tests?|Tests?|testdata|fixtures|benches|examples|docs?)/|_test\.go$"
+    r"(^|/)(tests?|Tests?|spec|testdata|fixtures|benches|examples|docs?)/|_test\.go$"
 )
 _SEMVER = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?(?:[-.]?([0-9A-Za-z.-]+))?$")
 
@@ -206,7 +206,7 @@ class Crates:
 
 
 class GitTags:
-    """Go and Packagist: a release is the fix repository's tag."""
+    """Go, Packagist and RubyGems: a release is the fix repository's tag."""
 
     def __init__(self, scratch: Path, ecosystem: str) -> None:
         self.scratch = scratch
@@ -451,6 +451,10 @@ def same_project(ecosystem: str, package: str, commit: Any) -> bool:
     if ecosystem == "Packagist":
         vendor, _, name = pkg.partition("/")
         return (owner, repo) == (vendor, name) or repo == name or (owner == vendor == repo)
+    if ecosystem == "RubyGems":
+        # A gem's own repository, or a monorepo whose tags version every gem in it
+        # (rails/rails tags v7.1.3 for actionpack, activerecord and the rest).
+        return repo in {pkg, pkg.replace("_", "-"), pkg.replace("-", "_")} or owner == repo
     return True
 
 
