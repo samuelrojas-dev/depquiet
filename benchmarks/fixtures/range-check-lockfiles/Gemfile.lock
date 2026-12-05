@@ -1,0 +1,10 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    katello (4.20.0)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  katello

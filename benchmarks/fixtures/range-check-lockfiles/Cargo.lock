@@ -1,0 +1,10 @@
+version = 3
+
+[[package]]
+name = "range-check-demo"
+version = "0.1.0"
+
+[[package]]
+name = "wasmtime"
+version = "41.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"

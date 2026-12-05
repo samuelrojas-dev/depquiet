@@ -270,6 +270,7 @@ def test_a_locked_crate_without_the_fix_is_reported(tmp_path: Path) -> None:
     assert [(m.package, m.version, m.removed, m.added) for m in found] == [
         ("wasmtime", "41.0.3", (3, 3), (0, 4))
     ]
+    assert found[0].lockfile == "Cargo.lock"
     assert found[0].files == ["crates/wasmtime/src/fields.rs"]
     assert "names 40.0.4 as patched; 41.0.3 came out on 2026-02-04" in found[0].range
     data = found[0].to_dict()
@@ -424,11 +425,56 @@ def test_cli_range_check_reads_lockfiles_without_python(tmp_path, capsys, monkey
         patch("depquiet.cli.collect_lock_range_check", return_value=[missed]) as locks,
         patch("depquiet.cli.collect_range_check") as python,
     ):
-        main(["--path", str(tmp_path), "--offline", "--range-check"])
+        main(
+            [
+                "--path",
+                str(tmp_path),
+                "--offline",
+                "--range-check",
+                "--sarif",
+                str(tmp_path / "out.sarif"),
+            ]
+        )
     out = capsys.readouterr().out
     assert "🔴 wasmtime 41.0.3: GHSA-243v-98vx-264h" in out
     locks.assert_called_once()
     python.assert_not_called()
+    sarif = json.loads((tmp_path / "out.sarif").read_text())
+    assert [r["ruleId"] for r in sarif["runs"][0]["results"]] == ["GHSA-243v-98vx-264h"]
+
+
+def test_the_job_summary_shows_range_check_findings(tmp_path: Path) -> None:
+    from depquiet.models import ScanResult
+    from depquiet.rangecheck import Missed
+    from depquiet.summary import write_summary
+
+    result = ScanResult(
+        project_path=str(tmp_path), package_manager="cargo", total_dependencies=1, results=[]
+    )
+    missed = Missed(
+        advisory="GHSA-243v-98vx-264h",
+        package="wasmtime",
+        version="41.0.3",
+        summary="",
+        severity="moderate",
+        range="the advisory names 40.0.4 as patched | 41 left out",
+        commit="https://github.com/bytecodealliance/wasmtime/commit/301dc71",
+        files=["crates/wasmtime/src/fields.rs"],
+        removed=(7, 8),
+        added=(3, 110),
+        lockfile="Cargo.lock",
+    )
+    out = tmp_path / "summary.md"
+    write_summary(result, out, [missed])
+    text = out.read_text()
+    assert "### 🔍 Range check: 1 release(s) scanners report clean" in text
+    assert "| wasmtime | 41.0.3 | [GHSA-243v-98vx-264h]" in text
+    assert "7 of 8 removed, 3 of 110 added" in text
+    assert "patched \\| 41 left out" in text  # a pipe cannot break the table
+    write_summary(result, out, [])
+    assert "No installed or locked release outside" in out.read_text()
+    write_summary(result, out)
+    assert "Range check" not in out.read_text()
 
 
 def test_merge_check_asks_github_then_git_with_the_real_path(monkeypatch) -> None:
@@ -507,3 +553,60 @@ def test_a_gem_is_read_at_its_tag_with_or_without_v(tmp_path: Path) -> None:
     found = rl.collect(tmp_path, src=fake.sources(tmp_path))
     assert [(m.package, m.version, m.files) for m in found] == [("katello", "4.20.0", [path])]
     assert "4.20.0 came out on 2026-03-11" in found[0].range
+
+
+# ------------------------------------------------------------------- SARIF
+
+
+def test_range_check_findings_become_code_scanning_alerts(tmp_path: Path) -> None:
+    """Every scanner reports these releases clean; without SARIF, code scanning never shows them."""
+    from depquiet.models import ScanResult
+    from depquiet.rangecheck import Missed
+    from depquiet.sarif import to_sarif
+
+    (tmp_path / "uv.lock").write_text("")
+    lock = Missed(
+        advisory="GHSA-f9g8-6ppc-pqq4",
+        package="github.com/kyverno/kyverno",
+        version="1.17.1",
+        summary="ServiceAccount token leaked",
+        severity="high",
+        range="the advisory names 1.17.0 as patched",
+        commit="c",
+        files=["pkg/x.go"],
+        removed=(3, 3),
+        added=(0, 6),
+        lockfile="go.mod",
+    )
+    python = Missed(
+        advisory="GHSA-x9r9-c232-4q39",
+        package="transformers",
+        version="5.12.0",
+        summary="",
+        severity="moderate",
+        range="affected up to 5.8.1",
+        commit="c",
+        files=["transformers/generation/utils.py"],
+        removed=(6, 6),
+        added=(1, 10),
+    )
+    result = ScanResult(
+        project_path=str(tmp_path), package_manager="uv", total_dependencies=2, results=[]
+    )
+    run = to_sarif(result, [lock, python])["runs"][0]
+    by_rule = {r["ruleId"]: r for r in run["results"]}
+    assert set(by_rule) == {"GHSA-f9g8-6ppc-pqq4", "GHSA-x9r9-c232-4q39"}
+    kyverno = by_rule["GHSA-f9g8-6ppc-pqq4"]
+    assert kyverno["level"] == "error"
+    uri = kyverno["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    assert uri.endswith("go.mod")
+    assert kyverno["properties"]["range_check"] is True
+    assert "Scanners report this release clean." in kyverno["message"]["text"]
+    transformers = by_rule["GHSA-x9r9-c232-4q39"]
+    assert transformers["level"] == "warning"
+    loc = transformers["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+    assert loc.endswith("uv.lock")
+    assert [r["id"] for r in run["tool"]["driver"]["rules"]] == [
+        "GHSA-f9g8-6ppc-pqq4",
+        "GHSA-x9r9-c232-4q39",
+    ]

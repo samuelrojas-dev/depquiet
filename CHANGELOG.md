@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- GitHub Action input `range-check`: runs `--range-check` in CI (installs uv when a Python
+  project needs a temporary environment).
+- `--range-check --sarif`: each finding is a code scanning result on the lockfile it was read
+  from (`go.mod`, `Cargo.lock`...; a Python project's `uv.lock`, `poetry.lock` or
+  requirements file), at the advisory's severity, with `range_check: true` and the evidence in
+  its properties. Until now these findings only reached the terminal, so code scanning never
+  showed the releases every scanner reports clean.
+- `--range-check --summary`: a "Range check" table in the Job Summary.
+
 ## [0.75.0] - 2026-12-05
 
 ### Added

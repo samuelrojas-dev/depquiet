@@ -281,3 +281,22 @@ def test_action_forwards_an_explicit_epss_threshold(shell_env):
     _run_step("Run depquiet", shell_env)
     args = json.loads(Path(env["CALLS"]).read_text(encoding="utf-8").splitlines()[0])
     assert args[args.index("--epss-threshold") + 1] == "0.05"
+
+
+@pytest.mark.parametrize(("value", "passed"), [("true", True), ("false", False), ("", False)])
+def test_range_check_input_adds_the_flag(shell_env, value, passed):
+    _, env = shell_env
+    env["INPUT_RANGE_CHECK"] = value
+    result = _run_step("Run depquiet", shell_env)
+    assert result.returncode == 1, result.stderr
+    args = json.loads(Path(env["CALLS"]).read_text(encoding="utf-8").splitlines()[0])
+    assert ("--range-check" in args) is passed
+
+
+def test_range_check_input_is_declared_and_installs_uv():
+    source = ACTION.read_text(encoding="utf-8")
+    assert re.search(r"(?m)^  range-check:\n(?:    .*\n)*?    default: \"false\"$", source)
+    block, script = _step("Install depquiet")
+    assert "INPUT_RANGE_CHECK: ${{ inputs.range-check }}" in block
+    assert '[ "$INPUT_RANGE_CHECK" = "true" ]' in script
+    assert "${{" not in script

@@ -90,3 +90,38 @@ jobs:
           name: range-check-${{ matrix.project }}
           path: report.json
           if-no-files-found: ignore
+
+  action:
+    # The Action itself, with range-check: true, on lockfiles that pin releases an
+    # advisory's range leaves out (benchmarks/fixtures/range-check-lockfiles). Reads
+    # crates.io, proxy.golang.org, rubygems.org, OSV.dev and GitHub; builds nothing.
+    name: Action, range-check on Cargo.lock, go.mod, Gemfile.lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: depquiet Action
+        uses: ./
+        with:
+          path: benchmarks/fixtures/range-check-lockfiles
+          range-check: "true"
+          fail-on-action: "false"
+          install-pip-audit: "false"
+      - name: The three releases are reported
+        run: |
+          scan=$(find "$RUNNER_TEMP" -name scan.json | head -n 1)
+          python3 - "$scan" <<'PY'
+          import json, sys
+          found = {(m["package"], m["advisory"]) for m in json.load(open(sys.argv[1]))["range_check"]}
+          want = {
+              ("wasmtime", "GHSA-243v-98vx-264h"),
+              ("github.com/kyverno/kyverno", "GHSA-f9g8-6ppc-pqq4"),
+              ("katello", "GHSA-fwj4-6wgp-mpxm"),
+          }
+          print("reported:", sorted(found))
+          missing = want - found
+          if missing:
+              sys.exit(f"not reported: {sorted(missing)}")
+          PY

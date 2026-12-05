@@ -92,6 +92,9 @@ class Missed:
     # range shows up as a newer ``modified``, so a result can be checked again.
     published: str = ""
     modified: str = ""
+    # The lockfile the release was read from (Cargo.lock, go.mod...); empty for a Python
+    # environment, whose files vary.
+    lockfile: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
