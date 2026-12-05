@@ -36,8 +36,8 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table and in *Beyond PyPI* below, now has a proposed
 correction in [github/advisory-database](https://github.com/github/advisory-database), all
-open as of December 4, 2026. Until GitHub accepts them, the ranges, and every scanner, stay
-as they are.
+open as of December 5, 2026. Until GitHub accepts them, the ranges, and every scanner, stay
+as they are. Four were confirmed on their pull request by a maintainer of the package.
 
 | Advisory | Package | Pull request |
 |:--|:--|:--|
@@ -51,14 +51,14 @@ as they are.
 | GHSA-f9g8-6ppc-pqq4 | kyverno | [#12241](https://github.com/github/advisory-database/pull/12241) |
 | GHSA-8qqm-fp2q-v734 | skipper | [#12242](https://github.com/github/advisory-database/pull/12242) |
 | GHSA-7p36-fq2r-4h7r | pimcore | [#12243](https://github.com/github/advisory-database/pull/12243) |
-| GHSA-64rr-pp78-62ww | nukeviet | [#12244](https://github.com/github/advisory-database/pull/12244) |
+| GHSA-64rr-pp78-62ww | nukeviet | [#12244](https://github.com/github/advisory-database/pull/12244), confirmed by its maintainer (who asks for >= 4.0.0, < 4.5.08: 2.x and 3.x are end of life) |
 | GHSA-vgjm-2cpf-4g7c | gogs | [#12245](https://github.com/github/advisory-database/pull/12245) |
 | GHSA-vgvf-m4fw-938j | gogs | [#12246](https://github.com/github/advisory-database/pull/12246) |
 | GHSA-x9p5-w45c-7ffc | gogs | [#12247](https://github.com/github/advisory-database/pull/12247) |
-| GHSA-4685-2x5r-65pj | pebble | [#12248](https://github.com/github/advisory-database/pull/12248) |
-| GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249) |
+| GHSA-4685-2x5r-65pj | pebble | [#12248](https://github.com/github/advisory-database/pull/12248), confirmed by its maintainer |
+| GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249), approved by its maintainer |
 | GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250) |
-| GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251) |
+| GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251), approved by its maintainer ("4.1.0 was vulnerable") |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
@@ -90,7 +90,7 @@ against the release files and the date of the fix commit:
 | pebble | Go | [GHSA-4685-2x5r-65pj](https://github.com/advisories/GHSA-4685-2x5r-65pj) | moderate | says fixed in 1.7.3; the fix is in 1.7.4 |
 | wasmtime | Rust | [GHSA-243v-98vx-264h](https://github.com/advisories/GHSA-243v-98vx-264h) | moderate | its text names 41.0.4 as patched, but no range covers the 41 series: 41.0.0 to 41.0.3 lack the fix |
 | dolibarr | PHP | [GHSA-7fg5-vc77-69fp](https://github.com/advisories/GHSA-7fg5-vc77-69fp) | low | ends at 15.0.3; its text says "up to 23.0.1", and 16.0.0 to 23.0.1 lack the fix |
-| ammonia | Rust | [GHSA-m6mh-2hw2-555x](https://github.com/advisories/GHSA-m6mh-2hw2-555x) | moderate | the 4.1 range starts at 4.1.2; 4.1.0 and 4.1.1 have the same unfixed code (likely, not confirmed by the maintainers) |
+| ammonia | Rust | [GHSA-m6mh-2hw2-555x](https://github.com/advisories/GHSA-m6mh-2hw2-555x) | moderate | the 4.1 range starts at 4.1.2; 4.1.0 and 4.1.1 have the same unfixed code |
 
 Most of the Go and PHP packages are applications (servers, Kubernetes controllers, CMSs),
 not libraries, so lockfile searches say little about who runs them; the exposure is in
