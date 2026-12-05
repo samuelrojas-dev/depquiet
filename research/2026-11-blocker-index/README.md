@@ -7,8 +7,9 @@ project's own `requires-python`.
 > **Correction (2026-11-27, same day as publication).** The first version of this study
 > counted 275 advisories as held back by a package that no release of lets the fix in. Many of
 > those claims were wrong: depquiet said so whenever uv could not lock the fix with that package
-> loosened, but in camel, for example, it blamed crawl4ai for pillow 13.0.0 while crawl4ai 0.9.6
-> requires only `pillow>=10.4` (camel's own `psutil<6` and its `agentops<0.4` were the cause).
+> loosened, but in one project, for example, it blamed crawl4ai for pillow 13.0.0 while
+> crawl4ai 0.9.6 requires only `pillow>=10.4` (the project's own `psutil<6` and `agentops<0.4`
+> were the cause).
 > Every claim is now checked against the blocker's newest release on PyPI
 > ([`verify_blockers.py`](verify_blockers.py)): 15 of 37 hold. The headline holds and gets
 > stronger: packages hold back 223 advisories, not 412, so the Python floor holds back 4.4
@@ -47,10 +48,9 @@ in all (each advisory counted once per package per repository; deprioritized ale
 | tensordict | 2 | virtualenv | 32 | only an older release allows it |
 | vllm | 2 | setuptools | 4 | its newest release caps it (`setuptools<81`) |
 
-The full list is in [`blocker_index.csv`](blocker_index.csv), and every held fix with uv's own
-explanation in [`blocked_fixes.csv`](blocked_fixes.csv).
+The full list of packages is in [`blocker_index.csv`](blocker_index.csv).
 
-The fix held back most often is **setuptools**'s (3 repositories: jumpserver, OpenJarvis, verl),
+The fix held back most often is **setuptools**'s (3 repositories),
 then **pillow**, **virtualenv** and **wcmatch** (2 each), by different blockers in different
 projects.
 
@@ -88,9 +88,7 @@ depquiet 0.60.2 from PyPI. 0.60.2 only adds the rule `aggregate.py` already appl
 The first run's machine could not reach package indexes outside PyPI (download.pytorch.org,
 Microsoft's feed, mirrors) or OSV.dev, so 29 repositories, mostly machine-learning projects, came
 back incomplete. Publishing those numbers would have overcounted "could not be checked". All 29
-ran again on GitHub Actions runners, which have no such limit
-([`rerun.txt`](rerun.txt); the workflows are in
-[depquiet-floor-test](https://github.com/samuelrojas-dev/depquiet-floor-test/tree/main/.github/workflows)).
+ran again on GitHub Actions runners, which have no such limit.
 After the rerun, no advisory is left as "could not be checked" over a fetch error.
 
 ## Limits
@@ -101,25 +99,23 @@ After the rerun, no advisory is left as "could not be checked" over a fetch erro
 - "Its newest release still caps the fix" means the blocker's newest release on PyPI, on
   2026-11-27, requires the fixed package below the fixed version. A package that needs a newer
   Python, or one held back itself by another constraint, is not counted as a blocker.
-- The 3 projects uv could not lock: DB-GPT (`tool.uv.default-groups` names a group that does not
-  exist: 604 advisories), deepwiki-open (no `pyproject.toml` next to the lock) and openpilot (a
-  path dependency lives in a git submodule, which the shallow clone did not fetch: a limit of this
-  study, not of the project).
-- textual, claude-seo, hermes-webui and DeepCode have a `uv.lock` with no packages: not counted.
-  On textual, depquiet's OSV.dev fallback over `poetry.lock` also stopped at one advisory whose
-  severity it could not read; that should skip the advisory, not end the scan, and is being fixed.
+- The 3 projects uv could not lock: one names a dependency group that does not exist (604
+  advisories), one has no `pyproject.toml` next to the lock, and one has a path dependency in a
+  git submodule, which the shallow clone did not fetch (a limit of this study, not of the
+  project).
+- 4 projects have a `uv.lock` with no packages: not counted. On one of them, depquiet's OSV.dev
+  fallback over `poetry.lock` also stopped at one advisory whose severity it could not read;
+  that should skip the advisory, not end the scan, and is being fixed.
 
 ## Files
 
 | File | What |
 |---|---|
-| `repos.txt` | The 120 repositories and branches |
-| `rerun.txt` | The 29 re-run on GitHub Actions |
-| `results.tar.gz` | Every repository's result, trimmed to what the scripts read (130 KB) |
 | `breakdown.py`, `breakdown.txt` | Where each advisory ends up |
-| `verify_blockers.py`, `newest_releases.json`, `verified_blockers.json` | Every blocker claim checked against the newest release |
-| `aggregate.py`, `blocker_index.csv`, `blocked_fixes.csv`, `summary.json` | The blockers |
-| `vm_rerun.sh` | The same rerun as a script, for any Linux machine |
+| `verify_blockers.py`, `newest_releases.json` | Every blocker claim checked against the newest release |
+| `aggregate.py`, `blocker_index.csv`, `summary.json` | The blockers (packages, counts) |
+| `vm_rerun.sh` | The rerun as a script, for any Linux machine |
 
-To reproduce from the results: `tar xzf results.tar.gz && python3 verify_blockers.py slim &&
-python3 breakdown.py slim && python3 aggregate.py slim .`
+The per-repository results and the repository lists are not published (counts only); the
+scripts run on results you collect yourself (`verify_blockers.py <dir>`, then `breakdown.py`
+and `aggregate.py`).

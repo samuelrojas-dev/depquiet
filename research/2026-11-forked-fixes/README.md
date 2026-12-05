@@ -16,13 +16,12 @@ and merged ([JerBouma/FinanceDatabase#269](https://github.com/JerBouma/FinanceDa
 > pillow 12.3.0 over pillow 10.4 or 11.3), so they trade old alerts for new ones there. depquiet
 > 0.58.0 counted only the alerts a release closes, not the ones it brings. Without those 14:
 > **18 fixes in 17 projects, closing 116 alerts on newer Pythons and 61 on older ones.** depquiet
-> 0.58.1 checks each new release with pip-audit and no longer proposes the other 14
-> (`advisory_check.csv`).
+> 0.58.1 checks each new release with pip-audit and no longer proposes the other 14.
 
 ## Results
 
-Run on 23 November 2026 (02:03–04:54 UTC), at each project's default branch HEAD (the commit
-is in `forked_fixes.csv` and in each `out/*.json`).
+Run on 23 November 2026 (02:03–04:54 UTC), at each project's default branch HEAD. Only counts
+are published here; the projects are not named.
 
 | Outcome | Projects |
 |---|---|
@@ -41,14 +40,14 @@ advisory the locked release did not have. The 9 filelock and 5 pillow fixes clos
 newer Pythons too, but the copy they leave for older Pythons has new advisories (up to 15, for
 filelock 4.1.0 over 3.19.1 or 3.20); 0.58.1 does not propose them.
 
-Typical rows (all in `forked_fixes.csv`):
+Typical cases:
 
-| Project | Package | Newer Pythons get | Older Pythons keep | Alerts closed (newer / older) |
-|---|---|---|---|---|
-| zylon-ai/private-gpt | soupsieve | 4.1.3 (Python 3.11.5+) | 2.10 | 8 / 5 |
-| camel-ai/camel | tornado | 6.6.1 (Python 3.11+) | 6.5.10 | 10 / 6 |
-| datalab-to/marker | pillow | 13.0.0 (Python 3.11+) | 12.3.0, with 6 advisories 10.4.0 did not have | not clean |
-| tirth8205/code-review-graph | filelock | 4.3.0 (Python 3.11+) | 4.1.0, with 6 advisories 3.32.2 did not have | not clean |
+| Package | Newer Pythons get | Older Pythons keep | Alerts closed (newer / older) |
+|---|---|---|---|
+| soupsieve | 4.1.3 (Python 3.11.5+) | 2.10 | 8 / 5 |
+| tornado | 6.6.1 (Python 3.11+) | 6.5.10 | 10 / 6 |
+| pillow | 13.0.0 (Python 3.11+) | 12.3.0, with 6 advisories 10.4.0 did not have | not clean |
+| filelock | 4.3.0 (Python 3.11+) | 4.1.0, with 6 advisories 3.32.2 did not have | not clean |
 
 ## What this does and does not show
 
@@ -74,36 +73,33 @@ Typical rows (all in `forked_fixes.csv`):
 
 Rerun on 25 November 2026 (00:08–00:46 UTC) with depquiet 0.58.1, a full shallow clone of each
 project, and `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0` so builds that take their version from git
-tags work without the tags (`run_full.sh`, `repos19.txt`, `out_full/`, `log_full.txt`).
+tags work without the tags (`run_full.sh`).
 
 - **3 more fixes by Python range, all clean** (pip-audit finds no advisory on either copy that
-  the locked release did not have): soupsieve in kornia/kornia and pydantic/pydantic (4.1.3 on
-  newer Pythons, 2.10 on older), tornado in spotify/luigi (6.6.1 on Python 3.11+, 6.5.10 on
-  older). Together they close 27 alerts on newer Pythons and 17 on older ones.
-- **3 plans pin soupsieve 4.0.0 and give older Pythons beautifulsoup4 4.6.3 (2018)**: prefect,
-  streamlink, infinigen. depquiet flags the older beautifulsoup4 and says that raising
-  `requires-python` to 3.11.5 avoids it. Why: their locks already fork soupsieve (2.10 below
-  Python 3.11.5; above it, 4.1.3 in prefect, 4.1 in streamlink, 3.0.4 in infinigen), and the
-  plan pinned 4.0.0 because of the alerts on the 2.10 copy. In prefect and streamlink that moves
-  the newer copy back; `uv lock --dry-run` on prefect confirmed it (`soupsieve v2.10, v4.1.3 ->
-  v4.0`). That was a bug, fixed after this run: the plan now leaves such a fix out. infinigen's
-  newer copy (3.0.4) is below 4.0.0, so the fix does not apply there; it was not rerun.
-- 2 runs did not finish because the VM ran out of disk (crewAI, OpenViking), 1 still could not be
-  built (data-juicer), and the rest found other fixes or none.
+  the locked release did not have): soupsieve in 2 projects (4.1.3 on newer Pythons, 2.10 on
+  older), tornado in 1 (6.6.1 on Python 3.11+, 6.5.10 on older). Together they close 27 alerts
+  on newer Pythons and 17 on older ones.
+- **3 plans pin soupsieve 4.0.0 and give older Pythons beautifulsoup4 4.6.3 (2018).** depquiet
+  flags the older beautifulsoup4 and says that raising `requires-python` to 3.11.5 avoids it.
+  Why: their locks already fork soupsieve (2.10 below Python 3.11.5; above it, 4.1.3, 4.1 or
+  3.0.4), and the plan pinned 4.0.0 because of the alerts on the 2.10 copy. In 2 of them that
+  moves the newer copy back; `uv lock --dry-run` confirmed it (`soupsieve v2.10, v4.1.3 ->
+  v4.0`). That was a bug, fixed after this run: the plan now leaves such a fix out. In the
+  third, the newer copy (3.0.4) is below 4.0.0, so the fix does not apply; it was not rerun.
+- 2 runs did not finish because the VM ran out of disk, 1 still could not be built, and the
+  rest found other fixes or none.
 
 With both passes: **21 clean fixes by Python range in 20 projects, closing 143 alerts on newer
 Pythons and 78 on older ones**, `requires-python` unchanged.
 
 ## Files
 
-- `repos.txt`: the 98 projects, from `../2026-11-python-floor/blocked_copies_top1000.csv`.
 - `run.sh`, `wrap.py`: the run. Each project is fetched with only `uv.lock`, `uv.toml` and its
   `pyproject.toml` files, then `depquiet --path . --fix-plan --json`. Run it in a disposable
   VM: `uv lock` can run a project's build hooks.
-- `out/*.json`: the fix plan of each project, as depquiet printed it, with the commit.
-- `log.txt`: the run log (times in UTC).
 - `check_advisories.py`: asks pip-audit for the advisories of each fix's locked, older and newer
-  release, and writes `advisory_check.csv` (run on 23 November 2026; needs network).
-- `run_full.sh`, `repos19.txt`, `out_full/`, `log_full.txt`: the second pass.
-- `summarize.py`: rebuilds the counts above and `forked_fixes.csv` from `out/` and
-  `advisory_check.csv`.
+  release (run on 23 November 2026; needs network).
+- `run_full.sh`: the second pass.
+- `summarize.py`: rebuilds the counts above from the run's output.
+
+The per-project outputs, logs and project lists are not published (counts only).

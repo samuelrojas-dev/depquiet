@@ -25,13 +25,11 @@ needs **3.11.5**.
 
 **The 3.11.5 trap.** 30 projects lock a vulnerable soupsieve that no fix reaches on their
 lowest Python. **13 of them already require Python 3.11** and are still blocked, because
-3.11.0 to 3.11.4 stay supported: manim, prefect, skyvern, airflow, graphrag, mlflow,
-serena, pydantic, python-telegram-bot, spotify-downloader, hindsight, wagtail, private-gpt.
-For those, `requires-python >=3.11` is not enough; `>=3.11.5` is. (The resolver check
-below confirms this for 6 of the 13; for prefect and hindsight uv finds a way through a
-split lock with a 2018 beautifulsoup4.)
+3.11.0 to 3.11.4 stay supported. For those, `requires-python >=3.11` is not enough;
+`>=3.11.5` is. (The resolver check below confirms this for 6 of the 13; for 2 others uv
+finds a way through a split lock with a 2018 beautifulsoup4.)
 
-Per-copy data: [`blocked_copies.csv`](blocked_copies.csv).
+Only counts are published here; the repositories are not named.
 
 ## Larger samples (same day, later)
 
@@ -58,10 +56,6 @@ these with a split lock). In the top 1,000, 10 of the
 apart on purpose: smaller projects include more that are simply less maintained, where an
 open alert says less about the Python floor.
 
-Data: [`blocked_copies_top1000.csv`](blocked_copies_top1000.csv),
-[`blocked_copies_200_500_stars.csv`](blocked_copies_200_500_stars.csv), and the repo lists
-`repos_top1000.txt` and `repos_200_500_stars.txt`.
-
 Monthly follow-up: [the Python floor index](../index/README.md).
 
 ## Checked with the resolver
@@ -72,8 +66,8 @@ projects in the top 1,000 were run through uv's resolver with depquiet
 (`--fix-plan --raise-python-floor`, which runs `uv lock` on temporary copies), in a
 disposable VM on 20 November 2026: 15 with only `pyproject.toml` and `uv.lock` (depquiet
 0.53.0), then 7 workspaces from a shallow clone (depquiet 0.54.0). Those 7 are the ones
-named in the 3.11.5 trap paragraph that the first run could not take. The other 10 were
-left out: workspaces or local path sources not named above, and 2 without the lock.
+counted in the 3.11.5 trap paragraph that the first run could not take. The other 10 were
+left out: workspaces or local path sources, and 2 without the lock.
 
 | Result | Repos |
 |---|--:|
@@ -82,47 +76,44 @@ left out: workspaces or local path sources not named above, and 2 without the lo
 | Not checked (the project does not lock as it is, or not from here) | 6 |
 | soupsieve no longer an *action* alert | 1 |
 
-**Confirmed:** manim, skyvern, Horizon, beets, bbot, litestar, spotify-downloader, serena,
-private-gpt, pydantic. In serena and private-gpt the floor unblocks soupsieve while other
-fixes in the plan stay blocked.
+**Confirmed (10):** in 2 of them the floor unblocks soupsieve while other fixes in the plan
+stay blocked.
 
 **Split lock (the claim was too strong here):** uv kept the project's `requires-python` and
 locked, for the oldest Pythons, an old release of another package, so soupsieve 4.0 is
 not needed there:
 
-- prefect: beautifulsoup4 4.6.3 (August 2018) next to 4.14.3.
-- hindsight: beautifulsoup4 4.6.3 next to 4.14.2, and markdownify 0.6.4 next to 1.2.2.
-- NVIDIA warp: beautifulsoup4 4.6.3 next to 4.15.0.
-- data-formulator: beautifulsoup4 4.6.3 next to 4.14.3, and yfinance 0.1.96 next to 1.5.1.
-- FinanceDatabase: yfinance 0.1.96 (December 2022, before yfinance depended on
-  beautifulsoup4) next to 1.4.1.
+- 4 projects: beautifulsoup4 4.6.3 (August 2018) next to 4.14 or 4.15; in 2 of them also
+  an old markdownify or yfinance;
+- 1 project: yfinance 0.1.96 (December 2022, before yfinance depended on beautifulsoup4)
+  next to 1.4.1.
 
 beautifulsoup4 4.6.3 does not depend on soupsieve at all. So an upgrade *can* close these
 alerts without dropping a Python, at the price of very old releases of other packages on
 the oldest Pythons. Whether that is acceptable is the project's call; it is not the clean
-fix the metadata count assumed. For prefect and hindsight, depquiet 0.54.0 found the split
-and verified that `>=3.11.5` avoids it ([Fix plans](../../docs/fix-plans.md)).
+fix the metadata count assumed. For 2 of them, depquiet 0.54.0 found the split and verified
+that `>=3.11.5` avoids it ([Fix plans](../../docs/fix-plans.md)).
 
-**Not checked:**
-- faraday, infinigen, wagtail: uv needed the project's source tree to read its own metadata,
-  and only two files had been downloaded.
-- python-telegram-bot: the project does not lock as it is with uv 0.11.x; uv reports its own
-  `all` extra (sphinx 9.2.0 needs Python 3.13) as unsatisfiable, whatever is upgraded.
-- airflow: uv reports a conflict around `pyspark` that has nothing to do with Python.
-- graphrag: the lock points to a private package index (HTTP 404 from here).
+**Not checked (6):**
+- 3: uv needed the project's source tree to read its own metadata, and only two files had
+  been downloaded.
+- 1: the project does not lock as it is with uv 0.11.x (its own extra is unsatisfiable,
+  whatever is upgraded).
+- 1: uv reports a conflict that has nothing to do with Python.
+- 1: the lock points to a private package index.
 
-**No longer action:** in mlflow's full checkout, depquiet files the soupsieve alerts as
-*filtered* rather than *action*. In the snapshot, with only the lock, they were *action*.
+**No longer action (1):** in the project's full checkout, depquiet files the soupsieve
+alerts as *filtered* rather than *action*. In the snapshot, with only the lock, they were
+*action*.
 
 Read the headline figures with this in mind: "no fixed release installs on the lowest
 Python" holds by construction, but in **5 of the 15 projects the resolver could judge**,
 the alert could still close through a split lock. Of the 13 projects named in the 3.11.5
-trap paragraph: 6 confirmed (manim, skyvern, serena, spotify-downloader, private-gpt,
-pydantic), 2 split (prefect, hindsight), 4 not checked, 1 no longer action.
+trap paragraph: 6 confirmed, 2 split, 4 not checked, 1 no longer action.
 
-Per-repo results: [`resolver_check.csv`](resolver_check.csv). Scripts:
-[`resolver_check.sh`](resolver_check.sh) and [`resolver_check_named.sh`](resolver_check_named.sh)
-(they run `uv lock` on third-party projects: use a disposable machine).
+Scripts: [`resolver_check.sh`](resolver_check.sh) and
+[`resolver_check_named.sh`](resolver_check_named.sh) (they run `uv lock` on third-party
+projects: use a disposable machine).
 
 ## Method
 
