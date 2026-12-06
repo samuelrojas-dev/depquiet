@@ -20,7 +20,6 @@ by hand and, if they hold, to propose as corrections to the advisory.
 from __future__ import annotations
 
 import argparse
-import io
 import json
 import shutil
 import subprocess
@@ -28,7 +27,6 @@ import sys
 import tempfile
 import time
 import urllib.request
-import zipfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -43,11 +41,11 @@ from depquiet.rangecheck import (  # noqa: E402
     _key,
     compare,
     covered,
+    fix_shipped,
     has_fix,
     still_has,
+    wheel_dist,
 )
-
-MAX_WHEEL = 60 * 1024 * 1024
 
 
 def _get_json(url: str) -> Any:
@@ -151,41 +149,10 @@ def candidates(affected: list[dict[str, Any]], published: str, releases: dict) -
     return sorted(out, key=lambda v: _key(v) or ())
 
 
-def wheel_dist(package: str, version: str, files: list[dict], scratch: Path) -> Dist | None:
-    """The release's wheel unpacked under ``scratch``, as a Dist; pure Python first."""
-    wheels = [f for f in files if f.get("filename", "").endswith(".whl") and not f.get("yanked")]
-    wheels.sort(key=lambda f: (not f["filename"].endswith("-none-any.whl"), f.get("size") or 0))
-    if not wheels or (wheels[0].get("size") or 0) > MAX_WHEEL:
-        return None
-    request = urllib.request.Request(wheels[0]["url"], headers={"User-Agent": "depquiet-watch"})
-    try:
-        with urllib.request.urlopen(request, timeout=120) as response:
-            data = response.read(MAX_WHEEL + 1)
-        archive = zipfile.ZipFile(io.BytesIO(data))
-    except Exception:
-        return None
-    target = scratch / f"{pep503(package)}-{version}"
-    names = [n for n in archive.namelist() if not n.endswith("/") and ".." not in n]
-    for name in names:
-        if name.endswith((".py", ".pyi", ".txt", ".html", ".js", ".json", ".toml", ".cfg")):
-            path = target / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(archive.read(name))
-    return Dist(package, version, target, names)
-
-
 def _drop(dist: Dist | None) -> None:
     """Delete an unpacked wheel once read: a month of advisories fills a disk otherwise."""
     if dist is not None:
         shutil.rmtree(dist.site, ignore_errors=True)
-
-
-def _fixed(removed: tuple[int, int], added: tuple[int, int]) -> bool:
-    """A control release: it has the fix's added lines, or most of them with the
-    removed ones gone (code edited since, as nltk's internals.py was by 3.10.4)."""
-    if has_fix(added):
-        return True
-    return bool(added[1]) and removed[0] <= 0.2 * removed[1] and added[0] >= 0.5 * added[1]
 
 
 def check(advisory: dict[str, Any], sources: Sources, scratch: Path) -> list[dict[str, Any]]:
@@ -219,7 +186,7 @@ def check(advisory: dict[str, Any], sources: Sources, scratch: Path) -> list[dic
         for version in dict.fromkeys([*later[-1:], *later[:3]]):
             dist = wheel_dist(package, version, releases[version], scratch)
             fixed = bool(dist) and any(
-                (r := compare(d, dist)) and _fixed(r[1], r[2])
+                (r := compare(d, dist)) and fix_shipped(r[1], r[2])
                 for _, d in diffs  # type: ignore[arg-type]
             )
             _drop(dist)

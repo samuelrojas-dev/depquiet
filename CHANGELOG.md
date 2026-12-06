@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `--range-check` names the release to move to for Python findings too: the lowest regular
+  release above the installed one whose wheel on PyPI has the fix, bisecting up to the
+  newest. Nothing is named when the newest wheel lacks the fix or cannot be read. Run for
+  real on transformers 5.12.0 (GHSA-x9r9-c232-4q39), it names 5.17.0, where the fix shipped.
+
+### Changed
+- The weekly advisory watch reads wheels with the same code as `--range-check`
+  (`rangecheck.wheel_dist` and `fix_shipped`).
+
 ## [0.77.0] - 2026-12-05
 
 ### Added

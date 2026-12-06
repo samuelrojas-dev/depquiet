@@ -340,3 +340,75 @@ def test_an_environment_that_cannot_be_built_is_not_a_clean_result(tmp_path, mon
     (tmp_path / "uv.lock").write_text("version = 1\n")
     monkeypatch.setattr(rc, "_uv_sync", lambda project, target: "python-ldap needs lber.h")
     assert rc.collect(tmp_path) is None
+
+
+def wheel(source: str) -> bytes:
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("transformers/generation/utils.py", source)
+        archive.writestr("transformers-x.dist-info/RECORD", "")
+    return buffer.getvalue()
+
+
+def pypi_sources(
+    tmp_path: Path, wheels: dict[str, str], yanked: tuple[str, ...] = ()
+) -> rc.Sources:
+    """OSV, GitHub and PyPI answered from memory: ``wheels`` maps a release to its code."""
+    files = {
+        v: [
+            {
+                "filename": f"transformers-{v}-py3-none-any.whl",
+                "url": f"https://files.example/{v}.whl",
+                "size": 100,
+                "yanked": v in yanked,
+            }
+        ]
+        for v in wheels
+    }
+
+    def get_text(url: str) -> str | None:
+        if url == "https://pypi.org/pypi/transformers/json":
+            return json.dumps({"releases": files})
+        return DIFF
+
+    def get_bytes(url: str) -> bytes | None:
+        version = url.rsplit("/", 1)[-1].removesuffix(".whl")
+        return wheel(wheels[version]) if version in wheels else None
+
+    return rc.Sources(
+        tmp_path / "cache",
+        post=lambda url, body: {"vulns": [ADVISORY]},
+        get_text=get_text,
+        git_diff=lambda commit: None,
+        get_bytes=get_bytes,
+    )
+
+
+def test_the_first_stable_release_whose_wheel_has_the_fix_is_named(tmp_path) -> None:
+    """transformers' fix shipped in 5.17.0; a release candidate before it is never named."""
+    src = pypi_sources(
+        tmp_path,
+        {
+            "5.12.0": OLD,
+            "5.13.0": OLD,
+            "5.16.1": OLD,
+            "5.17.0rc1": NEW,
+            "5.17.0": NEW,
+            "5.18.0": NEW,
+            "5.19.0": NEW,
+        },
+        yanked=("5.19.0",),
+    )
+    found = rc.check_sites([site(tmp_path, "5.12.0", OLD)], src)
+    assert [m.upgrade_to for m in found] == ["5.17.0"]
+    assert found[0].line().endswith("5.17.0 has the fix.")
+    assert found[0].to_dict()["upgrade_to"] == "5.17.0"
+
+
+def test_no_release_is_named_when_the_newest_wheel_lacks_the_fix(tmp_path) -> None:
+    src = pypi_sources(tmp_path, {"5.12.0": OLD, "5.13.0": NEW, "5.14.0": OLD})
+    found = rc.check_sites([site(tmp_path, "5.12.0", OLD)], src)
+    assert [(m.version, m.upgrade_to) for m in found] == [("5.12.0", "")]

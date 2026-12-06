@@ -32,6 +32,7 @@ have the added lines, and it is not reported.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -41,6 +42,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import zipfile
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -67,10 +69,12 @@ MIN_LINE = 12
 MIN_REMOVED = 3
 STILL_HAS = 0.8
 LACKS = 0.2
+MAX_WHEEL = 60 * 1024 * 1024
 
 PostJson = Callable[[str, dict[str, Any]], Any]
 GetText = Callable[[str], str | None]
 GitDiff = Callable[[Commit], str | None]
+GetBytes = Callable[[str], bytes | None]
 
 
 @dataclass
@@ -155,6 +159,17 @@ def _get_text(url: str) -> str | None:
         return None
 
 
+def _get_bytes(url: str) -> bytes | None:
+    """A file of at most MAX_WHEEL bytes; None when it is larger or does not download."""
+    request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            data: bytes = response.read(MAX_WHEEL + 1)
+    except (urllib.error.URLError, OSError, ValueError, TimeoutError):
+        return None
+    return data if len(data) <= MAX_WHEEL else None
+
+
 def _git_diff(commit: Commit) -> str | None:
     """The commit's diff against its first parent, from a shallow ``git fetch``."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit.sha):
@@ -194,11 +209,13 @@ class Sources:
         post: PostJson = _post_json,
         get_text: GetText = _get_text,
         git_diff: GitDiff = _git_diff,
+        get_bytes: GetBytes = _get_bytes,
     ) -> None:
         self.cache_dir = cache_dir or CACHE_DIR
         self.post = post
         self.get_text = get_text
         self.git_diff = git_diff
+        self.get_bytes = get_bytes
 
     def _path(self, *parts: str) -> Path:
         return self.cache_dir.joinpath(*[re.sub(r"[^A-Za-z0-9_.-]", "_", p) for p in parts])
@@ -262,6 +279,27 @@ class Sources:
             return None
         self._write(path, days[0])
         return days[0]
+
+    def pypi_releases(self, package: str) -> dict[str, list[dict[str, Any]]]:
+        """PyPI's files for each release of the package; empty when PyPI does not answer."""
+        path = self._path("pypi", f"{pep503(package)}.json")
+        cached = self._read(path, ADVISORY_TTL)
+        if isinstance(cached, dict):
+            return cached
+        try:
+            data = json.loads(self.get_text(f"https://pypi.org/pypi/{pep503(package)}/json") or "")
+        except ValueError:
+            return {}
+        releases = data.get("releases") if isinstance(data, dict) else None
+        if not isinstance(releases, dict):
+            return {}
+        out = {
+            str(v): [f for f in files if isinstance(f, dict)]
+            for v, files in releases.items()
+            if isinstance(files, list)
+        }
+        self._write(path, out)
+        return out
 
     def diff(self, commit: Commit) -> str | None:
         """The commit's diff; a commit never changes, so it is cached for good."""
@@ -428,6 +466,87 @@ def compare(diff: str, dist: Dist) -> tuple[list[str], tuple[int, int], tuple[in
     return files, (removed_found, removed_total), (added_found, added_total)
 
 
+def fix_shipped(removed: tuple[int, int], added: tuple[int, int]) -> bool:
+    """A later release has the fix: its added lines, or most of them with the removed
+    ones gone (code edited since, as nltk's internals.py was by 3.10.4)."""
+    if has_fix(added):
+        return True
+    return bool(added[1]) and removed[0] <= LACKS * removed[1] and added[0] >= 0.5 * added[1]
+
+
+def wheel_dist(
+    package: str,
+    version: str,
+    files: list[dict[str, Any]],
+    scratch: Path,
+    get_bytes: GetBytes = _get_bytes,
+) -> Dist | None:
+    """The release's wheel unpacked under ``scratch``, as a Dist; pure Python first.
+    Only text files are written: what a fix commit changes and ``compare`` reads."""
+    wheels = [
+        f for f in files if str(f.get("filename", "")).endswith(".whl") and not f.get("yanked")
+    ]
+    wheels.sort(key=lambda f: (not f["filename"].endswith("-none-any.whl"), f.get("size") or 0))
+    if not wheels or (wheels[0].get("size") or 0) > MAX_WHEEL:
+        return None
+    data = get_bytes(str(wheels[0].get("url", "")))
+    if not data:
+        return None
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(data))
+        names = [n for n in archive.namelist() if not n.endswith("/") and ".." not in n]
+        target = scratch / re.sub(r"[^A-Za-z0-9_.-]", "_", f"{pep503(package)}-{version}")
+        for name in names:
+            if name.endswith((".py", ".pyi", ".txt", ".html", ".js", ".json", ".toml", ".cfg")):
+                path = target / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(archive.read(name))
+    except (zipfile.BadZipFile, OSError, ValueError):
+        return None
+    return Dist(package, version, target, names)
+
+
+def first_wheel_with_fix(package: str, version: str, diffs: list[str], sources: Sources) -> str:
+    """The lowest regular release above ``version`` whose wheel has the fix, bisecting
+    up to the newest; empty when the newest lacks it or cannot be read. Pre-releases are
+    never named, and a release whose wheel cannot be read counts as lacking the fix, so
+    the answer can only err toward a newer release."""
+    low = _key(version)
+    releases = sources.pypi_releases(package)
+    candidates = sorted(
+        (
+            v
+            for v, files in releases.items()
+            if (k := _key(v)) is not None
+            and low is not None
+            and k > low
+            and files
+            and not all(f.get("yanked") for f in files)
+        ),
+        key=lambda v: _key(v) or (),
+    )
+    if not candidates or not diffs:
+        return ""
+    with tempfile.TemporaryDirectory(prefix="depquiet-wheels-") as tmp:
+
+        def fixed(v: str) -> bool:
+            dist = wheel_dist(package, v, releases[v], Path(tmp), sources.get_bytes)
+            if dist is None:
+                return False
+            return any((r := compare(d, dist)) and fix_shipped(r[1], r[2]) for d in diffs)
+
+        if not fixed(candidates[-1]):
+            return ""
+        lo, hi = 0, len(candidates) - 1
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if fixed(candidates[mid]):
+                hi = mid
+            else:
+                lo = mid + 1
+        return candidates[hi]
+
+
 def has_fix(added: tuple[int, int]) -> bool:
     return added[1] >= MIN_REMOVED and added[0] >= STILL_HAS * added[1]
 
@@ -465,10 +584,12 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
             continue
         refs = [r.get("url", "") for r in record.get("references", []) if isinstance(r, dict)]
         found = None
+        diffs: list[str] = []
         for commit in fix_commits(refs):
             diff = sources.diff(commit)
             if not diff:
                 continue
+            diffs.append(diff)
             compared = compare(diff, dist)
             if compared is None:
                 continue
@@ -496,6 +617,7 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
         names = {found.advisory, *found.aliases} if found is not None else set()
         # GHSA-x9r9-c232-4q39 and PYSEC-2026-4174 are one advisory: report it once.
         if found is not None and not any(names & {m.advisory, *m.aliases} for m in out):
+            found.upgrade_to = first_wheel_with_fix(dist.name, dist.version, diffs, sources)
             out.append(found)
     return out
 
