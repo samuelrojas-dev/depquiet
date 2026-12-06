@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-05
+
 ### Added
 - `--range-check` names the release to move to for Python findings too: the lowest regular
   release above the installed one whose wheel on PyPI has the fix, bisecting up to the
   newest. Nothing is named when the newest wheel lacks the fix or cannot be read. Run for
   real on transformers 5.12.0 (GHSA-x9r9-c232-4q39), it names 5.17.0, where the fix shipped.
+  On the benchmark projects (December 5, 2026): transformers 5.13.1 in paperless-ngx names
+  5.17.0, and nltk 3.9.4 in posthog names 3.10.3, the release the study found has the fix.
 
 ### Changed
 - The weekly advisory watch reads wheels with the same code as `--range-check`
@@ -2089,7 +2093,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.77.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.78.0...HEAD
+[0.78.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.74.1...v0.75.0
