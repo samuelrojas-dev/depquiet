@@ -105,9 +105,9 @@ PyPI's wheels, without installing anything (run of December 5, 2026):
 | posthog | nltk 3.9.4, GHSA-9r6g-266r-89x4 (3.10.3 has the fix) |
 | mlflow, mitmproxy, saleor, langflow, zulip, mealie | nothing |
 
-Not read in that run, and named in a warning: torch (wheels over 60 MB, in langflow, posthog
-and paperless-ngx) and tensorflow (mlflow), read since by range requests, and uwsgi (zulip,
-sdist only).
+In the run of December 6, 2026 (0.80.0), torch (langflow, posthog, paperless-ngx, including
+the `+cpu` builds) and tensorflow (mlflow) were read by range requests, with nothing new
+reported. Only uwsgi (zulip, sdist only) was not read, and is named in a warning.
 
 Both reports were checked by hand against the wheels on PyPI. zulip and mealie were not read
 before 0.79.0: `uv sync` failed on python-ldap, which needs a system library.
