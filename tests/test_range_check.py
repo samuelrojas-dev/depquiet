@@ -492,3 +492,75 @@ def test_a_record_another_record_of_it_covers_is_not_reported(tmp_path) -> None:
     # The same PYSEC record alone is reported: nothing else covers the release.
     alone = rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path / "b", [pysec]))
     assert [m.advisory for m in alone] == ["PYSEC-2026-0001"]
+
+
+def big_wheel_sources(
+    tmp_path: Path, source: str, *, ranges: bool = True
+) -> tuple[rc.Sources, list[tuple[int, int]]]:
+    """PyPI with one wheel too large to download whole: only range requests answer."""
+    import io
+    import random
+    import zipfile
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("transformers/generation/utils.py", source)
+        for i in range(300):  # the rest of a large wheel, never needed
+            archive.writestr(f"transformers/models/m{i}.py", random.Random(i).randbytes(4000).hex())
+    data = buffer.getvalue()
+    asked: list[tuple[int, int]] = []
+    url = "https://files.example/transformers-5.12.0-cp312-manylinux.whl"
+    meta = {"filename": url.rsplit("/", 1)[1], "url": url, "size": len(data)}
+
+    def get_text(u: str) -> str | None:
+        if u == "https://pypi.org/pypi/transformers/json":
+            return json.dumps({"releases": {"5.12.0": [meta]}})
+        return DIFF
+
+    def get_range(u: str, start: int, end: int) -> bytes | None:
+        asked.append((start, end))
+        return data[start : end + 1] if ranges else None
+
+    def get_bytes(u: str) -> bytes | None:
+        raise AssertionError("a wheel over MAX_WHEEL is never downloaded whole")
+
+    src = rc.Sources(
+        tmp_path / "cache",
+        post=lambda u, body: {"vulns": [ADVISORY]},
+        get_text=get_text,
+        git_diff=lambda commit: None,
+        get_bytes=get_bytes,
+        get_range=get_range,
+    )
+    return src, asked
+
+
+def test_a_large_wheel_is_read_by_ranges_fetching_only_what_the_fix_changes(
+    tmp_path, monkeypatch
+) -> None:
+    """torch's wheels are 75 MB and up: its zip index and the changed files are enough."""
+    monkeypatch.setattr(rc, "MAX_WHEEL", 1)
+    monkeypatch.setattr(rc, "RANGE_BLOCK", 4096)
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "requirements.txt").write_text("transformers==5.12.0\n", encoding="utf-8")
+    src, asked = big_wheel_sources(tmp_path, OLD)
+    found = rc.collect(project, sources=src)
+    assert [(m.package, m.version) for m in found or []] == [("transformers", "5.12.0")]
+    size = json.loads(src.get_text("https://pypi.org/pypi/transformers/json") or "")["releases"][
+        "5.12.0"
+    ][0]["size"]
+    fetched = sum(end - start + 1 for start, end in asked)
+    assert 0 < fetched < size / 2
+
+
+def test_a_large_wheel_whose_server_refuses_ranges_is_named_not_called_clean(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    monkeypatch.setattr(rc, "MAX_WHEEL", 1)
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "requirements.txt").write_text("transformers==5.12.0\n", encoding="utf-8")
+    src, _ = big_wheel_sources(tmp_path, OLD, ranges=False)
+    assert rc.collect(project, sources=src) == []
+    assert "could not read the wheel of 1 locked release(s)" in capsys.readouterr().err

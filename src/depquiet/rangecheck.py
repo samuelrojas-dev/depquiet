@@ -68,11 +68,16 @@ MIN_REMOVED = 3
 STILL_HAS = 0.8
 LACKS = 0.2
 MAX_WHEEL = 60 * 1024 * 1024
+# A larger wheel is read with HTTP range requests: its zip index, then only the files
+# the fix commit changes. At most this much is fetched from one wheel.
+MAX_RANGED = 32 * 1024 * 1024
+RANGE_BLOCK = 256 * 1024
 
 PostJson = Callable[[str, dict[str, Any]], Any]
 GetText = Callable[[str], str | None]
 GitDiff = Callable[[Commit], str | None]
 GetBytes = Callable[[str], bytes | None]
+GetRange = Callable[[str, int, int], bytes | None]
 
 
 @dataclass
@@ -168,6 +173,70 @@ def _get_bytes(url: str) -> bytes | None:
     return data if len(data) <= MAX_WHEEL else None
 
 
+def _get_range(url: str, start: int, end: int) -> bytes | None:
+    """Bytes ``start`` to ``end`` (inclusive) of a file; None unless the server sends
+    exactly that range (a 206 with the right length)."""
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "depquiet", "Range": f"bytes={start}-{end}"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            if response.status != 206:
+                return None
+            data: bytes = response.read(end - start + 2)
+    except (urllib.error.URLError, OSError, ValueError, TimeoutError):
+        return None
+    return data if len(data) == end - start + 1 else None
+
+
+class _RangeFile(io.RawIOBase):
+    """A remote file read in blocks through range requests, for ``zipfile``."""
+
+    def __init__(self, url: str, size: int, get_range: GetRange) -> None:
+        self.url, self.size, self.get_range = url, size, get_range
+        self.pos = 0
+        self.blocks: dict[int, bytes] = {}
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.pos
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        base = {io.SEEK_SET: 0, io.SEEK_CUR: self.pos, io.SEEK_END: self.size}[whence]
+        self.pos = max(0, min(self.size, base + offset))
+        return self.pos
+
+    def _block(self, index: int) -> bytes:
+        if index not in self.blocks:
+            if (len(self.blocks) + 1) * RANGE_BLOCK > MAX_RANGED:
+                raise OSError("too much of the wheel would be fetched")
+            start = index * RANGE_BLOCK
+            end = min(self.size, start + RANGE_BLOCK) - 1
+            data = self.get_range(self.url, start, end)
+            if data is None:
+                raise OSError("range request refused")
+            self.blocks[index] = data
+        return self.blocks[index]
+
+    def readinto(self, buffer: Any) -> int:
+        want = min(len(buffer), self.size - self.pos)
+        done = 0
+        while done < want:
+            index, offset = divmod(self.pos, RANGE_BLOCK)
+            chunk = self._block(index)[offset : offset + want - done]
+            if not chunk:
+                break
+            buffer[done : done + len(chunk)] = chunk
+            done += len(chunk)
+            self.pos += len(chunk)
+        return done
+
+
 def _git_diff(commit: Commit) -> str | None:
     """The commit's diff against its first parent, from a shallow ``git fetch``."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit.sha):
@@ -208,12 +277,14 @@ class Sources:
         get_text: GetText = _get_text,
         git_diff: GitDiff = _git_diff,
         get_bytes: GetBytes = _get_bytes,
+        get_range: GetRange = _get_range,
     ) -> None:
         self.cache_dir = cache_dir or CACHE_DIR
         self.post = post
         self.get_text = get_text
         self.git_diff = git_diff
         self.get_bytes = get_bytes
+        self.get_range = get_range
 
     def _path(self, *parts: str) -> Path:
         return self.cache_dir.joinpath(*[re.sub(r"[^A-Za-z0-9_.-]", "_", p) for p in parts])
@@ -472,34 +543,60 @@ def fix_shipped(removed: tuple[int, int], added: tuple[int, int]) -> bool:
     return bool(added[1]) and removed[0] <= LACKS * removed[1] and added[0] >= 0.5 * added[1]
 
 
+TEXT_SUFFIXES = (".py", ".pyi", ".txt", ".html", ".js", ".json", ".toml", ".cfg")
+
+
 def wheel_dist(
     package: str,
     version: str,
     files: list[dict[str, Any]],
     scratch: Path,
     get_bytes: GetBytes = _get_bytes,
+    *,
+    diffs: list[str] | None = None,
+    get_range: GetRange = _get_range,
 ) -> Dist | None:
     """The release's wheel unpacked under ``scratch``, as a Dist; pure Python first.
-    Only text files are written: what a fix commit changes and ``compare`` reads."""
+
+    Only text files are written: what a fix commit changes and ``compare`` reads. A wheel
+    over MAX_WHEEL (torch, tensorflow) is not downloaded: given the fix commits' ``diffs``,
+    its zip index and the files they change are read with range requests instead.
+    """
     wheels = [
         f for f in files if str(f.get("filename", "")).endswith(".whl") and not f.get("yanked")
     ]
     wheels.sort(key=lambda f: (not f["filename"].endswith("-none-any.whl"), f.get("size") or 0))
-    if not wheels or (wheels[0].get("size") or 0) > MAX_WHEEL:
+    if not wheels:
         return None
-    data = get_bytes(str(wheels[0].get("url", "")))
-    if not data:
-        return None
+    url, size = str(wheels[0].get("url", "")), int(wheels[0].get("size") or 0)
+    target = scratch / re.sub(r"[^A-Za-z0-9_.-]", "_", f"{pep503(package)}-{version}")
     try:
-        archive = zipfile.ZipFile(io.BytesIO(data))
+        if size > MAX_WHEEL:
+            if not diffs or size <= 0:
+                return None
+            archive = zipfile.ZipFile(io.BufferedReader(_RangeFile(url, size, get_range)))
+        else:
+            data = get_bytes(url)
+            if not data:
+                return None
+            archive = zipfile.ZipFile(io.BytesIO(data))
         names = [n for n in archive.namelist() if not n.endswith("/") and ".." not in n]
-        target = scratch / re.sub(r"[^A-Za-z0-9_.-]", "_", f"{pep503(package)}-{version}")
+        if size > MAX_WHEEL:
+            listed = Dist(package, version, target, names)
+            wanted = {
+                record
+                for diff in diffs or []
+                for path in changed_lines(diff)
+                if (record := _installed_as(path, listed))
+            }
+        else:
+            wanted = set(names)
         for name in names:
-            if name.endswith((".py", ".pyi", ".txt", ".html", ".js", ".json", ".toml", ".cfg")):
+            if name in wanted and name.endswith(TEXT_SUFFIXES):
                 path = target / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(archive.read(name))
-    except (zipfile.BadZipFile, OSError, ValueError):
+    except (zipfile.BadZipFile, OSError, ValueError, EOFError, KeyError):
         return None
     return Dist(package, version, target, names)
 
@@ -528,7 +625,15 @@ def first_wheel_with_fix(package: str, version: str, diffs: list[str], sources: 
     with tempfile.TemporaryDirectory(prefix="depquiet-wheels-") as tmp:
 
         def fixed(v: str) -> bool:
-            dist = wheel_dist(package, v, releases[v], Path(tmp), sources.get_bytes)
+            dist = wheel_dist(
+                package,
+                v,
+                releases[v],
+                Path(tmp),
+                sources.get_bytes,
+                diffs=diffs,
+                get_range=sources.get_range,
+            )
             if dist is None:
                 return False
             return any((r := compare(d, dist)) and fix_shipped(r[1], r[2]) for d in diffs)
@@ -715,10 +820,26 @@ def check_locked(
 
         def one(pair: tuple[str, str]) -> list[Missed]:
             name, version = pair
-            if not _candidates(name, version, sources):
+            candidates = _candidates(name, version, sources)
+            if not candidates:
                 return []
+            refs = [
+                r.get("url", "")
+                for record, _ in candidates
+                for r in record.get("references", [])
+                if isinstance(r, dict)
+            ]
+            diffs = [d for c in fix_commits(refs) if (d := sources.diff(c))]
             files = sources.pypi_releases(name).get(version) or []
-            dist = wheel_dist(name, version, files, Path(tmp), sources.get_bytes)
+            dist = wheel_dist(
+                name,
+                version,
+                files,
+                Path(tmp),
+                sources.get_bytes,
+                diffs=diffs,
+                get_range=sources.get_range,
+            )
             if dist is None:
                 if unread is not None:
                     unread.append(f"{name} {version}")
