@@ -1139,8 +1139,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                 python_found = collect_range_check(args.path)
                 if python_found is None:
                     warnings.append(
-                        "depquiet: --range-check could not build the project's environment; "
-                        "the Python part was skipped."
+                        "depquiet: --range-check could not read the project's Python "
+                        "releases; the Python part was skipped."
                     )
                 else:
                     range_check += python_found

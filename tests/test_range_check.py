@@ -336,10 +336,17 @@ def test_one_advisory_under_two_ids_is_reported_once(tmp_path) -> None:
     assert [(m.advisory, m.severity) for m in found] == [("GHSA-x9r9-c232-4q39", "high")]
 
 
-def test_an_environment_that_cannot_be_built_is_not_a_clean_result(tmp_path, monkeypatch) -> None:
-    (tmp_path / "uv.lock").write_text("version = 1\n")
-    monkeypatch.setattr(rc, "_uv_sync", lambda project, target: "python-ldap needs lber.h")
-    assert rc.collect(tmp_path) is None
+def test_a_lockfile_that_cannot_be_read_is_not_a_clean_result(tmp_path, capsys) -> None:
+    (tmp_path / "uv.lock").write_text("[[package]\nname = ", encoding="utf-8")
+    assert rc.collect(tmp_path, sources=sources(tmp_path, [ADVISORY])) is None
+    assert "could not read uv.lock" in capsys.readouterr().err
+
+
+def test_no_venv_and_no_lockfile_is_not_a_clean_result(tmp_path, capsys) -> None:
+    """Never the running Python's packages: they are depquiet's, not the project's."""
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "x"\n', encoding="utf-8")
+    assert rc.collect(tmp_path, sources=sources(tmp_path, [ADVISORY])) is None
+    assert "no .venv and no Python lockfile" in capsys.readouterr().err
 
 
 def wheel(source: str) -> bytes:
@@ -412,3 +419,44 @@ def test_no_release_is_named_when_the_newest_wheel_lacks_the_fix(tmp_path) -> No
     src = pypi_sources(tmp_path, {"5.12.0": OLD, "5.13.0": NEW, "5.14.0": OLD})
     found = rc.check_sites([site(tmp_path, "5.12.0", OLD)], src)
     assert [(m.version, m.upgrade_to) for m in found] == [("5.12.0", "")]
+
+
+def test_a_locked_release_is_read_from_its_wheel_without_installing(tmp_path) -> None:
+    """zulip and mitmproxy could not be synced (python-ldap needs a system library):
+    the pinned releases are read from PyPI's wheels instead."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "requirements.txt").write_text(
+        "transformers==5.12.0\nrequests==2.32.0\n", encoding="utf-8"
+    )
+    src = pypi_sources(tmp_path, {"5.12.0": OLD, "5.16.1": OLD, "5.17.0": NEW})
+    found = rc.collect(project, sources=src)
+    assert [(m.package, m.version, m.upgrade_to) for m in found or []] == [
+        ("transformers", "5.12.0", "5.17.0")
+    ]
+    assert found[0].files == ["transformers/generation/utils.py"]
+
+
+def test_a_locked_release_with_the_fix_in_its_wheel_is_clean(tmp_path) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "requirements.txt").write_text("transformers==5.17.0\n", encoding="utf-8")
+    src = pypi_sources(tmp_path, {"5.17.0": NEW})
+    assert rc.collect(project, sources=src) == []
+
+
+def test_a_locked_release_without_a_wheel_is_named_not_called_clean(tmp_path, capsys) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "requirements.txt").write_text("transformers==5.12.0\n", encoding="utf-8")
+    src = pypi_sources(tmp_path, {"5.17.0": NEW})  # 5.12.0 has no wheel here
+    assert rc.collect(project, sources=src) == []
+    err = capsys.readouterr().err
+    assert "could not read the wheel of 1 locked release(s)" in err
+    assert "transformers 5.12.0" in err
+
+
+def test_unpinned_requirements_are_not_a_clean_result(tmp_path, capsys) -> None:
+    (tmp_path / "requirements.txt").write_text("transformers>=5\n", encoding="utf-8")
+    assert rc.collect(tmp_path, sources=sources(tmp_path, [ADVISORY])) is None
+    assert "no pinned Python release" in capsys.readouterr().err

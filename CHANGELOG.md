@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `--range-check` no longer installs anything for Python. Without a `.venv`, it reads the
+  releases the lockfile pins (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `==` pins in
+  `requirements.txt`) from their wheels on PyPI, downloading only the releases an advisory
+  leaves out. Projects whose dependencies need system libraries to build (zulip and mealie in
+  the benchmark, where `uv sync` failed on python-ldap) are now read too, and poetry and pip
+  projects no longer need a `.venv`.
+
+### Fixed
+- Without a `.venv` or a uv.lock, `--range-check` read the packages of the Python running
+  depquiet, not the project's. It now reads the lockfile, or skips the Python part with a
+  warning; a lockfile it cannot read, or one with no pinned release, is never a clean result.
+
 ## [0.78.0] - 2026-12-05
 
 ### Added

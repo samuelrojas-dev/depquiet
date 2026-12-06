@@ -109,8 +109,14 @@ Both reports were checked by hand against the wheels on PyPI.
 
 ## How it works
 
-For each distribution installed in the project's environment (its `.venv`; for a uv project
-without one, a temporary environment synced from `uv.lock`, as `--fix-evidence` does):
+For each distribution installed in the project's `.venv` or, without one, for each release
+its lockfile pins (`uv.lock`, `poetry.lock`, `Pipfile.lock`, or `==` pins in
+`requirements.txt`), read from that release's wheel on PyPI. Nothing is installed or run, so a
+project whose dependencies need system libraries to build is read all the same. A wheel is
+downloaded only for a release an advisory leaves out (step 2), and only its text files are
+unpacked; a release without a readable wheel (sdist only, over 60 MB) is named in a warning,
+never called clean. Without a `.venv` or a lockfile with pins, the Python part is skipped
+with a warning.
 
 1. Every advisory of the package, from OSV.dev.
 2. The advisories whose range does not cover the installed release, and either have a range
@@ -119,7 +125,7 @@ without one, a temporary environment synced from `uv.lock`, as `--fix-evidence` 
    dates).
 3. Each fix commit the advisory links on GitHub: its diff, from GitHub (a `git fetch` of the
    commit when that fails), cached for good.
-4. The installed file of each file the commit changes, by its path in the package's `RECORD`.
+4. The installed (or wheel) file of each file the commit changes, by its path in the package's `RECORD`.
    Tests, docs and build files are skipped. Lines shorter than 12 characters are not counted,
    and a line both removed and added (moved) is dropped from both sides.
 

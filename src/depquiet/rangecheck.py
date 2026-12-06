@@ -55,12 +55,10 @@ from depquiet.fixevidence import (
     _dists,
     _installed_as,
     _repo_only,
-    _uv_sync,
-    _venv_sites,
     fix_commits,
     project_site_dirs,
-    site_dirs,
 )
+from depquiet.parsers.osv import parse_lockfiles
 from depquiet.pynames import pep503
 
 CACHE_DIR = Path.home() / ".cache" / "depquiet" / "range-check"
@@ -561,11 +559,13 @@ def still_has(removed: tuple[int, int], added: tuple[int, int]) -> bool:
 # --------------------------------------------------------------------- checking
 
 
-def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
-    records = sources.advisories(dist.name) or []
+def _candidates(name: str, version: str, sources: Sources) -> list[tuple[dict[str, Any], str]]:
+    """(advisory, range text) for every advisory whose range leaves ``version`` out in a way
+    worth reading the files for. Asks OSV.dev and PyPI, never the files."""
+    records = sources.advisories(name) or []
     # GitHub's record first: it carries the severity, and the PyPA alias is then skipped.
     records = sorted(records, key=lambda r: not str(r.get("id", "")).startswith("GHSA-"))
-    out: list[Missed] = []
+    out: list[tuple[dict[str, Any], str]] = []
     for record in records:
         if record.get("withdrawn"):
             continue
@@ -573,15 +573,21 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
             a
             for a in record.get("affected", [])
             if (a.get("package") or {}).get("ecosystem") == "PyPI"
-            and pep503((a.get("package") or {}).get("name", "")) == pep503(dist.name)
+            and pep503((a.get("package") or {}).get("name", "")) == pep503(name)
         ]
-        if not affected or covered(affected, dist.version):
+        if not affected or covered(affected, version):
             continue
-        text = open_ended_below(affected, dist.version)
+        text = open_ended_below(affected, version)
         if text is None:
-            text = _released_before(record, affected, dist, sources)
-        if text is None:
-            continue
+            text = _released_before(record, affected, name, version, sources)
+        if text is not None:
+            out.append((record, text))
+    return out
+
+
+def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
+    out: list[Missed] = []
+    for record, text in _candidates(dist.name, dist.version, sources):
         refs = [r.get("url", "") for r in record.get("references", []) if isinstance(r, dict)]
         found = None
         diffs: list[str] = []
@@ -623,7 +629,11 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
 
 
 def _released_before(
-    record: dict[str, Any], affected: list[dict[str, Any]], dist: Dist, sources: Sources
+    record: dict[str, Any],
+    affected: list[dict[str, Any]],
+    name: str,
+    version: str,
+    sources: Sources,
 ) -> str | None:
     """The range text when the advisory names a patched release at or below the installed
     one, and the installed one came out before the advisory was published.
@@ -633,15 +643,15 @@ def _released_before(
     GHSA-vrcr-9hj9-jcg6), or the named patched release can lack the fix (LightRAG
     1.3.8 for GHSA-v9w6-9hq9-33ch): the files decide.
     """
-    fixes = fixed_below(affected, dist.version)
+    fixes = fixed_below(affected, version)
     published = str(record.get("published", ""))[:10]
     if not fixes or len(published) < 10:
         return None
-    released = sources.released(dist.name, dist.version)
+    released = sources.released(name, version)
     if released is None or released >= published:
         return None
     return (
-        f"the advisory names {', '.join(fixes)} as patched; {dist.version} came out on "
+        f"the advisory names {', '.join(fixes)} as patched; {version} came out on "
         f"{released}, before the advisory was published on {published}"
     )
 
@@ -665,30 +675,85 @@ def check_sites(sites: Iterable[Path], sources: Sources | None = None) -> list[M
     )
 
 
+def check_locked(
+    packages: Iterable[tuple[str, str]],
+    sources: Sources | None = None,
+    unread: list[str] | None = None,
+) -> list[Missed]:
+    """Missed releases among locked (name, version) pairs, read from PyPI's wheels.
+
+    Nothing is installed or run: a release's wheel is downloaded only when an advisory
+    leaves it out, and only its text files are unpacked. A release with no readable
+    wheel (sdist only, too large, not on PyPI) is appended to ``unread``.
+    """
+    sources = sources or Sources()
+    pairs = list(dict.fromkeys((name, version) for name, version in packages))
+    with tempfile.TemporaryDirectory(prefix="depquiet-locked-") as tmp:
+
+        def one(pair: tuple[str, str]) -> list[Missed]:
+            name, version = pair
+            if not _candidates(name, version, sources):
+                return []
+            files = sources.pypi_releases(name).get(version) or []
+            dist = wheel_dist(name, version, files, Path(tmp), sources.get_bytes)
+            if dist is None:
+                if unread is not None:
+                    unread.append(f"{name} {version}")
+                return []
+            return check_dist(dist, sources)
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            found = list(pool.map(one, pairs))
+    return sorted(
+        (m for group in found for m in group), key=lambda m: (m.package.lower(), m.advisory)
+    )
+
+
+PYTHON_LOCKFILES = ("uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt")
+
+
 def collect(
     project: Path, *, sources: Sources | None = None, sites: list[Path] | None = None
 ) -> list[Missed] | None:
-    """Missed releases in the project's environment (.venv, or one synced from uv.lock)."""
+    """Missed releases in the project's .venv when it has one; otherwise in the releases its
+    lockfile pins, read from PyPI's wheels without installing anything. None when neither
+    can be read: that is not a clean result."""
     if sites is not None:
         return check_sites(sites, sources)
     if project_site_dirs(project):
         return check_sites(project_site_dirs(project), sources)
-    if (project / "uv.lock").is_file():
-        with tempfile.TemporaryDirectory(prefix="depquiet-env-") as scratch:
-            print(
-                "depquiet: no .venv here; syncing a temporary one from uv.lock "
-                "for --range-check...",
-                file=sys.stderr,
-            )
-            target = Path(scratch) / "venv"
-            error = _uv_sync(project, target)
-            if error:
-                print(
-                    f"depquiet: that sync failed ({error}); --range-check skipped.", file=sys.stderr
-                )
-                return None
-            return check_sites(_venv_sites(target), sources)
-    return check_sites(site_dirs(project), sources)
+    if not any((project / name).is_file() for name in PYTHON_LOCKFILES):
+        print(
+            "depquiet: --range-check found no .venv and no Python lockfile "
+            f"({', '.join(PYTHON_LOCKFILES)}); the Python part was skipped.",
+            file=sys.stderr,
+        )
+        return None
+    unreadable: list[str] = []
+    locked = [
+        (name, version)
+        for name, version, eco in parse_lockfiles(project, unreadable)
+        if eco == "PyPI"
+    ]
+    if unreadable:
+        print(f"depquiet: could not read {', '.join(unreadable)}.", file=sys.stderr)
+        return None
+    if not locked:
+        print(
+            "depquiet: --range-check found no pinned Python release in the lockfile; "
+            "the Python part was skipped.",
+            file=sys.stderr,
+        )
+        return None
+    unread: list[str] = []
+    found = check_locked(locked, sources, unread)
+    if unread:
+        print(
+            f"depquiet: --range-check could not read the wheel of {len(unread)} locked "
+            f"release(s) an advisory leaves out: {', '.join(sorted(unread))}.",
+            file=sys.stderr,
+        )
+    return found
 
 
 def range_check_lines(found: list[Missed]) -> list[str]:
