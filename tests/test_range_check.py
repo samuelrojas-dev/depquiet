@@ -564,3 +564,33 @@ def test_a_large_wheel_whose_server_refuses_ranges_is_named_not_called_clean(
     src, _ = big_wheel_sources(tmp_path, OLD, ranges=False)
     assert rc.collect(project, sources=src) == []
     assert "could not read the wheel of 1 locked release(s)" in capsys.readouterr().err
+
+
+def test_a_github_record_a_pysec_record_covers_is_reported_naming_it(tmp_path) -> None:
+    pysec = {
+        **ADVISORY,
+        "id": "PYSEC-2026-0001",
+        "aliases": ["GHSA-x9r9-c232-4q39"],
+        "affected": [
+            {
+                "package": {"ecosystem": "PyPI", "name": "transformers"},
+                "ranges": [
+                    {"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "5.17.0"}]}
+                ],
+            }
+        ],
+    }
+    found = rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path, [ADVISORY, pysec]))
+    assert [(m.advisory, m.covered_by) for m in found] == [
+        ("GHSA-x9r9-c232-4q39", ["PYSEC-2026-0001"])
+    ]
+
+
+def test_a_local_build_is_read_from_its_release_wheel(tmp_path) -> None:
+    """torch 2.10.0+cpu is not on PyPI; its Python files are those of 2.10.0."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "requirements.txt").write_text("transformers==5.12.0+cpu\n", encoding="utf-8")
+    src = pypi_sources(tmp_path, {"5.12.0": OLD, "5.17.0": NEW})
+    found = rc.collect(project, sources=src)
+    assert [(m.version, m.upgrade_to) for m in found or []] == [("5.12.0+cpu", "5.17.0")]

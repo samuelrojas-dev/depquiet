@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Any
 
 from depquiet.fixevidence import Commit, Dist, fix_commits
-from depquiet.rangecheck import Missed, Sources, compare, has_fix, still_has
+from depquiet.rangecheck import Missed, Sources, compare, ghsa_alias_rule, has_fix, still_has
 
 ECOSYSTEMS = {
     "Cargo.lock": "crates.io",
@@ -536,8 +536,9 @@ def check_package(
     for record in sorted(records, key=lambda r: not str(r.get("id", "")).startswith("GHSA-")):
         if record.get("withdrawn"):
             continue
-        if {record.get("id"), *record.get("aliases", [])} & covering.keys():
-            continue  # another record of it covers the release: scanners report it
+        others = ghsa_alias_rule(record, covering)
+        if others is None:
+            continue
         affected = [
             a
             for a in record.get("affected", [])
@@ -586,6 +587,7 @@ def check_package(
                 removed=removed,
                 added=added,
                 upgrade_to=upgrade,
+                covered_by=others,
             )
         )
     return out
