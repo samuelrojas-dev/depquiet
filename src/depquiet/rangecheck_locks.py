@@ -530,11 +530,14 @@ def check_package(
         return []
     records = src.advisories(ecosystem, name)
     out: list[Missed] = []
+    covering = _covering(ecosystem, name, version, records)
     released: str | None = None
     fetched = False  # the release day is fetched once, when an advisory needs it
     for record in sorted(records, key=lambda r: not str(r.get("id", "")).startswith("GHSA-")):
         if record.get("withdrawn"):
             continue
+        if {record.get("id"), *record.get("aliases", [])} & covering.keys():
+            continue  # another record of it covers the release: scanners report it
         affected = [
             a
             for a in record.get("affected", [])
@@ -585,6 +588,27 @@ def check_package(
                 upgrade_to=upgrade,
             )
         )
+    return out
+
+
+def _covering(
+    ecosystem: str, name: str, version: str, records: list[dict[str, Any]]
+) -> dict[str, str]:
+    """Each id or alias of a record whose range covers ``version`` -> that record's id
+    (RUSTSEC and GO records are aliases of GitHub's, and can disagree with them)."""
+    out: dict[str, str] = {}
+    for record in records:
+        affected = [
+            a
+            for a in record.get("affected", [])
+            if (a.get("package") or {}).get("ecosystem") == ecosystem
+            and str((a.get("package") or {}).get("name", "")).lower() == name.lower()
+        ]
+        if record.get("withdrawn") or not affected or not covered(affected, version):
+            continue
+        rid = str(record.get("id", ""))
+        for key in [rid, *record.get("aliases", [])]:
+            out.setdefault(str(key), rid)
     return out
 
 
