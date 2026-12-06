@@ -197,8 +197,9 @@ def render_range_check(found: list[Missed]) -> str:
         "An advisory's version range leaves these out, but their code still has what the "
         "fix removes. Evidence only: no alert or exit code changes.",
         "",
-        "| Package | Version | Advisory | Why the range leaves it out | Fix lines found | Fix |",
-        "|:--|:--|:--|:--|:--|:--|",
+        "| Package | Version | Advisory | Why the range leaves it out | Fix lines found "
+        "| Has the fix | Fix |",
+        "|:--|:--|:--|:--|:--|:--|:--|",
     ]
     for m in found:
         lines.append(
@@ -206,6 +207,7 @@ def render_range_check(found: list[Missed]) -> str:
             f"| [{m.advisory}](https://osv.dev/vulnerability/{m.advisory}) "
             f"| {_cell(m.range)} "
             f"| {m.removed[0]} of {m.removed[1]} removed, {m.added[0]} of {m.added[1]} added "
+            f"| {_cell(m.upgrade_to) or '—'} "
             f"| [commit]({m.commit}) |"
         )
     return "\n".join(lines)

@@ -394,6 +394,27 @@ class LockSources:
         regular = [v for v in versions if is_regular(v)]
         return max(regular, key=vkey) if regular else None  # type: ignore[arg-type]
 
+    def releases(self, ecosystem: str, name: str) -> list[str]:
+        """Every regular release, oldest first (yanked crates left out); empty when the
+        registry does not answer."""
+        if ecosystem == "crates.io":
+            data = self.get_json(f"https://crates.io/api/v1/crates/{name}") or {}
+            versions = [
+                str(v.get("num", ""))
+                for v in data.get("versions") or []
+                if isinstance(v, dict) and not v.get("yanked")
+            ]
+        elif ecosystem == "Go":
+            raw = self.get_bytes(f"https://proxy.golang.org/{_go_escape(name)}/@v/list") or b""
+            versions = [v.strip().removeprefix("v") for v in raw.decode(errors="replace").split()]
+        elif ecosystem == "RubyGems":
+            versions = [
+                str(v.get("number", "")) for v in self._gems(name) if not v.get("prerelease")
+            ]
+        else:
+            versions = [str(e.get("version", "")).removeprefix("v") for e in self._packagist(name)]
+        return sorted({v for v in versions if is_regular(v)}, key=vkey)  # type: ignore[arg-type]
+
     def dist(
         self,
         ecosystem: str,
@@ -540,6 +561,7 @@ def check_package(
         found = _evidence(ecosystem, name, version, diffs, src, scratch)
         if found is None or not _control(ecosystem, name, version, diffs, src, scratch):
             continue
+        upgrade = _first_with_fix(ecosystem, name, version, diffs, src, scratch)
         commit, (files, removed, added) = found
         names = {record.get("id"), *record.get("aliases", [])}
         if any(names & {m.advisory, *m.aliases} for m in out):
@@ -560,6 +582,7 @@ def check_package(
                 files=files,
                 removed=removed,
                 added=added,
+                upgrade_to=upgrade,
             )
         )
     return out
@@ -598,8 +621,49 @@ def _control(
     newest = src.newest(ecosystem, name)
     if not newest or vkey(newest) <= vkey(version):  # type: ignore[operator]
         return False
+    return _has_fix(ecosystem, name, newest, diffs, src, scratch)
+
+
+def _first_with_fix(
+    ecosystem: str,
+    name: str,
+    version: str,
+    diffs: list[tuple[Commit, str]],
+    src: LockSources,
+    scratch: Path,
+) -> str:
+    """The lowest regular release above ``version`` that has the fix, found by bisecting
+    the releases up to the newest (which the control showed has it). Pre-releases are
+    never suggested: a fix first shipped in 4.21.0.rc1 is suggested as 4.21.0, once out.
+    A release whose files cannot be read counts as lacking the fix, so the answer errs
+    toward a newer release, never an older one."""
+    newest = src.newest(ecosystem, name) or ""
+    low, high = vkey(version), vkey(newest)
+    if low is None or high is None:
+        return ""
+    candidates = [v for v in src.releases(ecosystem, name) if low < vkey(v) <= high]  # type: ignore[operator]
+    if not candidates or candidates[-1] != newest:
+        candidates.append(newest)
+    lo, hi = 0, len(candidates) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if _has_fix(ecosystem, name, candidates[mid], diffs, src, scratch):
+            hi = mid
+        else:
+            lo = mid + 1
+    return candidates[hi]
+
+
+def _has_fix(
+    ecosystem: str,
+    name: str,
+    version: str,
+    diffs: list[tuple[Commit, str]],
+    src: LockSources,
+    scratch: Path,
+) -> bool:
     for commit, diff in diffs:
-        dist = src.dist(ecosystem, name, newest, commit, _diff_paths(diff), scratch)
+        dist = src.dist(ecosystem, name, version, commit, _diff_paths(diff), scratch)
         compared = compare(diff, dist) if dist else None
         if compared is None:
             continue

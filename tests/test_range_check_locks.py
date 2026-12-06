@@ -276,6 +276,47 @@ def test_a_locked_crate_without_the_fix_is_reported(tmp_path: Path) -> None:
     data = found[0].to_dict()
     assert data["advisory_published"] == "2026-02-24T00:00:00Z"
     assert data["advisory_modified"] == "2026-03-02T00:00:00Z"
+    # No release list in this fake: the newest release, which the control read, is named.
+    assert data["upgrade_to"] == "41.0.4"
+    assert found[0].line().endswith("41.0.4 has the fix.")
+
+
+def test_the_first_stable_release_with_the_fix_is_named(tmp_path: Path) -> None:
+    """katello's main-line fix first shipped in 4.21.0.rc1: suggest a stable release."""
+    json_answers, bytes_answers = crates_answers("41.0.3", "43.0.0", NEW)
+    json_answers["https://crates.io/api/v1/crates/wasmtime"]["versions"] = [
+        {"num": v, "yanked": v == "41.0.6"}
+        for v in [
+            "40.0.0",
+            "41.0.3",
+            "41.0.4",
+            "41.0.5-rc.1",
+            "41.0.5",
+            "41.0.6",
+            "42.0.0",
+            "43.0.0",
+        ]
+    ]
+    crates = "https://static.crates.io/crates/wasmtime/wasmtime-"
+    for version, text in [("41.0.5-rc.1", NEW), ("41.0.5", NEW), ("41.0.6", NEW), ("42.0.0", NEW)]:
+        bytes_answers[f"{crates}{version}.crate"] = crate({"src/fields.rs": text})
+    # 41.0.4 is not downloadable: it counts as lacking the fix, so nothing older is named.
+    src = Fake([WASMTIME], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    found = rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=src)
+    assert [m.upgrade_to for m in found] == ["41.0.5"]
+
+
+def test_a_release_that_lacks_the_fix_is_never_named(tmp_path: Path) -> None:
+    json_answers, bytes_answers = crates_answers("41.0.3", "43.0.0", NEW)
+    json_answers["https://crates.io/api/v1/crates/wasmtime"]["versions"] = [
+        {"num": v} for v in ["41.0.3", "41.0.4", "42.0.0", "43.0.0"]
+    ]
+    crates = "https://static.crates.io/crates/wasmtime/wasmtime-"
+    bytes_answers[f"{crates}41.0.4.crate"] = crate({"src/fields.rs": OLD})
+    bytes_answers[f"{crates}42.0.0.crate"] = crate({"src/fields.rs": OLD})
+    src = Fake([WASMTIME], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    found = rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=src)
+    assert [m.upgrade_to for m in found] == ["43.0.0"]
 
 
 def test_no_report_without_a_control_release_that_has_the_fix(tmp_path: Path) -> None:
@@ -463,13 +504,14 @@ def test_the_job_summary_shows_range_check_findings(tmp_path: Path) -> None:
         removed=(7, 8),
         added=(3, 110),
         lockfile="Cargo.lock",
+        upgrade_to="41.0.4",
     )
     out = tmp_path / "summary.md"
     write_summary(result, out, [missed])
     text = out.read_text(encoding="utf-8")
     assert "### 🔍 Range check: 1 release(s) scanners report clean" in text
     assert "| wasmtime | 41.0.3 | [GHSA-243v-98vx-264h]" in text
-    assert "7 of 8 removed, 3 of 110 added" in text
+    assert "7 of 8 removed, 3 of 110 added | 41.0.4 |" in text
     assert "patched \\| 41 left out" in text  # a pipe cannot break the table
     write_summary(result, out, [])
     assert "No installed or locked release outside" in out.read_text(encoding="utf-8")
