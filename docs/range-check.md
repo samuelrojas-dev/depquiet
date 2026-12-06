@@ -1,6 +1,6 @@
 # Range check
 
-`depquiet --range-check` looks for vulnerable code that every scanner calls clean: releases that
+`depquiet --range-check` looks for vulnerable code that scanners call clean: releases that
 an advisory's range leaves out, whose installed files still have the code the advisory's fix
 removes.
 

@@ -229,7 +229,7 @@ depquiet                                 # triage: npm, pnpm and Python in one r
 depquiet explain GHSA-3jp2-3mrg-2vxc     # why this alert got its verdict
 depquiet --check-fixes                   # uv projects: can each fix actually be installed?
 depquiet --fix-evidence                  # Python: does your code even load what each fix changed?
-depquiet --range-check                   # vulnerable releases every scanner calls clean (Python, Rust, Go, PHP, Ruby)
+depquiet --range-check                   # vulnerable releases the advisory calls clean (Python, Rust, Go, PHP, Ruby)
 depquiet --fix-plan plan.diff --fix-plan-report plan.md   # uv, Poetry, npm: the diff, and a pull request description
 ```
 
