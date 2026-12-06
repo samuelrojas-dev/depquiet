@@ -460,3 +460,35 @@ def test_unpinned_requirements_are_not_a_clean_result(tmp_path, capsys) -> None:
     (tmp_path / "requirements.txt").write_text("transformers>=5\n", encoding="utf-8")
     assert rc.collect(tmp_path, sources=sources(tmp_path, [ADVISORY])) is None
     assert "no pinned Python release" in capsys.readouterr().err
+
+
+def test_a_record_another_record_of_it_covers_is_not_reported(tmp_path) -> None:
+    """zulip, December 5, 2026: PYSEC-2026-4304 ends at twisted 25.5.0, but its alias
+    GHSA-8pqf-f4m5-798g ends at 26.4.0, and PyPI lists the GHSA for 26.4.0: scanners
+    report it, so it is not a release they call clean."""
+    pysec = {
+        **ADVISORY,
+        "id": "PYSEC-2026-0001",
+        "aliases": ["GHSA-aaaa-bbbb-cccc"],
+    }
+    ghsa = {
+        **ADVISORY,
+        "id": "GHSA-aaaa-bbbb-cccc",
+        "aliases": ["CVE-2026-0002"],
+        "affected": [
+            {
+                "package": {"ecosystem": "PyPI", "name": "transformers"},
+                "ranges": [
+                    {
+                        "type": "ECOSYSTEM",
+                        "events": [{"introduced": "0"}, {"last_affected": "5.12.0"}],
+                    }
+                ],
+            }
+        ],
+    }
+    found = rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path, [ghsa, pysec]))
+    assert found == []
+    # The same PYSEC record alone is reported: nothing else covers the release.
+    alone = rc.check_sites([site(tmp_path, "5.12.0", OLD)], sources(tmp_path / "b", [pysec]))
+    assert [m.advisory for m in alone] == ["PYSEC-2026-0001"]

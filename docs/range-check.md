@@ -96,16 +96,27 @@ release that GHSA-x9r9-c232-4q39 leaves out. pydantic-ai moved its lock to 5.17.
 ## Eight popular projects
 
 The `range-check benchmark` workflow runs `--range-check` on the uv projects of the fix
-evidence benchmark, at pinned commits (December 3, 2026):
+evidence benchmark, at pinned commits. Since 0.79.0 they are read from their lockfiles and
+PyPI's wheels, without installing anything (run of December 5, 2026):
 
 | Project | Reported |
 |:--|:--|
-| paperless-ngx | transformers 5.13.1, GHSA-x9r9-c232-4q39 |
-| posthog | nltk 3.9.4, GHSA-9r6g-266r-89x4 |
-| mlflow, mitmproxy, saleor, langflow | nothing |
-| zulip, mealie | not run: `uv sync` failed (python-ldap needs a system library) |
+| paperless-ngx | transformers 5.13.1, GHSA-x9r9-c232-4q39 (5.17.0 has the fix) |
+| posthog | nltk 3.9.4, GHSA-9r6g-266r-89x4 (3.10.3 has the fix) |
+| mlflow, mitmproxy, saleor, langflow, zulip, mealie | nothing |
 
-Both reports were checked by hand against the wheels on PyPI.
+Not read, and named in a warning: torch (wheels over 60 MB, in langflow, posthog and
+paperless-ngx), tensorflow (mlflow) and uwsgi (zulip, sdist only).
+
+Both reports were checked by hand against the wheels on PyPI. zulip and mealie were not read
+before 0.79.0: `uv sync` failed on python-ldap, which needs a system library.
+
+A record is not reported when another record of the same vulnerability covers the release,
+because scanners read both. The first run on zulip reported twisted 26.4.0 under
+PYSEC-2026-4304, which ends at 25.5.0. 26.4.0 does still have the unescaped
+`wildcardToRegexp()` that the fix replaces (26.10.0 has the fix). But GitHub's record,
+GHSA-8pqf-f4m5-798g, covers 26.4.0, and PyPI lists it for that release, so pip-audit reports
+it.
 
 ## How it works
 

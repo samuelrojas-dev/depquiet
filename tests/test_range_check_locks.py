@@ -652,3 +652,16 @@ def test_range_check_findings_become_code_scanning_alerts(tmp_path: Path) -> Non
         "GHSA-f9g8-6ppc-pqq4",
         "GHSA-x9r9-c232-4q39",
     ]
+
+
+def test_a_record_another_record_of_it_covers_is_not_reported(tmp_path: Path) -> None:
+    """A RUSTSEC record of the same vulnerability can cover what GitHub's leaves out."""
+    rustsec = {
+        **advisory("crates.io", "wasmtime", [{"introduced": "37.0.0"}, {"fixed": "41.0.4"}]),
+        "id": "RUSTSEC-2026-0001",
+        "aliases": ["GHSA-243v-98vx-264h"],
+    }
+    json_answers, bytes_answers = crates_answers("41.0.3", "41.0.4", NEW)
+    src = Fake([WASMTIME, rustsec], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    found = rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=src)
+    assert found == []

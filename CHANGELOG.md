@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   projects no longer need a `.venv`.
 
 ### Fixed
+- `--range-check` no longer reports a record when another record of the same vulnerability
+  covers the release, since scanners read both. On zulip it reported twisted 26.4.0 under
+  PYSEC-2026-4304 (ends at 25.5.0), although GHSA-8pqf-f4m5-798g covers 26.4.0 and PyPI lists
+  it for that release, so scanners that read PyPI's or GitHub's data report it.
 - Without a `.venv` or a uv.lock, `--range-check` read the packages of the Python running
   depquiet, not the project's. It now reads the lockfile, or skips the Python part with a
   warning; a lockfile it cannot read, or one with no pinned release, is never a clean result.

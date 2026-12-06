@@ -559,22 +559,45 @@ def still_has(removed: tuple[int, int], added: tuple[int, int]) -> bool:
 # --------------------------------------------------------------------- checking
 
 
+def _pypi_affected(record: dict[str, Any], name: str) -> list[dict[str, Any]]:
+    return [
+        a
+        for a in record.get("affected", [])
+        if (a.get("package") or {}).get("ecosystem") == "PyPI"
+        and pep503((a.get("package") or {}).get("name", "")) == pep503(name)
+    ]
+
+
+def covering_records(name: str, version: str, sources: Sources) -> dict[str, str]:
+    """Each id or alias of a record whose range covers ``version`` -> that record's id.
+    Such a record makes scanners report the release, whatever its aliases say."""
+    out: dict[str, str] = {}
+    for record in sources.advisories(name) or []:
+        affected = _pypi_affected(record, name)
+        if record.get("withdrawn") or not affected or not covered(affected, version):
+            continue
+        rid = str(record.get("id", ""))
+        for key in [rid, *record.get("aliases", [])]:
+            out.setdefault(str(key), rid)
+    return out
+
+
 def _candidates(name: str, version: str, sources: Sources) -> list[tuple[dict[str, Any], str]]:
     """(advisory, range text) for every advisory whose range leaves ``version`` out in a way
     worth reading the files for. Asks OSV.dev and PyPI, never the files."""
     records = sources.advisories(name) or []
     # GitHub's record first: it carries the severity, and the PyPA alias is then skipped.
     records = sorted(records, key=lambda r: not str(r.get("id", "")).startswith("GHSA-"))
+    covering = covering_records(name, version, sources)
     out: list[tuple[dict[str, Any], str]] = []
     for record in records:
         if record.get("withdrawn"):
             continue
-        affected = [
-            a
-            for a in record.get("affected", [])
-            if (a.get("package") or {}).get("ecosystem") == "PyPI"
-            and pep503((a.get("package") or {}).get("name", "")) == pep503(name)
-        ]
+        if {record.get("id"), *record.get("aliases", [])} & covering.keys():
+            # Another record of it covers the release, and scanners read both: PyPI lists
+            # GHSA-8pqf-f4m5-798g for twisted 26.4.0, which PYSEC-2026-4304 leaves out.
+            continue
+        affected = _pypi_affected(record, name)
         if not affected or covered(affected, version):
             continue
         text = open_ended_below(affected, version)
