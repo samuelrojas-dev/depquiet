@@ -185,7 +185,7 @@ def write_summary(result: ScanResult, path: Path, range_check: list[Missed] | No
 
 
 def render_range_check(found: list[Missed]) -> str:
-    """The --range-check findings: releases every scanner reports clean."""
+    """The --range-check findings: releases scanners reading the advisory report clean."""
     if not found:
         return (
             "### 🔍 Range check\n\nNo installed or locked release outside an advisory's "
