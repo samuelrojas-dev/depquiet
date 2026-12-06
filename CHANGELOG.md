@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.77.0] - 2026-12-05
+
 ### Added
 - `--range-check` on Cargo.lock, go.mod, composer.lock and Gemfile.lock names the release to
   move to: the lowest regular release above the locked one whose files have the fix, found by
@@ -14,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shipped in 4.21.0.rc1). It ends the terminal line ("41.0.4 has the fix."), is `upgrade_to`
   in `--json` and SARIF, and has a column in the Job Summary. Python findings leave it empty
   for now.
+- On the benchmark fixture (December 5, 2026), it names kyverno 1.17.2, katello 4.20.1 and
+  wasmtime 41.0.4: the releases the proposed corrections give.
 
 ## [0.76.0] - 2026-12-05
 
@@ -2075,7 +2079,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.76.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.77.0...HEAD
+[0.77.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.75.0...v0.76.0
 [0.75.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.74.1...v0.75.0
 [0.74.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.74.0...v0.74.1
