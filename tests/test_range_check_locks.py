@@ -676,3 +676,87 @@ def test_a_github_record_another_record_covers_is_reported_naming_it(tmp_path: P
             "(Dependabot) miss it."
         )
     )
+
+
+def npm_tarball(files: dict[str, str]) -> bytes:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+        for name, text in files.items():
+            data = text.encode()
+            info = tarfile.TarInfo(f"package/{name}")
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    return buffer.getvalue()
+
+
+def npm_answers(texts: dict[str, str], latest: str, directory: str) -> tuple[dict, dict]:
+    """The registry document and tarballs of an npm package published from a folder of a
+    monorepo (``repository.directory``), as @angular/core is from packages/core."""
+    repo = {"type": "git", "url": "git+https://github.com/bytecodealliance/wasmtime.git"}
+    tarball = "https://registry.npmjs.org/wasi-fields/-/wasi-fields-{}.tgz"
+    doc = {
+        "name": "wasi-fields",
+        "repository": repo,
+        "dist-tags": {"latest": latest},
+        "time": {v: "2026-02-04T00:00:00.000Z" for v in texts},
+        "versions": {
+            v: {
+                "dist": {"tarball": tarball.format(v)},
+                "repository": {**repo, "directory": directory},
+            }
+            for v in texts
+        },
+    }
+    return (
+        {"https://registry.npmjs.org/wasi-fields": doc},
+        {tarball.format(v): npm_tarball({"src/fields.rs": t}) for v, t in texts.items()},
+    )
+
+
+def write_package_lock(path: Path, version: str) -> Path:
+    lock = {
+        "name": "app",
+        "lockfileVersion": 3,
+        "packages": {
+            "": {"name": "app"},
+            "node_modules/wasi-fields": {
+                "version": version,
+                "resolved": f"https://registry.npmjs.org/wasi-fields/-/wasi-fields-{version}.tgz",
+            },
+            "node_modules/local-thing": {"resolved": "packages/local", "link": True},
+        },
+    }
+    (path / "package-lock.json").write_text(json.dumps(lock), encoding="utf-8")
+    return path
+
+
+def test_a_missed_npm_release_is_read_from_its_registry_tarball(tmp_path: Path) -> None:
+    record = advisory("npm", "wasi-fields", [{"introduced": "0"}, {"last_affected": "1.2.0"}])
+    json_answers, bytes_answers = npm_answers(
+        {"1.2.0": OLD, "1.3.0": OLD, "1.4.0": NEW, "1.5.0": NEW}, "1.5.0", "crates/wasmtime"
+    )
+    src = Fake([record], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    found = rl.collect(write_package_lock(tmp_path, "1.3.0"), src=src)
+    assert [(m.package, m.version, m.upgrade_to, m.lockfile) for m in found] == [
+        ("wasi-fields", "1.3.0", "1.4.0", "package-lock.json")
+    ]
+
+
+def test_an_npm_package_whose_tarball_ships_built_code_is_not_reported(tmp_path: Path) -> None:
+    """@angular/core publishes compiled bundles, not packages/core/src: no files to compare,
+    so nothing is said either way."""
+    record = advisory("npm", "wasi-fields", [{"introduced": "0"}, {"last_affected": "1.2.0"}])
+    json_answers, bytes_answers = npm_answers({"1.3.0": OLD, "1.5.0": NEW}, "1.5.0", "other")
+    src = Fake([record], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    assert rl.collect(write_package_lock(tmp_path, "1.3.0"), src=src) == []
+
+
+def test_an_npm_fix_from_another_repository_is_not_compared(tmp_path: Path) -> None:
+    record = advisory(
+        "npm", "wasi-fields", [{"introduced": "0"}, {"last_affected": "1.2.0"}], repo="a/b"
+    )
+    json_answers, bytes_answers = npm_answers(
+        {"1.3.0": OLD, "1.5.0": NEW}, "1.5.0", "crates/wasmtime"
+    )
+    src = Fake([record], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
+    assert rl.collect(write_package_lock(tmp_path, "1.3.0"), src=src) == []

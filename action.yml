@@ -108,7 +108,7 @@ inputs:
     required: false
     default: "false"
   range-check:
-    description: "Report releases an advisory's version range leaves out that still have the code its fix removes, which every scanner reports clean (true/false). Reads Python environments, Cargo.lock, go.mod, composer.lock and Gemfile.lock. Evidence only: it never filters an alert or changes the exit code. With sarif, the findings are code scanning alerts on the lockfile. On a uv project without a .venv, depquiet syncs a temporary one from uv.lock, which can run build hooks (trusted code only, like check-fixes)."
+    description: "Report releases an advisory's version range leaves out that still have the code its fix removes, which scanners reading that advisory report clean (true/false). Reads Python environments and lockfiles, Cargo.lock, go.mod, composer.lock, Gemfile.lock and package-lock.json. Evidence only: it never filters an alert or changes the exit code. With sarif, the findings are code scanning alerts on the lockfile. Nothing is installed or run: releases are read from registry archives."
     required: false
     default: "false"
   install-pip-audit:

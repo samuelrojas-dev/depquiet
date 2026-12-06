@@ -49,9 +49,10 @@ wrappers stop running unverified JAR files in 3.9.4. Its fix commits, which add
 `_verify_jar_sandbox` to `nltk/internals.py`, first shipped in 3.10.3 (the advisory links that
 release). The 3.9.4 to 3.10.2 wheels on PyPI do not have it.
 
-## Rust, Go, PHP and Ruby
+## Rust, Go, PHP, Ruby and npm
 
-`--range-check` also reads `Cargo.lock`, `go.mod`, `composer.lock` and `Gemfile.lock`. Nothing is
+`--range-check` also reads `Cargo.lock`, `go.mod`, `composer.lock`, `Gemfile.lock` and
+`package-lock.json` (lockfile v2 or v3). Nothing is
 installed there, so it reads the code of each pinned release where it is published:
 
 - Rust: the `.crate` from crates.io, placed at its folder in the repository by its
@@ -59,13 +60,25 @@ installed there, so it reads the code of each pinned release where it is publish
 - Go: the file at the module version's tag on GitHub;
 - PHP: the file at the commit Packagist records for the release;
 - Ruby: the file at the release's tag on GitHub (`v1.2.3`, else `1.2.3`), which a gem is
-  built from.
+  built from;
+- npm: the tarball from the registry, placed at the package's folder in the repository
+  (`repository.directory`, as in a monorepo), when the package's `repository` is the fix
+  commit's repository.
+
+npm has a gap the others do not: many packages publish built code (TypeScript compiled to
+JavaScript, bundles), not the files the fix commit changes, so there is nothing to compare
+and nothing is said. Of the 158 npm advisories from 2025 and 2026 that end at a
+`last_affected` release and link a fix commit, the tarball of the newest release had the
+changed files for 29; 91 publish built code (@angular/*, most of openclaw), and the rest
+link a fix in another repository or one that could not be fetched (December 6, 2026). None
+of the 29 left out a release that still had the code.
 
 It is stricter than the Python check, because the study of these ecosystems showed more ways
 for a linked commit to mislead: a fix commit in another repository than the package's is
 skipped, so is a merge commit (its diff is the whole merged branch: that is how Symfony's YAML
 advisory looked wrong when it was not), and a report needs the newest release to have the
-fix. Release days come from crates.io, proxy.golang.org, Packagist and rubygems.org.
+fix. Release days come from crates.io, proxy.golang.org, Packagist, rubygems.org and the npm
+registry.
 
 Each finding also names the release to move to: the lowest regular release above the locked
 one whose files have the fix, found by bisecting the releases up to the newest (which the

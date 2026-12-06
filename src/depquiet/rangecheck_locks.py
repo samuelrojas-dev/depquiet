@@ -1,5 +1,5 @@
-"""The range check for Rust, Go, PHP and Ruby projects: Cargo.lock, go.mod,
-composer.lock and Gemfile.lock.
+"""The range check for Rust, Go, PHP, Ruby and npm projects: Cargo.lock, go.mod,
+composer.lock, Gemfile.lock and package-lock.json.
 
 Same question as ``rangecheck`` asks of a Python environment: does a locked release
 that an advisory's range leaves out still have the code its fix commit removes?
@@ -53,7 +53,10 @@ ECOSYSTEMS = {
     "go.mod": "Go",
     "composer.lock": "Packagist",
     "Gemfile.lock": "RubyGems",
+    "package-lock.json": "npm",
 }
+
+MAX_ARCHIVE = 80 * 1024 * 1024
 
 GetJson = Callable[[str], Any]
 GetBytes = Callable[[str], bytes | None]
@@ -199,7 +202,31 @@ def locked(project: Path) -> list[tuple[str, str, str]]:
             if len(parts) >= 2 and vkey(parts[1]):
                 out.append(("Go", parts[0], parts[1].removeprefix("v")))
     out += gemfile_lock(project / "Gemfile.lock")
+    out += package_lock(project / "package-lock.json")
     return sorted(set(out))
+
+
+def package_lock(path: Path) -> list[tuple[str, str, str]]:
+    """Registry packages a package-lock.json (lockfile v2 or v3) pins, nested copies too.
+    Links (workspaces) and packages not from the npm registry are left out."""
+    if not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    out: list[tuple[str, str, str]] = []
+    for key, entry in (data.get("packages") or {}).items():
+        if "node_modules/" not in key or not isinstance(entry, dict) or entry.get("link"):
+            continue
+        resolved = str(entry.get("resolved") or "")
+        if resolved and not resolved.startswith("https://registry.npmjs.org/"):
+            continue
+        name = str(entry.get("name") or key.rsplit("node_modules/", 1)[1])
+        version = str(entry.get("version") or "")
+        if name and vkey(version):
+            out.append(("npm", name, version))
+    return out
 
 
 def gemfile_lock(path: Path) -> list[tuple[str, str, str]]:
@@ -245,10 +272,11 @@ def _get_bytes(url: str) -> bytes | None:
     request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
-            data: bytes = response.read(80 * 1024 * 1024)
-            return data
+            data: bytes = response.read(MAX_ARCHIVE + 1)
     except (urllib.error.URLError, OSError, ValueError, TimeoutError):
         return None
+    # A cut-off archive would read as truncated, so a larger one is not read at all.
+    return data if len(data) <= MAX_ARCHIVE else None
 
 
 def _is_merge(commit: Commit) -> bool | None:
@@ -349,8 +377,26 @@ class LockSources:
             self._meta[key] = _unminify([e for e in entries if isinstance(e, dict)])
         return self._meta[key]  # type: ignore[no-any-return]
 
+    def _npm(self, name: str) -> dict[str, Any]:
+        """The package document from the npm registry (versions, times, dist-tags)."""
+        key = ("npm", name)
+        if key not in self._meta:
+            data = self.get_json(f"https://registry.npmjs.org/{name.replace('/', '%2f')}")
+            self._meta[key] = data if isinstance(data, dict) else {}
+        return self._meta[key]  # type: ignore[no-any-return]
+
+    def npm_repository(self, name: str) -> str:
+        """``owner/repo`` of the package's GitHub repository, lowercased; empty if none."""
+        repo = self._npm(name).get("repository")
+        url = str(repo.get("url", "") if isinstance(repo, dict) else repo or "")
+        match = re.search(r"github\.com[/:]([^/]+)/([^/#?]+?)(?:\.git)?(?:[#?/].*)?$", url)
+        return f"{match.group(1)}/{match.group(2)}".lower() if match else ""
+
     def released(self, ecosystem: str, name: str, version: str) -> str | None:
         """The release day (YYYY-MM-DD) from the registry, or None."""
+        if ecosystem == "npm":
+            day = str((self._npm(name).get("time") or {}).get(version) or "")[:10]
+            return day if len(day) == 10 else None
         if ecosystem == "crates.io":
             data = self.get_json(f"https://crates.io/api/v1/crates/{name}/{version}") or {}
             day = str((data.get("version") or {}).get("created_at") or "")[:10]
@@ -379,6 +425,9 @@ class LockSources:
 
     def newest(self, ecosystem: str, name: str) -> str | None:
         """The newest regular release, for the control."""
+        if ecosystem == "npm":
+            latest = str((self._npm(name).get("dist-tags") or {}).get("latest") or "")
+            return latest if is_regular(latest) else None
         if ecosystem == "crates.io":
             data = self.get_json(f"https://crates.io/api/v1/crates/{name}") or {}
             return (data.get("crate") or {}).get("max_stable_version")
@@ -411,6 +460,12 @@ class LockSources:
             versions = [
                 str(v.get("number", "")) for v in self._gems(name) if not v.get("prerelease")
             ]
+        elif ecosystem == "npm":
+            versions = [
+                v
+                for v, meta in (self._npm(name).get("versions") or {}).items()
+                if isinstance(meta, dict) and not meta.get("deprecated")
+            ]
         else:
             versions = [str(e.get("version", "")).removeprefix("v") for e in self._packagist(name)]
         return sorted({v for v in versions if is_regular(v)}, key=vkey)  # type: ignore[arg-type]
@@ -426,7 +481,31 @@ class LockSources:
     ) -> Dist | None:
         target = scratch / re.sub(r"[^A-Za-z0-9_.-]", "_", f"{ecosystem}-{name}-{version}")
         files: list[str] = []
-        if ecosystem == "crates.io":
+        if ecosystem == "npm":
+            meta = (self._npm(name).get("versions") or {}).get(version) or {}
+            tarball = str((meta.get("dist") or {}).get("tarball") or "")
+            repo = meta.get("repository")
+            # A package in a monorepo says where it lives: "directory": "packages/qs".
+            prefix = str(repo.get("directory") or "").strip("/") if isinstance(repo, dict) else ""
+            data = self.get_bytes(tarball) if tarball.startswith("https://") else None
+            if not data:
+                return None
+            try:
+                with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+                    for m in archive.getmembers():
+                        if not m.isfile() or "/" not in m.name:
+                            continue
+                        rel = m.name.split("/", 1)[1]
+                        path = f"{prefix}/{rel}" if prefix else rel
+                        if ".." in rel or path not in paths:
+                            continue
+                        out = target / path
+                        out.parent.mkdir(parents=True, exist_ok=True)
+                        out.write_bytes(archive.extractfile(m).read())  # type: ignore[union-attr]
+                        files.append(path)
+            except (tarfile.TarError, OSError, ValueError, EOFError):
+                return None
+        elif ecosystem == "crates.io":
             data = self.get_bytes(f"https://static.crates.io/crates/{name}/{name}-{version}.crate")
             if not data:
                 return None
@@ -449,7 +528,7 @@ class LockSources:
                         out.parent.mkdir(parents=True, exist_ok=True)
                         out.write_bytes(archive.extractfile(m).read())  # type: ignore[union-attr]
                         files.append(path)
-            except (tarfile.TarError, OSError, ValueError):
+            except (tarfile.TarError, OSError, ValueError, EOFError):
                 return None
         else:
             refs = (
@@ -557,7 +636,12 @@ def check_package(
         commits = [
             c
             for c in fix_commits(refs)
-            if same_project(ecosystem, name, c) and src.is_merge(c) is False
+            if (
+                src.npm_repository(name) == f"{c.owner}/{c.repo}".lower()
+                if ecosystem == "npm"
+                else same_project(ecosystem, name, c)
+            )
+            and src.is_merge(c) is False
         ]
         diffs = [(c, d) for c in commits if (d := src.sources.diff(c))]
         if not diffs:
@@ -702,8 +786,8 @@ def _has_fix(
 
 
 def collect(project: Path, *, src: LockSources | None = None) -> list[Missed]:
-    """Missed releases among the packages the project's Cargo.lock, go.mod and
-    composer.lock pin."""
+    """Missed releases among the packages the project's Cargo.lock, go.mod, composer.lock,
+    Gemfile.lock and package-lock.json pin."""
     src = src or LockSources()
     packages = locked(project)
     with tempfile.TemporaryDirectory(prefix="depquiet-range-") as tmp:
