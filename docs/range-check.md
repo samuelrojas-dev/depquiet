@@ -126,6 +126,12 @@ without one, a temporary environment synced from `uv.lock`, as `--fix-evidence` 
 A release is reported when its files have at least 80% of the lines the fix removes (and at
 least 3 of them) and at most 20% of the lines it adds.
 
+Each Python finding also names the release to move to: the lowest regular release above the
+installed one whose wheel on PyPI has the fix, found by bisecting the releases up to the newest
+(pure-Python wheel first; only text files are read). Nothing is named when the newest wheel
+lacks the fix or cannot be read, and a pre-release never is. For transformers 5.12.0 and
+GHSA-x9r9-c232-4q39, it names 5.17.0.
+
 It stays quiet when:
 
 - the installed files have the lines a fix commit adds: the release has the fix, as a release
