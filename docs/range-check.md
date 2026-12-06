@@ -67,6 +67,14 @@ skipped, so is a merge commit (its diff is the whole merged branch: that is how 
 advisory looked wrong when it was not), and a report needs the newest release to have the
 fix. Release days come from crates.io, proxy.golang.org, Packagist and rubygems.org.
 
+Each finding also names the release to move to: the lowest regular release above the locked
+one whose files have the fix, found by bisecting the releases up to the newest (which the
+control already read). A pre-release is never named, so a fix first shipped in `4.21.0.rc1`
+is suggested as a stable release that has it. A release whose files cannot be read counts as
+lacking the fix, so the answer can only err toward a newer release. It ends the terminal line
+("41.0.4 has the fix."), is `upgrade_to` in `--json` and SARIF, and has a column in the Job
+Summary. The search assumes a fix stays once it is in, which a later regression would break.
+
 ```text
 🔍 Range check: 2 installed or locked release(s) that an advisory's range leaves out still have the code its fix removes (scanners report them clean):
    🔴 github.com/kyverno/kyverno 1.17.1: GHSA-f9g8-6ppc-pqq4 (the advisory names 1.17.0 as patched; 1.17.1 came out on 2026-02-19, before the advisory was published on 2026-04-16) leaves it out, but pkg/engine/apicall/executor.go still has 3 of the 3 lines its fix removes and 0 of the 6 it adds (https://github.com/kyverno/kyverno/commit/c2eab00033e635bda4e4efb58c1b472b41728bb6).

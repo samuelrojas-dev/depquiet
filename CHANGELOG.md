@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `--range-check` on Cargo.lock, go.mod, composer.lock and Gemfile.lock names the release to
+  move to: the lowest regular release above the locked one whose files have the fix, found by
+  bisecting the releases up to the newest. Never a pre-release (katello's main-line fix first
+  shipped in 4.21.0.rc1). It ends the terminal line ("41.0.4 has the fix."), is `upgrade_to`
+  in `--json` and SARIF, and has a column in the Job Summary. Python findings leave it empty
+  for now.
+
 ## [0.76.0] - 2026-12-05
 
 ### Added

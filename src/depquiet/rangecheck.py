@@ -95,6 +95,9 @@ class Missed:
     # The lockfile the release was read from (Cargo.lock, go.mod...); empty for a Python
     # environment, whose files vary.
     lockfile: str = ""
+    # The lowest regular release above ``version`` whose files have the fix (never a
+    # pre-release); empty when not looked up.
+    upgrade_to: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -111,6 +114,7 @@ class Missed:
             "files": self.files,
             "removed_lines_found": list(self.removed),
             "added_lines_found": list(self.added),
+            "upgrade_to": self.upgrade_to,
         }
 
     def line(self) -> str:
@@ -121,6 +125,7 @@ class Missed:
             f"{self.package} {self.version}: {self.advisory} ({self.range}) leaves it out, "
             f"but {files} still has {self.removed[0]} of the {self.removed[1]} lines its fix "
             f"removes and {self.added[0]} of the {self.added[1]} it adds ({self.commit})."
+            + (f" {self.upgrade_to} has the fix." if self.upgrade_to else "")
         )
 
 
