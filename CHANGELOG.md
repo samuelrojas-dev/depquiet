@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-05
+
 ### Added
 - GitHub Action input `range-check`: runs `--range-check` in CI (installs uv when a Python
   project needs a temporary environment).
@@ -2065,7 +2067,13 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.72.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.76.0...HEAD
+[0.76.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.75.0...v0.76.0
+[0.75.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.74.1...v0.75.0
+[0.74.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.74.0...v0.74.1
+[0.74.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.73.1...v0.74.0
+[0.73.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.73.0...v0.73.1
+[0.73.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.72.0...v0.73.0
 [0.72.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.71.0...v0.72.0
 [0.71.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.2...v0.71.0
 [0.70.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.70.1...v0.70.2
