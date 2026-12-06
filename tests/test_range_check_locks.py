@@ -654,8 +654,9 @@ def test_range_check_findings_become_code_scanning_alerts(tmp_path: Path) -> Non
     ]
 
 
-def test_a_record_another_record_of_it_covers_is_not_reported(tmp_path: Path) -> None:
-    """A RUSTSEC record of the same vulnerability can cover what GitHub's leaves out."""
+def test_a_github_record_another_record_covers_is_reported_naming_it(tmp_path: Path) -> None:
+    """December 5, 2026: RUSTSEC-2026-0021 covers wasmtime 41.0.3, GHSA-243v-98vx-264h
+    does not. cargo-audit reports it; Dependabot, which reads GitHub's record, does not."""
     rustsec = {
         **advisory("crates.io", "wasmtime", [{"introduced": "37.0.0"}, {"fixed": "41.0.4"}]),
         "id": "RUSTSEC-2026-0001",
@@ -664,4 +665,14 @@ def test_a_record_another_record_of_it_covers_is_not_reported(tmp_path: Path) ->
     json_answers, bytes_answers = crates_answers("41.0.3", "41.0.4", NEW)
     src = Fake([WASMTIME, rustsec], {SHA: DIFF}, json_answers, bytes_answers).sources(tmp_path)
     found = rl.collect(write_cargo_lock(tmp_path, "41.0.3"), src=src)
-    assert found == []
+    assert [(m.advisory, m.covered_by) for m in found] == [
+        ("GHSA-243v-98vx-264h", ["RUSTSEC-2026-0001"])
+    ]
+    assert (
+        found[0]
+        .line()
+        .endswith(
+            "RUSTSEC-2026-0001 does cover it: tools that read only GitHub's advisories "
+            "(Dependabot) miss it."
+        )
+    )

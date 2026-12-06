@@ -105,6 +105,9 @@ class Missed:
     # The lowest regular release above ``version`` whose files have the fix (never a
     # pre-release); empty when not looked up.
     upgrade_to: str = ""
+    # Other records of the same vulnerability that do cover the release (RUSTSEC, PYSEC,
+    # GO): tools reading those report it, those reading only GitHub's record miss it.
+    covered_by: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -122,6 +125,7 @@ class Missed:
             "removed_lines_found": list(self.removed),
             "added_lines_found": list(self.added),
             "upgrade_to": self.upgrade_to,
+            "covered_by": list(self.covered_by),
         }
 
     def line(self) -> str:
@@ -133,6 +137,12 @@ class Missed:
             f"but {files} still has {self.removed[0]} of the {self.removed[1]} lines its fix "
             f"removes and {self.added[0]} of the {self.added[1]} it adds ({self.commit})."
             + (f" {self.upgrade_to} has the fix." if self.upgrade_to else "")
+            + (
+                f" {', '.join(self.covered_by)} does cover it: tools that read only "
+                "GitHub's advisories (Dependabot) miss it."
+                if self.covered_by
+                else ""
+            )
         )
 
 
@@ -687,20 +697,43 @@ def covering_records(name: str, version: str, sources: Sources) -> dict[str, str
     return out
 
 
-def _candidates(name: str, version: str, sources: Sources) -> list[tuple[dict[str, Any], str]]:
-    """(advisory, range text) for every advisory whose range leaves ``version`` out in a way
-    worth reading the files for. Asks OSV.dev and PyPI, never the files."""
+def ghsa_alias_rule(record: dict[str, Any], covering: dict[str, str]) -> list[str] | None:
+    """What another record that covers the release means for this one: None to skip it,
+    else the covering records to name (empty when there are none).
+
+    GitHub's record is the one Dependabot reads, so when it leaves the release out the
+    miss is real even if RUSTSEC-2026-0021 covers wasmtime 41.0.3: it is reported, naming
+    the record that covers it. Any other record is skipped when an alias covers the
+    release: PYSEC-2026-4304 leaves twisted 26.4.0 out, but GHSA-8pqf-f4m5-798g covers it
+    and PyPI, OSV and Dependabot all report it.
+    """
+    names = {str(record.get("id", "")), *map(str, record.get("aliases", []))}
+    others = sorted({covering[k] for k in names if k in covering})
+    if not others:
+        return []
+    if str(record.get("id", "")).startswith("GHSA-") and not any(
+        o.startswith("GHSA-") for o in others
+    ):
+        return others
+    return None
+
+
+def _candidates(
+    name: str, version: str, sources: Sources
+) -> list[tuple[dict[str, Any], str, list[str]]]:
+    """(advisory, range text, covering aliases) for every advisory whose range leaves
+    ``version`` out in a way worth reading the files for. Asks OSV.dev and PyPI, never
+    the files."""
     records = sources.advisories(name) or []
     # GitHub's record first: it carries the severity, and the PyPA alias is then skipped.
     records = sorted(records, key=lambda r: not str(r.get("id", "")).startswith("GHSA-"))
     covering = covering_records(name, version, sources)
-    out: list[tuple[dict[str, Any], str]] = []
+    out: list[tuple[dict[str, Any], str, list[str]]] = []
     for record in records:
         if record.get("withdrawn"):
             continue
-        if {record.get("id"), *record.get("aliases", [])} & covering.keys():
-            # Another record of it covers the release, and scanners read both: PyPI lists
-            # GHSA-8pqf-f4m5-798g for twisted 26.4.0, which PYSEC-2026-4304 leaves out.
+        others = ghsa_alias_rule(record, covering)
+        if others is None:
             continue
         affected = _pypi_affected(record, name)
         if not affected or covered(affected, version):
@@ -709,13 +742,13 @@ def _candidates(name: str, version: str, sources: Sources) -> list[tuple[dict[st
         if text is None:
             text = _released_before(record, affected, name, version, sources)
         if text is not None:
-            out.append((record, text))
+            out.append((record, text, others))
     return out
 
 
 def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
     out: list[Missed] = []
-    for record, text in _candidates(dist.name, dist.version, sources):
+    for record, text, others in _candidates(dist.name, dist.version, sources):
         refs = [r.get("url", "") for r in record.get("references", []) if isinstance(r, dict)]
         found = None
         diffs: list[str] = []
@@ -747,6 +780,7 @@ def check_dist(dist: Dist, sources: Sources) -> list[Missed]:
                 files=files,
                 removed=removed,
                 added=added,
+                covered_by=others,
             )
         names = {found.advisory, *found.aliases} if found is not None else set()
         # GHSA-x9r9-c232-4q39 and PYSEC-2026-4174 are one advisory: report it once.
@@ -825,12 +859,15 @@ def check_locked(
                 return []
             refs = [
                 r.get("url", "")
-                for record, _ in candidates
+                for record, _, _ in candidates
                 for r in record.get("references", [])
                 if isinstance(r, dict)
             ]
             diffs = [d for c in fix_commits(refs) if (d := sources.diff(c))]
-            files = sources.pypi_releases(name).get(version) or []
+            releases = sources.pypi_releases(name)
+            # torch 2.10.0+cpu comes from PyTorch's own index; its Python files are those
+            # of the 2.10.0 wheel on PyPI, built from the same tag.
+            files = releases.get(version) or releases.get(version.split("+")[0]) or []
             dist = wheel_dist(
                 name,
                 version,

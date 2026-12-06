@@ -112,12 +112,20 @@ sdist only).
 Both reports were checked by hand against the wheels on PyPI. zulip and mealie were not read
 before 0.79.0: `uv sync` failed on python-ldap, which needs a system library.
 
-A record is not reported when another record of the same vulnerability covers the release,
-because scanners read both. The first run on zulip reported twisted 26.4.0 under
-PYSEC-2026-4304, which ends at 25.5.0. 26.4.0 does still have the unescaped
-`wildcardToRegexp()` that the fix replaces (26.10.0 has the fix). But GitHub's record,
-GHSA-8pqf-f4m5-798g, covers 26.4.0, and PyPI lists it for that release, so pip-audit reports
-it.
+When another record of the same vulnerability covers the release, what depquiet does depends
+on which record leaves it out:
+
+- GitHub's record leaves it out: reported, naming the record that covers it, because
+  Dependabot reads only GitHub's records. RUSTSEC-2026-0021 covers wasmtime 41.0.3, so
+  cargo-audit reports it, but GHSA-243v-98vx-264h does not cover it.
+- Another record leaves it out: not reported, because GitHub's record covers it and PyPI,
+  OSV and Dependabot all read that one. The first run on zulip reported twisted 26.4.0 under
+  PYSEC-2026-4304, which ends at 25.5.0. 26.4.0 does still have the unescaped
+  `wildcardToRegexp()` that the fix replaces (26.10.0 has the fix), but GHSA-8pqf-f4m5-798g
+  covers 26.4.0, and PyPI lists it for that release.
+
+A local build that is not on PyPI (torch `2.10.0+cpu`, from PyTorch's own index) is read
+from the wheel of its release (`2.10.0`), built from the same tag.
 
 ## How it works
 

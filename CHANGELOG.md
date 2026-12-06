@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- 0.79.0 skipped a record whenever another record of the same vulnerability covered the
+  release. That is right for a PYSEC or RUSTSEC record that GitHub's record covers, but
+  wrong the other way around: Dependabot reads only GitHub's records. The benchmark caught
+  it. wasmtime 41.0.3 was no longer reported, although GHSA-243v-98vx-264h still leaves it
+  out, because RUSTSEC-2026-0021 covers it. A GitHub record is now reported again in that
+  case, naming the record that covers it (`covered_by`, and "RUSTSEC-2026-0021 does cover
+  it: tools that read only GitHub's advisories (Dependabot) miss it.").
+- A local build not on PyPI (torch `2.10.0+cpu`) is read from its release's wheel instead
+  of being named as unreadable.
+
 ### Added
 - `--range-check` reads wheels over 60 MB (torch, tensorflow) without downloading them: the
   zip index and the files the fix commit changes are fetched with HTTP range requests. For
