@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.79.0] - 2026-12-05
+
 ### Changed
 - `--range-check` no longer installs anything for Python. Without a `.venv`, it reads the
   releases the lockfile pins (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `==` pins in
@@ -2110,7 +2112,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.78.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.79.0...HEAD
+[0.79.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.78.0...v0.79.0
 [0.78.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.77.0...v0.78.0
 [0.77.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.76.0...v0.77.0
 [0.76.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.75.0...v0.76.0
