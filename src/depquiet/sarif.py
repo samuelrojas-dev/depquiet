@@ -25,8 +25,8 @@ def to_sarif(result: ScanResult, range_check: list[Missed] | None = None) -> dic
     """Convert a ScanResult to a SARIF v2.1.0 document.
 
     ``range_check`` (from --range-check) adds one result per release an advisory's range
-    leaves out that still has the vulnerable code: scanners reading that advisory report those clean,
-    so code scanning would never show them otherwise.
+    leaves out that still has the vulnerable code: scanners reading that advisory report
+    those clean, so code scanning would never show them otherwise.
     """
     if not result.scanned:
         raise ValueError("Cannot generate SARIF from an incomplete scan.")
