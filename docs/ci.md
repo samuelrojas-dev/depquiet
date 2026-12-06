@@ -61,7 +61,7 @@ one from `uv.lock`: trusted code only, like `check-fixes`.
 
 `range-check: true` adds what no other scanner reports: releases an advisory's version range
 leaves out that still have the code its fix removes, in Python environments, `Cargo.lock`,
-`go.mod`, `composer.lock` and `Gemfile.lock` ([Range check](range-check.md)). The findings get
+`go.mod`, `composer.lock`, `Gemfile.lock` and `package-lock.json` ([Range check](range-check.md)). The findings get
 their own table in the Job Summary and, with `sarif`, become code scanning alerts on the
 lockfile. It never filters an alert or changes the exit code.
 

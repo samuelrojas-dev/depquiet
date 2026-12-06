@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `--range-check` reads `package-lock.json` (lockfile v2 or v3): each pinned registry
+  package's tarball, placed at its folder in the repository (`repository.directory`), when
+  the package's repository is the fix commit's. Many npm packages publish built code, which
+  leaves nothing to compare: of 158 npm advisories from 2025 and 2026 ending at a
+  `last_affected` release, 29 could be compared; none left out a release with the code.
+
+### Fixed
+- An archive larger than 80 MB was cut off and then read as a broken tarball (an uncaught
+  `EOFError`); it is now not read at all.
+- The `range-check` input of the GitHub Action said a temporary environment is synced from
+  uv.lock; since 0.79.0 nothing is installed.
+
 ## [0.80.0] - 2026-12-06
 
 ### Fixed

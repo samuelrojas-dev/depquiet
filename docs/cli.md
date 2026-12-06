@@ -29,7 +29,7 @@ depquiet --offline
 # Python: is the code each advisory's fix changed loaded by your imports? (evidence only)
 depquiet --fix-evidence
 
-# Python, Cargo.lock, go.mod, composer.lock, Gemfile.lock: releases an advisory's range leaves out that still have the vulnerable code
+# Python, Cargo.lock, go.mod, composer.lock, Gemfile.lock, package-lock.json: releases an advisory's range leaves out that still have the vulnerable code
 depquiet --range-check
 
 # A repo with both package-lock.json and uv.lock: both are scanned by default.
