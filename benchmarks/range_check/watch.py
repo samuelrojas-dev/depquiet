@@ -184,7 +184,9 @@ def check(advisory: dict[str, Any], sources: Sources, scratch: Path) -> list[dic
         # The newest release first: the fix can ship several releases after the
         # advisory (nltk's shipped four releases after the one it names).
         for version in dict.fromkeys([*later[-1:], *later[:3]]):
-            dist = wheel_dist(package, version, releases[version], scratch)
+            dist = wheel_dist(
+                package, version, releases[version], scratch, diffs=[d for _, d in diffs]
+            )
             fixed = bool(dist) and any(
                 (r := compare(d, dist)) and fix_shipped(r[1], r[2])
                 for _, d in diffs  # type: ignore[arg-type]
@@ -196,7 +198,9 @@ def check(advisory: dict[str, Any], sources: Sources, scratch: Path) -> list[dic
         if control is None:
             continue
         for version in sorted({cands[0], cands[-1]}, key=lambda v: _key(v) or ()):
-            dist = wheel_dist(package, version, releases[version], scratch)
+            dist = wheel_dist(
+                package, version, releases[version], scratch, diffs=[d for _, d in diffs]
+            )
             if dist is None:
                 continue
             results = [(c, compare(d, dist)) for c, d in diffs]

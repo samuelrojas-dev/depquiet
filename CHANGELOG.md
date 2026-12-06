@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `--range-check` reads wheels over 60 MB (torch, tensorflow) without downloading them: the
+  zip index and the files the fix commit changes are fetched with HTTP range requests. For
+  torch 2.10.0, 1.5 MB of a 75 MB wheel, in half a second. A server that refuses ranges
+  leaves the release named in a warning, never called clean. The weekly watch reads them the
+  same way.
+
 ## [0.79.0] - 2026-12-05
 
 ### Changed

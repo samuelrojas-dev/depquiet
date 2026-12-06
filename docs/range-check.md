@@ -105,8 +105,9 @@ PyPI's wheels, without installing anything (run of December 5, 2026):
 | posthog | nltk 3.9.4, GHSA-9r6g-266r-89x4 (3.10.3 has the fix) |
 | mlflow, mitmproxy, saleor, langflow, zulip, mealie | nothing |
 
-Not read, and named in a warning: torch (wheels over 60 MB, in langflow, posthog and
-paperless-ngx), tensorflow (mlflow) and uwsgi (zulip, sdist only).
+Not read in that run, and named in a warning: torch (wheels over 60 MB, in langflow, posthog
+and paperless-ngx) and tensorflow (mlflow), read since by range requests, and uwsgi (zulip,
+sdist only).
 
 Both reports were checked by hand against the wheels on PyPI. zulip and mealie were not read
 before 0.79.0: `uv sync` failed on python-ldap, which needs a system library.
@@ -125,7 +126,9 @@ its lockfile pins (`uv.lock`, `poetry.lock`, `Pipfile.lock`, or `==` pins in
 `requirements.txt`), read from that release's wheel on PyPI. Nothing is installed or run, so a
 project whose dependencies need system libraries to build is read all the same. A wheel is
 downloaded only for a release an advisory leaves out (step 2), and only its text files are
-unpacked; a release without a readable wheel (sdist only, over 60 MB) is named in a warning,
+unpacked. A wheel over 60 MB (torch, tensorflow) is not downloaded: its zip index and the
+files the fix changes are read with HTTP range requests (about 1.5 MB of torch 2.10.0's 75 MB
+wheel). A release without a readable wheel (sdist only) is named in a warning,
 never called clean. Without a `.venv` or a lockfile with pins, the Python part is skipped
 with a warning.
 
