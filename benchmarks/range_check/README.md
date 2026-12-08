@@ -35,9 +35,11 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 ## Corrections proposed
 
 Every advisory confirmed here, in this table and in *Beyond PyPI* below, now has a proposed
-correction in [github/advisory-database](https://github.com/github/advisory-database), all
-open as of December 5, 2026. Until GitHub accepts them, the ranges, and every scanner, stay
-as they are. Six were confirmed on their pull request by a maintainer of the package.
+correction in [github/advisory-database](https://github.com/github/advisory-database). Six
+were confirmed on their pull request by a maintainer of the package. GitHub merged three on
+December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc); the others are open
+as of December 8, and until GitHub accepts them their ranges, and the scanners that read
+them, stay as they are.
 
 | Advisory | Package | Pull request |
 |:--|:--|:--|
@@ -56,11 +58,11 @@ as they are. Six were confirmed on their pull request by a maintainer of the pac
 | GHSA-vgvf-m4fw-938j | gogs | [#12246](https://github.com/github/advisory-database/pull/12246) |
 | GHSA-x9p5-w45c-7ffc | gogs | [#12247](https://github.com/github/advisory-database/pull/12247) |
 | GHSA-4685-2x5r-65pj | pebble | [#12248](https://github.com/github/advisory-database/pull/12248), confirmed by its maintainer |
-| GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249), approved by its maintainer |
+| GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249), approved by its maintainer, **merged December 7** |
 | GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250) |
-| GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251), approved by its maintainer ("4.1.0 was vulnerable") |
+| GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251), approved by its maintainer ("4.1.0 was vulnerable"), **merged December 7** |
 | GHSA-pv87-r9qf-x56p | AVideo | [#12260](https://github.com/github/advisory-database/pull/12260), approved by its maintainer, who also fixed the repository advisory (< 24.0) |
-| GHSA-fj74-qxj7-r3vc | AVideo | [#12261](https://github.com/github/advisory-database/pull/12261), approved by its maintainer, who also fixed the repository advisory (< 29.0) |
+| GHSA-fj74-qxj7-r3vc | AVideo | [#12261](https://github.com/github/advisory-database/pull/12261), approved by its maintainer, who also fixed the repository advisory (< 29.0), **merged December 7** |
 | GHSA-fwj4-6wgp-mpxm | katello | [#12262](https://github.com/github/advisory-database/pull/12262) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.

@@ -109,7 +109,7 @@ jobs:
           range-check: "true"
           fail-on-action: "false"
           install-pip-audit: "false"
-      - name: The three releases are reported
+      - name: The expected releases are reported
         run: |
           scan=$(find "$RUNNER_TEMP" -name scan.json | head -n 1)
           python3 - "$scan" <<'PY'
@@ -119,14 +119,18 @@ jobs:
           for m in results:
               print(m["package"], m["version"], "->", m.get("upgrade_to") or "(none)")
           want = {
-              ("wasmtime", "GHSA-243v-98vx-264h"),
               ("github.com/kyverno/kyverno", "GHSA-f9g8-6ppc-pqq4"),
               ("katello", "GHSA-fwj4-6wgp-mpxm"),
           }
+          # GitHub merged the wasmtime correction on December 7, 2026: its range now
+          # covers 41.0.3, so reporting it would be wrong.
+          fixed = {("wasmtime", "GHSA-243v-98vx-264h")}
           print("reported:", sorted(found))
           missing = want - found
           if missing:
               sys.exit(f"not reported: {sorted(missing)}")
+          if found & fixed:
+              sys.exit(f"reported though the advisory now covers it: {sorted(found & fixed)}")
           unnamed = [m["package"] for m in results if not m.get("upgrade_to")]
           if unnamed:
               sys.exit(f"no release with the fix named for: {unnamed}")
