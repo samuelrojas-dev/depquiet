@@ -37,8 +37,8 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 Every advisory confirmed here, in this table and in *Beyond PyPI* below, now has a proposed
 correction in [github/advisory-database](https://github.com/github/advisory-database). Six
 were confirmed on their pull request by a maintainer of the package. GitHub merged three on
-December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc); the others are open
-as of December 8, and until GitHub accepts them their ranges, and the scanners that read
+December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and pebble's on
+December 8; the others are open as of December 8, and until GitHub accepts them their ranges, and the scanners that read
 them, stay as they are.
 
 | Advisory | Package | Pull request |
@@ -57,7 +57,7 @@ them, stay as they are.
 | GHSA-vgjm-2cpf-4g7c | gogs | [#12245](https://github.com/github/advisory-database/pull/12245) |
 | GHSA-vgvf-m4fw-938j | gogs | [#12246](https://github.com/github/advisory-database/pull/12246) |
 | GHSA-x9p5-w45c-7ffc | gogs | [#12247](https://github.com/github/advisory-database/pull/12247) |
-| GHSA-4685-2x5r-65pj | pebble | [#12248](https://github.com/github/advisory-database/pull/12248), confirmed by its maintainer |
+| GHSA-4685-2x5r-65pj | pebble | [#12248](https://github.com/github/advisory-database/pull/12248), confirmed by its maintainer, **merged December 8** |
 | GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249), approved by its maintainer, **merged December 7** |
 | GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250) |
 | GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251), approved by its maintainer ("4.1.0 was vulnerable"), **merged December 7** |
