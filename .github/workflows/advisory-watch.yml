@@ -1,5 +1,6 @@
 # Weekly: new advisories whose range leaves out releases that still lack the fix,
-# for PyPI (watch.py) and for crates.io, Go, Packagist and RubyGems (ecosystems.py).
+# for PyPI (watch.py) and for crates.io, Go, Packagist, RubyGems and npm (ecosystems.py).
+# A run by hand with a large "days" (2200 reaches back to 2021) is a backfill of the study.
 #
 # Reads GitHub's reviewed advisories, the registries and the fix commits; downloads
 # wheels, crates and tagged files and reads them, never installs or runs them. Files
@@ -22,7 +23,7 @@ permissions:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,18 +42,22 @@ jobs:
             --out advisory-watch.md --json advisory-watch.json
           cat advisory-watch.md >> "$GITHUB_STEP_SUMMARY"
           cat advisory-watch.md
-      - name: Fetch GitHub's reviewed advisories of this year and last
+      - name: Fetch GitHub's reviewed advisories of the years asked for
+        env:
+          DAYS: ${{ inputs.days || '30' }}
         run: |
           git clone -q --depth 1 --filter=blob:none --sparse \
             https://github.com/github/advisory-database adb
           this=$(date -u +%Y)
-          git -C adb sparse-checkout set \
-            "advisories/github-reviewed/$((this - 1))" "advisories/github-reviewed/$this"
-      - name: Watch Rust, Go, PHP and Ruby
+          first=$(date -u -d "$DAYS days ago" +%Y)
+          years=()
+          for ((y = first; y <= this; y++)); do years+=("advisories/github-reviewed/$y"); done
+          git -C adb sparse-checkout set "${years[@]}"
+      - name: Watch Rust, Go, PHP, Ruby and npm
         env:
           DAYS: ${{ inputs.days || '30' }}
         run: |
-          for eco in crates.io Go Packagist RubyGems; do
+          for eco in crates.io Go Packagist RubyGems npm; do
             python benchmarks/range_check/ecosystems.py --adb adb --ecosystem "$eco" \
               --work "work-$eco" --out "watch-$eco.json" --days "$DAYS" \
               --report "watch-$eco.md" || echo "$eco: the study failed" >> "watch-$eco.md"
