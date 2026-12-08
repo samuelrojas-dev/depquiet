@@ -380,10 +380,11 @@ class LockSources:
     def _npm(self, name: str) -> dict[str, Any]:
         """The package document from the npm registry (versions, times, dist-tags)."""
         key = ("npm", name)
-        if key not in self._meta:
+        doc = self._meta.get(key)
+        if doc is None:
             data = self.get_json(f"https://registry.npmjs.org/{name.replace('/', '%2f')}")
-            self._meta[key] = data if isinstance(data, dict) else {}
-        return self._meta[key]  # type: ignore[no-any-return]
+            doc = self._meta[key] = data if isinstance(data, dict) else {}
+        return doc
 
     def npm_repository(self, name: str) -> str:
         """``owner/repo`` of the package's GitHub repository, lowercased; empty if none."""

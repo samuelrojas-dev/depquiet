@@ -438,9 +438,10 @@ class Npm:
 
     def __init__(self, scratch: Path) -> None:
         self.scratch = scratch
-        self.src = LockSources()
+        self.src = _NPM
 
     def released(self, package: str, commit: Any) -> dict[str, str]:
+        _trim_npm()
         times = self.src._npm(package).get("time") or {}
         return {v: str(d)[:10] for v, d in times.items() if v not in ("created", "modified")}
 
@@ -449,6 +450,16 @@ class Npm:
 
 
 _NPM = LockSources()
+_NPM_LOCK = threading.Lock()
+
+
+def _trim_npm(keep: int = 64) -> None:
+    """Package documents run to tens of megabytes (every version's metadata): keep only
+    the latest few, or a backfill over thousands of packages runs out of memory."""
+    with _NPM_LOCK:
+        meta = _NPM._meta
+        while len(meta) > keep:
+            meta.pop(next(iter(meta)))
 
 
 def same_project(ecosystem: str, package: str, commit: Any) -> bool:
