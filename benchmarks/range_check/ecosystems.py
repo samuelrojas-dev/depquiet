@@ -44,9 +44,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from depquiet.fixevidence import Dist, fix_commits  # noqa: E402
 from depquiet.rangecheck import Sources, compare, has_fix, still_has  # noqa: E402
+from depquiet.rangecheck_locks import LockSources, is_regular  # noqa: E402
 
 UA = {"User-Agent": "depquiet-range-study (https://github.com/samuelrojas-dev/depquiet)"}
-ECOSYSTEMS = ("crates.io", "Go", "Packagist", "RubyGems")
+ECOSYSTEMS = ("crates.io", "Go", "Packagist", "RubyGems", "npm")
 _TEST_PATH = re.compile(
     r"(^|/)(tests?|Tests?|spec|testdata|fixtures|benches|examples|docs?)/|_test\.go$"
 )
@@ -428,6 +429,28 @@ def is_merge(commit: Any, scratch: Path) -> bool:
     return merge
 
 
+class Npm:
+    """npm through depquiet's own registry reader: release days from the package
+    document, files from the tarball placed at ``repository.directory``."""
+
+    ecosystem = "npm"
+    needs_paths = True
+
+    def __init__(self, scratch: Path) -> None:
+        self.scratch = scratch
+        self.src = LockSources()
+
+    def released(self, package: str, commit: Any) -> dict[str, str]:
+        times = self.src._npm(package).get("time") or {}
+        return {v: str(d)[:10] for v, d in times.items() if v not in ("created", "modified")}
+
+    def dist(self, package: str, version: str, commit: Any, paths: list[str]) -> Dist | None:
+        return self.src.dist("npm", package, version, commit, paths, self.scratch)
+
+
+_NPM = LockSources()
+
+
 def same_project(ecosystem: str, package: str, commit: Any) -> bool:
     """Whether the fix commit's repository is the one the package's tags come from.
 
@@ -451,6 +474,8 @@ def same_project(ecosystem: str, package: str, commit: Any) -> bool:
     if ecosystem == "Packagist":
         vendor, _, name = pkg.partition("/")
         return (owner, repo) == (vendor, name) or repo == name or (owner == vendor == repo)
+    if ecosystem == "npm":
+        return _NPM.npm_repository(package) == f"{owner}/{repo}"
     if ecosystem == "RubyGems":
         # A gem's own repository, or a monorepo whose tags version every gem in it
         # (rails/rails tags v7.1.3 for actionpack, activerecord and the rest).
@@ -479,7 +504,13 @@ def study(entry: dict[str, Any], source: Any, sources: Sources) -> dict[str, Any
     if isinstance(source, GitTags) and pre:
         later_all = sorted((v for v in released if vkey(v)), key=vkey)  # type: ignore[arg-type]
         released = source.day(entry["package"], commits[0], sorted(set(pre) | set(later_all[-1:])))
-    cands = candidates(entry["affected"], released, entry["published"])
+    # Pre-releases are left out, as depquiet's --range-check leaves them out: ranges seldom
+    # list them, and the npm backfill found mostly alphas and release candidates.
+    cands = [
+        v
+        for v in candidates(entry["affected"], released, entry["published"])
+        if is_regular(v.split("+")[0])
+    ]
     row["candidates"] = cands
     if not cands:
         row["result"] = "no candidates"
@@ -494,7 +525,7 @@ def study(entry: dict[str, Any], source: Any, sources: Sources) -> dict[str, Any
     paths = sorted({p for _, d in diffs for p in _paths(d)})
 
     def dist(version: str) -> Dist | None:
-        if isinstance(source, GitTags):
+        if isinstance(source, GitTags) or getattr(source, "needs_paths", False):
             return source.dist(entry["package"], version, commits[0], paths)
         return source.dist(entry["package"], version, commits[0])
 
@@ -567,7 +598,11 @@ def main() -> int:
     args.work.mkdir(parents=True, exist_ok=True)
     entries = [e for e in entries_of(args.adb, args.ecosystem) if e["published"] >= args.since]
     source: Any = (
-        Crates(args.work) if args.ecosystem == "crates.io" else GitTags(args.work, args.ecosystem)
+        Crates(args.work)
+        if args.ecosystem == "crates.io"
+        else Npm(args.work)
+        if args.ecosystem == "npm"
+        else GitTags(args.work, args.ecosystem)
     )
     sources = Sources(cache_dir=args.work / "diffs")
     done_file = args.out.with_suffix(".partial.jsonl")
