@@ -95,7 +95,8 @@ Summary. The search assumes a fix stays once it is in, which a later regression 
 ```
 
 Both cases above were run for real: the Rust one on a `Cargo.lock` against crates.io, the Go
-one on Windows against OSV.dev, proxy.golang.org and GitHub (December 4, 2026). [The study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md#beyond-pypi-rust-go-php-and-ruby)
+one on Windows against OSV.dev, proxy.golang.org and GitHub (December 4, 2026). GitHub merged
+the wasmtime correction on December 7, so 41.0.3 is no longer reported. [The study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md#beyond-pypi-rust-go-php-and-ruby)
 lists the advisories found this way and the ones rejected by hand.
 
 ## Across GitHub
@@ -129,8 +130,9 @@ When another record of the same vulnerability covers the release, what depquiet 
 on which record leaves it out:
 
 - GitHub's record leaves it out: reported, naming the record that covers it, because
-  Dependabot reads only GitHub's records. RUSTSEC-2026-0021 covers wasmtime 41.0.3, so
-  cargo-audit reports it, but GHSA-243v-98vx-264h does not cover it.
+  Dependabot reads only GitHub's records. Until December 7, 2026, RUSTSEC-2026-0021 covered
+  wasmtime 41.0.3, so cargo-audit reported it, while GHSA-243v-98vx-264h did not; GitHub has
+  since merged the correction.
 - Another record leaves it out: not reported, because GitHub's record covers it and PyPI,
   OSV and Dependabot all read that one. The first run on zulip reported twisted 26.4.0 under
   PYSEC-2026-4304, which ends at 25.5.0. 26.4.0 does still have the unescaped
