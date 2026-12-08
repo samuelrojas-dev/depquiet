@@ -16,6 +16,9 @@ on:
       days:
         description: "Advisories published in the last N days"
         default: "30"
+      ecosystems:
+        description: "Ecosystems for ecosystems.py, separated by spaces"
+        default: "crates.io Go Packagist RubyGems npm"
 
 permissions:
   contents: read
@@ -56,8 +59,9 @@ jobs:
       - name: Watch Rust, Go, PHP, Ruby and npm
         env:
           DAYS: ${{ inputs.days || '30' }}
+          ECOSYSTEMS: ${{ inputs.ecosystems || 'crates.io Go Packagist RubyGems npm' }}
         run: |
-          for eco in crates.io Go Packagist RubyGems npm; do
+          for eco in $ECOSYSTEMS; do
             python benchmarks/range_check/ecosystems.py --adb adb --ecosystem "$eco" \
               --work "work-$eco" --out "watch-$eco.json" --days "$DAYS" \
               --report "watch-$eco.md" || echo "$eco: the study failed" >> "watch-$eco.md"
@@ -74,4 +78,5 @@ jobs:
             advisory-watch.json
             watch-*.md
             watch-*.json
+            watch-*.partial.jsonl
           if-no-files-found: ignore
