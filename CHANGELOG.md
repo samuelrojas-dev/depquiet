@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.82.2] - 2026-12-09
+
+### Changed
+- The advisory corrections are licensed CC BY 4.0, like the GitHub Advisory Database they
+  build on. GitHub merged the reply-from correction, so depquiet no longer reports it.
+
 ## [0.82.1] - 2026-12-09
 
 ### Fixed
@@ -2166,7 +2172,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.1...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.2...HEAD
+[0.82.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.1...v0.82.2
 [0.82.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.0...v0.82.1
 [0.82.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.80.0...v0.81.0
