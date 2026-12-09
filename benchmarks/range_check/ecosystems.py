@@ -1,4 +1,4 @@
-"""The range study beyond PyPI: Rust (crates.io), Go and PHP (Packagist).
+"""The range study beyond PyPI: Rust (crates.io), Go, PHP (Packagist), Ruby, npm and Maven.
 
 Same question as ``pypi_code.py``: does a release that an advisory's range leaves out
 still have the code its fix commit removes? Same rule (``rangecheck.compare``): at
@@ -11,7 +11,10 @@ What is read as "the release":
   by ``.cargo_vcs_info.json`` so a workspace's many ``src/lib.rs`` are not confused;
 - Go, Packagist and RubyGems: the git tag. A Go module version and a Composer release
   are the tag itself (Composer may drop files through ``.gitattributes``, never change
-  them); a gem is built from the tag's files, the ones its gemspec lists.
+  them); a gem is built from the tag's files, the ones its gemspec lists;
+- npm: the published tarball, placed at the package's ``repository.directory``;
+- Maven: the release's ``-sources.jar`` from Maven Central, compared by path suffix
+  (``org/x/Y.java``), and only when the POM's ``scm`` names the fix's repository.
 
 Candidates, as in the PyPI study: releases no range covers, published before the
 advisory, above an open-ended range's last affected release or at or above a named
@@ -33,7 +36,9 @@ import sys
 import tarfile
 import threading
 import time
+import urllib.parse
 import urllib.request
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -47,7 +52,7 @@ from depquiet.rangecheck import Sources, compare, has_fix, still_has  # noqa: E4
 from depquiet.rangecheck_locks import LockSources, is_regular  # noqa: E402
 
 UA = {"User-Agent": "depquiet-range-study (https://github.com/samuelrojas-dev/depquiet)"}
-ECOSYSTEMS = ("crates.io", "Go", "Packagist", "RubyGems", "npm")
+ECOSYSTEMS = ("crates.io", "Go", "Packagist", "RubyGems", "npm", "Maven")
 _TEST_PATH = re.compile(
     r"(^|/)(tests?|Tests?|spec|testdata|fixtures|benches|examples|docs?)/|_test\.go$"
 )
@@ -57,11 +62,16 @@ _SEMVER = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?(?:[-.]?([0-9
 # ----------------------------------------------------------------- versions
 
 
+_MAVEN_RELEASE = re.compile(r"[.-](?:RELEASE|Final|GA)$", re.I)
+
+
 def vkey(version: str) -> tuple | None:
-    """A sort key for semver-like versions (v1.2.3, 1.2.3-rc.1); None for others."""
+    """A sort key for semver-like versions (v1.2.3, 1.2.3-rc.1); None for others.
+
+    Maven's release qualifiers (5.3.10.RELEASE, 4.1.100.Final) name the release itself."""
     if version in ("", "0"):
         return ((0, 0, 0, 0), 1, ())
-    m = _SEMVER.match(version.strip())
+    m = _SEMVER.match(_MAVEN_RELEASE.sub("", version.strip()))
     if not m:
         return None
     nums = tuple(int(x or 0) for x in m.group(1, 2, 3, 4))
@@ -449,8 +459,114 @@ class Npm:
         return self.src.dist("npm", package, version, commit, paths, self.scratch)
 
 
+def _xml_tag(xml: str, tag: str) -> str:
+    m = re.search(rf"<{tag}>\s*([^<\s]+)\s*</{tag}>", xml)
+    return m.group(1) if m else ""
+
+
+class Maven:
+    """Maven Central: release days from its search index, files from the release's
+    ``-sources.jar``. A sources jar holds ``org/x/Y.java``; a fix diff names
+    ``module/src/main/java/org/x/Y.java``, which matches by suffix, so the sources are
+    read where they are. Artifacts without a sources jar are unreadable."""
+
+    ecosystem = "Maven"
+    needs_paths = True
+    BASE = "https://repo1.maven.org/maven2"
+    SUFFIXES = (".java", ".kt", ".scala", ".groovy", ".clj")
+
+    def __init__(self, scratch: Path) -> None:
+        self.scratch = scratch
+        self._scm: dict[str, str] = {}
+        self._lock = threading.Lock()
+
+    def _path(self, package: str) -> str:
+        group, _, artifact = package.partition(":")
+        return f"{self.BASE}/{group.replace('.', '/')}/{artifact}"
+
+    def released(self, package: str, commit: Any) -> dict[str, str]:
+        group, _, artifact = package.partition(":")
+        out: dict[str, str] = {}
+        start = 0
+        while True:
+            q = urllib.parse.quote(f'g:"{group}" AND a:"{artifact}"')
+            data = _get(
+                "https://search.maven.org/solrsearch/select"
+                f"?q={q}&core=gav&rows=200&start={start}&wt=json"
+            )
+            docs = ((data or {}).get("response") or {}).get("docs") or []
+            for d in docs:
+                ms = d.get("timestamp")
+                if d.get("v") and ms:
+                    out[d["v"]] = datetime.fromtimestamp(ms / 1000, UTC).strftime("%Y-%m-%d")
+            total = ((data or {}).get("response") or {}).get("numFound") or 0
+            start += len(docs)
+            if not docs or start >= total:
+                return out
+
+    def scm(self, package: str) -> str:
+        """``owner/repo`` of the GitHub repository the POM names, or ""."""
+        with self._lock:
+            if package in self._scm:
+                return self._scm[package]
+        found = ""
+        group, _, artifact = package.partition(":")
+        meta = _get(f"{self._path(package)}/maven-metadata.xml", True) or b""
+        latest = re.search(rb"<release>([^<]+)</release>", meta) or re.search(
+            rb"<latest>([^<]+)</latest>", meta
+        )
+        coords = (group, artifact, latest.group(1).decode() if latest else "")
+        for _ in range(4):  # the scm block is often in a parent POM
+            g, a, v = coords
+            if not v:
+                break
+            pom = _get(f"{self.BASE}/{g.replace('.', '/')}/{a}/{v}/{a}-{v}.pom", True) or b""
+            text = pom.decode("utf-8", "replace")
+            scm = re.search(r"<scm>(.*?)</scm>", text, re.S)
+            hit = re.search(
+                r"github\.com[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[/<\s]|$)",
+                scm.group(1) if scm else "",
+            )
+            if hit:
+                found = f"{hit.group(1)}/{hit.group(2)}".lower()
+                break
+            parent = re.search(r"<parent>(.*?)</parent>", text, re.S)
+            if not parent:
+                break
+            coords = tuple(
+                _xml_tag(parent.group(1), t) for t in ("groupId", "artifactId", "version")
+            )
+        with self._lock:
+            self._scm[package] = found
+        return found
+
+    def dist(self, package: str, version: str, commit: Any, paths: list[str]) -> Dist | None:
+        artifact = package.partition(":")[2]
+        url = f"{self._path(package)}/{version}/{artifact}-{version}-sources.jar"
+        data = _get(url, True)
+        if not data:
+            return None
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(data))
+        except zipfile.BadZipFile:
+            return None
+        target = self.scratch / f"maven-{artifact}-{version}-{threading.get_ident()}"
+        files = []
+        for name in archive.namelist():
+            if ".." in name or name.startswith("/") or not name.endswith(self.SUFFIXES):
+                continue
+            if not any(p == name or p.endswith("/" + name) for p in paths):
+                continue
+            out = target / name
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(archive.read(name))
+            files.append(name)
+        return Dist(package, version, target, files) if files else None
+
+
 _NPM = LockSources()
 _NPM_LOCK = threading.Lock()
+_MAVEN: Maven | None = None
 
 
 def _trim_npm(keep: int = 64) -> None:
@@ -487,6 +603,8 @@ def same_project(ecosystem: str, package: str, commit: Any) -> bool:
         return (owner, repo) == (vendor, name) or repo == name or (owner == vendor == repo)
     if ecosystem == "npm":
         return _NPM.npm_repository(package) == f"{owner}/{repo}"
+    if ecosystem == "Maven":
+        return _MAVEN is not None and _MAVEN.scm(package) == f"{owner}/{repo}"
     if ecosystem == "RubyGems":
         # A gem's own repository, or a monorepo whose tags version every gem in it
         # (rails/rails tags v7.1.3 for actionpack, activerecord and the rest).
@@ -520,7 +638,7 @@ def study(entry: dict[str, Any], source: Any, sources: Sources) -> dict[str, Any
     cands = [
         v
         for v in candidates(entry["affected"], released, entry["published"])
-        if is_regular(v.split("+")[0])
+        if is_regular(_MAVEN_RELEASE.sub("", v.split("+")[0]))
     ]
     row["candidates"] = cands
     if not cands:
@@ -608,11 +726,14 @@ def main() -> int:
         args.since = (datetime.now(UTC) - timedelta(days=args.days)).strftime("%Y-%m-%d")
     args.work.mkdir(parents=True, exist_ok=True)
     entries = [e for e in entries_of(args.adb, args.ecosystem) if e["published"] >= args.since]
+    global _MAVEN
     source: Any = (
         Crates(args.work)
         if args.ecosystem == "crates.io"
         else Npm(args.work)
         if args.ecosystem == "npm"
+        else (_MAVEN := Maven(args.work))
+        if args.ecosystem == "Maven"
         else GitTags(args.work, args.ecosystem)
     )
     sources = Sources(cache_dir=args.work / "diffs")
