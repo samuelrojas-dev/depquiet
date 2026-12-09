@@ -1799,8 +1799,8 @@
    "path": "2024/01/GHSA-v2v2-hph8-q5xp/GHSA-v2v2-hph8-q5xp.json",
    "found": "2026-12-08",
    "correction": "https://github.com/github/advisory-database/pull/12410",
-   "status": "open",
-   "merged": null,
+   "status": "merged",
+   "merged": "2026-12-09",
    "confirmed_by_maintainer": true,
    "severity": "MODERATE",
    "summary": "@fastify/reply-from JSON Content-Type parsing confusion",
@@ -1852,7 +1852,7 @@
     }
    ],
    "upstream": {
-    "modified": "2024-01-08T15:55:16Z",
+    "modified": "2026-12-09T19:18:41Z",
     "affected": [
      {
       "package": {
@@ -1868,6 +1868,25 @@
          },
          {
           "fixed": "9.6.0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "@fastify/reply-from"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "10.0.0"
+         },
+         {
+          "fixed": "11.0.0"
          }
         ]
        }

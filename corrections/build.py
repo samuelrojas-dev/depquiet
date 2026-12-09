@@ -82,12 +82,20 @@ def refresh(data: dict) -> None:
     data["checked"] = datetime.now(UTC).date().isoformat()
 
 
+def _ranges(affected: list[dict]) -> set[tuple[str, str, str]]:
+    """Each range as (ecosystem, name, events), however the entries group them."""
+    return {
+        (a["package"]["ecosystem"], a["package"]["name"], json.dumps(r["events"]))
+        for a in affected
+        for r in a.get("ranges", [])
+    }
+
+
 def _equal(c: dict) -> bool:
-    proposed = json.dumps(c["affected"], sort_keys=True)
-    plain = [{k: v for k, v in a.items() if k != "last_known_affected_version_range"}
-             for a in c["upstream"]["affected"]]  # fmt: skip
-    bounds = any("last_known_affected_version_range" in a for a in c["upstream"]["affected"])
-    return not bounds and json.dumps(plain, sort_keys=True) == proposed
+    """Whether GitHub's range now matches the proposed one (``versions`` lists aside)."""
+    upstream = c["upstream"]["affected"]
+    bounds = any("last_known_affected_version_range" in a for a in upstream)
+    return not bounds and _ranges(upstream) == _ranges(c["affected"])
 
 
 def osv_record(c: dict, checked: str) -> dict:

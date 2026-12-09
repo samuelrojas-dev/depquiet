@@ -12,7 +12,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 9, 2026)
 
-37 corrections: 32 waiting for GitHub's review, 5 merged. 8 were confirmed on the pull
+37 corrections: 31 waiting for GitHub's review, 6 merged. 8 were confirmed on the pull
 request by a maintainer of the package. One (nltk, #10796) is someone else's earlier
 pull request that the study confirmed; the others were sent by the study.
 

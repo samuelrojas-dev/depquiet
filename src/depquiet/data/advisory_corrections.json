@@ -1565,7 +1565,7 @@
   },
   {
    "id": "GHSA-v2v2-hph8-q5xp",
-   "status": "open",
+   "status": "merged",
    "severity": "MODERATE",
    "note": "Ends at 9.6.0; a mistaken 10.0.0 published in May 2023 lacks the fix. The next regular release, 11.0.0, has it.",
    "correction": "https://github.com/github/advisory-database/pull/12410",
@@ -1628,6 +1628,25 @@
         },
         {
          "fixed": "9.6.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@fastify/reply-from"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "10.0.0"
+        },
+        {
+         "fixed": "11.0.0"
         }
        ]
       }
