@@ -34,12 +34,13 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 ## Corrections proposed
 
-Every advisory confirmed here, in this table and in *Beyond PyPI* below, now has a proposed
-correction in [github/advisory-database](https://github.com/github/advisory-database). Six
-were confirmed on their pull request by a maintainer of the package. GitHub merged three on
-December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and pebble's on
-December 8; the others are open as of December 8, and until GitHub accepts them their ranges, and the scanners that read
-them, stay as they are.
+Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
+has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
+36 in all. Seven were confirmed on their pull request by a maintainer of the package. GitHub
+merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
+two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p); the others are open as of
+December 8, and until GitHub accepts them their ranges, and the scanners that read them, stay
+as they are.
 
 | Advisory | Package | Pull request |
 |:--|:--|:--|
@@ -61,9 +62,25 @@ them, stay as they are.
 | GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249), approved by its maintainer, **merged December 7** |
 | GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250) |
 | GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251), approved by its maintainer ("4.1.0 was vulnerable"), **merged December 7** |
-| GHSA-pv87-r9qf-x56p | AVideo | [#12260](https://github.com/github/advisory-database/pull/12260), approved by its maintainer, who also fixed the repository advisory (< 24.0) |
+| GHSA-pv87-r9qf-x56p | AVideo | [#12260](https://github.com/github/advisory-database/pull/12260), approved by its maintainer, who also fixed the repository advisory (< 24.0), **merged December 8** |
 | GHSA-fj74-qxj7-r3vc | AVideo | [#12261](https://github.com/github/advisory-database/pull/12261), approved by its maintainer, who also fixed the repository advisory (< 29.0), **merged December 7** |
 | GHSA-fwj4-6wgp-mpxm | katello | [#12262](https://github.com/github/advisory-database/pull/12262) |
+| GHSA-9m6g-wc8r-q59c | scim-patch | [#12409](https://github.com/github/advisory-database/pull/12409) |
+| GHSA-v2v2-hph8-q5xp | @fastify/reply-from | [#12410](https://github.com/github/advisory-database/pull/12410), approved by its maintainer |
+| GHSA-gx9m-whjm-85jf | dompurify | [#12411](https://github.com/github/advisory-database/pull/12411) |
+| GHSA-3w96-p6vh-c298 | pimcore | [#12426](https://github.com/github/advisory-database/pull/12426) |
+| GHSA-926x-3r5x-gfhw | langchain-core | [#12427](https://github.com/github/advisory-database/pull/12427) |
+| GHSA-fgxv-gw55-r5fq | go-zero | [#12428](https://github.com/github/advisory-database/pull/12428) |
+| GHSA-wcx9-ccpj-hx3c | coder | [#12429](https://github.com/github/advisory-database/pull/12429) |
+| GHSA-ccw8-7688-vqx4 | consul | [#12430](https://github.com/github/advisory-database/pull/12430) |
+| GHSA-gwpx-q2h9-wxgx | elgg | [#12431](https://github.com/github/advisory-database/pull/12431) |
+| GHSA-5ph6-qq5x-7jwc | contour | [#12435](https://github.com/github/advisory-database/pull/12435) |
+| GHSA-93pj-4p65-qmr9 | moodle | [#12436](https://github.com/github/advisory-database/pull/12436) |
+| GHSA-m434-m5pv-p35w | moodle | [#12437](https://github.com/github/advisory-database/pull/12437) |
+| GHSA-xpfv-89vg-r562 | moodle | [#12438](https://github.com/github/advisory-database/pull/12438) |
+| GHSA-r4xr-m393-778m | moodle | [#12439](https://github.com/github/advisory-database/pull/12439) |
+| GHSA-6c4r-fmh3-7rh8 | vllm | [#12440](https://github.com/github/advisory-database/pull/12440) |
+| GHSA-83c3-qx27-2rwr | symfony | [#12441](https://github.com/github/advisory-database/pull/12441) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
@@ -135,6 +152,44 @@ whose range is right (the advisory is a bypass of an earlier fix, so only releas
 fix are affected); nova-tiptap, whose left-out releases belong to the package's new name, which
 the advisory covers. Prereleases were flagged too (alphas and release candidates on side
 branches) and are left out: nobody should be running them.
+
+## Back to 2020
+
+On December 8, 2026 the same check ran on everything GitHub reviewed since late 2020: 6,668
+PyPI advisories, and the advisory entries with a fix commit for crates.io (802), Go (3,688),
+Packagist (3,857), RubyGems (554) and npm (4,483). Each flag on a regular release was then
+checked by hand against the git history: the first tag that contains the fix, and the date of
+each release.
+
+**16 more advisories leave out releases that lack their fix:**
+
+| Package | Ecosystem | Advisory | What is wrong with the range |
+|:--|:--|:--|:--|
+| pimcore | PHP | [GHSA-3w96-p6vh-c298](https://github.com/advisories/GHSA-3w96-p6vh-c298) | says fixed in 1.5.17, a typo for 10.5.17 (the first tag with the fix); every 10.x release before it is left out |
+| langchain-core | PyPI | [GHSA-926x-3r5x-gfhw](https://github.com/advisories/GHSA-926x-3r5x-gfhw) | affected "< 0.3.83" but patched 0.3.84; 0.3.83 lacks the fix |
+| go-zero | Go | [GHSA-fgxv-gw55-r5fq](https://github.com/advisories/GHSA-fgxv-gw55-r5fq) | says fixed in 1.4.4 (January 2023); the fix is from March 2023, first in 1.5.1 |
+| coder | Go | [GHSA-wcx9-ccpj-hx3c](https://github.com/advisories/GHSA-wcx9-ccpj-hx3c) | says the 2.15 line is fixed in 2.15.3; the backport is in 2.15.4 |
+| consul | Go | [GHSA-ccw8-7688-vqx4](https://github.com/advisories/GHSA-ccw8-7688-vqx4) | the 1.10 range starts at 1.10.1; 1.10.0 lacks the fix and no range covers it |
+| elgg | PHP | [GHSA-gwpx-q2h9-wxgx](https://github.com/advisories/GHSA-gwpx-q2h9-wxgx) | covers only the 3.x line; 4.0.0 to 4.0.3 lack the fix (4.0.4 has it) |
+| contour | Go | [GHSA-5ph6-qq5x-7jwc](https://github.com/advisories/GHSA-5ph6-qq5x-7jwc) | lists 1.14.2, 1.15.2 and 1.16.1 as patched; the vendor's text names only 1.17.1 and 1.18.0, and those three releases lack the fix |
+| moodle | PHP | [GHSA-93pj-4p65-qmr9](https://github.com/advisories/GHSA-93pj-4p65-qmr9), [GHSA-m434-m5pv-p35w](https://github.com/advisories/GHSA-m434-m5pv-p35w), [GHSA-xpfv-89vg-r562](https://github.com/advisories/GHSA-xpfv-89vg-r562) | list 3.10.8 and 3.9.11 as patched while their own text says those are affected; the backports are in 3.10.9 and 3.9.12 |
+| moodle | PHP | [GHSA-r4xr-m393-778m](https://github.com/advisories/GHSA-r4xr-m393-778m) | says fixed in 4.4.3; the backport is in 4.4.4 |
+| vllm | PyPI | [GHSA-6c4r-fmh3-7rh8](https://github.com/advisories/GHSA-6c4r-fmh3-7rh8) | says fixed in 0.18.0; the fix came two days later and first shipped in 0.19.0 |
+| symfony | PHP | [GHSA-83c3-qx27-2rwr](https://github.com/advisories/GHSA-83c3-qx27-2rwr) | says fixed in 2.0.19; the CVE and the fix say 2.0.20 |
+| scim-patch | npm | [GHSA-9m6g-wc8r-q59c](https://github.com/advisories/GHSA-9m6g-wc8r-q59c) | says fixed in 0.9.1; the git tag has the fix, but the 0.9.1 package on npm was published from an earlier commit and does not. Only reading the published package shows this |
+| @fastify/reply-from | npm | [GHSA-v2v2-hph8-q5xp](https://github.com/advisories/GHSA-v2v2-hph8-q5xp) | ends at 9.6.0; a mistaken 10.0.0 from May 2023 lacks the fix (confirmed by Fastify's lead maintainer) |
+| dompurify | npm | [GHSA-gx9m-whjm-85jf](https://github.com/advisories/GHSA-gx9m-whjm-85jf) | says the 2.x line is fixed in 2.5.0; the commit it names is in 2.5.1 |
+
+Three of them, scim-patch, reply-from and dompurify, matter less than they look: later
+advisories already flag those exact releases, so Dependabot still warns about them.
+
+Not filed yet: six more that look wrong but need one more check each (showdoc, tastyigniter,
+mlflow, nukeviet, AVideo, Airflow, where the code says 2.7.3 but Apache's text says 2.7.1),
+and eleven ranges that skip branches the vendor no longer supported when the fix came out
+(Moodle 3.6, 3.7, 3.10 and 4.2, coder 2.25 to 2.28). Rejected by hand: 23, mostly a linked
+commit that is a follow-up or a different fix (symfony, aiohttp, coraza, pimcore, adodb,
+openclaw), a range that starts later on purpose because the bug came later (craftcms,
+fast-uri, cross-spawn), and releases that already had an earlier or backported fix (fat_free_crm, node-red-dashboard).
 
 ## How it was measured
 
