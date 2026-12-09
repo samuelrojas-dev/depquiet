@@ -18,7 +18,7 @@ on:
         default: "30"
       ecosystems:
         description: "Ecosystems for ecosystems.py, separated by spaces"
-        default: "crates.io Go Packagist RubyGems npm"
+        default: "crates.io Go Packagist RubyGems npm Maven"
 
 permissions:
   contents: read
@@ -59,7 +59,7 @@ jobs:
       - name: Watch Rust, Go, PHP, Ruby and npm
         env:
           DAYS: ${{ inputs.days || '30' }}
-          ECOSYSTEMS: ${{ inputs.ecosystems || 'crates.io Go Packagist RubyGems npm' }}
+          ECOSYSTEMS: ${{ inputs.ecosystems || 'crates.io Go Packagist RubyGems npm Maven' }}
         run: |
           for eco in $ECOSYSTEMS; do
             python benchmarks/range_check/ecosystems.py --adb adb --ecosystem "$eco" \
