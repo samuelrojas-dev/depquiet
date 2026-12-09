@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.82.1] - 2026-12-09
+
+### Fixed
+- The advisory corrections include Dolibarr's GHSA-7fg5-vc77-69fp (16.0.0 to 23.0.1 are left
+  out). GitHub's form saved that correction as a new file, so the first build missed it.
+
 ## [0.82.0] - 2026-12-09
 
 ### Added
@@ -2160,7 +2166,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.1...HEAD
+[0.82.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.0...v0.82.1
 [0.82.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.79.0...v0.80.0
