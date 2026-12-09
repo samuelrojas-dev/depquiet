@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-x45f-j34v-75xm",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-x45f-j34v-75xm"
+ ],
+ "summary": "Corrected affected versions for GHSA-x45f-j34v-75xm",
+ "details": "NukeView CMS vulnerable to Cross-site Scripting\n\nSays fixed in 4.5; the patch it names (October 2022) is first in 4.5.03, and 4.5.00 to 4.5.02 lack it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12470.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "nukeviet/nukeviet"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "4.5.03"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-x45f-j34v-75xm"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12470"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/nukeviet/nukeviet/commit/0b3197fad950bb3383e83039a8ee4c9509b3ce02"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "nukeviet/nukeviet"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "4.5"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2022-11-19T01:15:27Z"
+ }
+}

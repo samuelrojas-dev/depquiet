@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-6vrj-ph27-qfp3",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-6vrj-ph27-qfp3"
+ ],
+ "summary": "Corrected affected versions for GHSA-6vrj-ph27-qfp3",
+ "details": "Remote code injection in wwbn/avideo\n\nSays fixed in 12.4; the fix commit is from two months after 12.4, and the next release with it is 14.3.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12471.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "wwbn/avideo"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "14.3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-6vrj-ph27-qfp3"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12471"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/WWBN/AVideo/commit/020415d22f36d93ed865eb61994b49caa0f7f90a"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "wwbn/avideo"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "12.4"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2023-04-28T20:05:39Z"
+ }
+}

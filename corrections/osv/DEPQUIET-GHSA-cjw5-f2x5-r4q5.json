@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-cjw5-f2x5-r4q5",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-cjw5-f2x5-r4q5"
+ ],
+ "summary": "Corrected affected versions for GHSA-cjw5-f2x5-r4q5",
+ "details": "Cross-site Scripting in TastyIgniter\n\nSays fixed in 3.3.0; the fix commit is from March 2022, a month after 3.3.0, and first in 3.4.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12469.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "tastyigniter/tastyigniter"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.4.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-cjw5-f2x5-r4q5"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12469"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/tastyigniter/tastyigniter/commit/992d4ce6444805c3132e3635a01b6fd222063554"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "tastyigniter/tastyigniter"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.3.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2022-04-19T14:12:53Z"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-6x3j-x9rp-whxp",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-6x3j-x9rp-whxp"
+ ],
+ "summary": "Corrected affected versions for GHSA-6x3j-x9rp-whxp",
+ "details": "Unrestricted Upload of File with Dangerous Type in showdoc\n\nSays fixed in 2.10.2; the fix commit is from after 2.10.2 came out and first in 2.10.3.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12468.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "showdoc/showdoc"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.10.3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-6x3j-x9rp-whxp"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12468"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/star7th/showdoc/commit/7383d7a3c1b0807b6f397ba7df415a0ce7ccc436"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "showdoc/showdoc"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "2.10.2"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2022-03-02T20:59:35Z"
+ }
+}

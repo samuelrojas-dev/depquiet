@@ -3016,6 +3016,256 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-wpg8-mf6h-gm92",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Says fixed in 2.7.1; the fix (#33413) is listed in Airflow's own release notes under 2.7.3, and 2.7.1 and 2.7.2 lack it.",
+   "correction": "https://github.com/github/advisory-database/pull/12467",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apache-airflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.7.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apache-airflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.7.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6x3j-x9rp-whxp",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 2.10.2; the fix commit is from after 2.10.2 came out and first in 2.10.3.",
+   "correction": "https://github.com/github/advisory-database/pull/12468",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "showdoc/showdoc"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.10.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "showdoc/showdoc"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.10.2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-cjw5-f2x5-r4q5",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 3.3.0; the fix commit is from March 2022, a month after 3.3.0, and first in 3.4.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12469",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "tastyigniter/tastyigniter"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.4.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "tastyigniter/tastyigniter"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.3.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-x45f-j34v-75xm",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Says fixed in 4.5; the patch it names (October 2022) is first in 4.5.03, and 4.5.00 to 4.5.02 lack it.",
+   "correction": "https://github.com/github/advisory-database/pull/12470",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "nukeviet/nukeviet"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "4.5.03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "nukeviet/nukeviet"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "4.5"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6vrj-ph27-qfp3",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 12.4; the fix commit is from two months after 12.4, and the next release with it is 14.3.",
+   "correction": "https://github.com/github/advisory-database/pull/12471",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "wwbn/avideo"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "14.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "wwbn/avideo"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "12.4"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
