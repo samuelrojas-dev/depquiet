@@ -52,3 +52,12 @@ A correction says the range is wrong, not that your project is exposed: that dep
 whether your code reaches the vulnerable function (for transformers, 0 of 2,138 repositories
 did). And it is only as complete as the study: advisories without a fix commit, or whose fix
 cannot be compared with the release files, are not checked.
+
+## License
+
+The data in this folder (`corrections.json` and the OSV records) is licensed under
+[CC BY 4.0](LICENSE.md): use it for anything, including commercially, as long as you credit
+"depquiet advisory corrections" with a link to this folder. It includes summaries and ranges
+from the [GitHub Advisory Database](https://github.com/github/advisory-database), which is
+also CC BY 4.0. The code (`build.py`) is MIT, like the rest of depquiet.
+

@@ -37,6 +37,10 @@ PACKAGE_DATA = HERE.parent / "src" / "depquiet" / "data" / "advisory_corrections
 RAW = "https://raw.githubusercontent.com/github/advisory-database/main/advisories/github-reviewed"
 API = "https://api.github.com/repos/github/advisory-database/pulls"
 SCHEMA = "1.7.0"
+LICENSE = (
+    "CC-BY-4.0: depquiet advisory corrections by Samuel Rojas. Includes data from the "
+    "GitHub Advisory Database (CC-BY-4.0). See corrections/LICENSE.md."
+)
 
 
 def _get(url: str, token: str | None = None) -> dict:
@@ -132,6 +136,7 @@ def osv_record(c: dict, checked: str) -> dict:
 def package_data(data: dict) -> dict:
     keep = ("id", "status", "severity", "note", "correction", "confirmed_by_maintainer")
     return {
+        "license": LICENSE,
         "checked": data["checked"],
         "corrections": [
             {
