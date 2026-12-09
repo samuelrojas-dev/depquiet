@@ -12,15 +12,15 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 9, 2026)
 
-37 corrections: 31 waiting for GitHub's review, 6 merged. 8 were confirmed on the pull
+42 corrections: 36 waiting for GitHub's review, 6 merged. 8 were confirmed on the pull
 request by a maintainer of the package. One (nltk, #10796) is someone else's earlier
 pull request that the study confirmed; the others were sent by the study.
 
 | Ecosystem | Corrections |
 |:--|--:|
+| Packagist (PHP) | 16 |
 | Go | 12 |
-| Packagist (PHP) | 12 |
-| PyPI | 7 |
+| PyPI | 8 |
 | npm | 3 |
 | crates.io | 2 |
 | RubyGems | 1 |

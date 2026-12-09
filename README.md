@@ -35,7 +35,7 @@ such a release, 2,138 of them on transformers 5.9 to 5.16
 ([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md)).
 Every scan also checks your lockfiles, offline, against the
 [advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
-36 corrections sent to GitHub, 8 confirmed by the package's maintainer, each naming the
+41 corrections sent to GitHub, 8 confirmed by the package's maintainer, each naming the
 release to upgrade to while GitHub reviews them. They are also published as OSV records.
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 

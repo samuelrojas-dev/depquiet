@@ -96,7 +96,7 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-36 in all. Eight were confirmed on their pull request by a maintainer of the package. GitHub
+41 in all. Eight were confirmed on their pull request by a maintainer of the package. GitHub
 merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
 two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p) and Fastify's reply-from on
 December 9; the others are open as of December 9, and until GitHub accepts them their ranges, and the scanners that read them, stay
@@ -141,6 +141,11 @@ as they are.
 | GHSA-r4xr-m393-778m | moodle | [#12439](https://github.com/github/advisory-database/pull/12439) |
 | GHSA-6c4r-fmh3-7rh8 | vllm | [#12440](https://github.com/github/advisory-database/pull/12440) |
 | GHSA-83c3-qx27-2rwr | symfony | [#12441](https://github.com/github/advisory-database/pull/12441) |
+| GHSA-wpg8-mf6h-gm92 | apache-airflow | [#12467](https://github.com/github/advisory-database/pull/12467) |
+| GHSA-6x3j-x9rp-whxp | showdoc | [#12468](https://github.com/github/advisory-database/pull/12468) |
+| GHSA-cjw5-f2x5-r4q5 | tastyigniter | [#12469](https://github.com/github/advisory-database/pull/12469) |
+| GHSA-x45f-j34v-75xm | nukeviet | [#12470](https://github.com/github/advisory-database/pull/12470) |
+| GHSA-6vrj-ph27-qfp3 | avideo | [#12471](https://github.com/github/advisory-database/pull/12471) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
@@ -243,9 +248,11 @@ each release.
 Three of them, scim-patch, reply-from and dompurify, matter less than they look: later
 advisories already flag those exact releases, so Dependabot still warns about them.
 
-Not filed yet: six more that look wrong but need one more check each (showdoc, tastyigniter,
-mlflow, nukeviet, AVideo, Airflow, where the code says 2.7.3 but Apache's text says 2.7.1),
-and eleven ranges that skip branches the vendor no longer supported when the fix came out
+Five of the six that needed one more check held up and were filed on December 9: Airflow
+(its own release notes put the fix in 2.7.3, the advisory says 2.7.1), showdoc, tastyigniter,
+nukeviet and AVideo, each a fix commit that came after the release named as patched. mlflow was
+dropped: the commit its advisory links does not look like the fix. Not filed: eleven ranges that
+skip branches the vendor no longer supported when the fix came out
 (Moodle 3.6, 3.7, 3.10 and 4.2, coder 2.25 to 2.28). Rejected by hand: 23, mostly a linked
 commit that is a follow-up or a different fix (symfony, aiohttp, coraza, pimcore, adodb,
 openclaw), a range that starts later on purpose because the bug came later (craftcms,

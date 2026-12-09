@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.82.3] - 2026-12-09
+
+### Added
+- Five more advisory corrections (Airflow, showdoc, TastyIgniter, NukeViet, AVideo): 42 in
+  the feed, 36 of them still waiting for GitHub.
+
 ## [0.82.2] - 2026-12-09
 
 ### Changed
@@ -2172,7 +2178,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.2...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.3...HEAD
+[0.82.3]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.2...v0.82.3
 [0.82.2]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.1...v0.82.2
 [0.82.1]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.0...v0.82.1
 [0.82.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.81.0...v0.82.0
