@@ -96,7 +96,7 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-41 in all. Eight were confirmed on their pull request by a maintainer of the package. GitHub
+41 in all. Nine were confirmed on their pull request by a maintainer of the package. GitHub
 merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
 two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p) and Fastify's reply-from on
 December 9; the others are open as of December 9, and until GitHub accepts them their ranges, and the scanners that read them, stay
@@ -145,7 +145,7 @@ as they are.
 | GHSA-6x3j-x9rp-whxp | showdoc | [#12468](https://github.com/github/advisory-database/pull/12468) |
 | GHSA-cjw5-f2x5-r4q5 | tastyigniter | [#12469](https://github.com/github/advisory-database/pull/12469) |
 | GHSA-x45f-j34v-75xm | nukeviet | [#12470](https://github.com/github/advisory-database/pull/12470) |
-| GHSA-6vrj-ph27-qfp3 | avideo | [#12471](https://github.com/github/advisory-database/pull/12471) |
+| GHSA-6vrj-ph27-qfp3 | avideo | [#12471](https://github.com/github/advisory-database/pull/12471), approved by its maintainer |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 

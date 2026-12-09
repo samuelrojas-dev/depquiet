@@ -3223,7 +3223,7 @@
    "severity": "HIGH",
    "note": "Says fixed in 12.4; the fix commit is from two months after 12.4, and the next release with it is 14.3.",
    "correction": "https://github.com/github/advisory-database/pull/12471",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "affected": [
     {
      "package": {

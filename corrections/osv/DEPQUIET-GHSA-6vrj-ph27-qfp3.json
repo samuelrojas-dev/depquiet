@@ -46,7 +46,7 @@
  "database_specific": {
   "status": "open",
   "merged": null,
-  "confirmed_by_maintainer": false,
+  "confirmed_by_maintainer": true,
   "severity": "HIGH",
   "upstream_affected": [
    {

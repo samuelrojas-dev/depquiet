@@ -3652,7 +3652,7 @@
    "correction": "https://github.com/github/advisory-database/pull/12471",
    "status": "open",
    "merged": null,
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "severity": "HIGH",
    "summary": "Remote code injection in wwbn/avideo",
    "note": "Says fixed in 12.4; the fix commit is from two months after 12.4, and the next release with it is 14.3.",
