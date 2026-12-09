@@ -29,7 +29,7 @@ Whether a project is exposed depends on how it uses the package: the transformer
 text generation with a model from a Hub repository the project does not control, and the nltk
 one needs its Stanford wrappers. The point is that no scanner lets anyone ask.
 
-### Who can actually reach the transformers bug
+### Who can actually reach the bug
 
 A wrong range says nothing about exposure, so the 2,138 repositories on a left-out
 transformers release were read one by one ([`reach_code.py`](reach_code.py), December 9, 2026):
@@ -51,6 +51,25 @@ advisory the wrong range is real, and for what their code shows, none of these p
 exposed. That is the honest answer a scanner should give, and none can: they only see the
 version. Code outside the default branch, code built at run time, and private forks are not
 covered, and six repositories could not be cloned.
+
+The same funnel for Django's [GHSA-vrcr-9hj9-jcg6](https://github.com/advisories/GHSA-vrcr-9hj9-jcg6),
+which leaves out the 5.0 line. The bug is quadratic text extraction in the XML serializer, and
+only the XML `Deserializer` reaches it, so the call is deserializing the "xml" format with input
+from someone else (`loaddata` with an XML fixture also reaches it, but a fixture is the
+project's own file):
+
+| Level | Repositories |
+|:--|--:|
+| Found by the lockfile search | 1,919 |
+| Still lock an affected release at the default branch | 1,912 |
+| Import django | 1,857 |
+| Deserialize with Django's serializers | 6 |
+| Deserialize XML | **0** |
+
+The six were read by hand: they deserialize JSON or Python objects, and one helper that takes
+a format argument defaults to JSON and is never called. Four repositories could not be cloned.
+Both results come from [`reach_code.py`](reach_code.py) (`--package transformers|django`); the
+counts are in `reach_code_transformers.json` and `reach_code_django.json`.
 
 The first project to act on it: [pydantic-ai #16123](https://github.com/pydantic/pydantic-ai/pull/16123)
 moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.com/pydantic/pydantic-ai/issues/16108).

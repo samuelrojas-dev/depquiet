@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-09",
+ "advisory": "GHSA-vrcr-9hj9-jcg6",
+ "repositories": 1919,
+ "not cloned": 4,
+ "1 still lock an affected release": 1912,
+ "2 import django": 1857,
+ "3 deserialize with Django's serializers": 6,
+ "4 deserialize XML": 0,
+ "note": "Read by hand: the six level-3 repositories deserialize JSON or Python objects; one helper takes a format argument, defaults to json, and nothing calls it."
+}
