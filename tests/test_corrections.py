@@ -59,7 +59,7 @@ def test_every_open_correction_covers_a_release_github_leaves_out() -> None:
         (("Langchain_Core", "0.3.83", "PyPI"), "GHSA-926x-3r5x-gfhw", "0.3.84"),
         (("pimcore/pimcore", "v10.4.0", "Packagist"), "GHSA-3w96-p6vh-c298", "10.5.17"),
         (("github.com/hashicorp/consul", "v1.10.0", "Go"), "GHSA-ccw8-7688-vqx4", "1.10.2"),
-        (("@fastify/reply-from", "10.0.0", "npm"), "GHSA-v2v2-hph8-q5xp", "11.0.0"),
+        (("github.com/zalando/skipper", "v0.27.30", "Go"), "GHSA-8qqm-fp2q-v734", "0.27.35"),
         (("moodle/moodle", "3.10.8", "Packagist"), "GHSA-93pj-4p65-qmr9", "3.10.9"),
     ],
 )
@@ -106,13 +106,19 @@ def test_last_known_bound_is_what_dependabot_matches() -> None:
 
 
 def test_lines_name_the_correction_and_the_maintainer() -> None:
-    found = corr.check([("@fastify/reply-from", "10.0.0", "npm")])
+    # skipper's correction is open and confirmed by its maintainer; pick another when it merges.
+    found = corr.check([("github.com/zalando/skipper", "0.27.30", "Go")])
     lines = corr.correction_lines(found)
     assert lines[0].startswith("Advisory ranges that leave out a release you lock (1)")
-    assert "@fastify/reply-from 10.0.0: GHSA-v2v2-hph8-q5xp" in lines[1]
-    assert "Upgrade to 11.0.0." in lines[1]
+    assert "github.com/zalando/skipper 0.27.30: GHSA-8qqm-fp2q-v734" in lines[1]
+    assert "Upgrade to 0.27.35." in lines[1]
     assert "confirmed by the package's maintainer" in lines[1]
     assert corr.correction_lines([]) == []
+
+
+def test_a_merged_correction_is_not_reported() -> None:
+    # GitHub merged the reply-from correction on December 9, so scanners flag 10.0.0 now.
+    assert corr.check([("@fastify/reply-from", "10.0.0", "npm")]) == []
 
 
 def _run(tmp_path: Path, *extra: str) -> int:

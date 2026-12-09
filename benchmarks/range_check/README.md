@@ -61,8 +61,8 @@ Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
 36 in all. Eight were confirmed on their pull request by a maintainer of the package. GitHub
 merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
-two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p); the others are open as of
-December 8, and until GitHub accepts them their ranges, and the scanners that read them, stay
+two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p) and Fastify's reply-from on
+December 9; the others are open as of December 9, and until GitHub accepts them their ranges, and the scanners that read them, stay
 as they are.
 
 | Advisory | Package | Pull request |
@@ -89,7 +89,7 @@ as they are.
 | GHSA-fj74-qxj7-r3vc | AVideo | [#12261](https://github.com/github/advisory-database/pull/12261), approved by its maintainer, who also fixed the repository advisory (< 29.0), **merged December 7** |
 | GHSA-fwj4-6wgp-mpxm | katello | [#12262](https://github.com/github/advisory-database/pull/12262) |
 | GHSA-9m6g-wc8r-q59c | scim-patch | [#12409](https://github.com/github/advisory-database/pull/12409) |
-| GHSA-v2v2-hph8-q5xp | @fastify/reply-from | [#12410](https://github.com/github/advisory-database/pull/12410), approved by its maintainer |
+| GHSA-v2v2-hph8-q5xp | @fastify/reply-from | [#12410](https://github.com/github/advisory-database/pull/12410), approved by its maintainer, **merged December 9** |
 | GHSA-gx9m-whjm-85jf | dompurify | [#12411](https://github.com/github/advisory-database/pull/12411) |
 | GHSA-3w96-p6vh-c298 | pimcore | [#12426](https://github.com/github/advisory-database/pull/12426) |
 | GHSA-926x-3r5x-gfhw | langchain-core | [#12427](https://github.com/github/advisory-database/pull/12427) |

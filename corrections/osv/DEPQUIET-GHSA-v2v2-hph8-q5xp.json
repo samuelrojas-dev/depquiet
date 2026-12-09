@@ -66,8 +66,8 @@
   }
  ],
  "database_specific": {
-  "status": "open",
-  "merged": null,
+  "status": "merged",
+  "merged": "2026-12-09",
   "confirmed_by_maintainer": true,
   "severity": "MODERATE",
   "upstream_affected": [
@@ -89,8 +89,27 @@
       ]
      }
     ]
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "@fastify/reply-from"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "10.0.0"
+       },
+       {
+        "fixed": "11.0.0"
+       }
+      ]
+     }
+    ]
    }
   ],
-  "upstream_modified": "2024-01-08T15:55:16Z"
+  "upstream_modified": "2026-12-09T19:18:41Z"
  }
 }
