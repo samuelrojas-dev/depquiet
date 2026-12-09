@@ -68,8 +68,26 @@ project's own file):
 
 The six were read by hand: they deserialize JSON or Python objects, and one helper that takes
 a format argument defaults to JSON and is never called. Four repositories could not be cloned.
-Both results come from [`reach_code.py`](reach_code.py) (`--package transformers|django`); the
-counts are in `reach_code_transformers.json` and `reach_code_django.json`.
+And for nltk's [GHSA-9r6g-266r-89x4](https://github.com/advisories/GHSA-9r6g-266r-89x4): five
+Stanford wrappers run the JAR at the path they are given without checking it, so the call is
+creating one of them with a JAR path someone else controls.
+
+| Level | Repositories |
+|:--|--:|
+| Found by the lockfile search | 610 |
+| Still lock an affected release at the default branch | 605 |
+| Import nltk | 247 |
+| Use the Stanford wrappers | 18 |
+| Create a Stanford tagger or parser | 1 |
+| With a JAR path from someone else, after reading it | **0** |
+
+The one repository builds the JAR path from a fixed folder it ships. Three repositories could
+not be cloned.
+
+The results come from [`reach_code.py`](reach_code.py) (`--package transformers|django|nltk`),
+the counts are in `reach_code_<package>.json`. Streamlit's advisory is not counted: its bug is
+a hash collision between cached arguments, and no single call pins it down well enough to
+count honestly.
 
 The first project to act on it: [pydantic-ai #16123](https://github.com/pydantic/pydantic-ai/pull/16123)
 moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.com/pydantic/pydantic-ai/issues/16108).

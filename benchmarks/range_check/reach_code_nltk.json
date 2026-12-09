@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "advisory": "GHSA-9r6g-266r-89x4",
+ "repositories": 610,
+ "not cloned": 3,
+ "1 still lock an affected release": 605,
+ "2 import nltk": 247,
+ "3 use the Stanford wrappers": 18,
+ "4 create a Stanford tagger or parser": 1,
+ "4 with a JAR path from someone else, after reading the code": 0,
+ "note": "The one repository builds the JAR path from a fixed folder it ships (runtime_env/stanford-postagger-full-2020-11-17)."
+}
