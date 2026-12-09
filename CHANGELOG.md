@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-09
+
 ### Added
 - Every scan checks the project's lockfiles against the advisory ranges the range study
   found wrong (`corrections/`): 36 corrections sent to GitHub's advisory database, each
@@ -2158,7 +2160,8 @@ requirements.txt and npm projects:
 - CI workflow with lint, typecheck, test matrix (3.11/3.12/3.13), and build
 - Automated release workflow with trusted PyPI publishing
 
-[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.81.0...HEAD
+[Unreleased]: https://github.com/samuelrojas-dev/depquiet/compare/v0.82.0...HEAD
+[0.82.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.81.0...v0.82.0
 [0.81.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.80.0...v0.81.0
 [0.80.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.79.0...v0.80.0
 [0.79.0]: https://github.com/samuelrojas-dev/depquiet/compare/v0.78.0...v0.79.0
