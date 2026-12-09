@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-64rr-pp78-62ww",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-04T00:00:00Z",
+ "upstream": [
+  "GHSA-64rr-pp78-62ww"
+ ],
+ "summary": "Corrected affected versions for GHSA-64rr-pp78-62ww",
+ "details": "NukeViet CMS: Stored Cross-Site Scripting (XSS) via insufficient server-side input sanitization in Request class\n\nEnds at 4.4.01; its text says fixed in 4.5.08, and 4.4.02 to 4.5.07 lack the fix.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12244.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "nukeviet/nukeviet"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "4.5.08"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-64rr-pp78-62ww"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12244"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/nukeviet/nukeviet/commit/2a0860fbe22e2f6a3b90f802bf80b25e18699611"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": true,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "nukeviet/nukeviet"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "4.4.01"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-06-08T23:20:55Z"
+ }
+}

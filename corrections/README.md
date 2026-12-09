@@ -1,0 +1,54 @@
+# Advisory corrections
+
+Advisories whose version range is wrong: it leaves out releases that still have the
+vulnerable code, so every scanner that reads the advisory (Dependabot, pip-audit, osv-scanner,
+Trivy, Grype) reports those releases clean. Each one here was found by the
+[range study](../benchmarks/range_check/README.md), checked by hand against the advisory's fix
+commit and the published releases, and sent to GitHub as a correction to its advisory database.
+
+`depquiet scan` checks your lockfiles against them on every run, offline, and names the
+release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
+longer reported, since the scanners already alert on them.
+
+## Status (December 9, 2026)
+
+36 corrections: 31 waiting for GitHub's review, 5 merged. 8 were confirmed on the pull
+request by a maintainer of the package. One (nltk, #10796) is someone else's earlier
+pull request that the study confirmed; the others were sent by the study.
+
+| Ecosystem | Corrections |
+|:--|--:|
+| Go | 12 |
+| Packagist (PHP) | 11 |
+| PyPI | 7 |
+| npm | 3 |
+| crates.io | 2 |
+| RubyGems | 1 |
+
+## Files
+
+- `corrections.json`: the curated source. One entry per advisory: the corrected `affected`
+  list proposed to GitHub, the pull request, a one-line note on what is wrong, the fix
+  commits, whether a maintainer confirmed it, and GitHub's range at the last check.
+- `osv/DEPQUIET-<GHSA id>.json`: one [OSV](https://ossf.github.io/osv-schema/) record per
+  correction. `upstream` names the GitHub advisory it corrects, `affected` is the corrected
+  list, and `database_specific` holds the status and GitHub's own range, so a tool can tell
+  which releases only the correction covers.
+- `osv/all.zip`: the same records in one archive, the layout OSV.dev uses for its exports.
+- `build.py`: writes the files above and the copy depquiet ships
+  (`src/depquiet/data/advisory_corrections.json`). `--refresh` first re-reads each advisory
+  and pull request from GitHub; the weekly advisory watch reports what changed.
+
+## Using it without depquiet
+
+The records are plain OSV. A release is left out by GitHub, and covered only by the
+correction, when it is inside `affected` and outside `database_specific.upstream_affected`.
+Read `upstream_affected` the way Dependabot does: the OSV range, limited by
+`last_known_affected_version_range` when it is present.
+
+## What this is not
+
+A correction says the range is wrong, not that your project is exposed: that depends on
+whether your code reaches the vulnerable function (for transformers, 0 of 2,138 repositories
+did). And it is only as complete as the study: advisories without a fix commit, or whose fix
+cannot be compared with the release files, are not checked.

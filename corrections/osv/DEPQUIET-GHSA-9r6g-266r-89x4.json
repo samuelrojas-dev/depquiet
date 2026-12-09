@@ -1,0 +1,78 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-9r6g-266r-89x4",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-03T00:00:00Z",
+ "upstream": [
+  "GHSA-9r6g-266r-89x4"
+ ],
+ "summary": "Corrected affected versions for GHSA-9r6g-266r-89x4",
+ "details": "NLTK Stanford wrapper classes execute untrusted JAR files without verification\n\nSays fixed in 3.9.4; the fix shipped in 3.10.3.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/10796.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "nltk"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.10.3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-9r6g-266r-89x4"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/10796"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/nltk/nltk/commit/006f4b83d430147b067b81e2cddd226d6fa405c8"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/nltk/nltk/commit/24777f0cb8c33ed2839d16e0f8169a3c312a6806"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "nltk"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.9.4"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-10-02T18:30:17Z"
+ }
+}

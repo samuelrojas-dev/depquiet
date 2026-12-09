@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-6c4r-fmh3-7rh8",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-6c4r-fmh3-7rh8"
+ ],
+ "summary": "Corrected affected versions for GHSA-6c4r-fmh3-7rh8",
+ "details": "vLLM: Processing differential in multi-channel audio downmixing enables hidden-input/moderation bypass for audio models\n\nSays fixed in 0.18.0; the fix came two days later and first shipped in 0.19.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12440.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "vllm"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.5.5"
+      },
+      {
+       "fixed": "0.19.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-6c4r-fmh3-7rh8"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12440"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/vllm-project/vllm/commit/c7f98b4d0a63b32ed939e2b6dfaa8a626e9b46c4"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "vllm"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.5.5"
+       },
+       {
+        "fixed": "0.18.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-07-17T16:52:53Z"
+ }
+}

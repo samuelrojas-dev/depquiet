@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-pv87-r9qf-x56p",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-04T00:00:00Z",
+ "upstream": [
+  "GHSA-pv87-r9qf-x56p"
+ ],
+ "summary": "Corrected affected versions for GHSA-pv87-r9qf-x56p",
+ "details": "AVideo has Unauthenticated SQL Injection via JSON Request Bypass in objects/videos.json.php\n\nEnded at 21.0.0; its text said fixed in version 23, which never came out: 22.0 lacks the fix, 24.0 has it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12260.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "wwbn/avideo"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "24.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-pv87-r9qf-x56p"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12260"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/WWBN/AVideo/commit/0c10be681c64044618ab94473251bd7c9b114fa1"
+  }
+ ],
+ "database_specific": {
+  "status": "merged",
+  "merged": "2026-12-08",
+  "confirmed_by_maintainer": true,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "wwbn/avideo"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "24.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-08T18:42:41Z"
+ }
+}

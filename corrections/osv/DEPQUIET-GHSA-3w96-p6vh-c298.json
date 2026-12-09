@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-3w96-p6vh-c298",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-3w96-p6vh-c298"
+ ],
+ "summary": "Corrected affected versions for GHSA-3w96-p6vh-c298",
+ "details": "Cross-site Scripting in pimcore\n\nSays fixed in 1.5.17, a typo for 10.5.17 (the first tag with the fix); every 10.x release before it is left out.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12426.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "pimcore/pimcore"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "10.5.17"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-3w96-p6vh-c298"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12426"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/pimcore/pimcore/commit/f4050586136cb4c44e3d6042111a1b87b340df95"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "pimcore/pimcore"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.5.17"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2023-02-14T21:25:17Z"
+ }
+}

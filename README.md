@@ -33,6 +33,10 @@ range leaves out that still have the code its fix removes (Python environments, 
 `go.mod`, `composer.lock`, `Gemfile.lock`, `package-lock.json`). At least 6,049 public repositories lock
 such a release, 2,138 of them on transformers 5.9 to 5.16
 ([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md)).
+Every scan also checks your lockfiles, offline, against the
+[advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
+36 corrections sent to GitHub, 8 confirmed by the package's maintainer, each naming the
+release to upgrade to while GitHub reviews them. They are also published as OSV records.
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
 I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer
@@ -396,6 +400,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [How triage works](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/triage.md) | signals, workspaces, reachability per language, direct vs. transitive |
 | [Fix evidence](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md) | `--fix-evidence`: is the code an advisory's fix changed loaded by your imports (Python) |
 | [Range check](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/range-check.md) | `--range-check`: installed releases an advisory's range leaves out that still have the code its fix removes (Python, Cargo.lock, go.mod, composer.lock, Gemfile.lock, package-lock.json) |
+| [Advisory corrections](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md) | advisory ranges found wrong and checked by hand: checked on every scan (`--no-corrections` to skip), and published as OSV records |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |
 | [CI integration](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/ci.md) | the GitHub Action, its inputs and outputs, exit codes |

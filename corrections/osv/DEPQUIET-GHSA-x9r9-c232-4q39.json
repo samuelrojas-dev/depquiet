@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-x9r9-c232-4q39",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-03T00:00:00Z",
+ "upstream": [
+  "GHSA-x9r9-c232-4q39"
+ ],
+ "summary": "Corrected affected versions for GHSA-x9r9-c232-4q39",
+ "details": "Hugging Face Transformers downloads custom generation code before trust consent\n\nEnds at 5.8.1 with no patched release named; the fix shipped in 5.17.0, so 5.9.0 to 5.16.1 still have the vulnerable code.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12228.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "transformers"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "4.49.0"
+      },
+      {
+       "fixed": "5.17.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-x9r9-c232-4q39"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12228"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/huggingface/transformers/commit/cbc1651a032b923da7f4b44b3d0e6f68e6ba6b55"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "transformers"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.49.0"
+       },
+       {
+        "last_affected": "5.8.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-09-30T23:40:28Z"
+ }
+}

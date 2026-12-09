@@ -1,0 +1,117 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-926x-3r5x-gfhw",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-926x-3r5x-gfhw"
+ ],
+ "summary": "Corrected affected versions for GHSA-926x-3r5x-gfhw",
+ "details": "LangChain has incomplete f-string validation in prompt templates\n\nGitHub's affected range is \"< 0.3.83\" while the patched release is 0.3.84; 0.3.83 lacks the fix.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12427.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "langchain-core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.3.84"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "langchain-core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.0.0a1"
+      },
+      {
+       "fixed": "1.2.28"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-926x-3r5x-gfhw"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12427"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/langchain-ai/langchain/commit/6bab0ba3c12328008ddca3e0d54ff5a6151cd27b"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/langchain-ai/langchain/commit/af2ed47c6f008cdd551f3c0d87db3774c8dfe258"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "langchain-core"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.3.84"
+       }
+      ]
+     }
+    ],
+    "last_known_affected_version_range": "< 0.3.83"
+   },
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "langchain-core"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.0.0a1"
+       },
+       {
+        "fixed": "1.2.28"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-04-10T14:41:45Z"
+ }
+}
