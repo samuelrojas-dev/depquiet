@@ -13,8 +13,9 @@ Python files, notebooks and the lockfile that matched) and counted at four level
 1. the lockfile still pins an affected release at the default branch
 2. Python code or a notebook imports transformers
 3. it calls `.generate(` (a broad proxy: other libraries have a `generate` too)
-4. it passes `custom_generate=` to a call (the path above; whether the value can come from
-   someone else is for a person to read)
+4. it passes `custom_generate` to a call or puts it in a dict (the path above; whether the
+   value can come from someone else is for a person to read). Comments and copies of
+   transformers itself (a committed virtualenv, a vendored package) are not counted
 
 Repositories that cannot be cloned are counted apart. Matches stay in the local output and are
 not published: the study reports counts only.
@@ -39,7 +40,11 @@ AFFECTED = {
 IMPORT = re.compile(r"^\s*(?:from\s+transformers[\s.]|import\s+transformers\b)", re.M)
 IMPORT_NB = re.compile(r"(?:from transformers[ .]|import transformers\b)")
 GENERATE = re.compile(r"\.generate\s*\(")
-CUSTOM = re.compile(r"\bcustom_generate\s*=")
+CUSTOM = re.compile(r"""["']?\bcustom_generate["']?\s*[=:]""")
+# A copy of transformers itself (a committed virtualenv, a vendored package) is not a caller.
+LIBRARY_COPY = re.compile(
+    r"(?:^|/)(?:site-packages|dist-packages)/|(?:^|/)transformers/(?:generation|models)/"
+)
 MAX_FILE = 5 * 1024 * 1024
 
 
@@ -93,10 +98,16 @@ def scan(repo: str, lockfiles: list[str], scratch: Path) -> dict:
                 out["imports"] = True
             if GENERATE.search(text):
                 out["generate"] = True
+            rel = str(f.relative_to(d))
+            if LIBRARY_COPY.search(rel):
+                continue
             for m in CUSTOM.finditer(text):
+                start = text.rfind("\n", 0, m.start()) + 1
+                if f.suffix == ".py" and text[start : m.start()].lstrip().startswith("#"):
+                    continue  # a comment
                 line = text.count("\n", 0, m.start()) + 1
                 snippet = text[m.start() : m.start() + 160].split("\n")[0]
-                out["custom"].append(dict(file=str(f.relative_to(d)), line=line, text=snippet))
+                out["custom"].append(dict(file=rel, line=line, text=snippet))
         return out
     finally:
         shutil.rmtree(d, ignore_errors=True)
@@ -140,7 +151,7 @@ def main() -> None:
         "1 still lock an affected release": len(locked),
         "2 import transformers": len(imports),
         "3 call .generate(": len(generate),
-        "4 pass custom_generate=": len(custom),
+        "4 pass custom_generate": len(custom),
     }
     (out_dir / "reach_code.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary, indent=1))
