@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-09",
+ "advisory": "GHSA-x9r9-c232-4q39",
+ "repositories": 2138,
+ "not cloned": 6,
+ "1 still lock an affected release": 2123,
+ "2 import transformers": 1432,
+ "3 call .generate(": 816,
+ "4 pass custom_generate": 1,
+ "4 after reading the code": 0,
+ "note": "The one level-4 match lists custom_generate among the generate() arguments it refuses (raises NotImplementedError). A first run, which matched comments and committed copies of transformers too, had three matches: two copies of the library and one comment."
+}

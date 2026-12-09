@@ -29,6 +29,29 @@ Whether a project is exposed depends on how it uses the package: the transformer
 text generation with a model from a Hub repository the project does not control, and the nltk
 one needs its Stanford wrappers. The point is that no scanner lets anyone ask.
 
+### Who can actually reach the transformers bug
+
+A wrong range says nothing about exposure, so the 2,138 repositories on a left-out
+transformers release were read one by one ([`reach_code.py`](reach_code.py), December 9, 2026):
+their Python files, notebooks and lockfile at the default branch. The bug is a file write
+before the consent check in `load_custom_generate()`, and the only call that reaches it without
+the user's consent is `generate(custom_generate="org/repo")`.
+
+| Level | Repositories |
+|:--|--:|
+| Found by the lockfile search | 2,138 |
+| Still lock an affected release at the default branch | 2,123 |
+| Import transformers | 1,432 |
+| Call `.generate(` (a broad proxy) | 816 |
+| Pass `custom_generate` | 1 |
+| Reach the bug, after reading that one | **0** |
+
+The one match lists `custom_generate` among the `generate()` arguments it refuses. So for this
+advisory the wrong range is real, and for what their code shows, none of these projects is
+exposed. That is the honest answer a scanner should give, and none can: they only see the
+version. Code outside the default branch, code built at run time, and private forks are not
+covered, and six repositories could not be cloned.
+
 The first project to act on it: [pydantic-ai #16123](https://github.com/pydantic/pydantic-ai/pull/16123)
 moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.com/pydantic/pydantic-ai/issues/16108).
 
