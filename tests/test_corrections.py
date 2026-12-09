@@ -23,7 +23,9 @@ _spec.loader.exec_module(build)
 def test_shipped_data_is_what_build_writes() -> None:
     data = json.loads((ROOT / "corrections" / "corrections.json").read_text("utf-8"))
     for path, content in build.build(data).items():
-        assert path.read_bytes() == content, f"{path} is stale: run python corrections/build.py"
+        # A Windows checkout may turn the JSON files' newlines into CRLF.
+        on_disk = path.read_bytes().replace(b"\r\n", b"\n")
+        assert on_disk == content, f"{path} is stale: run python corrections/build.py"
 
 
 def test_every_open_correction_covers_a_release_github_leaves_out() -> None:
