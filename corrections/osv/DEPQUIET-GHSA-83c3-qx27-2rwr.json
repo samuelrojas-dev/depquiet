@@ -1,0 +1,192 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-83c3-qx27-2rwr",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-83c3-qx27-2rwr"
+ ],
+ "summary": "Corrected affected versions for GHSA-83c3-qx27-2rwr",
+ "details": "Symfony Allows URI Restrictions Bypass Via Double-Encoded String\n\nSays fixed in 2.0.19; the CVE and the fix say 2.0.20.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12441.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "symfony/http-foundation"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "2.0.20"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "symfony/routing"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "2.0.20"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "symfony/security"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "2.0.20"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "symfony/symfony"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "2.0.20"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-83c3-qx27-2rwr"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12441"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/symfony/symfony/commit/55014a6841bec50046e8329a4835c160ac31a496"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/symfony/symfony/commit/8b2c17f80377582287a78e0b521497e039dd6b0d"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "symfony/http-foundation"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.0.19"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "symfony/routing"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.0.19"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "symfony/security"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.0.19"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "symfony/symfony"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.0.19"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2023-09-21T23:06:08Z"
+ }
+}

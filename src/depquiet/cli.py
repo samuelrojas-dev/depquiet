@@ -29,6 +29,8 @@ from depquiet.annotations import build_annotations, write_annotations
 from depquiet.assessment import assess_finding, decision_trace_to_json
 from depquiet.baseline import apply_baseline, load_baseline
 from depquiet.config import load_config
+from depquiet.corrections import Correction, correction_lines
+from depquiet.corrections import check as check_corrections
 from depquiet.diff import diff_scans, diff_to_json, format_diff, format_diff_markdown
 from depquiet.engine import scan
 from depquiet.finding_identity import parse_report, validate_project_id
@@ -676,6 +678,12 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "filtered. Needs network access (OSV.dev, GitHub; GITHUB_TOKEN raises GitHub's limit)",
     )
     parser.add_argument(
+        "--no-corrections",
+        action="store_true",
+        help="Do not check the lockfiles against the advisory ranges depquiet found wrong "
+        "(corrections proposed to GitHub and checked by hand). The check is offline",
+    )
+    parser.add_argument(
         "--range-check",
         action="store_true",
         help="Python projects: find installed releases that an advisory's range leaves out "
@@ -1122,6 +1130,11 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             elif not found:
                 warnings.append("depquiet: --fix-evidence reads Python alerts; there are none.")
 
+    corrections: list[Correction] | None = None
+    if not args.no_corrections:
+        corrections = check_corrections(parse_lockfiles(args.path))
+        notices.extend(correction_lines(corrections))
+
     range_check: list[Missed] | None = None
     if args.range_check:
         python = {"pip", "uv", "poetry"} & set(result.package_manager.split("+"))
@@ -1158,7 +1171,11 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
     # Output
     if args.json_output:
         _print_json(
-            result, license_report=license_report, fix_plan=fix_plan, range_check=range_check
+            result,
+            license_report=license_report,
+            fix_plan=fix_plan,
+            range_check=range_check,
+            corrections=corrections,
         )
     else:
         print_scan_result(result, plan_follows=fix_plan is not None)
@@ -1552,6 +1569,7 @@ def _print_json(
     license_report: LicenseReport | None = None,
     fix_plan: FixPlan | None = None,
     range_check: list[Missed] | None = None,
+    corrections: list[Correction] | None = None,
 ) -> None:
     """Print machine-readable JSON output."""
     results_list: list[dict[str, Any]] = []
@@ -1630,6 +1648,8 @@ def _print_json(
         out["fix_plan"] = fix_plan.to_dict()
     if range_check is not None:
         out["range_check"] = [m.to_dict() for m in range_check]
+    if corrections is not None:
+        out["advisory_corrections"] = [c.to_dict() for c in corrections]
 
     json.dump(out, sys.stdout, indent=2)
     print()  # trailing newline

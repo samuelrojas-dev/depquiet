@@ -1,0 +1,2951 @@
+{
+ "checked": "2026-12-09",
+ "corrections": [
+  {
+   "id": "GHSA-x9r9-c232-4q39",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 5.8.1 with no patched release named; the fix shipped in 5.17.0, so 5.9.0 to 5.16.1 still have the vulnerable code.",
+   "correction": "https://github.com/github/advisory-database/pull/12228",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "transformers"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.49.0"
+        },
+        {
+         "fixed": "5.17.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "transformers"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.49.0"
+        },
+        {
+         "last_affected": "5.8.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-vrcr-9hj9-jcg6",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Lists the 4.2, 5.1 and 5.2 lines but not 5.0, which was out of support when the fix came out; 5.0 to 5.0.14 have the vulnerable code.",
+   "correction": "https://github.com/github/advisory-database/pull/12230",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "Django"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "5.2a1"
+        },
+        {
+         "fixed": "5.2.9"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "Django"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "5.1a1"
+        },
+        {
+         "fixed": "5.1.15"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "Django"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.2a1"
+        },
+        {
+         "fixed": "4.2.27"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "Django"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "5.0a1"
+        },
+        {
+         "last_affected": "5.0.14"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "Django"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "5.2a1"
+        },
+        {
+         "fixed": "5.2.9"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "Django"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "5.1a1"
+        },
+        {
+         "fixed": "5.1.15"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "Django"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.2a1"
+        },
+        {
+         "fixed": "4.2.27"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-vqwp-45wm-r9r5",
+   "status": "open",
+   "severity": "LOW",
+   "note": "Says fixed in 1.53.1; one of its two fixes (the palette one) shipped in 1.59.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12229",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "streamlit"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.59.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "streamlit"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.53.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-9r6g-266r-89x4",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 3.9.4; the fix shipped in 3.10.3.",
+   "correction": "https://github.com/github/advisory-database/pull/10796",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "nltk"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.10.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "nltk"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.9.4"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-v9w6-9hq9-33ch",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Says fixed in 1.3.8; the fix shipped in 1.4.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12225",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lightrag-hku"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.4.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lightrag-hku"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.3.8"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-qpv2-rwc8-c993",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Says fixed in 1.5.0; the fix (February 24) is in 1.5.1, and 1.5.0 came out February 11.",
+   "correction": "https://github.com/github/advisory-database/pull/12239",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/gravitl/netmaker"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.5.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/gravitl/netmaker"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.5.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-2hp7-65r3-wv54",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Says fixed in 1.0.42-hotfix, which semver orders before 1.0.42, so 1.0.42 (without the fix) counts as patched; the first release with it is 1.0.43.",
+   "correction": "https://github.com/github/advisory-database/pull/12240",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/orneryd/nornicdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.43"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/orneryd/nornicdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.42-hotfix"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-f9g8-6ppc-pqq4",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 1.17.0; the fix (April 9) shipped in 1.17.2, and the report itself was tested on 1.17.1.",
+   "correction": "https://github.com/github/advisory-database/pull/12241",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/kyverno/kyverno"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.17.2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/kyverno/kyverno"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.17.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-8qqm-fp2q-v734",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 0.27.26, which only changed the documentation; the code fix shipped in 0.27.35.",
+   "correction": "https://github.com/github/advisory-database/pull/12242",
+   "confirmed_by_maintainer": true,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/zalando/skipper"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.27.35"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/zalando/skipper"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.27.26"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-7p36-fq2r-4h7r",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 12.3.8; 12.3.9 and 2026.1.0 to 2026.1.5 lack the fix (12.3.10 and 2026.1.6 have it).",
+   "correction": "https://github.com/github/advisory-database/pull/12243",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "pimcore/pimcore"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "12.0.0-RC1"
+        },
+        {
+         "fixed": "12.3.10"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "pimcore/pimcore"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2026.1.0"
+        },
+        {
+         "fixed": "2026.1.6"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "pimcore/pimcore"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "12.0.0-RC1"
+        },
+        {
+         "last_affected": "12.3.8"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "pimcore/pimcore"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "11.5.14.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-64rr-pp78-62ww",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 4.4.01; its text says fixed in 4.5.08, and 4.4.02 to 4.5.07 lack the fix.",
+   "correction": "https://github.com/github/advisory-database/pull/12244",
+   "confirmed_by_maintainer": true,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "nukeviet/nukeviet"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "4.5.08"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "nukeviet/nukeviet"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "4.4.01"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-vgjm-2cpf-4g7c",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 0.13.3; its text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fix.",
+   "correction": "https://github.com/github/advisory-database/pull/12245",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "gogs.io/gogs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.14.2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "gogs.io/gogs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.13.3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-vgvf-m4fw-938j",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Ends at 0.13.3; its text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fix.",
+   "correction": "https://github.com/github/advisory-database/pull/12246",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "gogs.io/gogs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.14.2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "gogs.io/gogs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.13.3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-x9p5-w45c-7ffc",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Ends at 0.13.3; its text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fix.",
+   "correction": "https://github.com/github/advisory-database/pull/12247",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "gogs.io/gogs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.14.2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "gogs.io/gogs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.13.3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-4685-2x5r-65pj",
+   "status": "merged",
+   "severity": "MODERATE",
+   "note": "Said fixed in 1.7.3; the fix is in 1.7.4.",
+   "correction": "https://github.com/github/advisory-database/pull/12248",
+   "confirmed_by_maintainer": true,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/canonical/pebble"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.2.0"
+        },
+        {
+         "fixed": "1.4.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/canonical/pebble"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.0"
+        },
+        {
+         "fixed": "1.7.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/canonical/pebble"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.8.0"
+        },
+        {
+         "fixed": "1.10.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/canonical/pebble"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.1.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/canonical/pebble"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.2.0"
+        },
+        {
+         "fixed": "1.4.2"
+        }
+       ]
+      }
+     ],
+     "last_known_affected_version_range": "< 1.4.1"
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/canonical/pebble"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.0"
+        },
+        {
+         "fixed": "1.7.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/canonical/pebble"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.8.0"
+        },
+        {
+         "fixed": "1.10.2"
+        }
+       ]
+      }
+     ],
+     "last_known_affected_version_range": "< 1.10.1"
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/canonical/pebble"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.1.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-243v-98vx-264h",
+   "status": "merged",
+   "severity": "MODERATE",
+   "note": "Its text named 41.0.4 as patched, but no range covered the 41 series: 41.0.0 to 41.0.3 lack the fix.",
+   "correction": "https://github.com/github/advisory-database/pull/12249",
+   "confirmed_by_maintainer": true,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "wasmtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "24.0.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "wasmtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "25.0.0"
+        },
+        {
+         "fixed": "36.0.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "wasmtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "37.0.0"
+        },
+        {
+         "fixed": "40.0.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "wasmtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "41.0.0"
+        },
+        {
+         "fixed": "41.0.4"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "wasmtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "24.0.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "wasmtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "25.0.0"
+        },
+        {
+         "fixed": "36.0.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "wasmtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "37.0.0"
+        },
+        {
+         "fixed": "40.0.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "wasmtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "41.0.0"
+        },
+        {
+         "fixed": "41.0.4"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-m6mh-2hw2-555x",
+   "status": "merged",
+   "severity": "MODERATE",
+   "note": "The 4.1 range started at 4.1.2; 4.1.0 and 4.1.1 have the same unfixed code.",
+   "correction": "https://github.com/github/advisory-database/pull/12251",
+   "confirmed_by_maintainer": true,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "ammonia"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.3.3"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "ammonia"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "4.0.3"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "ammonia"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.1.0"
+        },
+        {
+         "fixed": "4.1.4"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "ammonia"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.3.3"
+        }
+       ]
+      }
+     ],
+     "last_known_affected_version_range": "< 3.3.2"
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "ammonia"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "4.0.3"
+        }
+       ]
+      }
+     ],
+     "last_known_affected_version_range": "<= 4.0.2"
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "ammonia"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.1.0"
+        },
+        {
+         "fixed": "4.1.4"
+        }
+       ]
+      }
+     ],
+     "last_known_affected_version_range": "<= 4.1.3"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-pv87-r9qf-x56p",
+   "status": "merged",
+   "severity": "CRITICAL",
+   "note": "Ended at 21.0.0; its text said fixed in version 23, which never came out: 22.0 lacks the fix, 24.0 has it.",
+   "correction": "https://github.com/github/advisory-database/pull/12260",
+   "confirmed_by_maintainer": true,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "wwbn/avideo"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "24.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "wwbn/avideo"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "24.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-fj74-qxj7-r3vc",
+   "status": "merged",
+   "severity": "HIGH",
+   "note": "Said fixed in 26.0 (March 18); the fix commit is from March 24 and first shipped in 29.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12261",
+   "confirmed_by_maintainer": true,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "wwbn/avideo"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "29.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "wwbn/avideo"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "29.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-fwj4-6wgp-mpxm",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "One range, before 4.19.1 (a backport); 4.20.0 came out before the fix and lacks it, and the 4.20 line is fixed in 4.20.1.",
+   "correction": "https://github.com/github/advisory-database/pull/12262",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "RubyGems",
+      "name": "katello"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "4.19.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "RubyGems",
+      "name": "katello"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.20.0"
+        },
+        {
+         "fixed": "4.20.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "RubyGems",
+      "name": "katello"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "4.19.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-9m6g-wc8r-q59c",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Says fixed in 0.9.1; the git tag has the fix, but the 0.9.1 package on npm was published from an earlier commit and does not. The first package with it is 0.9.2.",
+   "correction": "https://github.com/github/advisory-database/pull/12409",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "scim-patch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.9.2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "scim-patch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.9.1"
+        }
+       ]
+      }
+     ],
+     "last_known_affected_version_range": "<= 0.9.0"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-v2v2-hph8-q5xp",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Ends at 9.6.0; a mistaken 10.0.0 published in May 2023 lacks the fix. The next regular release, 11.0.0, has it.",
+   "correction": "https://github.com/github/advisory-database/pull/12410",
+   "confirmed_by_maintainer": true,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@fastify/reply-from"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "9.6.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@fastify/reply-from"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "10.0.0"
+        },
+        {
+         "fixed": "11.0.0"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "10.0.0"
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@fastify/reply-from"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "9.6.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-gx9m-whjm-85jf",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says the 2.x line is fixed in 2.5.0; the commit it names is from after 2.5.0 and first in 2.5.1.",
+   "correction": "https://github.com/github/advisory-database/pull/12411",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "dompurify"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.5.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "dompurify"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "dompurify"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.5.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "dompurify"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-3w96-p6vh-c298",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Says fixed in 1.5.17, a typo for 10.5.17 (the first tag with the fix); every 10.x release before it is left out.",
+   "correction": "https://github.com/github/advisory-database/pull/12426",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "pimcore/pimcore"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "10.5.17"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "pimcore/pimcore"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.5.17"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-926x-3r5x-gfhw",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "GitHub's affected range is \"< 0.3.83\" while the patched release is 0.3.84; 0.3.83 lacks the fix.",
+   "correction": "https://github.com/github/advisory-database/pull/12427",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "langchain-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.3.84"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "langchain-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.0.0a1"
+        },
+        {
+         "fixed": "1.2.28"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "langchain-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.3.84"
+        }
+       ]
+      }
+     ],
+     "last_known_affected_version_range": "< 0.3.83"
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "langchain-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.0.0a1"
+        },
+        {
+         "fixed": "1.2.28"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-fgxv-gw55-r5fq",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Says fixed in 1.4.4 (January 2023); the fix is from March 2023 and first in 1.5.1.",
+   "correction": "https://github.com/github/advisory-database/pull/12428",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/zeromicro/go-zero"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.5.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/zeromicro/go-zero"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.4.4"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-wcx9-ccpj-hx3c",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Says the 2.15 line is fixed in 2.15.3; the backport is in 2.15.4.",
+   "correction": "https://github.com/github/advisory-database/pull/12429",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/coder/coder/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.16.0"
+        },
+        {
+         "fixed": "2.16.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "2.16.0"
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/coder/coder/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.15.0"
+        },
+        {
+         "fixed": "2.15.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/coder/coder/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.3.1"
+        },
+        {
+         "fixed": "2.14.4"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/coder/coder/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.16.0"
+        },
+        {
+         "fixed": "2.16.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "2.16.0"
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/coder/coder/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.15.0"
+        },
+        {
+         "fixed": "2.15.3"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/coder/coder/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.3.1"
+        },
+        {
+         "fixed": "2.14.4"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-ccw8-7688-vqx4",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "The 1.10 range starts at 1.10.1; 1.10.0 lacks the fix and no range covers it.",
+   "correction": "https://github.com/github/advisory-database/pull/12430",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/hashicorp/consul"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.10.0"
+        },
+        {
+         "fixed": "1.10.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/hashicorp/consul"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.9.0"
+        },
+        {
+         "fixed": "1.9.9"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/hashicorp/consul"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.8.15"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/hashicorp/consul"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.10.1"
+        },
+        {
+         "fixed": "1.10.2"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "1.10.1"
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/hashicorp/consul"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.9.0"
+        },
+        {
+         "fixed": "1.9.9"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/hashicorp/consul"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.8.15"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-gwpx-q2h9-wxgx",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Covers only the 3.x line; 4.0.0 to 4.0.3 lack the fix (4.0.4 has it).",
+   "correction": "https://github.com/github/advisory-database/pull/12431",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "elgg/elgg"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.3.22"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "elgg/elgg"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "4.0.4"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "elgg/elgg"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.3.22"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-5ph6-qq5x-7jwc",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Lists 1.14.2, 1.15.2 and 1.16.1 as patched; the vendor's text names only 1.17.1 and 1.18.0, and those three releases lack the fix.",
+   "correction": "https://github.com/github/advisory-database/pull/12435",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/projectcontour/contour"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.17.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/projectcontour/contour"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.14.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/projectcontour/contour"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.15.0"
+        },
+        {
+         "fixed": "1.15.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/projectcontour/contour"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.16.0"
+        },
+        {
+         "fixed": "1.16.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "1.16.0"
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/projectcontour/contour"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.17.0"
+        },
+        {
+         "fixed": "1.17.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "1.17.0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-93pj-4p65-qmr9",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Lists 3.10.8 and 3.9.11 as patched while its own text says they are affected; the backports are in 3.10.9 and 3.9.12.",
+   "correction": "https://github.com/github/advisory-database/pull/12436",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.11"
+        },
+        {
+         "fixed": "3.11.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.10"
+        },
+        {
+         "fixed": "3.10.9"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.9.12"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.11"
+        },
+        {
+         "fixed": "3.11.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.10"
+        },
+        {
+         "fixed": "3.10.8"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.9.11"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-m434-m5pv-p35w",
+   "status": "open",
+   "severity": "LOW",
+   "note": "Lists 3.10.8 and 3.9.11 as patched while its own text says they are affected; the backports are in 3.10.9 and 3.9.12.",
+   "correction": "https://github.com/github/advisory-database/pull/12437",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.11"
+        },
+        {
+         "fixed": "3.11.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.10"
+        },
+        {
+         "fixed": "3.10.9"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.9"
+        },
+        {
+         "fixed": "3.9.12"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.11"
+        },
+        {
+         "fixed": "3.11.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.10"
+        },
+        {
+         "fixed": "3.10.8"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.9"
+        },
+        {
+         "fixed": "3.9.11"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-xpfv-89vg-r562",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Lists 3.10.8 and 3.9.11 as patched while its own text says they are affected; the backports are in 3.10.9 and 3.9.12.",
+   "correction": "https://github.com/github/advisory-database/pull/12438",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.11"
+        },
+        {
+         "fixed": "3.11.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.10"
+        },
+        {
+         "fixed": "3.10.9"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.9"
+        },
+        {
+         "fixed": "3.9.12"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.11"
+        },
+        {
+         "fixed": "3.11.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.10"
+        },
+        {
+         "fixed": "3.10.8"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.9"
+        },
+        {
+         "fixed": "3.9.11"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-r4xr-m393-778m",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Says fixed in 4.4.3; the backport is in 4.4.4.",
+   "correction": "https://github.com/github/advisory-database/pull/12439",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.4.0-beta"
+        },
+        {
+         "fixed": "4.4.4"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "moodle/moodle"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.4.0-beta"
+        },
+        {
+         "fixed": "4.4.3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6c4r-fmh3-7rh8",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Says fixed in 0.18.0; the fix came two days later and first shipped in 0.19.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12440",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "vllm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.5.5"
+        },
+        {
+         "fixed": "0.19.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "vllm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.5.5"
+        },
+        {
+         "fixed": "0.18.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-83c3-qx27-2rwr",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Says fixed in 2.0.19; the CVE and the fix say 2.0.20.",
+   "correction": "https://github.com/github/advisory-database/pull/12441",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "symfony/http-foundation"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.20"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "symfony/routing"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.20"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "symfony/security"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.20"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "symfony/symfony"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.20"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "symfony/http-foundation"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.19"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "symfony/routing"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.19"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "symfony/security"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.19"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "symfony/symfony"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.19"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

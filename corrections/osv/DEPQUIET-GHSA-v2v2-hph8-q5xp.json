@@ -1,0 +1,96 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-v2v2-hph8-q5xp",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-v2v2-hph8-q5xp"
+ ],
+ "summary": "Corrected affected versions for GHSA-v2v2-hph8-q5xp",
+ "details": "@fastify/reply-from JSON Content-Type parsing confusion\n\nEnds at 9.6.0; a mistaken 10.0.0 published in May 2023 lacks the fix. The next regular release, 11.0.0, has it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12410.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@fastify/reply-from"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "9.6.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@fastify/reply-from"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "10.0.0"
+      },
+      {
+       "fixed": "11.0.0"
+      }
+     ]
+    }
+   ],
+   "versions": [
+    "10.0.0"
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-v2v2-hph8-q5xp"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12410"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/fastify/fastify-reply-from/commit/cbd7c17c09e6476268e34f5e499a6b923e8acc18"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": true,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "@fastify/reply-from"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "9.6.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-01-08T15:55:16Z"
+ }
+}

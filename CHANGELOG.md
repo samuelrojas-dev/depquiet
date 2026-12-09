@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Every scan checks the project's lockfiles against the advisory ranges the range study
+  found wrong (`corrections/`): 36 corrections sent to GitHub's advisory database, each
+  checked by hand against the fix commit. A locked release that a correction covers and
+  GitHub's range leaves out is named, with the release to upgrade to and the pull request.
+  Offline: the corrections ship with depquiet. Merged corrections are skipped, `--no-corrections`
+  turns the check off, and `--json` lists the matches under `advisory_corrections`.
+- The corrections are published as OSV records (`corrections/osv/`, one per advisory, and
+  `all.zip`), with GitHub's own range beside the corrected one. The weekly advisory watch
+  reports which ones GitHub merged or closed.
+
 ## [0.81.0] - 2026-12-08
 
 ### Added

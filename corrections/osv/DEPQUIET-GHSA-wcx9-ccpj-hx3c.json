@@ -1,0 +1,156 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-wcx9-ccpj-hx3c",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-wcx9-ccpj-hx3c"
+ ],
+ "summary": "Corrected affected versions for GHSA-wcx9-ccpj-hx3c",
+ "details": "Coder vulnerable to post-auth URL redirection to untrusted site ('Open Redirect')\n\nSays the 2.15 line is fixed in 2.15.3; the backport is in 2.15.4.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12429.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/coder/coder/v2"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.16.0"
+      },
+      {
+       "fixed": "2.16.1"
+      }
+     ]
+    }
+   ],
+   "versions": [
+    "2.16.0"
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/coder/coder/v2"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.15.0"
+      },
+      {
+       "fixed": "2.15.4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/coder/coder/v2"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.3.1"
+      },
+      {
+       "fixed": "2.14.4"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-wcx9-ccpj-hx3c"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12429"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/coder/coder/commit/69c1d981e3131e50d52b01f6a360abadaad699e6"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/coder/coder/v2"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.16.0"
+       },
+       {
+        "fixed": "2.16.1"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "2.16.0"
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/coder/coder/v2"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.15.0"
+       },
+       {
+        "fixed": "2.15.3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/coder/coder/v2"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.3.1"
+       },
+       {
+        "fixed": "2.14.4"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-10-30T18:50:39Z"
+ }
+}

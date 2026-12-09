@@ -1,0 +1,188 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-243v-98vx-264h",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-04T00:00:00Z",
+ "upstream": [
+  "GHSA-243v-98vx-264h"
+ ],
+ "summary": "Corrected affected versions for GHSA-243v-98vx-264h",
+ "details": "Wasmtime can panic when adding excessive fields to a `wasi:http/types.fields` instance\n\nIts text named 41.0.4 as patched, but no range covered the 41 series: 41.0.0 to 41.0.3 lack the fix.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12249.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "wasmtime"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "24.0.6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "wasmtime"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "25.0.0"
+      },
+      {
+       "fixed": "36.0.6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "wasmtime"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "37.0.0"
+      },
+      {
+       "fixed": "40.0.4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "wasmtime"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "41.0.0"
+      },
+      {
+       "fixed": "41.0.4"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-243v-98vx-264h"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12249"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/bytecodealliance/wasmtime/commit/301dc7162cca51def19131019af1187f45901c0a"
+  }
+ ],
+ "database_specific": {
+  "status": "merged",
+  "merged": "2026-12-07",
+  "confirmed_by_maintainer": true,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "wasmtime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "24.0.6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "wasmtime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "25.0.0"
+       },
+       {
+        "fixed": "36.0.6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "wasmtime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "37.0.0"
+       },
+       {
+        "fixed": "40.0.4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "wasmtime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "41.0.0"
+       },
+       {
+        "fixed": "41.0.4"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-07T18:11:54Z"
+ }
+}

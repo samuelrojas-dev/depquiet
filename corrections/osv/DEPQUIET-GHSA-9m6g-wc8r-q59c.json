@@ -1,0 +1,75 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-9m6g-wc8r-q59c",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-9m6g-wc8r-q59c"
+ ],
+ "summary": "Corrected affected versions for GHSA-9m6g-wc8r-q59c",
+ "details": "scimPatch vulnerable to prototype pollution via unfiltered keys in patch\n\nSays fixed in 0.9.1; the git tag has the fix, but the 0.9.1 package on npm was published from an earlier commit and does not. The first package with it is 0.9.2.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12409.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "scim-patch"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.9.2"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-9m6g-wc8r-q59c"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12409"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/thomaspoignant/scim-patch/commit/260f9cd2ac5ceac3976978850bb47dcb391720f6"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "scim-patch"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.9.1"
+       }
+      ]
+     }
+    ],
+    "last_known_affected_version_range": "<= 0.9.0"
+   }
+  ],
+  "upstream_modified": "2026-06-22T22:57:48Z"
+ }
+}

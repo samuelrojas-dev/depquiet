@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-vqwp-45wm-r9r5",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-03T00:00:00Z",
+ "upstream": [
+  "GHSA-vqwp-45wm-r9r5"
+ ],
+ "summary": "Corrected affected versions for GHSA-vqwp-45wm-r9r5",
+ "details": "Streamlit @st.cache_data hash collision via fixed sampling seed and PIL P-mode palette omission\n\nSays fixed in 1.53.1; one of its two fixes (the palette one) shipped in 1.59.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12229.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "streamlit"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.59.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-vqwp-45wm-r9r5"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12229"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/streamlit/streamlit/commit/fec0f584dae9261abed16cad35b32922104bb933"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "LOW",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "streamlit"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.53.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-07-15T21:49:13Z"
+ }
+}

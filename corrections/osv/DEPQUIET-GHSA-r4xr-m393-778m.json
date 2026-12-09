@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-r4xr-m393-778m",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-r4xr-m393-778m"
+ ],
+ "summary": "Corrected affected versions for GHSA-r4xr-m393-778m",
+ "details": "Moodle IDOR when accessing list of course badges\n\nSays fixed in 4.4.3; the backport is in 4.4.4.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12439.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "moodle/moodle"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "4.4.0-beta"
+      },
+      {
+       "fixed": "4.4.4"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-r4xr-m393-778m"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12439"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/moodle/moodle/commit/07ad4b8ebc715056056e01f2175820bfce6b290f"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "moodle/moodle"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.4.0-beta"
+       },
+       {
+        "fixed": "4.4.3"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-11-20T21:45:14Z"
+ }
+}

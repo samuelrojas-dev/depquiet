@@ -1,0 +1,150 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-m434-m5pv-p35w",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-m434-m5pv-p35w"
+ ],
+ "summary": "Corrected affected versions for GHSA-m434-m5pv-p35w",
+ "details": "Insufficient user authorization in Moodle\n\nLists 3.10.8 and 3.9.11 as patched while its own text says they are affected; the backports are in 3.10.9 and 3.9.12.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12437.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "moodle/moodle"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.11"
+      },
+      {
+       "fixed": "3.11.5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "moodle/moodle"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.10"
+      },
+      {
+       "fixed": "3.10.9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "moodle/moodle"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.9"
+      },
+      {
+       "fixed": "3.9.12"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-m434-m5pv-p35w"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12437"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/moodle/moodle/commit/2ee27313cea0d7073f5a6a35eccdfddcb3a9adad"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "LOW",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "moodle/moodle"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "3.11"
+       },
+       {
+        "fixed": "3.11.5"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "moodle/moodle"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "3.10"
+       },
+       {
+        "fixed": "3.10.8"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "moodle/moodle"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "3.9"
+       },
+       {
+        "fixed": "3.9.11"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2022-02-02T16:12:13Z"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-vgvf-m4fw-938j",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-04T00:00:00Z",
+ "upstream": [
+  "GHSA-vgvf-m4fw-938j"
+ ],
+ "summary": "Corrected affected versions for GHSA-vgvf-m4fw-938j",
+ "details": "Gogs: Stored XSS in branch and wiki views through author and committer names\n\nEnds at 0.13.3; its text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fix.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12246.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "gogs.io/gogs"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.14.2"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-vgvf-m4fw-938j"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12246"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/gogs/gogs/commit/ac21150a53bef3a3061f4da787ab193a8d68ecfc"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "gogs.io/gogs"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "0.13.3"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-05T22:28:44Z"
+ }
+}

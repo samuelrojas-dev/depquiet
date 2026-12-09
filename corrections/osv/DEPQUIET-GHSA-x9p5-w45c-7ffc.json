@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-x9p5-w45c-7ffc",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-04T00:00:00Z",
+ "upstream": [
+  "GHSA-x9p5-w45c-7ffc"
+ ],
+ "summary": "Corrected affected versions for GHSA-x9p5-w45c-7ffc",
+ "details": "Gogs: Access tokens get exposed through URL params in API requests\n\nEnds at 0.13.3; its text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fix.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12247.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "gogs.io/gogs"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.14.2"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-x9p5-w45c-7ffc"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12247"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/gogs/gogs/commit/295bfba72993c372e7b338438947d8e1a6bed8fd"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "gogs.io/gogs"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "0.13.3"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-06T00:58:07Z"
+ }
+}

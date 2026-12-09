@@ -1,0 +1,202 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-4685-2x5r-65pj",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-04T00:00:00Z",
+ "upstream": [
+  "GHSA-4685-2x5r-65pj"
+ ],
+ "summary": "Corrected affected versions for GHSA-4685-2x5r-65pj",
+ "details": "Pebble service manager's file pull API allows access by any user\n\nSaid fixed in 1.7.3; the fix is in 1.7.4.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12248.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/canonical/pebble"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.2.0"
+      },
+      {
+       "fixed": "1.4.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/canonical/pebble"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.5.0"
+      },
+      {
+       "fixed": "1.7.4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/canonical/pebble"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.8.0"
+      },
+      {
+       "fixed": "1.10.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/canonical/pebble"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.1.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-4685-2x5r-65pj"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12248"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/canonical/pebble/commit/4ca343d3889533143477e21c63867f2f3c3b5645"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/canonical/pebble/commit/a5f6f062a11ea156697b854264385ff7e1985fd8"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/canonical/pebble/commit/b8abd1ff0090f3e0749e81eb1fc3ea16ba95f514"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/canonical/pebble/commit/cd326225b9b0be067da7d8858e2c912078cbbbd5"
+  }
+ ],
+ "database_specific": {
+  "status": "merged",
+  "merged": "2026-12-08",
+  "confirmed_by_maintainer": true,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/canonical/pebble"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.2.0"
+       },
+       {
+        "fixed": "1.4.2"
+       }
+      ]
+     }
+    ],
+    "last_known_affected_version_range": "< 1.4.1"
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/canonical/pebble"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.5.0"
+       },
+       {
+        "fixed": "1.7.4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/canonical/pebble"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.8.0"
+       },
+       {
+        "fixed": "1.10.2"
+       }
+      ]
+     }
+    ],
+    "last_known_affected_version_range": "< 1.10.1"
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/canonical/pebble"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.1.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-08T20:55:04Z"
+ }
+}

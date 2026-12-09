@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-fj74-qxj7-r3vc",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-04T00:00:00Z",
+ "upstream": [
+  "GHSA-fj74-qxj7-r3vc"
+ ],
+ "summary": "Corrected affected versions for GHSA-fj74-qxj7-r3vc",
+ "details": "AVideo has SQL Injection via Partial Prepared Statement — videos_id Concatenated Directly into Query\n\nSaid fixed in 26.0 (March 18); the fix commit is from March 24 and first shipped in 29.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12261.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Packagist",
+    "name": "wwbn/avideo"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "29.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-fj74-qxj7-r3vc"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12261"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/WWBN/AVideo/commit/0215d3c4f1ee748b8880254967b51784b8ac4080"
+  }
+ ],
+ "database_specific": {
+  "status": "merged",
+  "merged": "2026-12-07",
+  "confirmed_by_maintainer": true,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Packagist",
+     "name": "wwbn/avideo"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "29.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-07T18:37:48Z"
+ }
+}

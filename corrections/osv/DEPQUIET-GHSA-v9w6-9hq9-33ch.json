@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-v9w6-9hq9-33ch",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-03T00:00:00Z",
+ "upstream": [
+  "GHSA-v9w6-9hq9-33ch"
+ ],
+ "summary": "Corrected affected versions for GHSA-v9w6-9hq9-33ch",
+ "details": "HKUDS LightRAG allows Path Traversal via function upload_to_input_dir\n\nSays fixed in 1.3.8; the fix shipped in 1.4.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12225.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "lightrag-hku"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.4.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-v9w6-9hq9-33ch"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12225"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/HKUDS/LightRAG/commit/60777d535b719631680bcf5d0969bdef79ca4eaf"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "lightrag-hku"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.3.8"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-06-30T11:45:58Z"
+ }
+}

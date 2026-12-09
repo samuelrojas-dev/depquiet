@@ -1,0 +1,93 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-fwj4-6wgp-mpxm",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-04T00:00:00Z",
+ "upstream": [
+  "GHSA-fwj4-6wgp-mpxm"
+ ],
+ "summary": "Corrected affected versions for GHSA-fwj4-6wgp-mpxm",
+ "details": "Katello: Denial of Service and potential information disclosure via SQL injection\n\nOne range, before 4.19.1 (a backport); 4.20.0 came out before the fix and lacks it, and the 4.20 line is fixed in 4.20.1.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12262.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "RubyGems",
+    "name": "katello"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "4.19.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "RubyGems",
+    "name": "katello"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "4.20.0"
+      },
+      {
+       "fixed": "4.20.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-fwj4-6wgp-mpxm"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12262"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/Katello/katello/commit/a0a793b08d4f0a897ee985d79a687ad043f99e57"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "RubyGems",
+     "name": "katello"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "4.19.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-06-01T21:30:32Z"
+ }
+}

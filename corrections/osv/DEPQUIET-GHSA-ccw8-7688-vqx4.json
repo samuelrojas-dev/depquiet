@@ -1,0 +1,161 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-ccw8-7688-vqx4",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-08T00:00:00Z",
+ "upstream": [
+  "GHSA-ccw8-7688-vqx4"
+ ],
+ "summary": "Corrected affected versions for GHSA-ccw8-7688-vqx4",
+ "details": "HashiCorp Consul Privilege Escalation Vulnerability\n\nThe 1.10 range starts at 1.10.1; 1.10.0 lacks the fix and no range covers it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12430.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/hashicorp/consul"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.10.0"
+      },
+      {
+       "fixed": "1.10.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/hashicorp/consul"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.9.0"
+      },
+      {
+       "fixed": "1.9.9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/hashicorp/consul"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.8.15"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-ccw8-7688-vqx4"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12430"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/hashicorp/consul/commit/3357e57dac9aadabd476f7a14973e47f003c4cf0"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/hashicorp/consul/commit/473edd1764b6739e2e4610ea5dede4c2bc6009d1"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/hashicorp/consul/commit/ccf8eb1947357434eb6e66303ddab79f4c9d4103"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/hashicorp/consul"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.10.1"
+       },
+       {
+        "fixed": "1.10.2"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "1.10.1"
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/hashicorp/consul"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.9.0"
+       },
+       {
+        "fixed": "1.9.9"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/hashicorp/consul"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.8.15"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2022-08-10T23:49:51Z"
+ }
+}
