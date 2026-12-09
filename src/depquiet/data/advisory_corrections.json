@@ -1,4 +1,5 @@
 {
+ "license": "CC-BY-4.0: depquiet advisory corrections by Samuel Rojas. Includes data from the GitHub Advisory Database (CC-BY-4.0). See corrections/LICENSE.md.",
  "checked": "2026-12-09",
  "corrections": [
   {
