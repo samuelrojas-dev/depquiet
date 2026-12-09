@@ -59,7 +59,7 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-36 in all. Seven were confirmed on their pull request by a maintainer of the package. GitHub
+36 in all. Eight were confirmed on their pull request by a maintainer of the package. GitHub
 merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
 two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p); the others are open as of
 December 8, and until GitHub accepts them their ranges, and the scanners that read them, stay
@@ -75,7 +75,7 @@ as they are.
 | GHSA-qpv2-rwc8-c993 | netmaker | [#12239](https://github.com/github/advisory-database/pull/12239) |
 | GHSA-2hp7-65r3-wv54 | nornicdb | [#12240](https://github.com/github/advisory-database/pull/12240) |
 | GHSA-f9g8-6ppc-pqq4 | kyverno | [#12241](https://github.com/github/advisory-database/pull/12241) |
-| GHSA-8qqm-fp2q-v734 | skipper | [#12242](https://github.com/github/advisory-database/pull/12242) |
+| GHSA-8qqm-fp2q-v734 | skipper | [#12242](https://github.com/github/advisory-database/pull/12242), confirmed by its maintainer (the code fix shipped in 0.27.35) |
 | GHSA-7p36-fq2r-4h7r | pimcore | [#12243](https://github.com/github/advisory-database/pull/12243) |
 | GHSA-64rr-pp78-62ww | nukeviet | [#12244](https://github.com/github/advisory-database/pull/12244), confirmed by its maintainer (who asks for >= 4.0.0, < 4.5.08: 2.x and 3.x are end of life) |
 | GHSA-vgjm-2cpf-4g7c | gogs | [#12245](https://github.com/github/advisory-database/pull/12245) |
