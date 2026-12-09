@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -23,9 +25,18 @@ _spec.loader.exec_module(build)
 def test_shipped_data_is_what_build_writes() -> None:
     data = json.loads((ROOT / "corrections" / "corrections.json").read_text("utf-8"))
     for path, content in build.build(data).items():
+        stale = f"{path} is stale: run python corrections/build.py"
+        if path.suffix == ".zip":
+            # Compare members: zlib's compressed bytes differ between platforms.
+            assert _members(path.read_bytes()) == _members(content), stale
+            continue
         # A Windows checkout may turn the JSON files' newlines into CRLF.
-        on_disk = path.read_bytes().replace(b"\r\n", b"\n")
-        assert on_disk == content, f"{path} is stale: run python corrections/build.py"
+        assert path.read_bytes().replace(b"\r\n", b"\n") == content, stale
+
+
+def _members(raw: bytes) -> dict[str, bytes]:
+    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+        return {name: zf.read(name) for name in zf.namelist()}
 
 
 def test_every_open_correction_covers_a_release_github_leaves_out() -> None:
