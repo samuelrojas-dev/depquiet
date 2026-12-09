@@ -28,7 +28,12 @@ XML, and only the XML `Deserializer` calls it. So the call is deserializing the 
 `loaddata` with an XML fixture also gets there, but a fixture is the project's own file, not
 input from someone else, and fixture files are not read here.
 
-Usage: python reach_code.py found.json out_dir --package transformers|django [--threads N]
+nltk, GHSA-9r6g-266r-89x4: five Stanford wrappers (StanfordPOSTagger, StanfordNERTagger,
+StanfordParser, StanfordDependencyParser, StanfordNeuralDependencyParser) run the JAR at the
+path they are given without checking it. The call is creating one of them; whether the JAR path
+can come from someone else is read by hand.
+
+Usage: python reach_code.py found.json out_dir --package transformers|django|nltk [--threads N]
 """
 
 import json
@@ -64,6 +69,16 @@ PROFILES = {
         uses=re.compile(r"\.generate\s*\("),
         call=re.compile(r"""["']?\bcustom_generate["']?\s*[=:]"""),
         library_copy=re.compile(r"(?:^|/)transformers/(?:generation|models)/"),
+    ),
+    "nltk": Profile(
+        advisory="GHSA-9r6g-266r-89x4",
+        level3="use the Stanford wrappers",
+        level4="create a Stanford tagger or parser",
+        uses=re.compile(r"\bstanford\b|Stanford\w*(?:Tagger|Parser)", re.I),
+        call=re.compile(
+            r"\bStanford(?:POSTagger|NERTagger|Parser|DependencyParser|NeuralDependencyParser)\s*\("
+        ),
+        library_copy=re.compile(r"(?:^|/)nltk/(?:tag|parse)/stanford"),
     ),
     "django": Profile(
         advisory="GHSA-vrcr-9hj9-jcg6",
