@@ -745,7 +745,7 @@
    "path": "2026/05/GHSA-64rr-pp78-62ww/GHSA-64rr-pp78-62ww.json",
    "found": "2026-12-04",
    "correction": "https://github.com/github/advisory-database/pull/12244",
-   "status": "open",
+   "status": "closed",
    "merged": null,
    "confirmed_by_maintainer": true,
    "severity": "HIGH",

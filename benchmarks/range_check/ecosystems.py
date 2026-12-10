@@ -11,7 +11,8 @@ What is read as "the release":
   by ``.cargo_vcs_info.json`` so a workspace's many ``src/lib.rs`` are not confused;
 - Go, Packagist and RubyGems: the git tag. A Go module version and a Composer release
   are the tag itself (Composer may drop files through ``.gitattributes``, never change
-  them); a gem is built from the tag's files, the ones its gemspec lists;
+  them); a gem is built from the tag's files, the ones its gemspec lists. For Packagist
+  only the tags Packagist lists count, since a package can stop updating it;
 - npm: the published tarball, placed at the package's ``repository.directory``;
 - Maven: the release's ``-sources.jar`` from Maven Central, compared by path suffix
   (``org/x/Y.java``), and only when the POM's ``scm`` names the fix's repository.
@@ -307,10 +308,23 @@ class GitTags:
                 if (want is None and k[0][0] > 1) or (want is not None and k[0][0] != want):
                     continue
             tags[version] = ref
+        if self.ecosystem == "Packagist":
+            # A Composer user can only lock what Packagist lists. Most packages list every
+            # tag, but some stopped updating Packagist: nukeviet lists 4.4.01 and 4.6.00 and
+            # none of the 4.5 tags between them, so those tags are not releases here.
+            listed = self.packagist(package)
+            tags = {v: ref for v, ref in tags.items() if v in listed}
         self._tags = getattr(self, "_tags", {})
         self._tags[(package, repo)] = tags
         # Days are filled in lazily (``day``): a tag's date needs a fetch.
         return {v: "?" for v in tags}
+
+    @staticmethod
+    def packagist(package: str) -> set[str]:
+        """The versions Packagist lists for ``package``, without a leading ``v``."""
+        data = _get(f"https://repo.packagist.org/p2/{package.lower()}.json") or {}
+        entries = (data.get("packages") or {}).get(package.lower()) or []
+        return {str(e.get("version", "")).removeprefix("v") for e in entries} - {""}
 
     def day(self, package: str, commit: Any, versions: list[str]) -> dict[str, str]:
         repo = self._repo(commit)

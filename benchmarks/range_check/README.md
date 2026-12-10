@@ -100,8 +100,9 @@ has a proposed correction in [github/advisory-database](https://github.com/githu
 merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
 two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on
 December 9, and skipper and AVideo's GHSA-6vrj-ph27-qfp3 on December 10; GitHub closed
-nukeviet's without merging it on December 10. The others are open as of December 10, and until
-GitHub accepts them their ranges, and the scanners that read them, stay as they are.
+nukeviet's without merging it on December 10, and rightly: see *A mistake in the Packagist
+part* below. The others are open as of December 10, and until GitHub accepts them their
+ranges, and the scanners that read them, stay as they are.
 
 | Advisory | Package | Pull request |
 |:--|:--|:--|
@@ -176,11 +177,11 @@ against the release files and the date of the fix commit:
 | kyverno | Go | [GHSA-f9g8-6ppc-pqq4](https://github.com/advisories/GHSA-f9g8-6ppc-pqq4) | high | says fixed in 1.17.0; the fix (April 9) shipped in 1.17.2, and the report itself was tested on 1.17.1 |
 | skipper | Go | [GHSA-8qqm-fp2q-v734](https://github.com/advisories/GHSA-8qqm-fp2q-v734) | high | says fixed in 0.27.26; 0.27.26 to 0.27.34 lack it, 0.27.35 has it |
 | pimcore | PHP | [GHSA-7p36-fq2r-4h7r](https://github.com/advisories/GHSA-7p36-fq2r-4h7r) | high | ends at 12.3.8; 12.3.9 and 2026.1.0 to 2026.1.5 lack the fix (12.3.10, 2026.1.6 have it) |
-| nukeviet | PHP | [GHSA-64rr-pp78-62ww](https://github.com/advisories/GHSA-64rr-pp78-62ww) | high | ends at 4.4.01; its text says fixed in 4.5.08, and 4.4.02 to 4.5.07 lack the fix |
+| nukeviet | PHP | [GHSA-64rr-pp78-62ww](https://github.com/advisories/GHSA-64rr-pp78-62ww) | high | ends at 4.4.01; its text says fixed in 4.5.08, and 4.4.02 to 4.5.07 lack the fix. **None of those are on Packagist** (see below) |
 | gogs | Go | [GHSA-vgjm-2cpf-4g7c](https://github.com/advisories/GHSA-vgjm-2cpf-4g7c), [GHSA-vgvf-m4fw-938j](https://github.com/advisories/GHSA-vgvf-m4fw-938j), [GHSA-x9p5-w45c-7ffc](https://github.com/advisories/GHSA-x9p5-w45c-7ffc) | high, moderate | end at 0.13.3; the text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fixes |
 | pebble | Go | [GHSA-4685-2x5r-65pj](https://github.com/advisories/GHSA-4685-2x5r-65pj) | moderate | says fixed in 1.7.3; the fix is in 1.7.4 |
 | wasmtime | Rust | [GHSA-243v-98vx-264h](https://github.com/advisories/GHSA-243v-98vx-264h) | moderate | its text names 41.0.4 as patched, but no range covers the 41 series: 41.0.0 to 41.0.3 lack the fix |
-| dolibarr | PHP | [GHSA-7fg5-vc77-69fp](https://github.com/advisories/GHSA-7fg5-vc77-69fp) | low | ends at 15.0.3; its text says "up to 23.0.1", and 16.0.0 to 23.0.1 lack the fix |
+| dolibarr | PHP | [GHSA-7fg5-vc77-69fp](https://github.com/advisories/GHSA-7fg5-vc77-69fp) | low | ends at 15.0.3; its text says "up to 23.0.1", and 16.0.0 to 23.0.1 lack the fix. **None of those are on Packagist** (see below) |
 | AVideo | PHP | [GHSA-pv87-r9qf-x56p](https://github.com/advisories/GHSA-pv87-r9qf-x56p) | critical | ends at 21.0.0; its text says fixed in version 23, which never came out: 22.0 lacks the fix, 24.0 has it |
 | AVideo | PHP | [GHSA-fj74-qxj7-r3vc](https://github.com/advisories/GHSA-fj74-qxj7-r3vc) | high | says fixed in 26.0 (March 18); the fix commit is from March 24 and first shipped in 29.0 |
 | katello | Ruby | [GHSA-fwj4-6wgp-mpxm](https://github.com/advisories/GHSA-fwj4-6wgp-mpxm) | moderate | one range, before 4.19.1 (a backport); 4.20.0 came out before the fix and lacks it, the 4.20 series is fixed in 4.20.1 |
@@ -191,6 +192,16 @@ not libraries, so lockfile searches say little about who runs them; the exposure
 container and binary scanners that read the same ranges. For the two Rust libraries, at
 least 58 public `Cargo.lock` files pin wasmtime 41.0.0 to 41.0.3 and at least 79 pin
 ammonia 4.1.0 or 4.1.1.
+
+**A mistake in the Packagist part (found December 10).** The study took every git tag as a
+Composer release, because Packagist normally lists every tag. Some projects stopped updating
+Packagist: it lists nukeviet 4.0.24, 4.4.01 and 4.6.00 and nothing in between, and dolibarr
+nothing after 15.0.3. So the releases three corrections add (nukeviet 4.4.02 to 4.5.07 and
+4.5.00 to 4.5.02, dolibarr 16.0.0 to 23.0.1) do lack the fix in their code, but no one can
+install them from Packagist, so no lockfile misses an alert because of them. GitHub's
+curation team pointed this out when it closed the GHSA-64rr-pp78-62ww correction. The study
+now keeps only the tags Packagist lists. For pimcore, elgg, moodle, showdoc, tastyigniter
+and symfony, the releases the corrections add are on Packagist.
 
 ### Rejected by hand
 

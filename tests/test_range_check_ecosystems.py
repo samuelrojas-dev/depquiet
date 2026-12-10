@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -187,3 +188,17 @@ def test_a_package_central_lacks_is_read_from_the_jenkins_repository(eco, monkey
     # A version with no Last-Modified day is left out rather than guessed.
     assert maven.released(package, None) == {"2.1": "2020-01-02"}
     assert maven._path(package) == jenkins
+
+
+def test_packagist_tags_count_only_when_packagist_lists_them(eco, monkeypatch, tmp_path):
+    tags = "".join(
+        f"{i}\trefs/tags/{t}\n" for i, t in enumerate(["4.4.01", "4.5.00", "4.5.07", "4.6.00"])
+    )
+    listed = {"packages": {"nukeviet/nukeviet": [{"version": "4.6.00"}, {"version": "4.4.01"}]}}
+    monkeypatch.setattr(eco, "_get", lambda url, raw=False: listed)
+    source = eco.GitTags(tmp_path, "Packagist")
+    monkeypatch.setattr(
+        source, "_git", lambda repo, *args, **kw: SimpleNamespace(stdout=tags, returncode=0)
+    )
+    commit = SimpleNamespace(owner="nukeviet", repo="nukeviet")
+    assert set(source.released("nukeviet/nukeviet", commit)) == {"4.4.01", "4.6.00"}
