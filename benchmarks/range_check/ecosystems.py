@@ -464,6 +464,24 @@ def _xml_tag(xml: str, tag: str) -> str:
     return m.group(1) if m else ""
 
 
+def _interpolate(text: str, props: dict[str, str]) -> str:
+    """Fill ``${name}`` from the POM chain's properties, a few rounds deep
+    (``<gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo>``)."""
+    for _ in range(5):
+        new = re.sub(r"\$\{([\w.-]+)\}", lambda m: props.get(m.group(1), m.group(0)), text)
+        if new == text:
+            break
+        text = new
+    return text
+
+
+def _pom_properties(pom: str) -> dict[str, str]:
+    block = re.search(r"<properties>(.*?)</properties>", pom, re.S)
+    if not block:
+        return {}
+    return {k: v.strip() for k, v in re.findall(r"<([\w.-]+)>([^<]*)</\1>", block.group(1))}
+
+
 def _scm_repository(scm: str) -> str:
     """``owner/repo`` on GitHub for a POM's ``<scm>`` block, or "".
 
@@ -494,6 +512,7 @@ class Maven:
     def __init__(self, scratch: Path) -> None:
         self.scratch = scratch
         self._scm: dict[str, str] = {}
+        self.why: dict[str, str] = {}  # what the POM named, for skipped entries
         self._lock = threading.Lock()
 
     def _path(self, package: str) -> str:
@@ -526,22 +545,45 @@ class Maven:
             if package in self._scm:
                 return self._scm[package]
         found = ""
+        why = "no POM"
+        pending = ""
         group, _, artifact = package.partition(":")
         meta = _get(f"{self._path(package)}/maven-metadata.xml", True) or b""
         latest = re.search(rb"<release>([^<]+)</release>", meta) or re.search(
             rb"<latest>([^<]+)</latest>", meta
         )
         coords = (group, artifact, latest.group(1).decode() if latest else "")
+        # ${project.*} names the artifact itself even in a parent POM's <scm>;
+        # a child's properties override its parents'.
+        props = {
+            "project.groupId": group,
+            "project.artifactId": artifact,
+            "artifactId": artifact,
+            "project.version": coords[2],
+        }
         for _ in range(4):  # the scm block is often in a parent POM
             g, a, v = coords
             if not v:
                 break
             pom = _get(f"{self.BASE}/{g.replace('.', '/')}/{a}/{v}/{a}-{v}.pom", True) or b""
             text = pom.decode("utf-8", "replace")
+            for k, val in _pom_properties(text).items():
+                props.setdefault(k, val)
             scm = re.search(r"<scm>(.*?)</scm>", text, re.S)
-            found = _scm_repository(scm.group(1) if scm else "")
-            if found:
-                break
+            if pending:  # a child's <scm> wins, once a parent defines its ${...}
+                found = _scm_repository(_interpolate(pending, props))
+                if found:
+                    break
+            if scm and not pending:
+                filled = _interpolate(scm.group(1), props)
+                found = _scm_repository(filled)
+                if found:
+                    break
+                why = "unresolved ${...}" if "${" in filled else "not on GitHub"
+                if "${" in filled:
+                    pending = filled
+            elif why == "no POM" and text:
+                why = "no <scm>"
             parent = re.search(r"<parent>(.*?)</parent>", text, re.S)
             if not parent:
                 break
@@ -550,6 +592,7 @@ class Maven:
             )
         with self._lock:
             self._scm[package] = found
+            self.why[package] = found or why
         return found
 
     def dist(self, package: str, version: str, commit: Any, paths: list[str]) -> Dist | None:
@@ -630,6 +673,9 @@ def study(entry: dict[str, Any], source: Any, sources: Sources) -> dict[str, Any
     eco = getattr(source, "ecosystem", "crates.io")
     if not same_project(eco, entry["package"], commits[0]):
         row["result"] = "fix in another repository"
+        if _MAVEN is not None:
+            row["pom"] = _MAVEN.why.get(entry["package"], "")
+            row["fix_repository"] = f"{commits[0].owner}/{commits[0].repo}".lower()
         return row
     released = source.released(entry["package"], commits[0])
     pre = [
@@ -790,9 +836,31 @@ def main() -> int:
         counts[key] = counts.get(key, 0) + 1
     args.out.write_text(json.dumps(dict(counts=counts, rows=rows), indent=1))
     print(json.dumps(counts, indent=1))
+    skipped = [r for r in rows if "pom" in r]
+    if skipped:
+        print(why_skipped(skipped))
     if args.report:
         args.report.write_text(report(args.ecosystem, entries, rows), encoding="utf-8")
     return 0
+
+
+def why_skipped(rows: list[dict[str, Any]]) -> str:
+    """What the POM named for entries whose fix is in another repository: the
+    categories, then the most common repository pairs."""
+    kinds: dict[str, int] = {}
+    pairs: dict[tuple[str, str], int] = {}
+    for r in rows:
+        pom = r["pom"] or "unknown"
+        kind = pom if " " in pom or pom == "unknown" else "another GitHub repository"
+        kinds[kind] = kinds.get(kind, 0) + 1
+        key = (pom, r["fix_repository"])
+        pairs[key] = pairs.get(key, 0) + 1
+    lines = ["Fix in another repository, by what the POM names:"]
+    lines += [f"  {n:5} {k}" for k, n in sorted(kinds.items(), key=lambda x: -x[1])]
+    lines.append("Most common (POM, fix commit) pairs:")
+    top = sorted(pairs.items(), key=lambda x: -x[1])[:40]
+    lines += [f"  {n:5} {pom or 'unknown'} -> {fix}" for (pom, fix), n in top]
+    return "\n".join(lines)
 
 
 def report(ecosystem: str, entries: list[dict[str, Any]], rows: list[dict[str, Any]]) -> str:

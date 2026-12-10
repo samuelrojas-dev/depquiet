@@ -52,3 +52,84 @@ def eco():
 )
 def test_scm_names_the_github_repository(eco, scm, repo) -> None:
     assert eco._scm_repository(scm) == repo
+
+
+PLUGIN_POM = """<project>
+  <parent><groupId>org.jenkins-ci.plugins</groupId><artifactId>plugin</artifactId>
+    <version>4.80</version></parent>
+  <artifactId>script-security</artifactId>
+  <properties>
+    <gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo>
+  </properties>
+  <scm><connection>scm:git:https://github.com/${gitHubRepo}.git</connection></scm>
+</project>"""
+
+PARENT_POM = """<project><artifactId>pom</artifactId>
+  <scm><url>https://github.com/example/${project.artifactId}</url></scm></project>"""
+
+
+def _maven(eco, monkeypatch, poms):
+    """A Maven source whose downloads come from ``poms`` (url suffix -> text)."""
+
+    def fake_get(url, raw=False):
+        if url.endswith("maven-metadata.xml"):
+            return b"<metadata><release>1.0</release></metadata>"
+        for suffix, text in poms.items():
+            if url.endswith(suffix):
+                return text.encode()
+        return None
+
+    monkeypatch.setattr(eco, "_get", fake_get)
+    return eco.Maven(Path("."))
+
+
+def test_scm_fills_properties_from_the_pom(eco, monkeypatch):
+    maven = _maven(eco, monkeypatch, {"script-security-1.0.pom": PLUGIN_POM})
+    assert maven.scm("org.jenkins-ci.plugins:script-security") == "jenkinsci/script-security-plugin"
+
+
+def test_project_artifact_id_in_a_parent_names_the_child(eco, monkeypatch):
+    child = "<project><parent><groupId>g</groupId><artifactId>pom</artifactId>"
+    child += "<version>2</version></parent><artifactId>widget</artifactId></project>"
+    maven = _maven(eco, monkeypatch, {"widget-1.0.pom": child, "pom-2.pom": PARENT_POM})
+    assert maven.scm("g:widget") == "example/widget"
+
+
+@pytest.mark.parametrize(
+    ("pom", "why"),
+    [
+        ("<project><artifactId>a</artifactId></project>", "no <scm>"),
+        ("<project><scm><url>https://svn.example.org/a</url></scm></project>", "not on GitHub"),
+        (
+            "<project><scm><url>https://github.com/${nowhere}</url></scm></project>",
+            "unresolved ${...}",
+        ),
+    ],
+)
+def test_the_reason_a_pom_names_no_github_repository_is_kept(eco, monkeypatch, pom, why):
+    maven = _maven(eco, monkeypatch, {"a-1.0.pom": pom})
+    assert maven.scm("g:a") == ""
+    assert maven.why["g:a"] == why
+
+
+def test_why_skipped_counts_categories_and_pairs(eco):
+    rows = [
+        dict(pom="no <scm>", fix_repository="apache/tomcat"),
+        dict(pom="no <scm>", fix_repository="apache/tomcat"),
+        dict(pom="jenkinsci/jenkins", fix_repository="jenkinsci/other-plugin"),
+    ]
+    text = eco.why_skipped(rows)
+    assert "    2 no <scm>" in text
+    assert "    1 another GitHub repository" in text
+    assert "    2 no <scm> -> apache/tomcat" in text
+
+
+def test_a_childs_scm_uses_a_property_its_parent_defines(eco, monkeypatch):
+    child = "<project><parent><groupId>g</groupId><artifactId>plugin</artifactId>"
+    child += "<version>2</version></parent><artifactId>git-client</artifactId>"
+    child += "<scm><url>https://github.com/${gitHubRepo}</url></scm></project>"
+    parent = "<project><artifactId>plugin</artifactId><properties>"
+    parent += "<gitHubRepo>jenkinsci/${project.artifactId}-plugin</gitHubRepo></properties>"
+    parent += "<scm><url>https://github.com/jenkinsci/plugin-pom</url></scm></project>"
+    maven = _maven(eco, monkeypatch, {"git-client-1.0.pom": child, "plugin-2.pom": parent})
+    assert maven.scm("g:git-client") == "jenkinsci/git-client-plugin"
