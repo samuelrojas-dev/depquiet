@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-c8j6-gqq8-4prj",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-10T00:00:00Z",
+ "upstream": [
+  "GHSA-c8j6-gqq8-4prj"
+ ],
+ "summary": "Corrected affected versions for GHSA-c8j6-gqq8-4prj",
+ "details": "Alkacon OpenCMS XSS via New User module\n\nSays fixed in 11.0.0, tagged two months before the fix commit; the fix first shipped in 11.0.1.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12480.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.opencms:opencms-core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "11.0.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-c8j6-gqq8-4prj"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12480"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/alkacon/opencms-core/commit/b20c293aac133e110a053f1e6665a9ae82cfdeb3"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "LOW",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.opencms:opencms-core"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "11.0.0"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 10.5.4"
+    }
+   }
+  ],
+  "upstream_modified": "2025-06-20T16:05:34Z"
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-v6w3-2prq-h95f",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-10T00:00:00Z",
+ "upstream": [
+  "GHSA-v6w3-2prq-h95f"
+ ],
+ "summary": "Corrected affected versions for GHSA-v6w3-2prq-h95f",
+ "details": "Improper Input Validation in Jakarta Expression Language\n\nThe range stops at 3.0.4; jakarta.el 4.0.0 and 4.0.1 still have the unfixed token mask, fixed in 4.0.2.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12479.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "com.sun.el:el-ri"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.0.4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.glassfish:jakarta.el"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.0.4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.glassfish:javax.el"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "3.0.1-b12"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.glassfish:jakarta.el"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "4.0.0"
+      },
+      {
+       "fixed": "4.0.2"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-v6w3-2prq-h95f"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12479"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/eclipse-ee4j/el-ri/commit/b6a3943ac5fba71cbc6719f092e319caa747855b"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "com.sun.el:el-ri"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.0.4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.glassfish:jakarta.el"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.0.4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.glassfish:javax.el"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "3.0.1-b12"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-07-01T16:13:50Z"
+ }
+}

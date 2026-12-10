@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.83.0] - 2026-12-10
+
+### Added
+- `gradle.lockfile` is read, so Gradle projects get the OSV scan and the corrections check.
+- Three advisory corrections for Maven (Jakarta EL, OpenCMS, DolphinScheduler): 45 in the
+  feed, 39 of them still waiting for GitHub.
+
 ## [0.82.3] - 2026-12-09
 
 ### Added

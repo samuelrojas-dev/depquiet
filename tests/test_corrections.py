@@ -61,6 +61,12 @@ def test_every_open_correction_covers_a_release_github_leaves_out() -> None:
         (("github.com/hashicorp/consul", "v1.10.0", "Go"), "GHSA-ccw8-7688-vqx4", "1.10.2"),
         (("github.com/zalando/skipper", "v0.27.30", "Go"), "GHSA-8qqm-fp2q-v734", "0.27.35"),
         (("moodle/moodle", "3.10.8", "Packagist"), "GHSA-93pj-4p65-qmr9", "3.10.9"),
+        (("org.glassfish:jakarta.el", "4.0.1", "Maven"), "GHSA-v6w3-2prq-h95f", "4.0.2"),
+        (
+            ("org.apache.dolphinscheduler:dolphinscheduler-master", "3.2.0", "Maven"),
+            "GHSA-v7hg-77v9-2445",
+            "3.2.1",
+        ),
     ],
 )
 def test_a_left_out_release_is_reported_with_its_upgrade(pin, advisory, upgrade) -> None:
@@ -79,6 +85,8 @@ def test_a_left_out_release_is_reported_with_its_upgrade(pin, advisory, upgrade)
         ("vllm", "0.19.0", "PyPI"),
         ("transformers", "not-a-version", "PyPI"),
         ("transformers", "5.13.1", "npm"),  # same name, other ecosystem
+        ("org.glassfish:jakarta.el", "4.0.2", "Maven"),  # has the fix
+        ("org.glassfish:jakarta.el", "3.0.3", "Maven"),  # GitHub already flags it
     ],
 )
 def test_releases_github_flags_or_that_have_the_fix_are_not_reported(pin) -> None:
@@ -159,3 +167,20 @@ def test_scan_reports_corrections_offline_in_text_and_json(tmp_path, capsys) -> 
     assert data["advisory_corrections"][0]["upgrade_to"] == "5.17.0"
     _run(tmp_path, "--no-corrections", "--json")
     assert "advisory_corrections" not in json.loads(capsys.readouterr().out)
+
+
+def test_gradle_lockfile_pins_are_checked(tmp_path) -> None:
+    from depquiet.parsers.osv import parse_lockfiles
+
+    (tmp_path / "gradle.lockfile").write_text(
+        "# This is a Gradle generated file for dependency locking.\n"
+        "org.opencms:opencms-core:11.0.0=compileClasspath,runtimeClasspath\n"
+        "org.glassfish:jakarta.el:4.0.2=runtimeClasspath\n"
+        "empty=annotationProcessor\n"
+    )
+    pins = parse_lockfiles(tmp_path)
+    assert sorted(pins) == [
+        ("org.glassfish:jakarta.el", "4.0.2", "Maven"),
+        ("org.opencms:opencms-core", "11.0.0", "Maven"),
+    ]
+    assert [(c.id, c.upgrade_to) for c in corr.check(pins)] == [("GHSA-c8j6-gqq8-4prj", "11.0.1")]
