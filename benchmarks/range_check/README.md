@@ -264,11 +264,13 @@ fast-uri, cross-spawn), and releases that already had an earlier or backported f
 ## Maven
 
 The same check on Maven Central's `-sources.jar` files, over the 4,117 Maven advisory entries
-GitHub published since 2021 that link a fix commit. In 2,256 of them the fix commit is in a
+GitHub published since 2021 that link a fix commit. In 2,136 of them the fix commit is in a
 repository other than the one the package's POM names, so the check could not compare them:
-this pass covers a bit less than half of Maven.
+this pass covers about half of Maven. (A first pass skipped 2,256: many Apache POMs name
+Apache's own Git server instead of the GitHub mirror, and the check now treats the two as the
+same repository. That brought in 120 more entries.)
 
-It flagged six releases. Three hold up by hand and have a correction:
+It flagged seven releases. Three hold up by hand and have a correction:
 
 - **Jakarta EL** (GHSA-v6w3-2prq-h95f, moderate): the range stops at 3.0.4, but
   `org.glassfish:jakarta.el` 4.0.0 and 4.0.1 still have the unfixed token mask. 4.0.2
@@ -278,10 +280,12 @@ It flagged six releases. Three hold up by hand and have a correction:
 - **DolphinScheduler** (GHSA-v7hg-77v9-2445, high): ends at 3.1.9, but 3.2.0 came out before
   the fix and lacks it. The 3.2 branch got the fix in 3.2.1.
 
-Two were rejected: Struts 2.3.20.3 is the release Apache names as fixed (that branch was fixed
-with different code), and the Spring Framework commit compared is already in 5.3.38, a version
-the advisory itself lists as affected. The sixth is held back until the project's
-maintainers have seen it.
+Three were rejected, and all for the same reason: the commit compared is the fix on the main
+branch, and the older branches were fixed another way. Struts 2.3.20.3 is the release Apache
+names as fixed (with different code); the Spring Framework commit is already in 5.3.38, a
+version the advisory itself lists as affected; and Apache CXF 3.2.13 and 3.3.6 fixed the JMX
+issue by blocking the RMI registry rebind, while the commit compared removes the feature
+(3.4.0 and later). The seventh is held back until the project's maintainers have seen it.
 
 ## How it was measured
 
