@@ -637,7 +637,7 @@
   },
   {
    "id": "GHSA-64rr-pp78-62ww",
-   "status": "open",
+   "status": "closed",
    "severity": "HIGH",
    "note": "Ends at 4.4.01; its text says fixed in 4.5.08, and 4.4.02 to 4.5.07 lack the fix.",
    "correction": "https://github.com/github/advisory-database/pull/12244",
