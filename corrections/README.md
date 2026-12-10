@@ -12,9 +12,10 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 10, 2026)
 
-45 corrections: 37 waiting for GitHub's review, 8 merged. 9 were confirmed on the pull
-request by a maintainer of the package. One (nltk, #10796) is someone else's earlier
-pull request that the study confirmed; the others were sent by the study.
+45 corrections: 8 merged, 37 still reported. GitHub closed one of those 37 (nukeviet's) on
+December 10 without merging it; it stays reported until the advisory's range is fixed. 9 were
+confirmed on the pull request by a maintainer of the package. One (nltk, #10796) is someone
+else's earlier pull request that the study confirmed; the others were sent by the study.
 
 | Ecosystem | Corrections |
 |:--|--:|
