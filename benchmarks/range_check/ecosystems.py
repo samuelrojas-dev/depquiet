@@ -659,7 +659,18 @@ def same_project(ecosystem: str, package: str, commit: Any) -> bool:
     if ecosystem == "npm":
         return _NPM.npm_repository(package) == f"{owner}/{repo}"
     if ecosystem == "Maven":
-        return _MAVEN is not None and _MAVEN.scm(package) == f"{owner}/{repo}"
+        if _MAVEN is None:
+            return False
+        if _MAVEN.scm(package) == f"{owner}/{repo}":
+            return True
+        # Apache POMs without <scm> (Tomcat, Camel, Kafka): org.apache.<project>[...]
+        # names the apache/<project> repository.
+        return (
+            _MAVEN.why.get(package) == "no <scm>"
+            and owner == "apache"
+            and pkg.startswith("org.apache.")
+            and repo in pkg.partition(":")[0].split(".")[2:]
+        )
     if ecosystem == "RubyGems":
         # A gem's own repository, or a monorepo whose tags version every gem in it
         # (rails/rails tags v7.1.3 for actionpack, activerecord and the rest).

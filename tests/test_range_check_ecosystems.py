@@ -133,3 +133,27 @@ def test_a_childs_scm_uses_a_property_its_parent_defines(eco, monkeypatch):
     parent += "<scm><url>https://github.com/jenkinsci/plugin-pom</url></scm></project>"
     maven = _maven(eco, monkeypatch, {"git-client-1.0.pom": child, "plugin-2.pom": parent})
     assert maven.scm("g:git-client") == "jenkinsci/git-client-plugin"
+
+
+@pytest.mark.parametrize(
+    ("package", "pom", "fix", "same"),
+    [
+        ("org.apache.tomcat.embed:tomcat-embed-core", "<project/>", ("apache", "tomcat"), True),
+        ("org.apache.camel:camel-core", "<project/>", ("apache", "camel"), True),
+        ("org.apache.camel:camel-core", "<project/>", ("apache", "tomcat"), False),
+        ("org.example.camel:camel-core", "<project/>", ("apache", "camel"), False),
+        (
+            "org.apache.camel:camel-core",
+            "<project><scm><url>https://github.com/other/camel</url></scm></project>",
+            ("apache", "camel"),
+            False,
+        ),
+    ],
+)
+def test_apache_poms_without_scm_name_the_project_by_group_id(
+    eco, monkeypatch, package, pom, fix, same
+):
+    artifact = package.partition(":")[2]
+    monkeypatch.setattr(eco, "_MAVEN", _maven(eco, monkeypatch, {f"{artifact}-1.0.pom": pom}))
+    commit = type("Commit", (), {"owner": fix[0], "repo": fix[1]})()
+    assert eco.same_project("Maven", package, commit) is same
