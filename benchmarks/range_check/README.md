@@ -98,9 +98,10 @@ Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
 44 in all. Nine were confirmed on their pull request by a maintainer of the package. GitHub
 merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
-two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p) and Fastify's reply-from on
-December 9; the others are open as of December 9, and until GitHub accepts them their ranges, and the scanners that read them, stay
-as they are.
+two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on
+December 9, and skipper and AVideo's GHSA-6vrj-ph27-qfp3 on December 10; GitHub closed
+nukeviet's without merging it on December 10. The others are open as of December 10, and until
+GitHub accepts them their ranges, and the scanners that read them, stay as they are.
 
 | Advisory | Package | Pull request |
 |:--|:--|:--|
@@ -112,9 +113,9 @@ as they are.
 | GHSA-qpv2-rwc8-c993 | netmaker | [#12239](https://github.com/github/advisory-database/pull/12239) |
 | GHSA-2hp7-65r3-wv54 | nornicdb | [#12240](https://github.com/github/advisory-database/pull/12240) |
 | GHSA-f9g8-6ppc-pqq4 | kyverno | [#12241](https://github.com/github/advisory-database/pull/12241) |
-| GHSA-8qqm-fp2q-v734 | skipper | [#12242](https://github.com/github/advisory-database/pull/12242), confirmed by its maintainer (the code fix shipped in 0.27.35) |
+| GHSA-8qqm-fp2q-v734 | skipper | [#12242](https://github.com/github/advisory-database/pull/12242), confirmed by its maintainer (the code fix shipped in 0.27.35), **merged December 10** |
 | GHSA-7p36-fq2r-4h7r | pimcore | [#12243](https://github.com/github/advisory-database/pull/12243) |
-| GHSA-64rr-pp78-62ww | nukeviet | [#12244](https://github.com/github/advisory-database/pull/12244), confirmed by its maintainer (who asks for >= 4.0.0, < 4.5.08: 2.x and 3.x are end of life) |
+| GHSA-64rr-pp78-62ww | nukeviet | [#12244](https://github.com/github/advisory-database/pull/12244), confirmed by its maintainer (who asks for >= 4.0.0, < 4.5.08: 2.x and 3.x are end of life), **closed without merging December 10** |
 | GHSA-vgjm-2cpf-4g7c | gogs | [#12245](https://github.com/github/advisory-database/pull/12245) |
 | GHSA-vgvf-m4fw-938j | gogs | [#12246](https://github.com/github/advisory-database/pull/12246) |
 | GHSA-x9p5-w45c-7ffc | gogs | [#12247](https://github.com/github/advisory-database/pull/12247) |
@@ -145,7 +146,7 @@ as they are.
 | GHSA-6x3j-x9rp-whxp | showdoc | [#12468](https://github.com/github/advisory-database/pull/12468) |
 | GHSA-cjw5-f2x5-r4q5 | tastyigniter | [#12469](https://github.com/github/advisory-database/pull/12469) |
 | GHSA-x45f-j34v-75xm | nukeviet | [#12470](https://github.com/github/advisory-database/pull/12470) |
-| GHSA-6vrj-ph27-qfp3 | avideo | [#12471](https://github.com/github/advisory-database/pull/12471), approved by its maintainer |
+| GHSA-6vrj-ph27-qfp3 | avideo | [#12471](https://github.com/github/advisory-database/pull/12471), approved by its maintainer, **merged December 10** |
 | GHSA-v6w3-2prq-h95f | org.glassfish:jakarta.el (Maven) | [#12479](https://github.com/github/advisory-database/pull/12479) |
 | GHSA-c8j6-gqq8-4prj | org.opencms:opencms-core (Maven) | [#12480](https://github.com/github/advisory-database/pull/12480) |
 | GHSA-v7hg-77v9-2445 | dolphinscheduler-master (Maven) | [#12481](https://github.com/github/advisory-database/pull/12481) |
