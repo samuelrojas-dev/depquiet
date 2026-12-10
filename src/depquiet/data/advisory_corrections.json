@@ -1167,7 +1167,7 @@
   },
   {
    "id": "GHSA-7fg5-vc77-69fp",
-   "status": "open",
+   "status": "closed",
    "severity": "LOW",
    "note": "Ends at 15.0.3; its text says up to 23.0.1, and 16.0.0 to 23.0.1 lack the fix (23.0.2 has it).",
    "correction": "https://github.com/github/advisory-database/pull/12250",
@@ -3169,7 +3169,7 @@
   },
   {
    "id": "GHSA-x45f-j34v-75xm",
-   "status": "open",
+   "status": "closed",
    "severity": "MODERATE",
    "note": "Says fixed in 4.5; the patch it names (October 2022) is first in 4.5.03, and 4.5.00 to 4.5.02 lack it.",
    "correction": "https://github.com/github/advisory-database/pull/12470",
