@@ -55,6 +55,7 @@ When no scanner output is piped in and no native package manager is detected, de
 | `Gemfile.lock` | RubyGems |
 | `composer.lock` | Packagist (PHP) |
 | `packages.lock.json` | NuGet (C#) |
+| `gradle.lockfile` | Maven (Gradle) |
 
 Multiple lockfiles in the same project are merged and deduplicated. OSV.dev queries
 are batched in groups of up to 1000 packages, then each distinct advisory is fetched

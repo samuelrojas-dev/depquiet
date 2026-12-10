@@ -1,0 +1,93 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-v7hg-77v9-2445",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-10T00:00:00Z",
+ "upstream": [
+  "GHSA-v7hg-77v9-2445"
+ ],
+ "summary": "Corrected affected versions for GHSA-v7hg-77v9-2445",
+ "details": "Apache DolphinScheduler: Arbitrary js execute as root for authenticated users\n\nEnds at 3.1.9; 3.2.0 came out before the fix and lacks it. The 3.2 branch got it in 3.2.1.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12481.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.dolphinscheduler:dolphinscheduler-master"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.1.9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.dolphinscheduler:dolphinscheduler-master"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.2.0"
+      },
+      {
+       "fixed": "3.2.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-v7hg-77v9-2445"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12481"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apache/dolphinscheduler/commit/b5eddc0ce85d379080a51bf2162477f7d8c1b7d2"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.dolphinscheduler:dolphinscheduler-master"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.1.9"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-02-13T19:30:08Z"
+ }
+}

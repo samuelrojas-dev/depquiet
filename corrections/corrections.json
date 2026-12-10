@@ -3704,6 +3704,303 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-v6w3-2prq-h95f",
+   "path": "2021/10/GHSA-v6w3-2prq-h95f/GHSA-v6w3-2prq-h95f.json",
+   "found": "2026-12-10",
+   "correction": "https://github.com/github/advisory-database/pull/12479",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "Improper Input Validation in Jakarta Expression Language",
+   "note": "The range stops at 3.0.4; jakarta.el 4.0.0 and 4.0.1 still have the unfixed token mask, fixed in 4.0.2.",
+   "fix_commits": [
+    "https://github.com/eclipse-ee4j/el-ri/commit/b6a3943ac5fba71cbc6719f092e319caa747855b"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.sun.el:el-ri"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.0.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.glassfish:jakarta.el"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.0.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.glassfish:javax.el"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "3.0.1-b12"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.glassfish:jakarta.el"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "4.0.2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2025-07-01T16:13:50Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "com.sun.el:el-ri"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "3.0.4"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "org.glassfish:jakarta.el"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "3.0.4"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "org.glassfish:javax.el"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "3.0.1-b12"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-c8j6-gqq8-4prj",
+   "path": "2022/05/GHSA-c8j6-gqq8-4prj/GHSA-c8j6-gqq8-4prj.json",
+   "found": "2026-12-10",
+   "correction": "https://github.com/github/advisory-database/pull/12480",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "LOW",
+   "summary": "Alkacon OpenCMS XSS via New User module",
+   "note": "Says fixed in 11.0.0, tagged two months before the fix commit; the fix first shipped in 11.0.1.",
+   "fix_commits": [
+    "https://github.com/alkacon/opencms-core/commit/b20c293aac133e110a053f1e6665a9ae82cfdeb3"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.opencms:opencms-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "11.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2025-06-20T16:05:34Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "org.opencms:opencms-core"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "11.0.0"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 10.5.4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-v7hg-77v9-2445",
+   "path": "2023/12/GHSA-v7hg-77v9-2445/GHSA-v7hg-77v9-2445.json",
+   "found": "2026-12-10",
+   "correction": "https://github.com/github/advisory-database/pull/12481",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Apache DolphinScheduler: Arbitrary js execute as root for authenticated users",
+   "note": "Ends at 3.1.9; 3.2.0 came out before the fix and lacks it. The 3.2 branch got it in 3.2.1.",
+   "fix_commits": [
+    "https://github.com/apache/dolphinscheduler/commit/b5eddc0ce85d379080a51bf2162477f7d8c1b7d2"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.dolphinscheduler:dolphinscheduler-master"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.1.9"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.dolphinscheduler:dolphinscheduler-master"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.2.0"
+        },
+        {
+         "fixed": "3.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2025-02-13T19:30:08Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "org.apache.dolphinscheduler:dolphinscheduler-master"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "3.1.9"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

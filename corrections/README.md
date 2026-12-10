@@ -10,9 +10,9 @@ commit and the published releases, and sent to GitHub as a correction to its adv
 release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
 longer reported, since the scanners already alert on them.
 
-## Status (December 9, 2026)
+## Status (December 10, 2026)
 
-42 corrections: 36 waiting for GitHub's review, 6 merged. 9 were confirmed on the pull
+45 corrections: 39 waiting for GitHub's review, 6 merged. 9 were confirmed on the pull
 request by a maintainer of the package. One (nltk, #10796) is someone else's earlier
 pull request that the study confirmed; the others were sent by the study.
 
@@ -23,6 +23,7 @@ pull request that the study confirmed; the others were sent by the study.
 | PyPI | 8 |
 | npm | 3 |
 | crates.io | 2 |
+| Maven | 3 |
 | RubyGems | 1 |
 
 ## Files

@@ -196,6 +196,26 @@ def _parse_go_sum(path: Path) -> list[PackageInfo]:
     return results
 
 
+def _parse_gradle_lockfile(path: Path) -> list[PackageInfo]:
+    """Parse gradle.lockfile: one ``group:artifact:version=configurations`` line per pin.
+
+    Comment lines start with ``#`` and the ``empty=`` line lists configurations
+    without dependencies; both are skipped.
+    """
+    results: list[PackageInfo] = []
+    seen: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        coords = line.strip().split("=", 1)[0]
+        parts = coords.split(":")
+        if line.lstrip().startswith("#") or len(parts) != 3 or not all(parts):
+            continue
+        name, version = f"{parts[0]}:{parts[1]}", parts[2]
+        if f"{name}@{version}" not in seen:
+            seen.add(f"{name}@{version}")
+            results.append((name, version, _ECOSYSTEM_MAVEN))
+    return results
+
+
 def _parse_cargo_lock(path: Path) -> list[PackageInfo]:
     """Parse Cargo.lock with tomllib.
 
@@ -336,6 +356,7 @@ _LOCKFILE_PARSERS: list[tuple[str, Any]] = [
     ("Gemfile.lock", _parse_gemfile_lock),
     ("composer.lock", _parse_composer_lock),
     ("packages.lock.json", _parse_packages_lock_json),
+    ("gradle.lockfile", _parse_gradle_lockfile),
 ]
 
 

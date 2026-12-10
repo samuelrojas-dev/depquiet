@@ -96,7 +96,7 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-41 in all. Nine were confirmed on their pull request by a maintainer of the package. GitHub
+44 in all. Nine were confirmed on their pull request by a maintainer of the package. GitHub
 merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
 two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p) and Fastify's reply-from on
 December 9; the others are open as of December 9, and until GitHub accepts them their ranges, and the scanners that read them, stay
@@ -146,6 +146,9 @@ as they are.
 | GHSA-cjw5-f2x5-r4q5 | tastyigniter | [#12469](https://github.com/github/advisory-database/pull/12469) |
 | GHSA-x45f-j34v-75xm | nukeviet | [#12470](https://github.com/github/advisory-database/pull/12470) |
 | GHSA-6vrj-ph27-qfp3 | avideo | [#12471](https://github.com/github/advisory-database/pull/12471), approved by its maintainer |
+| GHSA-v6w3-2prq-h95f | org.glassfish:jakarta.el (Maven) | [#12479](https://github.com/github/advisory-database/pull/12479) |
+| GHSA-c8j6-gqq8-4prj | org.opencms:opencms-core (Maven) | [#12480](https://github.com/github/advisory-database/pull/12480) |
+| GHSA-v7hg-77v9-2445 | dolphinscheduler-master (Maven) | [#12481](https://github.com/github/advisory-database/pull/12481) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
@@ -257,6 +260,28 @@ skip branches the vendor no longer supported when the fix came out
 commit that is a follow-up or a different fix (symfony, aiohttp, coraza, pimcore, adodb,
 openclaw), a range that starts later on purpose because the bug came later (craftcms,
 fast-uri, cross-spawn), and releases that already had an earlier or backported fix (fat_free_crm, node-red-dashboard).
+
+## Maven
+
+The same check on Maven Central's `-sources.jar` files, over the 4,117 Maven advisory entries
+GitHub published since 2021 that link a fix commit. In 2,256 of them the fix commit is in a
+repository other than the one the package's POM names, so the check could not compare them:
+this pass covers a bit less than half of Maven.
+
+It flagged six releases. Three hold up by hand and have a correction:
+
+- **Jakarta EL** (GHSA-v6w3-2prq-h95f, moderate): the range stops at 3.0.4, but
+  `org.glassfish:jakarta.el` 4.0.0 and 4.0.1 still have the unfixed token mask. 4.0.2
+  (September 2021, before the advisory) has the fix.
+- **OpenCMS** (GHSA-c8j6-gqq8-4prj, low): says fixed in 11.0.0, which was tagged two months
+  before the fix commit. The fix first shipped in 11.0.1.
+- **DolphinScheduler** (GHSA-v7hg-77v9-2445, high): ends at 3.1.9, but 3.2.0 came out before
+  the fix and lacks it. The 3.2 branch got the fix in 3.2.1.
+
+Two were rejected: Struts 2.3.20.3 is the release Apache names as fixed (that branch was fixed
+with different code), and the Spring Framework commit compared is already in 5.3.38, a version
+the advisory itself lists as affected. The sixth is held back until the project's
+maintainers have seen it.
 
 ## How it was measured
 
