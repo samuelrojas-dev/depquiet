@@ -464,6 +464,22 @@ def _xml_tag(xml: str, tag: str) -> str:
     return m.group(1) if m else ""
 
 
+def _scm_repository(scm: str) -> str:
+    """``owner/repo`` on GitHub for a POM's ``<scm>`` block, or "".
+
+    Apache projects name their gitbox (or older git-wip-us) repository; each of
+    those is mirrored on GitHub as apache/<name>.
+    """
+    hit = re.search(r"github\.com[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[/<\s;?#]|$)", scm)
+    if hit:
+        return f"{hit.group(1)}/{hit.group(2)}".lower()
+    hit = re.search(
+        r"(?:gitbox|git-wip-us)\.apache\.org/repos/asf(?:\?p=|/)([\w.-]+?)(?:\.git)?(?:[/<\s;?#]|$)",
+        scm,
+    )
+    return f"apache/{hit.group(1)}".lower() if hit else ""
+
+
 class Maven:
     """Maven Central: release days from its search index, files from the release's
     ``-sources.jar``. A sources jar holds ``org/x/Y.java``; a fix diff names
@@ -523,12 +539,8 @@ class Maven:
             pom = _get(f"{self.BASE}/{g.replace('.', '/')}/{a}/{v}/{a}-{v}.pom", True) or b""
             text = pom.decode("utf-8", "replace")
             scm = re.search(r"<scm>(.*?)</scm>", text, re.S)
-            hit = re.search(
-                r"github\.com[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?:[/<\s]|$)",
-                scm.group(1) if scm else "",
-            )
-            if hit:
-                found = f"{hit.group(1)}/{hit.group(2)}".lower()
+            found = _scm_repository(scm.group(1) if scm else "")
+            if found:
                 break
             parent = re.search(r"<parent>(.*?)</parent>", text, re.S)
             if not parent:
@@ -721,6 +733,13 @@ def main() -> int:
     parser.add_argument("--days", type=int, help="only advisories of the last N days")
     parser.add_argument("--report", type=Path, help="Markdown list of findings to check")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument(
+        "--retry",
+        action="append",
+        default=[],
+        metavar="RESULT",
+        help="study again the entries a resumed run recorded with this result",
+    )
     args = parser.parse_args()
     if args.days:
         args.since = (datetime.now(UTC) - timedelta(days=args.days)).strftime("%Y-%m-%d")
@@ -742,7 +761,8 @@ def main() -> int:
     if done_file.exists():
         for line in done_file.read_text().splitlines():
             r = json.loads(line)
-            done[(r["id"], r["package"])] = r
+            if r.get("result") not in args.retry:
+                done[(r["id"], r["package"])] = r
     todo = [e for e in entries if (e["id"], e["package"]) not in done]
     print(f"{len(entries)} entries, {len(todo)} to do", flush=True)
     lock = threading.Lock()
