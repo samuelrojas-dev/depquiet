@@ -499,7 +499,7 @@
   },
   {
    "id": "GHSA-8qqm-fp2q-v734",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
    "note": "Says fixed in 0.27.26, which only changed the documentation; the code fix shipped in 0.27.35.",
    "correction": "https://github.com/github/advisory-database/pull/12242",

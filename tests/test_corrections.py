@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -59,7 +60,6 @@ def test_every_open_correction_covers_a_release_github_leaves_out() -> None:
         (("Langchain_Core", "0.3.83", "PyPI"), "GHSA-926x-3r5x-gfhw", "0.3.84"),
         (("pimcore/pimcore", "v10.4.0", "Packagist"), "GHSA-3w96-p6vh-c298", "10.5.17"),
         (("github.com/hashicorp/consul", "v1.10.0", "Go"), "GHSA-ccw8-7688-vqx4", "1.10.2"),
-        (("github.com/zalando/skipper", "v0.27.30", "Go"), "GHSA-8qqm-fp2q-v734", "0.27.35"),
         (("moodle/moodle", "3.10.8", "Packagist"), "GHSA-93pj-4p65-qmr9", "3.10.9"),
         (("org.glassfish:jakarta.el", "4.0.1", "Maven"), "GHSA-v6w3-2prq-h95f", "4.0.2"),
         (
@@ -114,19 +114,23 @@ def test_last_known_bound_is_what_dependabot_matches() -> None:
 
 
 def test_lines_name_the_correction_and_the_maintainer() -> None:
-    # skipper's correction is open and confirmed by its maintainer; pick another when it merges.
-    found = corr.check([("github.com/zalando/skipper", "0.27.30", "Go")])
+    found = corr.check([("github.com/hashicorp/consul", "1.10.0", "Go")])
     lines = corr.correction_lines(found)
     assert lines[0].startswith("Advisory ranges that leave out a release you lock (1)")
-    assert "github.com/zalando/skipper 0.27.30: GHSA-8qqm-fp2q-v734" in lines[1]
-    assert "Upgrade to 0.27.35." in lines[1]
-    assert "confirmed by the package's maintainer" in lines[1]
+    assert "github.com/hashicorp/consul 1.10.0: GHSA-ccw8-7688-vqx4" in lines[1]
+    assert "Upgrade to 1.10.2." in lines[1]
+    assert "confirmed by the package's maintainer" not in lines[1]
+    # Built from shipped data, a confirmed correction would leave this test when it merges.
+    confirmed = corr.correction_lines([replace(found[0], confirmed_by_maintainer=True)])
+    assert "confirmed by the package's maintainer" in confirmed[1]
     assert corr.correction_lines([]) == []
 
 
 def test_a_merged_correction_is_not_reported() -> None:
     # GitHub merged the reply-from correction on December 9, so scanners flag 10.0.0 now.
     assert corr.check([("@fastify/reply-from", "10.0.0", "npm")]) == []
+    # Merged December 10, after skipper's maintainer confirmed it.
+    assert corr.check([("github.com/zalando/skipper", "0.27.30", "Go")]) == []
 
 
 def _run(tmp_path: Path, *extra: str) -> int:
