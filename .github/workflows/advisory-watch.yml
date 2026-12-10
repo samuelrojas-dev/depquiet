@@ -22,6 +22,9 @@ on:
       resume_run:
         description: "Id of a run that hit the time limit: picks up its partial findings and skips the PyPI watch"
         default: ""
+      retry:
+        description: "With resume_run: study again the entries recorded with this result, e.g. 'fix in another repository'"
+        default: ""
 
 permissions:
   contents: read
@@ -76,10 +79,13 @@ jobs:
         env:
           DAYS: ${{ inputs.days || '30' }}
           ECOSYSTEMS: ${{ inputs.ecosystems || 'crates.io Go Packagist RubyGems npm Maven' }}
+          RETRY: ${{ inputs.retry }}
         run: |
+          retry=()
+          if [ -n "$RETRY" ]; then retry=(--retry "$RETRY"); fi
           for eco in $ECOSYSTEMS; do
             python benchmarks/range_check/ecosystems.py --adb adb --ecosystem "$eco" \
-              --work "work-$eco" --out "watch-$eco.json" --days "$DAYS" \
+              --work "work-$eco" --out "watch-$eco.json" --days "$DAYS" "${retry[@]}" \
               --report "watch-$eco.md" || echo "$eco: the study failed" >> "watch-$eco.md"
             cat "watch-$eco.md" >> "$GITHUB_STEP_SUMMARY"
             cat "watch-$eco.md"
