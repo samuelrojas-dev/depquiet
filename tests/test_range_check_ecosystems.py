@@ -157,3 +157,33 @@ def test_apache_poms_without_scm_name_the_project_by_group_id(
     monkeypatch.setattr(eco, "_MAVEN", _maven(eco, monkeypatch, {f"{artifact}-1.0.pom": pom}))
     commit = type("Commit", (), {"owner": fix[0], "repo": fix[1]})()
     assert eco.same_project("Maven", package, commit) is same
+
+
+def test_a_package_central_lacks_is_read_from_the_jenkins_repository(eco, monkeypatch):
+    jenkins = "https://repo.jenkins-ci.org/releases/org/jenkins-ci/main/jenkins-core"
+    meta = b"<metadata><release>2.2</release><versions><version>2.1</version>"
+    meta += b"<version>2.2</version></versions></metadata>"
+    pom = "<project><scm><url>https://github.com/jenkinsci/jenkins</url></scm></project>"
+    asked = []
+
+    def fake_get(url, raw=False):
+        asked.append(url)
+        if url == f"{jenkins}/maven-metadata.xml":
+            return meta
+        if url == f"{jenkins}/2.2/jenkins-core-2.2.pom":
+            return pom.encode()
+        return None
+
+    days = {
+        f"{jenkins}/2.1/jenkins-core-2.1.pom": "2020-01-02",
+        f"{jenkins}/2.2/jenkins-core-2.2.pom": "",
+    }
+    monkeypatch.setattr(eco, "_get", fake_get)
+    monkeypatch.setattr(eco, "_modified", days.__getitem__)
+    maven = eco.Maven(Path("."))
+    package = "org.jenkins-ci.main:jenkins-core"
+    assert maven.scm(package) == "jenkinsci/jenkins"
+    assert asked[0].startswith(eco.Maven.BASE)  # Central is asked first
+    # A version with no Last-Modified day is left out rather than guessed.
+    assert maven.released(package, None) == {"2.1": "2020-01-02"}
+    assert maven._path(package) == jenkins
