@@ -41,6 +41,7 @@ import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -153,6 +154,21 @@ def _get(url: str, binary: bool = False, tries: int = 3) -> Any:
         except Exception:
             time.sleep(1 + attempt * 2)
     return None
+
+
+def _modified(url: str) -> str:
+    """The day a file was last changed, from a HEAD request's Last-Modified, or ""."""
+    request = urllib.request.Request(url, headers=UA, method="HEAD")
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                stamp = response.headers.get("Last-Modified")
+                if not stamp:
+                    return ""
+                return parsedate_to_datetime(stamp).astimezone(UTC).strftime("%Y-%m-%d")
+        except Exception:
+            time.sleep(1 + attempt * 2)
+    return ""
 
 
 class Crates:
@@ -502,25 +518,63 @@ class Maven:
     """Maven Central: release days from its search index, files from the release's
     ``-sources.jar``. A sources jar holds ``org/x/Y.java``; a fix diff names
     ``module/src/main/java/org/x/Y.java``, which matches by suffix, so the sources are
-    read where they are. Artifacts without a sources jar are unreadable."""
+    read where they are. Artifacts without a sources jar are unreadable.
+
+    Jenkins, XWiki and GeoServer publish to their own repositories, not to Central.
+    A package Central does not have is looked up there: its versions come from
+    ``maven-metadata.xml`` and each release day from the POM's Last-Modified header,
+    since those repositories have no search index. A repository that rewrote its
+    files later gives later days, which drops releases from the candidates; it can
+    hide a finding but not make one."""
 
     ecosystem = "Maven"
     needs_paths = True
     BASE = "https://repo1.maven.org/maven2"
+    OTHERS = (
+        "https://repo.jenkins-ci.org/releases",
+        "https://maven.xwiki.org/releases",
+        "https://repo.osgeo.org/repository/release",
+    )
     SUFFIXES = (".java", ".kt", ".scala", ".groovy", ".clj")
 
     def __init__(self, scratch: Path) -> None:
         self.scratch = scratch
         self._scm: dict[str, str] = {}
         self.why: dict[str, str] = {}  # what the POM named, for skipped entries
+        self._base: dict[str, tuple[str, bytes]] = {}
         self._lock = threading.Lock()
+
+    def _where(self, group: str, artifact: str) -> tuple[str, bytes]:
+        """The repository that has the artifact (Central first), and its metadata."""
+        key = f"{group}:{artifact}"
+        with self._lock:
+            if key in self._base:
+                return self._base[key]
+        found = (self.BASE, b"")
+        for base in (self.BASE, *self.OTHERS):
+            url = f"{base}/{group.replace('.', '/')}/{artifact}/maven-metadata.xml"
+            if meta := _get(url, True):
+                found = (base, meta)
+                break
+        with self._lock:
+            self._base[key] = found
+        return found
 
     def _path(self, package: str) -> str:
         group, _, artifact = package.partition(":")
-        return f"{self.BASE}/{group.replace('.', '/')}/{artifact}"
+        base = self._where(group, artifact)[0]
+        return f"{base}/{group.replace('.', '/')}/{artifact}"
 
     def released(self, package: str, commit: Any) -> dict[str, str]:
         group, _, artifact = package.partition(":")
+        base, meta = self._where(group, artifact)
+        if base != self.BASE:
+            versions = re.findall(rb"<version>([^<]+)</version>", meta)
+            path = self._path(package)
+            names = [v.decode() for v in dict.fromkeys(versions)]
+            with ThreadPoolExecutor(8) as pool:
+                days = pool.map(lambda v: _modified(f"{path}/{v}/{artifact}-{v}.pom"), names)
+            return {v: d for v, d in zip(names, days, strict=True) if d}
         out: dict[str, str] = {}
         start = 0
         while True:
@@ -548,7 +602,7 @@ class Maven:
         why = "no POM"
         pending = ""
         group, _, artifact = package.partition(":")
-        meta = _get(f"{self._path(package)}/maven-metadata.xml", True) or b""
+        meta = self._where(group, artifact)[1]
         latest = re.search(rb"<release>([^<]+)</release>", meta) or re.search(
             rb"<latest>([^<]+)</latest>", meta
         )
@@ -565,7 +619,8 @@ class Maven:
             g, a, v = coords
             if not v:
                 break
-            pom = _get(f"{self.BASE}/{g.replace('.', '/')}/{a}/{v}/{a}-{v}.pom", True) or b""
+            base = self._where(g, a)[0]
+            pom = _get(f"{base}/{g.replace('.', '/')}/{a}/{v}/{a}-{v}.pom", True) or b""
             text = pom.decode("utf-8", "replace")
             for k, val in _pom_properties(text).items():
                 props.setdefault(k, val)
