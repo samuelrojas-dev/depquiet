@@ -44,7 +44,7 @@
   }
  ],
  "database_specific": {
-  "status": "open",
+  "status": "closed",
   "merged": null,
   "confirmed_by_maintainer": false,
   "severity": "LOW",

@@ -122,7 +122,7 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-x9p5-w45c-7ffc | gogs | [#12247](https://github.com/github/advisory-database/pull/12247) |
 | GHSA-4685-2x5r-65pj | pebble | [#12248](https://github.com/github/advisory-database/pull/12248), confirmed by its maintainer, **merged December 8** |
 | GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249), approved by its maintainer, **merged December 7** |
-| GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250) |
+| GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250), **withdrawn December 10** (not on Packagist) |
 | GHSA-m6mh-2hw2-555x | ammonia | [#12251](https://github.com/github/advisory-database/pull/12251), approved by its maintainer ("4.1.0 was vulnerable"), **merged December 7** |
 | GHSA-pv87-r9qf-x56p | AVideo | [#12260](https://github.com/github/advisory-database/pull/12260), approved by its maintainer, who also fixed the repository advisory (< 24.0), **merged December 8** |
 | GHSA-fj74-qxj7-r3vc | AVideo | [#12261](https://github.com/github/advisory-database/pull/12261), approved by its maintainer, who also fixed the repository advisory (< 29.0), **merged December 7** |
@@ -146,7 +146,7 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-wpg8-mf6h-gm92 | apache-airflow | [#12467](https://github.com/github/advisory-database/pull/12467) |
 | GHSA-6x3j-x9rp-whxp | showdoc | [#12468](https://github.com/github/advisory-database/pull/12468) |
 | GHSA-cjw5-f2x5-r4q5 | tastyigniter | [#12469](https://github.com/github/advisory-database/pull/12469) |
-| GHSA-x45f-j34v-75xm | nukeviet | [#12470](https://github.com/github/advisory-database/pull/12470) |
+| GHSA-x45f-j34v-75xm | nukeviet | [#12470](https://github.com/github/advisory-database/pull/12470), **withdrawn December 10** (not on Packagist) |
 | GHSA-6vrj-ph27-qfp3 | avideo | [#12471](https://github.com/github/advisory-database/pull/12471), approved by its maintainer, **merged December 10** |
 | GHSA-v6w3-2prq-h95f | org.glassfish:jakarta.el (Maven) | [#12479](https://github.com/github/advisory-database/pull/12479) |
 | GHSA-c8j6-gqq8-4prj | org.opencms:opencms-core (Maven) | [#12480](https://github.com/github/advisory-database/pull/12480) |
@@ -199,7 +199,8 @@ Packagist: it lists nukeviet 4.0.24, 4.4.01 and 4.6.00 and nothing in between, a
 nothing after 15.0.3. So the releases three corrections add (nukeviet 4.4.02 to 4.5.07 and
 4.5.00 to 4.5.02, dolibarr 16.0.0 to 23.0.1) do lack the fix in their code, but no one can
 install them from Packagist, so no lockfile misses an alert because of them. GitHub's
-curation team pointed this out when it closed the GHSA-64rr-pp78-62ww correction. The study
+curation team pointed this out when it closed the GHSA-64rr-pp78-62ww correction, and I
+withdrew the other two the same day. The study
 now keeps only the tags Packagist lists. For pimcore, elgg, moodle, showdoc, tastyigniter
 and symfony, the releases the corrections add are on Packagist.
 
