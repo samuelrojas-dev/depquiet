@@ -3849,6 +3849,94 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-6hc9-cf8x-hf83",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 2.13.0.Final, released months before the fix. The fix (OIDC session cookie encrypted by default) shipped in 3.1.0.Final and was backported only to 2.13.8.Final; 2.13.0 to 2.13.7 and 2.14.0.CR1 to 2.16.12.Final lack it.",
+   "correction": "https://github.com/github/advisory-database/pull/12524",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "io.quarkus:quarkus-oidc"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.13.8.Final"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "io.quarkus:quarkus-oidc"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.14.0.CR1"
+        },
+        {
+         "fixed": "3.1.0.Final"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "io.quarkus:quarkus-oidc"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.13.0.Final"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "io.quarkus:quarkus-oidc"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.0.Final"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
