@@ -1,0 +1,31 @@
+# Weekly: does every open advisory correction still add releases people can install?
+# Asks PyPI, npm, the Go proxy, Packagist, RubyGems and the Maven repositories which
+# versions they publish, and fails when a correction adds none (see corrections/installable.py).
+# Reads registry metadata only; downloads and runs nothing.
+name: corrections installable
+
+on:
+  schedule:
+    - cron: "41 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Check the open corrections against the registries
+        run: |
+          status=0
+          python corrections/installable.py --out installable.md || status=$?
+          cat installable.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
