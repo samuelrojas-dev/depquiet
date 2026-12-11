@@ -4328,6 +4328,105 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-6hc9-cf8x-hf83",
+   "path": "2023/10/GHSA-6hc9-cf8x-hf83/GHSA-6hc9-cf8x-hf83.json",
+   "found": "2026-12-11",
+   "correction": "https://github.com/github/advisory-database/pull/12524",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Quarkus OIDC can leak both ID and access tokens",
+   "note": "Says fixed in 2.13.0.Final, released months before the fix. The fix (OIDC session cookie encrypted by default) shipped in 3.1.0.Final and was backported only to 2.13.8.Final; 2.13.0 to 2.13.7 and 2.14.0.CR1 to 2.16.12.Final lack it.",
+   "fix_commits": [
+    "https://github.com/quarkusio/quarkus/commit/df305ff12386cf28b33567b8d9a18db164f019dd",
+    "https://github.com/quarkusio/quarkus/commit/5369d7ff233d3afe84ecd9160c541fba52b38e69"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "io.quarkus:quarkus-oidc"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.13.8.Final"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "io.quarkus:quarkus-oidc"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.14.0.CR1"
+        },
+        {
+         "fixed": "3.1.0.Final"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-05-03T18:30:35Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "io.quarkus:quarkus-oidc"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "2.13.0.Final"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "io.quarkus:quarkus-oidc"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "3.0.0"
+         },
+         {
+          "fixed": "3.1.0.Final"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

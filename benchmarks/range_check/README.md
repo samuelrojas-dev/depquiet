@@ -152,6 +152,7 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-c8j6-gqq8-4prj | org.opencms:opencms-core (Maven) | [#12480](https://github.com/github/advisory-database/pull/12480) |
 | GHSA-v7hg-77v9-2445 | dolphinscheduler-master (Maven) | [#12481](https://github.com/github/advisory-database/pull/12481) |
 | GHSA-ff77-26x5-69cr | tomcat-catalina, tomcat-embed-core (Maven) | [#12507](https://github.com/github/advisory-database/pull/12507) |
+| GHSA-6hc9-cf8x-hf83 | quarkus-oidc (Maven) | [#12524](https://github.com/github/advisory-database/pull/12524) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
@@ -305,7 +306,7 @@ It flagged releases under 22 advisories. Five hold up by hand and have a correct
   which came out in September 2022, months before the fix. The fix (session cookie encrypted
   by default) shipped in 3.1.0.Final and was backported to 2.13.8.Final only, so 2.13.0 to
   2.13.7 and every 2.14, 2.15 and 2.16 release, up to 2.16.12, still default to an
-  unencrypted cookie.
+  unencrypted cookie ([#12524](https://github.com/github/advisory-database/pull/12524)).
 
 Nine are not filed, because the releases left out are on a branch the vendor no longer
 supported when the fix came out, and Apache's advisories list only supported branches:
