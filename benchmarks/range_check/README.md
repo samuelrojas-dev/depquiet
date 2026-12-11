@@ -278,16 +278,16 @@ fast-uri, cross-spawn), and releases that already had an earlier or backported f
 ## Maven
 
 The same check on Maven Central's `-sources.jar` files, over the 4,117 Maven advisory entries
-GitHub published since 2021 that link a fix commit. In 1,171 of them the fix commit is in a
-repository other than the one the package's POM names, so the check could not compare them.
-Three changes brought in 1,085 entries: many Apache POMs name Apache's own Git server instead
+GitHub published since 2021 that link a fix commit. In 656 of them the fix commit is in a
+repository other than the one the package's POM names, so the check could not compare them
+(often for real: liferay-dxp fixed in liferay-portal, bc-java in bc-csharp). Five changes
+brought in 1,600 entries: many Apache POMs name Apache's own Git server instead
 of the GitHub mirror, or name no repository, and `org.apache.<project>` then names
 `apache/<project>` (Tomcat, Camel, NiFi); and packages Maven Central does not have are read
-from the Jenkins, XWiki and GeoServer repositories. The largest groups still left out are
-Jenkins core (its POM names no repository) and XWiki (its POM names one through a property
-the check cannot resolve).
+from the Jenkins, XWiki and GeoServer repositories; Jenkins core's `<scm>` tag carries
+attributes, and XWiki's is filled in five POMs up.
 
-It flagged releases under 21 advisories. Four hold up by hand and have a correction:
+It flagged releases under 22 advisories. Five hold up by hand and have a correction:
 
 - **Jakarta EL** (GHSA-v6w3-2prq-h95f, moderate): the range stops at 3.0.4, but
   `org.glassfish:jakarta.el` 4.0.0 and 4.0.1 still have the unfixed token mask. 4.0.2
@@ -301,6 +301,11 @@ It flagged releases under 21 advisories. Four hold up by hand and have a correct
   but GitHub's ranges start at 9.0.76, 10.1.10 and 11.0.0-M2. The rewrite code the fix
   replaces is the same in 9.0.0 to 9.0.75 and 10.1.0-M1 to 10.1.9 as in the releases the
   ranges cover ([#12507](https://github.com/github/advisory-database/pull/12507)).
+- **Quarkus OIDC** (GHSA-6hc9-cf8x-hf83, CVE-2023-1584, high): says fixed in 2.13.0.Final,
+  which came out in September 2022, months before the fix. The fix (session cookie encrypted
+  by default) shipped in 3.1.0.Final and was backported to 2.13.8.Final only, so 2.13.0 to
+  2.13.7 and every 2.14, 2.15 and 2.16 release, up to 2.16.12, still default to an
+  unencrypted cookie.
 
 Nine are not filed, because the releases left out are on a branch the vendor no longer
 supported when the fix came out, and Apache's advisories list only supported branches:
