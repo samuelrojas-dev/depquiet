@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.84.0] - 2026-12-11
+
+### Added
+- Advisory corrections for Apache Tomcat (CVE-2025-31651: 9.0.0-M1 to 9.0.75, 10.1.0-M1 to
+  10.1.9 and 11.0.0-M1 left out) and Quarkus OIDC (CVE-2023-1584: 2.13.0 to 2.13.7 and
+  2.14.0.CR1 to 2.16.12 left out).
+
+### Fixed
+- Maven versions sort as Maven sorts them: "M19" after "M2", and "Final", "GA" and
+  "RELEASE" equal to the release. Before, depquiet could report Tomcat milestones and
+  Quarkus ".Final" releases as left out of a range that covers them.
+
+### Changed
+- Six corrections are withdrawn because the releases they add were never published on the
+  registry: nukeviet (two) and dolibarr on Packagist, gogs (three) on the Go proxy. A weekly
+  check now verifies every open correction against its registry. GitHub merged the AVideo
+  and Skipper corrections. The feed has 47 entries: 8 merged, 6 closed, 33 still reported.
+
 ## [0.83.0] - 2026-12-10
 
 ### Added
