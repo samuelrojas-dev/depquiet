@@ -201,5 +201,5 @@ def test_the_job_summary_gets_a_dependabot_section(tmp_path):
     out = tmp_path / "summary.md"
     lines = ["Dependabot:", "   No open Dependabot pull request: filelock."]
     write_summary(ScanResult(".", "uv", 0, []), out, None, lines)
-    text = out.read_text()
+    text = out.read_text(encoding="utf-8")
     assert "### 🤖 Dependabot" in text and "- No open Dependabot pull request: filelock." in text
