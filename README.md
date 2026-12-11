@@ -128,6 +128,15 @@ jobs:
           fail-on-action: "false"
 ```
 
+**Is Dependabot even still running?** `--dependabot-check` (the Action's `dependabot-check`
+input) says, for each alert with a fixed release, whether Dependabot already has a pull request
+open for it, and whether Dependabot's version updates look stalled: scheduled in
+`.github/dependabot.yml`, yet no pull request for that ecosystem in weeks. In one popular project
+(December 2026), weekly uv updates had stopped a month earlier while Dependabot kept opening
+pull requests for GitHub Actions and the docs site, so nothing looked wrong. It reads the
+repository's pull requests through GitHub's API, read-only; Dependabot *security* updates are a
+setting it cannot see, and it says so.
+
 The repository needs Settings > Actions > General > "Allow GitHub Actions to create and
 approve pull requests". With the default `GITHUB_TOKEN`, GitHub does not run your CI on that
 pull request: pass a token in `fix-pr-token` for that. The same Action fixes the pins and
