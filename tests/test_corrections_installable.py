@@ -90,3 +90,11 @@ def test_every_open_shipped_correction_is_audited():
     rows = installable.audit(records, lambda url: None)
     open_ids = {r["id"] for r in records if r["status"] == "open"}
     assert {r["id"] for r in rows} == open_ids
+
+
+def test_maven_qualifiers_sort_as_maven_does():
+    from depquiet.rangecheck_locks import vkey
+
+    assert vkey("11.0.0-M2") < vkey("11.0.0-M19")  # was compared as text
+    assert vkey("3.0.0.Final") == vkey("3.0.0") == vkey("3.0.0.GA")
+    assert vkey("2.14.0.CR1") < vkey("2.14.0") < vkey("2.14.0.1")

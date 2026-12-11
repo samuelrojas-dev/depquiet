@@ -80,9 +80,18 @@ def vkey(version: str) -> tuple[Any, ...] | None:
     pre = match.group(5)
     if pre and re.fullmatch(r"\d{14}-[0-9a-f]{12}", pre.split(".")[-1]):
         return None
-    if not pre:
+    # Maven: "3.0.0.Final", "1.0.GA" and "2.0.RELEASE" are the release itself.
+    if not pre or pre.lower() in ("final", "ga", "release"):
         return (nums, 1, ())
-    parts = tuple((0, int(p), "") if p.isdigit() else (1, 0, p.lower()) for p in pre.split("."))
+    # "M19" sorts after "M2": the number after the letters counts as a number.
+    parts = tuple(
+        (0, int(p), "")
+        if p.isdigit()
+        else (1, int(m.group(2)), m.group(1).lower())
+        if (m := re.fullmatch(r"([A-Za-z]+)(\d+)", p))
+        else (1, 0, p.lower())
+        for p in pre.split(".")
+    )
     # Composer's "p1"/"patch" suffixes come after the release; anything else before it.
     after = re.match(r"(post|patch|pl|p\d)", pre.lower()) is not None
     return (nums, 2 if after else 0, parts)
