@@ -151,6 +151,7 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-v6w3-2prq-h95f | org.glassfish:jakarta.el (Maven) | [#12479](https://github.com/github/advisory-database/pull/12479) |
 | GHSA-c8j6-gqq8-4prj | org.opencms:opencms-core (Maven) | [#12480](https://github.com/github/advisory-database/pull/12480) |
 | GHSA-v7hg-77v9-2445 | dolphinscheduler-master (Maven) | [#12481](https://github.com/github/advisory-database/pull/12481) |
+| GHSA-ff77-26x5-69cr | tomcat-catalina, tomcat-embed-core (Maven) | [#12507](https://github.com/github/advisory-database/pull/12507) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
@@ -286,7 +287,7 @@ from the Jenkins, XWiki and GeoServer repositories. The largest groups still lef
 Jenkins core (its POM names no repository) and XWiki (its POM names one through a property
 the check cannot resolve).
 
-It flagged releases under 21 advisories. Four hold up by hand and have a correction (or will):
+It flagged releases under 21 advisories. Four hold up by hand and have a correction:
 
 - **Jakarta EL** (GHSA-v6w3-2prq-h95f, moderate): the range stops at 3.0.4, but
   `org.glassfish:jakarta.el` 4.0.0 and 4.0.1 still have the unfixed token mask. 4.0.2
@@ -299,7 +300,7 @@ It flagged releases under 21 advisories. Four hold up by hand and have a correct
   through 9.0.102 and 10.1.0-M1 through 10.1.39, and that 8.5.0 to 8.5.100 are affected too,
   but GitHub's ranges start at 9.0.76, 10.1.10 and 11.0.0-M2. The rewrite code the fix
   replaces is the same in 9.0.0 to 9.0.75 and 10.1.0-M1 to 10.1.9 as in the releases the
-  ranges cover.
+  ranges cover ([#12507](https://github.com/github/advisory-database/pull/12507)).
 
 Nine are not filed, because the releases left out are on a branch the vendor no longer
 supported when the fix came out, and Apache's advisories list only supported branches:
