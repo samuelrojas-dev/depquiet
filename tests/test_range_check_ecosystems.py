@@ -268,6 +268,10 @@ def test_nuget_version_is_normalized_as_nuget_org_lists_it(eco, tag, normalized)
         ("Microsoft.Data.SqlClient", "dotnet/SqlClient", True),
         ("Newtonsoft.Json", "dotnet/runtime", False),
         ("Umbraco.Cms.Core", "umbraco/Umbraco.Forms", False),
+        ("SixLabors.ImageSharp", "SixLabors/ImageSharp", True),
+        ("Duende.IdentityServer", "DuendeSoftware/IdentityServer", False),
+        ("Magick.NET-Q16-AnyCPU", "ImageMagick/ImageMagick", False),
+        ("Microsoft.Identity.Web", "microsoft/vscode", False),
     ],
 )
 def test_nuget_package_and_fix_repository(eco, package, repo, same):

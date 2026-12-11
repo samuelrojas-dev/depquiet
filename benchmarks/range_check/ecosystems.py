@@ -773,7 +773,11 @@ def same_project(ecosystem: str, package: str, commit: Any) -> bool:
 
         name, parts = flat(repo), [flat(p) for p in pkg.split(".")]
         joined = [flat("".join(pkg.split(".")[: i + 1])) for i in range(len(parts))]
-        return name in joined or (parts[0] == "microsoft" and name in joined[1:3] + parts[1:3])
+        if name in joined or (parts[0] == "microsoft" and name in joined[1:3] + parts[1:3]):
+            return True
+        # SixLabors.ImageSharp is SixLabors/ImageSharp: the organization is the first part and
+        # the repository a later one. Umbraco.Cms.Core is not umbraco/Umbraco.Forms.
+        return flat(owner) == parts[0] and name in parts[1:]
     if ecosystem == "RubyGems":
         # A gem's own repository, or a monorepo whose tags version every gem in it
         # (rails/rails tags v7.1.3 for actionpack, activerecord and the rest).
