@@ -41,7 +41,9 @@ def _fetch(url: str) -> bytes | None:
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
             return r.read()
-    except Exception:
+    except Exception as err:
+        if "/@v/v" in url:  # a tag the proxy refused: say why, so "none" can be checked
+            print(f"{url}: {err}", file=sys.stderr)
         return None
 
 
