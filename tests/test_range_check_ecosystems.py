@@ -202,3 +202,44 @@ def test_packagist_tags_count_only_when_packagist_lists_them(eco, monkeypatch, t
     )
     commit = SimpleNamespace(owner="nukeviet", repo="nukeviet")
     assert set(source.released("nukeviet/nukeviet", commit)) == {"4.4.01", "4.6.00"}
+
+
+def _parent(group, artifact, version="1.0"):
+    return (
+        f"<parent><groupId>{group}</groupId><artifactId>{artifact}</artifactId>"
+        f"<version>{version}</version></parent>"
+    )
+
+
+def test_scm_with_attributes_is_read(eco, monkeypatch):
+    core = f"<project>{_parent('org.jenkins-ci.main', 'jenkins-parent')}</project>"
+    parent = (
+        '<project><scm child.scm.url.inherit.append.path="false">'
+        "<connection>scm:git:https://github.com/jenkinsci/jenkins.git</connection></scm></project>"
+    )
+    maven = _maven(
+        eco, monkeypatch, {"jenkins-core-1.0.pom": core, "jenkins-parent-1.0.pom": parent}
+    )
+    assert maven.scm("org.jenkins-ci.main:jenkins-core") == "jenkinsci/jenkins"
+
+
+def test_scm_filled_five_parents_up(eco, monkeypatch):
+    # XWiki: the module's <scm> comes from xwiki-platform, the owner from xwiki-commons.
+    url = "<url>https://github.com/${xwiki.github.owner}/${xwiki.github.repository}/tree/master/</url>"
+    g = "org.xwiki.platform"
+    poms = {
+        "xwiki-platform-oldcore-1.0.pom": f"<project>{_parent(g, 'xwiki-platform-core')}</project>",
+        "xwiki-platform-core-1.0.pom": f"<project>{_parent(g, 'xwiki-platform')}</project>",
+        "xwiki-platform-1.0.pom": f"<project>{_parent('org.xwiki.commons', 'xwiki-commons-pom')}"
+        f"<properties><xwiki.github.repository>xwiki-platform</xwiki.github.repository></properties>"
+        f"<scm>{url}</scm></project>",
+        "xwiki-commons-pom-1.0.pom": (
+            f"<project>{_parent('org.xwiki.commons', 'xwiki-commons')}</project>"
+        ),
+        "xwiki-commons-1.0.pom": "<project><properties>"
+        "<xwiki.github.owner>xwiki</xwiki.github.owner>"
+        "<xwiki.github.repository>xwiki-commons</xwiki.github.repository></properties>"
+        f"<scm>{url}</scm></project>",
+    }
+    maven = _maven(eco, monkeypatch, poms)
+    assert maven.scm(f"{g}:xwiki-platform-oldcore") == "xwiki/xwiki-platform"
