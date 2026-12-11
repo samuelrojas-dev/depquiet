@@ -54,7 +54,7 @@ from depquiet.rangecheck import Sources, compare, has_fix, still_has  # noqa: E4
 from depquiet.rangecheck_locks import LockSources, is_regular  # noqa: E402
 
 UA = {"User-Agent": "depquiet-range-study (https://github.com/samuelrojas-dev/depquiet)"}
-ECOSYSTEMS = ("crates.io", "Go", "Packagist", "RubyGems", "npm", "Maven")
+ECOSYSTEMS = ("crates.io", "Go", "Packagist", "RubyGems", "npm", "Maven", "NuGet")
 _TEST_PATH = re.compile(
     r"(^|/)(tests?|Tests?|spec|testdata|fixtures|benches|examples|docs?)/|_test\.go$"
 )
@@ -234,7 +234,7 @@ class Crates:
 
 
 class GitTags:
-    """Go, Packagist and RubyGems: a release is the fix repository's tag."""
+    """Go, Packagist, RubyGems and NuGet: a release is the fix repository's tag."""
 
     def __init__(self, scratch: Path, ecosystem: str) -> None:
         self.scratch = scratch
@@ -314,6 +314,10 @@ class GitTags:
             # none of the 4.5 tags between them, so those tags are not releases here.
             listed = self.packagist(package)
             tags = {v: ref for v, ref in tags.items() if v in listed}
+        if self.ecosystem == "NuGet":
+            # Same for nuget.org, which names versions normalized: 1.2.3.0 is 1.2.3.
+            listed = self.nuget(package)
+            tags = {nuget_version(v): ref for v, ref in tags.items() if nuget_version(v) in listed}
         self._tags = getattr(self, "_tags", {})
         self._tags[(package, repo)] = tags
         # Days are filled in lazily (``day``): a tag's date needs a fetch.
@@ -325,6 +329,12 @@ class GitTags:
         data = _get(f"https://repo.packagist.org/p2/{package.lower()}.json") or {}
         entries = (data.get("packages") or {}).get(package.lower()) or []
         return {str(e.get("version", "")).removeprefix("v") for e in entries} - {""}
+
+    @staticmethod
+    def nuget(package: str) -> set[str]:
+        """The versions nuget.org lists for ``package``, normalized and lowercased."""
+        data = _get(f"https://api.nuget.org/v3-flatcontainer/{package.lower()}/index.json") or {}
+        return {nuget_version(v) for v in data.get("versions") or []}
 
     def day(self, package: str, commit: Any, versions: list[str]) -> dict[str, str]:
         repo = self._repo(commit)
@@ -402,6 +412,20 @@ def _fixed(r: tuple) -> bool:
 
 
 # ----------------------------------------------------------------- the study
+
+
+def nuget_version(version: str) -> str:
+    """NuGet's normalized form: no "v", no build metadata, no fourth part when it is 0, and
+    no leading zeros (1.02.0.0 is 1.2.0), lowercased."""
+    version = version.removeprefix("v").split("+")[0].lower()
+    core, dash, pre = version.partition("-")
+    parts = core.split(".")
+    if not all(p.isdigit() for p in parts):
+        return version
+    nums = [str(int(p)) for p in parts] + ["0"] * (3 - len(parts))
+    if len(nums) == 4 and nums[3] == "0":
+        nums = nums[:3]
+    return ".".join(nums) + (dash + pre if dash else "")
 
 
 def entries_of(adb: Path, ecosystem: str) -> list[dict[str, Any]]:
@@ -741,6 +765,15 @@ def same_project(ecosystem: str, package: str, commit: Any) -> bool:
             and pkg.startswith("org.apache.")
             and repo in pkg.partition(":")[0].split(".")[2:]
         )
+    if ecosystem == "NuGet":
+        # Newtonsoft.Json is JamesNK/Newtonsoft.Json; Umbraco.Cms.Core is umbraco/Umbraco-CMS;
+        # Microsoft.AspNetCore.Http is dotnet/aspnetcore. Compare letters and digits only.
+        def flat(text: str) -> str:
+            return re.sub(r"[^a-z0-9]", "", text)
+
+        name, parts = flat(repo), [flat(p) for p in pkg.split(".")]
+        joined = [flat("".join(pkg.split(".")[: i + 1])) for i in range(len(parts))]
+        return name in joined or (parts[0] == "microsoft" and name in joined[1:3] + parts[1:3])
     if ecosystem == "RubyGems":
         # A gem's own repository, or a monorepo whose tags version every gem in it
         # (rails/rails tags v7.1.3 for actionpack, activerecord and the rest).

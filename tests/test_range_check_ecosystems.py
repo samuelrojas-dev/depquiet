@@ -243,3 +243,44 @@ def test_scm_filled_five_parents_up(eco, monkeypatch):
     }
     maven = _maven(eco, monkeypatch, poms)
     assert maven.scm(f"{g}:xwiki-platform-oldcore") == "xwiki/xwiki-platform"
+
+
+@pytest.mark.parametrize(
+    ("tag", "normalized"),
+    [
+        ("v1.2.3", "1.2.3"),
+        ("1.2.3.0", "1.2.3"),
+        ("1.2", "1.2.0"),
+        ("1.02.0.4", "1.2.0.4"),
+        ("2.0.0-RC.1+build", "2.0.0-rc.1"),
+    ],
+)
+def test_nuget_version_is_normalized_as_nuget_org_lists_it(eco, tag, normalized):
+    assert eco.nuget_version(tag) == normalized
+
+
+@pytest.mark.parametrize(
+    ("package", "repo", "same"),
+    [
+        ("Newtonsoft.Json", "JamesNK/Newtonsoft.Json", True),
+        ("Umbraco.Cms.Core", "umbraco/Umbraco-CMS", True),
+        ("Microsoft.AspNetCore.Http", "dotnet/aspnetcore", True),
+        ("Microsoft.Data.SqlClient", "dotnet/SqlClient", True),
+        ("Newtonsoft.Json", "dotnet/runtime", False),
+        ("Umbraco.Cms.Core", "umbraco/Umbraco.Forms", False),
+    ],
+)
+def test_nuget_package_and_fix_repository(eco, package, repo, same):
+    owner, name = repo.split("/")
+    assert eco.same_project("NuGet", package, SimpleNamespace(owner=owner, repo=name)) is same
+
+
+def test_nuget_tags_count_only_when_nuget_org_lists_them(eco, monkeypatch, tmp_path):
+    tags = "".join(f"{i}\trefs/tags/{t}\n" for i, t in enumerate(["v1.0.0", "v1.1.0", "2.0.0.0"]))
+    monkeypatch.setattr(eco, "_get", lambda url, raw=False: {"versions": ["1.0.0", "2.0.0"]})
+    source = eco.GitTags(tmp_path, "NuGet")
+    monkeypatch.setattr(
+        source, "_git", lambda repo, *args, **kw: SimpleNamespace(stdout=tags, returncode=0)
+    )
+    commit = SimpleNamespace(owner="JamesNK", repo="Newtonsoft.Json")
+    assert set(source.released("Newtonsoft.Json", commit)) == {"1.0.0", "2.0.0"}
