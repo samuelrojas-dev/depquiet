@@ -117,9 +117,9 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-8qqm-fp2q-v734 | skipper | [#12242](https://github.com/github/advisory-database/pull/12242), confirmed by its maintainer (the code fix shipped in 0.27.35), **merged December 10** |
 | GHSA-7p36-fq2r-4h7r | pimcore | [#12243](https://github.com/github/advisory-database/pull/12243) |
 | GHSA-64rr-pp78-62ww | nukeviet | [#12244](https://github.com/github/advisory-database/pull/12244), confirmed by its maintainer (who asks for >= 4.0.0, < 4.5.08: 2.x and 3.x are end of life), **closed without merging December 10** |
-| GHSA-vgjm-2cpf-4g7c | gogs | [#12245](https://github.com/github/advisory-database/pull/12245) |
-| GHSA-vgvf-m4fw-938j | gogs | [#12246](https://github.com/github/advisory-database/pull/12246) |
-| GHSA-x9p5-w45c-7ffc | gogs | [#12247](https://github.com/github/advisory-database/pull/12247) |
+| GHSA-vgjm-2cpf-4g7c | gogs | [#12245](https://github.com/github/advisory-database/pull/12245), **withdrawn December 11** (not on the Go proxy) |
+| GHSA-vgvf-m4fw-938j | gogs | [#12246](https://github.com/github/advisory-database/pull/12246), **withdrawn December 11** (not on the Go proxy) |
+| GHSA-x9p5-w45c-7ffc | gogs | [#12247](https://github.com/github/advisory-database/pull/12247), **withdrawn December 11** (not on the Go proxy) |
 | GHSA-4685-2x5r-65pj | pebble | [#12248](https://github.com/github/advisory-database/pull/12248), confirmed by its maintainer, **merged December 8** |
 | GHSA-243v-98vx-264h | wasmtime | [#12249](https://github.com/github/advisory-database/pull/12249), approved by its maintainer, **merged December 7** |
 | GHSA-7fg5-vc77-69fp | dolibarr | [#12250](https://github.com/github/advisory-database/pull/12250), **withdrawn December 10** (not on Packagist) |
@@ -180,7 +180,7 @@ against the release files and the date of the fix commit:
 | skipper | Go | [GHSA-8qqm-fp2q-v734](https://github.com/advisories/GHSA-8qqm-fp2q-v734) | high | says fixed in 0.27.26; 0.27.26 to 0.27.34 lack it, 0.27.35 has it |
 | pimcore | PHP | [GHSA-7p36-fq2r-4h7r](https://github.com/advisories/GHSA-7p36-fq2r-4h7r) | high | ends at 12.3.8; 12.3.9 and 2026.1.0 to 2026.1.5 lack the fix (12.3.10, 2026.1.6 have it) |
 | nukeviet | PHP | [GHSA-64rr-pp78-62ww](https://github.com/advisories/GHSA-64rr-pp78-62ww) | high | ends at 4.4.01; its text says fixed in 4.5.08, and 4.4.02 to 4.5.07 lack the fix. **None of those are on Packagist** (see below) |
-| gogs | Go | [GHSA-vgjm-2cpf-4g7c](https://github.com/advisories/GHSA-vgjm-2cpf-4g7c), [GHSA-vgvf-m4fw-938j](https://github.com/advisories/GHSA-vgvf-m4fw-938j), [GHSA-x9p5-w45c-7ffc](https://github.com/advisories/GHSA-x9p5-w45c-7ffc) | high, moderate | end at 0.13.3; the text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fixes |
+| gogs | Go | [GHSA-vgjm-2cpf-4g7c](https://github.com/advisories/GHSA-vgjm-2cpf-4g7c), [GHSA-vgvf-m4fw-938j](https://github.com/advisories/GHSA-vgvf-m4fw-938j), [GHSA-x9p5-w45c-7ffc](https://github.com/advisories/GHSA-x9p5-w45c-7ffc) | high, moderate | end at 0.13.3; the text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fixes. **proxy.golang.org serves none of them** (see below) |
 | pebble | Go | [GHSA-4685-2x5r-65pj](https://github.com/advisories/GHSA-4685-2x5r-65pj) | moderate | says fixed in 1.7.3; the fix is in 1.7.4 |
 | wasmtime | Rust | [GHSA-243v-98vx-264h](https://github.com/advisories/GHSA-243v-98vx-264h) | moderate | its text names 41.0.4 as patched, but no range covers the 41 series: 41.0.0 to 41.0.3 lack the fix |
 | dolibarr | PHP | [GHSA-7fg5-vc77-69fp](https://github.com/advisories/GHSA-7fg5-vc77-69fp) | low | ends at 15.0.3; its text says "up to 23.0.1", and 16.0.0 to 23.0.1 lack the fix. **None of those are on Packagist** (see below) |
@@ -205,6 +205,16 @@ curation team pointed this out when it closed the GHSA-64rr-pp78-62ww correction
 withdrew the other two the same day. The study
 now keeps only the tags Packagist lists. For pimcore, elgg, moodle, showdoc, tastyigniter
 and symfony, the releases the corrections add are on Packagist.
+
+**The same mistake in Go (found December 11).** A weekly check (`corrections/installable.py`)
+now asks every registry which versions it publishes and runs depquiet's own check over them.
+Its first run found that proxy.golang.org, where `go` downloads modules from by default,
+returns 404 for gogs.io/gogs v0.13.4 to v0.14.2, though the tags exist. The three gogs
+corrections were withdrawn the same day. The other 33 open corrections each add releases
+their registry publishes. The same run showed that depquiet sorted Maven versions wrongly
+("M19" before "M2", "3.0.0.Final" before "3.0.0"), which would have reported Tomcat
+11.0.0-M3 to M19 and Quarkus 3.0.0.Final as left out though GitHub's ranges cover them; both
+corrections were added after 0.83.0, and the fix came before the next release.
 
 ### Rejected by hand
 

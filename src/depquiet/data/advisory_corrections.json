@@ -687,7 +687,7 @@
   },
   {
    "id": "GHSA-vgjm-2cpf-4g7c",
-   "status": "open",
+   "status": "closed",
    "severity": "HIGH",
    "note": "Ends at 0.13.3; its text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fix.",
    "correction": "https://github.com/github/advisory-database/pull/12245",
@@ -737,7 +737,7 @@
   },
   {
    "id": "GHSA-vgvf-m4fw-938j",
-   "status": "open",
+   "status": "closed",
    "severity": "MODERATE",
    "note": "Ends at 0.13.3; its text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fix.",
    "correction": "https://github.com/github/advisory-database/pull/12246",
@@ -787,7 +787,7 @@
   },
   {
    "id": "GHSA-x9p5-w45c-7ffc",
-   "status": "open",
+   "status": "closed",
    "severity": "MODERATE",
    "note": "Ends at 0.13.3; its text says fixed in 0.14.2, and 0.13.4 to 0.14.1 lack the fix.",
    "correction": "https://github.com/github/advisory-database/pull/12247",

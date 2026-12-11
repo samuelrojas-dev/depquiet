@@ -12,11 +12,13 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 10, 2026)
 
-47 corrections: 8 merged, 3 closed, 36 still reported. The 3 closed ones (nukeviet's
-GHSA-64rr-pp78-62ww and GHSA-x45f-j34v-75xm, dolibarr's GHSA-7fg5-vc77-69fp) add releases
-that were never published on Packagist, so no Composer lockfile can match them: GitHub closed
-the first on December 10 and I withdrew the other two the same day (see the
-[study](../benchmarks/range_check/README.md)). 9 were confirmed on the pull request by a
+47 corrections: 8 merged, 6 closed, 33 still reported. The 6 closed ones add releases no
+one can install from the registry: nukeviet's GHSA-64rr-pp78-62ww and GHSA-x45f-j34v-75xm
+and dolibarr's GHSA-7fg5-vc77-69fp (tags Packagist never listed; GitHub closed the first on
+December 10 and I withdrew the other two), and gogs' GHSA-vgjm-2cpf-4g7c,
+GHSA-vgvf-m4fw-938j and GHSA-x9p5-w45c-7ffc (proxy.golang.org returns 404 for v0.13.4 to
+v0.14.2; withdrawn December 11). `installable.py` now checks every open correction against
+its registry each week (see the [study](../benchmarks/range_check/README.md)). 9 were confirmed on the pull request by a
 maintainer of the package. One (nltk, #10796) is someone else's earlier pull request that
 the study confirmed; the others were sent by the study.
 
