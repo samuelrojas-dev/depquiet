@@ -1,0 +1,344 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-ff77-26x5-69cr",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-10T00:00:00Z",
+ "upstream": [
+  "GHSA-ff77-26x5-69cr"
+ ],
+ "summary": "Corrected affected versions for GHSA-ff77-26x5-69cr",
+ "details": "Apache Tomcat Rewrite rule bypass\n\nApache's text says 9.0.0.M1, 10.1.0-M1 and 11.0.0-M1 onward, but the ranges start at 9.0.76, 10.1.10 and 11.0.0-M2; RewriteValve has the same vulnerable code in 9.0.0 to 9.0.75 and 10.1.0-M1 to 10.1.9.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12507.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.tomcat:tomcat-catalina"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "9.0.0-M1"
+      },
+      {
+       "fixed": "9.0.104"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.tomcat:tomcat-catalina"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "10.1.0-M1"
+      },
+      {
+       "fixed": "10.1.40"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.tomcat:tomcat-catalina"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "11.0.0-M1"
+      },
+      {
+       "fixed": "11.0.6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.tomcat.embed:tomcat-embed-core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "9.0.0-M1"
+      },
+      {
+       "fixed": "9.0.104"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.tomcat.embed:tomcat-embed-core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "10.1.0-M1"
+      },
+      {
+       "fixed": "10.1.40"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.tomcat.embed:tomcat-embed-core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "11.0.0-M1"
+      },
+      {
+       "fixed": "11.0.6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.tomcat:tomcat-catalina"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "8.5.0"
+      },
+      {
+       "last_affected": "8.5.100"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.apache.tomcat.embed:tomcat-embed-core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "8.5.0"
+      },
+      {
+       "last_affected": "8.5.100"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-ff77-26x5-69cr"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12507"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apache/tomcat/commit/066bf6b6a15a4e7e0941d4acf096841165b97098"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apache/tomcat/commit/ee3ab548e92345eca0cbd1f01649eb36c6f29454"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "LOW",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.tomcat:tomcat-catalina"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "9.0.76"
+       },
+       {
+        "fixed": "9.0.104"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.tomcat:tomcat-catalina"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "10.1.10"
+       },
+       {
+        "fixed": "10.1.40"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.tomcat:tomcat-catalina"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "11.0.0-M2"
+       },
+       {
+        "fixed": "11.0.6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.tomcat.embed:tomcat-embed-core"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "9.0.76"
+       },
+       {
+        "fixed": "9.0.104"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.tomcat.embed:tomcat-embed-core"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "10.1.10"
+       },
+       {
+        "fixed": "10.1.40"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.tomcat.embed:tomcat-embed-core"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "11.0.0-M2"
+       },
+       {
+        "fixed": "11.0.6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.tomcat:tomcat-catalina"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "8.5.0"
+       },
+       {
+        "last_affected": "8.5.100"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.tomcat.embed:tomcat-embed-core"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "8.5.0"
+       },
+       {
+        "last_affected": "8.5.100"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-11-03T22:56:57Z"
+ }
+}

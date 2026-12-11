@@ -3533,6 +3533,322 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-ff77-26x5-69cr",
+   "status": "open",
+   "severity": "LOW",
+   "note": "Apache's text says 9.0.0.M1, 10.1.0-M1 and 11.0.0-M1 onward, but the ranges start at 9.0.76, 10.1.10 and 11.0.0-M2; RewriteValve has the same vulnerable code in 9.0.0 to 9.0.75 and 10.1.0-M1 to 10.1.9.",
+   "correction": "https://github.com/github/advisory-database/pull/12507",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat:tomcat-catalina"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "9.0.0-M1"
+        },
+        {
+         "fixed": "9.0.104"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat:tomcat-catalina"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "10.1.0-M1"
+        },
+        {
+         "fixed": "10.1.40"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat:tomcat-catalina"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "11.0.0-M1"
+        },
+        {
+         "fixed": "11.0.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat.embed:tomcat-embed-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "9.0.0-M1"
+        },
+        {
+         "fixed": "9.0.104"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat.embed:tomcat-embed-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "10.1.0-M1"
+        },
+        {
+         "fixed": "10.1.40"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat.embed:tomcat-embed-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "11.0.0-M1"
+        },
+        {
+         "fixed": "11.0.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat:tomcat-catalina"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "8.5.0"
+        },
+        {
+         "last_affected": "8.5.100"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat.embed:tomcat-embed-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "8.5.0"
+        },
+        {
+         "last_affected": "8.5.100"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat:tomcat-catalina"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "9.0.76"
+        },
+        {
+         "fixed": "9.0.104"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat:tomcat-catalina"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "10.1.10"
+        },
+        {
+         "fixed": "10.1.40"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat:tomcat-catalina"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "11.0.0-M2"
+        },
+        {
+         "fixed": "11.0.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat.embed:tomcat-embed-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "9.0.76"
+        },
+        {
+         "fixed": "9.0.104"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat.embed:tomcat-embed-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "10.1.10"
+        },
+        {
+         "fixed": "10.1.40"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat.embed:tomcat-embed-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "11.0.0-M2"
+        },
+        {
+         "fixed": "11.0.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat:tomcat-catalina"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "8.5.0"
+        },
+        {
+         "last_affected": "8.5.100"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.tomcat.embed:tomcat-embed-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "8.5.0"
+        },
+        {
+         "last_affected": "8.5.100"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

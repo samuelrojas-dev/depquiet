@@ -12,7 +12,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 10, 2026)
 
-45 corrections: 8 merged, 3 closed, 34 still reported. The 3 closed ones (nukeviet's
+46 corrections: 8 merged, 3 closed, 35 still reported. The 3 closed ones (nukeviet's
 GHSA-64rr-pp78-62ww and GHSA-x45f-j34v-75xm, dolibarr's GHSA-7fg5-vc77-69fp) add releases
 that were never published on Packagist, so no Composer lockfile can match them: GitHub closed
 the first on December 10 and I withdrew the other two the same day (see the
