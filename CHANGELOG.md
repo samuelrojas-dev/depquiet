@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-11
+
+### Added
+- `--dependabot-check` (Action input `dependabot-check`): for each alert with a fixed release,
+  whether Dependabot already has an open pull request for it, and whether Dependabot's version
+  updates look stalled (scheduled in `.github/dependabot.yml`, yet no pull request for that
+  ecosystem for three intervals and at least two weeks). Each ecosystem is read from its own
+  `dependabot/<ecosystem>/` branches, so pull requests for GitHub Actions or a docs site do not
+  hide stalled Python updates. Read-only; shown in the text report, the JSON report and the
+  job summary.
+
+### Changed
+- The OSV feed marks merged and withdrawn corrections with `withdrawn`. NuGet joins the range
+  check study (no correction found).
+
 ## [0.84.0] - 2026-12-11
 
 ### Added

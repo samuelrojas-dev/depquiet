@@ -85,7 +85,12 @@ that holds secrets while checking out outside contributions.
     check-fixes: true
 ```
 
-**Action inputs:** `path`, `scanner`, `epss-threshold`, `offline`, `sarif`, `templates`, `policy`, `sbom`, `sbom-format`, `from-sbom`, `ignore`, `license`, `baseline`, `kev`, `kev-file`, `html`, `annotations`, `vex`, `diff-base`, `pr-comment`, `check-fixes`, `fix-evidence`, `range-check`, `fail-on-action`, `fail-on`, `python-version`, `install-pip-audit`, `fix-pr`, `fix-pr-test`, `fix-pr-branch`, `fix-pr-token`.
+`dependabot-check: true` adds a job summary section on what Dependabot is doing about the
+fixable alerts: which already have an open Dependabot pull request, which have none, and whether
+its version updates for this project's ecosystem look stalled. It uses the workflow token,
+read-only.
+
+**Action inputs:** `path`, `scanner`, `epss-threshold`, `offline`, `sarif`, `templates`, `policy`, `sbom`, `sbom-format`, `from-sbom`, `ignore`, `license`, `baseline`, `kev`, `kev-file`, `html`, `annotations`, `vex`, `diff-base`, `pr-comment`, `check-fixes`, `fix-evidence`, `range-check`, `dependabot-check`, `fail-on-action`, `fail-on`, `python-version`, `install-pip-audit`, `fix-pr`, `fix-pr-test`, `fix-pr-branch`, `fix-pr-token`.
 
 **Action outputs:** `total`, `action`, `review`, `filtered` (alert counts), `sarif-file` and
 `sbom-file` (paths, when generated), `diff-new` and `diff-fixed` (when `diff-base` is set),

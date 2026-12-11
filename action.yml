@@ -111,6 +111,10 @@ inputs:
     description: "Report releases an advisory's version range leaves out that still have the code its fix removes, which scanners reading that advisory report clean (true/false). Reads Python environments and lockfiles, Cargo.lock, go.mod, composer.lock, Gemfile.lock and package-lock.json. Evidence only: it never filters an alert or changes the exit code. With sarif, the findings are code scanning alerts on the lockfile. Nothing is installed or run: releases are read from registry archives."
     required: false
     default: "false"
+  dependabot-check:
+    description: "Say which fixable alerts already have an open Dependabot pull request, which have none, and whether Dependabot's version updates look stalled: scheduled in .github/dependabot.yml, yet no pull request for that ecosystem in weeks (true/false). Read-only: uses the workflow token to search the repository's pull requests. Shown in the job summary and the JSON report."
+    required: false
+    default: "false"
   install-pip-audit:
     description: "Install pip-audit so Python projects are audited (set false if your workflow installs it, or to use uv audit)"
     required: false
@@ -246,7 +250,9 @@ runs:
         INPUT_FIX_PR_TEST: ${{ inputs.fix-pr-test }}
         INPUT_FIX_EVIDENCE: ${{ inputs.fix-evidence }}
         INPUT_RANGE_CHECK: ${{ inputs.range-check }}
-        # Raises GitHub's API limit for --fix-evidence's commit lookups (read-only use).
+        INPUT_DEPENDABOT_CHECK: ${{ inputs.dependabot-check }}
+        # Raises GitHub's API limit for --fix-evidence's commit lookups and lets
+        # --dependabot-check search pull requests (read-only use).
         DEPQUIET_GITHUB_TOKEN: ${{ github.token }}
         INPUT_DASHBOARD: ${{ inputs.dashboard }}
       run: |
@@ -269,6 +275,10 @@ runs:
 
         if [ "$INPUT_RANGE_CHECK" = "true" ]; then
           ARGS+=(--range-check)
+        fi
+
+        if [ "$INPUT_DEPENDABOT_CHECK" = "true" ]; then
+          ARGS+=(--dependabot-check)
         fi
 
         if [ -n "$INPUT_SCANNER" ]; then

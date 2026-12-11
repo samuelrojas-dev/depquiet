@@ -300,3 +300,13 @@ def test_range_check_input_is_declared_and_installs_uv():
     assert "INPUT_RANGE_CHECK: ${{ inputs.range-check }}" in block
     assert '[ "$INPUT_RANGE_CHECK" = "true" ]' in script
     assert "${{" not in script
+
+
+def test_action_forwards_the_dependabot_check_input(shell_env):
+    _, env = shell_env
+    env["INPUT_DEPENDABOT_CHECK"] = "true"
+    _run_step("Run depquiet", shell_env)
+    args = json.loads(Path(env["CALLS"]).read_text().splitlines()[0])
+    assert "--dependabot-check" in args
+    block, _ = _step("Run depquiet")
+    assert "INPUT_DEPENDABOT_CHECK: ${{ inputs.dependabot-check }}" in block

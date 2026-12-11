@@ -176,11 +176,24 @@ def _cell(text: str) -> str:
     return text if len(text) <= 300 else text[:297] + "..."
 
 
-def write_summary(result: ScanResult, path: Path, range_check: list[Missed] | None = None) -> None:
+def write_summary(
+    result: ScanResult,
+    path: Path,
+    range_check: list[Missed] | None = None,
+    dependabot: list[str] | None = None,
+) -> None:
     """Write the GFM summary to a file (typically $GITHUB_STEP_SUMMARY)."""
     md = render_summary(result)
     if range_check is not None:
         md += "\n\n" + render_range_check(range_check)
+    if dependabot:
+        # The --dependabot-check lines, as a section: its first line is the heading.
+        md += (
+            "\n\n### 🤖 "
+            + dependabot[0].rstrip(":")
+            + "\n\n"
+            + "\n".join(f"- {line.strip()}" for line in dependabot[1:])
+        )
     path.write_text(md + "\n", encoding="utf-8")
 
 

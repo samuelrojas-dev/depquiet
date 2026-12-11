@@ -32,6 +32,9 @@ depquiet --fix-evidence
 # Python, Cargo.lock, go.mod, composer.lock, Gemfile.lock, package-lock.json: releases an advisory's range leaves out that still have the vulnerable code
 depquiet --range-check
 
+# Is Dependabot already fixing these, or has it stopped? (reads dependabot.yml and the repo's PRs)
+GITHUB_TOKEN=... depquiet --dependabot-check
+
 # A repo with both package-lock.json and uv.lock: both are scanned by default.
 # To scan only one:
 depquiet --scanner pip

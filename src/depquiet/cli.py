@@ -31,6 +31,8 @@ from depquiet.baseline import apply_baseline, load_baseline
 from depquiet.config import load_config
 from depquiet.corrections import Correction, correction_lines
 from depquiet.corrections import check as check_corrections
+from depquiet.dependabot_check import DependabotStatus
+from depquiet.dependabot_check import check as check_dependabot
 from depquiet.diff import diff_scans, diff_to_json, format_diff, format_diff_markdown
 from depquiet.engine import scan
 from depquiet.finding_identity import parse_report, validate_project_id
@@ -678,6 +680,14 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "filtered. Needs network access (OSV.dev, GitHub; GITHUB_TOKEN raises GitHub's limit)",
     )
     parser.add_argument(
+        "--dependabot-check",
+        action="store_true",
+        help="Say which fixable alerts already have an open Dependabot pull request, which have "
+        "none, and whether Dependabot's version updates look stalled (scheduled, yet no pull "
+        "request for weeks). Reads .github/dependabot.yml and the repository's pull requests "
+        "through GitHub's API, read-only (GITHUB_TOKEN raises the limit)",
+    )
+    parser.add_argument(
         "--no-corrections",
         action="store_true",
         help="Do not check the lockfiles against the advisory ranges depquiet found wrong "
@@ -1161,6 +1171,21 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                 range_check += collect_lock_range_check(args.path)
             notices.extend(range_check_lines(range_check))
 
+    dependabot: DependabotStatus | None = None
+    if args.dependabot_check:
+        if _offline_blocks_fix_evidence(merged):
+            warnings.append(
+                "depquiet: --dependabot-check needs network access; skipped (--offline)."
+            )
+        else:
+            fixable = [
+                tr.vuln.fix_package or tr.vuln.package
+                for tr in result.results
+                if tr.verdict.value == "action" and tr.vuln.fix_version
+            ]
+            dependabot = check_dependabot(args.path, result.package_manager, fixable)
+            notices.extend(dependabot.lines())
+
     # Compute license data before serializing so --json emits one document.
     license_report = None
     if merged.license or args.license_scan:
@@ -1176,6 +1201,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             fix_plan=fix_plan,
             range_check=range_check,
             corrections=corrections,
+            dependabot=dependabot,
         )
     else:
         print_scan_result(result, plan_follows=fix_plan is not None)
@@ -1355,7 +1381,12 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         )
 
     if merged.summary:
-        write_summary(result, merged.summary, range_check)
+        write_summary(
+            result,
+            merged.summary,
+            range_check,
+            dependabot.lines() if dependabot is not None else None,
+        )
 
     if merged.html:
         write_html(result, merged.html)
@@ -1570,6 +1601,7 @@ def _print_json(
     fix_plan: FixPlan | None = None,
     range_check: list[Missed] | None = None,
     corrections: list[Correction] | None = None,
+    dependabot: DependabotStatus | None = None,
 ) -> None:
     """Print machine-readable JSON output."""
     results_list: list[dict[str, Any]] = []
@@ -1650,6 +1682,8 @@ def _print_json(
         out["range_check"] = [m.to_dict() for m in range_check]
     if corrections is not None:
         out["advisory_corrections"] = [c.to_dict() for c in corrections]
+    if dependabot is not None:
+        out["dependabot"] = dependabot.to_dict()
 
     json.dump(out, sys.stdout, indent=2)
     print()  # trailing newline

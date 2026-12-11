@@ -1,0 +1,205 @@
+"""--dependabot-check: what Dependabot is already doing about the fixable alerts."""
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from depquiet import dependabot_check as dc
+from depquiet.fixevidence import HTTP_STATUS
+
+NOW = datetime(2026, 12, 11, tzinfo=UTC)
+
+WEEKLY_UV = """version: 2
+updates:
+  - package-ecosystem: uv  # Python
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+  - package-ecosystem: npm
+    directory: /docs
+    schedule:
+      interval: daily
+"""
+
+
+def _project(tmp_path: Path, config: str | None = WEEKLY_UV) -> Path:
+    if config is not None:
+        (tmp_path / ".github").mkdir()
+        (tmp_path / ".github" / "dependabot.yml").write_text(config)
+    return tmp_path
+
+
+def _api(items):
+    seen = []
+
+    def fetch(url, headers):
+        seen.append((url, headers))
+        return {"items": items}
+
+    return fetch, seen
+
+
+@pytest.fixture(autouse=True)
+def _repo(monkeypatch):
+    monkeypatch.setenv("GITHUB_REPOSITORY", "acme/app")
+
+
+def test_config_reads_each_ecosystem_and_its_interval(tmp_path):
+    assert dc.config(_project(tmp_path)) == {"uv": "weekly", "npm": "daily"}
+    assert dc.config(tmp_path / "none") == {}
+
+
+def test_stalled_like_pr_agent(tmp_path):
+    # Weekly grouped updates, merged until Nov 9, nothing since, while filelock has a fix.
+    items = [
+        {
+            "number": 4832,
+            "state": "closed",
+            "created_at": "2026-11-09T07:00:00Z",
+            "title": "chore(deps): bump the python-minor-and-patch group",
+            "body": "urllib3",
+        }
+    ]
+    fetch, seen = _api(items)
+    status = dc.check(_project(tmp_path), "uv", ["filelock"], fetch=fetch, token="t", now=NOW)
+    assert status.configured == {"uv": "weekly"}  # npm is not this project's
+    assert status.uncovered == ["filelock"] and status.covered == {}
+    assert status.last_pr == "2026-11-09" and status.stalled
+    assert all("author:app/dependabot" in url for url, _ in seen)
+    assert {url.split("head:")[1].split("&")[0] for url, _ in seen} == {
+        "dependabot/pip",
+        "dependabot/uv",
+    }
+    assert seen[0][1]["Authorization"] == "Bearer t"
+    assert "looks stalled" in "\n".join(status.lines())
+
+
+def test_open_pull_request_covers_its_package_only(tmp_path):
+    items = [
+        {
+            "number": 2685,
+            "state": "open",
+            "created_at": "2026-12-06T00:00:00Z",
+            "title": "fix(deps): bump filelock from 4.2.4 to 4.3.0",
+            "body": "",
+        },
+        {
+            "number": 2100,
+            "state": "closed",
+            "created_at": "2026-10-01T00:00:00Z",
+            "title": "bump tornado from 6.5 to 6.6",
+            "body": "",
+        },
+    ]
+    fetch, _ = _api(items)
+    status = dc.check(
+        _project(tmp_path), "uv", ["filelock", "tornado", "file"], fetch=fetch, token="", now=NOW
+    )
+    assert status.covered == {"filelock": [2685]}
+    # A closed pull request covers nothing; "file" is not "filelock".
+    assert status.uncovered == ["file", "tornado"]
+    assert not status.stalled  # its newest pull request is five days old
+
+
+def test_names_match_across_separators(tmp_path):
+    items = [
+        {
+            "number": 7,
+            "state": "open",
+            "created_at": "2026-12-10",
+            "title": "Bump python_dotenv from 1.0 to 1.2",
+            "body": None,
+        }
+    ]
+    fetch, _ = _api(items)
+    status = dc.check(_project(tmp_path), "uv", ["python-dotenv"], fetch=fetch, token="", now=NOW)
+    assert status.covered == {"python-dotenv": [7]}
+
+
+def test_not_configured_is_said_and_never_called_stalled(tmp_path):
+    fetch, _ = _api([])
+    status = dc.check(_project(tmp_path, None), "uv", ["filelock"], fetch=fetch, token="", now=NOW)
+    assert status.configured == {} and not status.stalled
+    text = "\n".join(status.lines())
+    assert "No Dependabot version updates" in text and "cannot see" in text
+
+
+def test_configured_but_never_opened_a_pull_request_is_stalled(tmp_path):
+    fetch, _ = _api([])
+    status = dc.check(_project(tmp_path), "uv", ["filelock"], fetch=fetch, token="", now=NOW)
+    assert status.last_pr == "" and status.stalled
+
+
+def test_nothing_fixable_is_never_stalled(tmp_path):
+    fetch, _ = _api(
+        [{"number": 1, "state": "closed", "created_at": "2025-01-01", "title": "x", "body": ""}]
+    )
+    assert not dc.check(_project(tmp_path), "uv", [], fetch=fetch, token="", now=NOW).stalled
+
+
+def test_api_refusal_is_reported_not_guessed(tmp_path):
+    status = dc.check(
+        _project(tmp_path),
+        "uv",
+        ["filelock"],
+        fetch=lambda url, headers: {HTTP_STATUS: 403},
+        token="",
+        now=NOW,
+    )
+    assert status.problem == "GitHub answered 403" and not status.stalled
+    assert status.uncovered == ["filelock"]
+    assert "Could not read" in "\n".join(status.lines())
+
+
+def test_repository_from_the_git_remote(tmp_path, monkeypatch):
+    import subprocess
+
+    monkeypatch.delenv("GITHUB_REPOSITORY")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "remote", "add", "origin", "git@github.com:acme/app.git"],
+        check=True,
+    )
+    assert dc.repository(tmp_path) == "acme/app"
+
+
+def test_a_uv_project_scanned_by_pip_audit_still_matches_the_uv_ecosystem(tmp_path):
+    # PR-Agent: pip-audit read its uv.lock, so the scan says "pip"; Dependabot is set for uv.
+    fetch, _ = _api([])
+    status = dc.check(_project(tmp_path), "pip", ["filelock"], fetch=fetch, token="", now=NOW)
+    assert status.configured == {"uv": "weekly"}
+
+
+def test_newest_python_pull_request_decides_not_actions_or_docs(tmp_path):
+    # PR-Agent: Dependabot still opens Actions and docs (npm) pull requests every week; only
+    # the uv ones stopped. Each ecosystem is asked for by its branch, dependabot/<eco>/.
+    def fetch(url, headers):
+        if "head:dependabot/uv" in url:
+            return {
+                "items": [
+                    {
+                        "number": 4832,
+                        "state": "closed",
+                        "title": "group",
+                        "body": "",
+                        "created_at": "2026-11-09T00:00:00Z",
+                    }
+                ]
+            }
+        return {"items": []}
+
+    status = dc.check(_project(tmp_path), "uv", ["filelock"], fetch=fetch, token="", now=NOW)
+    assert status.last_pr == "2026-11-09" and status.stalled
+
+
+def test_the_job_summary_gets_a_dependabot_section(tmp_path):
+    from depquiet.models import ScanResult
+    from depquiet.summary import write_summary
+
+    out = tmp_path / "summary.md"
+    lines = ["Dependabot:", "   No open Dependabot pull request: filelock."]
+    write_summary(ScanResult(".", "uv", 0, []), out, None, lines)
+    text = out.read_text()
+    assert "### 🤖 Dependabot" in text and "- No open Dependabot pull request: filelock." in text
