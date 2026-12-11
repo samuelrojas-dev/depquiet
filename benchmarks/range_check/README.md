@@ -338,6 +338,20 @@ Fortify on Demand 6.0.0 already have the permission checks (the commit compared 
 follow-up), and Metrics 4.0.2.7 is inside the advisory's range (the fix shipped in 4.0.2.7.1).
 One more is held back until the project's maintainers have seen it.
 
+## NuGet
+
+The same check on the 1,928 NuGet advisory entries GitHub published since 2021 that link a
+fix commit (December 11, 2026). A release is the fix repository's tag, counted only if
+nuget.org lists that version. 537 entries could be compared; 1,391 were skipped because the
+fix is in a repository whose tags are not the package's versions, almost all rightly: the
+Magick.NET packages (about 1,000 entries) wrap ImageMagick with their own version numbers,
+and the Microsoft.NETCore runtime packages bundle google/brotli.
+
+It flagged one release pair, and it does not hold up: GHSA-6527-9fp8-r4x6 lists only the
+standalone Microsoft.AspNetCore.WebUtilities 2.3 packages, on purpose. On .NET 8 to 11 the
+fix ships in the shared framework with the runtime updates, so the 8.0.0 and 11.0.0 package
+versions it flagged are not what an application runs. **No NuGet correction is proposed.**
+
 ## How it was measured
 
 ### PyPI: ranges against fix commits (`pypi_tags.py`, `pypi_code.py`)
