@@ -629,7 +629,7 @@ class Maven:
             "artifactId": artifact,
             "project.version": coords[2],
         }
-        for _ in range(4):  # the scm block is often in a parent POM
+        for _ in range(8):  # the scm block, or what fills it, is often several parents up
             g, a, v = coords
             if not v:
                 break
@@ -638,7 +638,8 @@ class Maven:
             text = pom.decode("utf-8", "replace")
             for k, val in _pom_properties(text).items():
                 props.setdefault(k, val)
-            scm = re.search(r"<scm>(.*?)</scm>", text, re.S)
+            # Jenkins writes <scm child.scm.url.inherit.append.path="false">.
+            scm = re.search(r"<scm\b[^>]*>(.*?)</scm>", text, re.S)
             if pending:  # a child's <scm> wins, once a parent defines its ${...}
                 found = _scm_repository(_interpolate(pending, props))
                 if found:
