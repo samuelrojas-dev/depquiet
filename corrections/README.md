@@ -40,7 +40,8 @@ the study confirmed; the others were sent by the study.
 - `osv/DEPQUIET-<GHSA id>.json`: one [OSV](https://ossf.github.io/osv-schema/) record per
   correction. `upstream` names the GitHub advisory it corrects, `affected` is the corrected
   list, and `database_specific` holds the status and GitHub's own range, so a tool can tell
-  which releases only the correction covers.
+  which releases only the correction covers. A merged or closed correction carries OSV's
+  `withdrawn` field, dated the day it ended, so a tool reading the feed stops alerting on it.
 - `osv/all.zip`: the same records in one archive, the layout OSV.dev uses for its exports.
 - `build.py`: writes the files above and the copy depquiet ships
   (`src/depquiet/data/advisory_corrections.json`). `--refresh` first re-reads each advisory

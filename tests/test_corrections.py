@@ -188,3 +188,18 @@ def test_gradle_lockfile_pins_are_checked(tmp_path) -> None:
         ("org.opencms:opencms-core", "11.0.0", "Maven"),
     ]
     assert [(c.id, c.upgrade_to) for c in corr.check(pins)] == [("GHSA-c8j6-gqq8-4prj", "11.0.1")]
+
+
+def test_merged_and_closed_records_are_withdrawn_in_the_osv_feed() -> None:
+    import json
+    from pathlib import Path
+
+    osv = Path(__file__).resolve().parent.parent / "corrections" / "osv"
+    data = json.loads((osv.parent / "corrections.json").read_text())
+    for c in data["corrections"]:
+        record = json.loads((osv / f"DEPQUIET-{c['id']}.json").read_text())
+        if c["status"] == "open":
+            assert "withdrawn" not in record, c["id"]
+        else:
+            # A scanner reading the feed must not alert on a merged or wrong correction.
+            assert record["withdrawn"].startswith(c.get("merged") or c["closed"]), c["id"]

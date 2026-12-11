@@ -156,6 +156,8 @@
     "last_known_affected_version_range": "<= 4.1.3"
    }
   ],
-  "upstream_modified": "2026-12-07T17:53:49Z"
- }
+  "upstream_modified": "2026-12-07T17:53:49Z",
+  "closed": null
+ },
+ "withdrawn": "2026-12-07T00:00:00Z"
 }
