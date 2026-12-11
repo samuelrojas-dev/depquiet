@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -100,7 +101,35 @@ def published(
     return None
 
 
-def audit(records: Iterable[dict], fetch: Callable[[str], bytes | None] = _fetch) -> list[dict]:
+def _ls_remote(url: str) -> list[str]:
+    try:
+        out = subprocess.run(
+            ["git", "ls-remote", "--tags", "--refs", url],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=True,
+        ).stdout
+    except Exception:
+        return []
+    return [line.rpartition("refs/tags/")[2] for line in out.splitlines()]
+
+
+def repo_tags(record: dict, tags_of: Callable[[str], list[str]] = _ls_remote) -> list[str]:
+    """Tags of the GitHub repositories the correction's fix commits are in."""
+    repos = {
+        m.group(1)
+        for url in record.get("fix_commits", [])
+        if (m := re.match(r"https://github\.com/([^/]+/[^/]+)/", url))
+    }
+    return [t for r in sorted(repos) for t in tags_of(f"https://github.com/{r}")]
+
+
+def audit(
+    records: Iterable[dict],
+    fetch: Callable[[str], bytes | None] = _fetch,
+    tags_of: Callable[[str], list[str]] = _ls_remote,
+) -> list[dict]:
     """One row per open correction and package: the published versions it reports."""
     rows = []
     for record in records:
@@ -117,6 +146,16 @@ def audit(records: Iterable[dict], fetch: Callable[[str], bytes | None] = _fetch
                 )
                 continue
             hits = corr.check((name, v, ecosystem) for v in versions)
+            if ecosystem == "Go" and not any(c.id == record["id"] for c in hits):
+                # The proxy's list holds only versions someone has asked it for; ask it for
+                # each tag of the fix's repository that the correction would report.
+                tags = {t.removeprefix("v") for t in repo_tags(record, tags_of)}
+                wanted = {c.version for c in corr.check((name, t, ecosystem) for t in tags)}
+                escaped = _go_escape(name)
+                on_proxy = {
+                    v for v in wanted if fetch(f"https://proxy.golang.org/{escaped}/@v/v{v}.info")
+                }
+                hits = corr.check((name, v, ecosystem) for v in versions | on_proxy)
             mine = sorted(
                 {c.version for c in hits if c.id == record["id"]}, key=lambda v: corr.vkey(v) or ()
             )
@@ -145,7 +184,8 @@ def report(rows: list[dict]) -> str:
 
 
 def main() -> int:
-    rows = audit(corr.load())
+    # corrections.json, not the shipped copy: it names the fix commits.
+    rows = audit(json.loads((HERE / "corrections.json").read_text())["corrections"])
     text = report(rows)
     if "--out" in sys.argv:
         Path(sys.argv[sys.argv.index("--out") + 1]).write_text(text)

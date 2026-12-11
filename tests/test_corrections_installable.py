@@ -98,3 +98,46 @@ def test_maven_qualifiers_sort_as_maven_does():
     assert vkey("11.0.0-M2") < vkey("11.0.0-M19")  # was compared as text
     assert vkey("3.0.0.Final") == vkey("3.0.0") == vkey("3.0.0.GA")
     assert vkey("2.14.0.CR1") < vkey("2.14.0") < vkey("2.14.0.1")
+
+
+def test_go_versions_missing_from_the_proxy_list_are_asked_for_by_tag(monkeypatch):
+    # gogs: the proxy's list lacked 0.13.4 to 0.14.1, but the proxy serves them on request.
+    record = {
+        "id": "GHSA-vgjm-2cpf-4g7c",
+        "status": "open",
+        "fix_commits": ["https://github.com/gogs/gogs/commit/abc"],
+        "affected": [{"package": {"ecosystem": "Go", "name": "gogs.io/gogs"}, "ranges": []}],
+    }
+    shipped = {
+        "id": record["id"],
+        "status": "open",
+        "note": "",
+        "correction": "",
+        "affected": [
+            {
+                "package": {"ecosystem": "Go", "name": "gogs.io/gogs"},
+                "ranges": [
+                    {"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "0.14.2"}]}
+                ],
+            }
+        ],
+        "upstream_affected": [
+            {
+                "package": {"ecosystem": "Go", "name": "gogs.io/gogs"},
+                "ranges": [
+                    {"type": "SEMVER", "events": [{"introduced": "0"}, {"last_affected": "0.13.3"}]}
+                ],
+            }
+        ],
+    }
+    monkeypatch.setattr(installable.corr, "load", lambda: (shipped,))
+    served = {"v0.13.4", "v0.14.0"}
+
+    def fetch(url):
+        if url.endswith("/@v/list"):
+            return b"v0.13.0\nv0.13.3\n"
+        return b"{}" if url.rsplit("/", 1)[1].removesuffix(".info") in served else None
+
+    tags = ["v0.13.3", "v0.13.4", "v0.14.0", "v0.14.1", "v0.14.2"]
+    rows = installable.audit([record], fetch, tags_of=lambda url: tags)
+    assert rows[0]["versions"] == ["0.13.4", "0.14.0"]  # 0.14.1 is not served
