@@ -83,6 +83,7 @@ def refresh(data: dict) -> None:
             c["merged"] = datetime.now(UTC).date().isoformat()
         elif state == "closed":
             c["status"] = "closed"
+            c["closed"] = datetime.now(UTC).date().isoformat()
     data["checked"] = datetime.now(UTC).date().isoformat()
 
 
@@ -108,7 +109,7 @@ def osv_record(c: dict, checked: str) -> dict:
         {"type": "REPORT", "url": c["correction"]},
         *({"type": "FIX", "url": u} for u in c["fix_commits"]),
     ]
-    return {
+    record = {
         "schema_version": SCHEMA,
         "id": f"DEPQUIET-{c['id']}",
         "modified": f"{checked}T00:00:00Z",
@@ -131,6 +132,13 @@ def osv_record(c: dict, checked: str) -> dict:
             "upstream_modified": c["upstream"]["modified"],
         },
     }
+    # A merged correction is in GitHub's advisory now, and a closed one was wrong or added
+    # nothing installable: neither should make a scanner reading this feed raise an alert.
+    ended = c.get("merged") or c.get("closed")
+    if c["status"] != "open":
+        record["withdrawn"] = f"{ended or checked}T00:00:00Z"
+        record["database_specific"]["closed"] = c.get("closed")
+    return record
 
 
 def package_data(data: dict) -> dict:

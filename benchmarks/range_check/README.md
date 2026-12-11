@@ -96,12 +96,14 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-44 in all. Nine were confirmed on their pull request by a maintainer of the package. GitHub
-merged three on December 7, 2026 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and
-two on December 8 (pebble, and AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on
-December 9, and skipper and AVideo's GHSA-6vrj-ph27-qfp3 on December 10; GitHub closed
-nukeviet's without merging it on December 10, and rightly: see *A mistake in the Packagist
-part* below. The others are open as of December 10, and until GitHub accepts them their
+46 in all (Tomcat and Quarkus were the last, on December 10 and 11). Nine were confirmed on
+their pull request by a maintainer of the package. GitHub merged three on December 7, 2026
+(wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and two on December 8 (pebble, and
+AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on December 9, and skipper and AVideo's
+GHSA-6vrj-ph27-qfp3 on December 10. Six were withdrawn because the releases they add were never
+published on the registry: nukeviet's two and dolibarr's (Packagist, December 10; GitHub closed
+the first, rightly) and gogs' three (Go proxy, December 11); see *A mistake in the Packagist
+part* below. The other 33 are open as of December 11, and until GitHub accepts them their
 ranges, and the scanners that read them, stay as they are.
 
 | Advisory | Package | Pull request |
