@@ -277,15 +277,16 @@ fast-uri, cross-spawn), and releases that already had an earlier or backported f
 ## Maven
 
 The same check on Maven Central's `-sources.jar` files, over the 4,117 Maven advisory entries
-GitHub published since 2021 that link a fix commit. In 1,734 of them the fix commit is in a
-repository other than the one the package's POM names, so the check could not compare them;
-1,225 of those are packages Maven Central does not have at all (mostly Jenkins, XWiki and
-GeoServer, which publish to their own repositories). Two fixes to how the POM is read brought
-in 522 entries: many Apache POMs name Apache's own Git server instead of the GitHub mirror,
-or name no repository, and `org.apache.<project>` then names `apache/<project>` (Tomcat,
-Camel, NiFi).
+GitHub published since 2021 that link a fix commit. In 1,171 of them the fix commit is in a
+repository other than the one the package's POM names, so the check could not compare them.
+Three changes brought in 1,085 entries: many Apache POMs name Apache's own Git server instead
+of the GitHub mirror, or name no repository, and `org.apache.<project>` then names
+`apache/<project>` (Tomcat, Camel, NiFi); and packages Maven Central does not have are read
+from the Jenkins, XWiki and GeoServer repositories. The largest groups still left out are
+Jenkins core (its POM names no repository) and XWiki (its POM names one through a property
+the check cannot resolve).
 
-It flagged releases under 18 advisories. Four hold up by hand and have a correction (or will):
+It flagged releases under 21 advisories. Four hold up by hand and have a correction (or will):
 
 - **Jakarta EL** (GHSA-v6w3-2prq-h95f, moderate): the range stops at 3.0.4, but
   `org.glassfish:jakarta.el` 4.0.0 and 4.0.1 still have the unfixed token mask. 4.0.2
@@ -305,14 +306,18 @@ supported when the fix came out, and Apache's advisories list only supported bra
 Tomcat 10.0.x (end of life in October 2022) under seven Tomcat advisories, Camel 3.19 and
 Camel 4.13 (both short-lived, non-LTS releases).
 
-Four were rejected, all because the commit compared is not the fix for that branch. Struts
+Seven were rejected, all because the commit compared is not the fix for that release. Struts
 2.3.20.3 is the release Apache names as fixed (with different code); the Spring Framework
 commit the advisory links is a different fix, already in 5.3.38, which the advisory itself lists
 as affected (it also flagged 6.0.18); Apache CXF 3.2.13 and 3.3.6 fixed the JMX issue by
 blocking the RMI registry rebind, while the commit compared removes the feature (3.4.0 and
 later); and the Tomcat commit for GHSA-fccv-jmmp-qg76 is an 11.0-only rework, while 8.5.96 and
-10.1.16, the releases it flagged, are the ones Apache names as fixed. One more is held back until
-the project's maintainers have seen it.
+10.1.16, the releases it flagged, are the ones Apache names as fixed. The other three are
+Jenkins plugins, whose security fixes are released from a private repository first, so the
+public commit lands later than the release: Maven Artifact ChoiceListProvider 1.3.2 and
+Fortify on Demand 6.0.0 already have the permission checks (the commit compared is a
+follow-up), and Metrics 4.0.2.7 is inside the advisory's range (the fix shipped in 4.0.2.7.1).
+One more is held back until the project's maintainers have seen it.
 
 ## How it was measured
 
