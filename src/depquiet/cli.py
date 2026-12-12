@@ -178,6 +178,57 @@ def diff_main(argv: list[str]) -> int:
     return 0
 
 
+def org_main(argv: list[str]) -> int:
+    """What scanners miss across every active repository of a GitHub organization or user."""
+    from depquiet.orgscan import OrgScanError, report_lines
+    from depquiet.orgscan import scan as org_scan
+
+    parser = argparse.ArgumentParser(
+        prog="depquiet org",
+        description=(
+            "Read every active repository's root lockfiles and Dependabot config (read-only) "
+            "and report locked releases an advisory's range wrongly leaves out, which scanners "
+            "call clean, and uv.lock files Dependabot never refreshes. Set GITHUB_TOKEN for "
+            "the API rate limit."
+        ),
+    )
+    parser.add_argument("owner", help="GitHub organization or user, e.g. microsoft")
+    parser.add_argument(
+        "--days", type=int, default=90, help="Repositories pushed in the last N days (90)"
+    )
+    parser.add_argument(
+        "--limit", type=int, default=1000, help="At most this many repositories (1000)"
+    )
+    parser.add_argument("--json", action="store_true", dest="json_output")
+    parser.add_argument(
+        "--fail-on-findings",
+        action="store_true",
+        help="Exit 1 when a repository locks a release an advisory leaves out",
+    )
+    args = parser.parse_args(argv)
+    try:
+        results = org_scan(args.owner, days=args.days, limit=args.limit)
+    except OrgScanError as exc:
+        print(f"depquiet org: {exc}", file=sys.stderr)
+        return 2
+    if args.json_output:
+        print(
+            json.dumps(
+                {
+                    "owner": args.owner,
+                    "days": args.days,
+                    "repositories": [r.to_dict() for r in results],
+                },
+                indent=2,
+            )
+        )
+    else:
+        print("\n".join(report_lines(args.owner, results, args.days)))
+    if any(r.problem for r in results) and not any(r.lockfiles for r in results):
+        return 2
+    return 1 if args.fail_on_findings and any(r.corrections for r in results) else 0
+
+
 def baseline_main(argv: list[str]) -> int:
     """Create an explicit v2 acceptance document from a completed saved scan."""
     from depquiet.baseline import create_baseline
@@ -530,6 +581,8 @@ def _main(argv: list[str] | None = None) -> int:
         return explain_main(effective[1:])
     if effective and effective[0] == "stats":
         return stats_main(effective[1:])
+    if effective and effective[0] == "org":
+        return org_main(effective[1:])
     if effective and effective[0] == "mcp":
         # The MCP server (depquiet-mcp), as a subcommand too: registries run a
         # PyPI server as `uvx <package> ...`, which is the `depquiet` script.
@@ -559,6 +612,7 @@ other commands:
   depquiet diff OLD.json NEW.json   new, fixed and changed findings between two scans
   depquiet baseline ...             record accepted findings (see depquiet baseline -h)
   depquiet stats --from-json F      counts by verdict, reason and severity
+  depquiet org OWNER                what scanners miss across a GitHub organization's repos
   depquiet init                     write a .depquiet.yaml for this project
   depquiet init --github            write the GitHub workflow that opens the fix PR
 

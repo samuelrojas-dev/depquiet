@@ -1,0 +1,169 @@
+"""depquiet org: what scanners miss across an organization's repositories."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from typing import Any
+from unittest.mock import patch
+
+import pytest
+
+from depquiet import orgscan
+from depquiet.cli import main
+from depquiet.fixevidence import HTTP_STATUS
+
+NOW = datetime(2026, 12, 12, tzinfo=UTC)
+
+UV_LOCK_AFFECTED = """version = 1
+revision = 3
+
+[[package]]
+name = "app"
+version = "0.1.0"
+source = { virtual = "." }
+
+[[package]]
+name = "transformers"
+version = "5.14.1"
+source = { registry = "https://pypi.org/simple" }
+"""
+UV_LOCK_FIXED = UV_LOCK_AFFECTED.replace('"5.14.1"', '"5.17.0"')
+PIP_ONLY = """version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: weekly
+"""
+
+
+def _repo(name: str, pushed: str = "2026-12-01T00:00:00Z", **extra: Any) -> dict[str, Any]:
+    return {"full_name": name, "pushed_at": pushed, "fork": False, "archived": False, **extra}
+
+
+def _files(table: dict[str, dict[str, str | None]]):
+    """fetch_text over {repo: {path: text}}; a missing path is a 404 ("")."""
+
+    def fetch_text(url: str) -> str | None:
+        for repo, files in table.items():
+            prefix = f"https://raw.githubusercontent.com/{repo}/HEAD/"
+            if url.startswith(prefix):
+                return files.get(url[len(prefix) :], "")
+        return ""
+
+    return fetch_text
+
+
+class TestListing:
+    def test_active_non_fork_non_archived_only(self) -> None:
+        answer = [
+            _repo("acme/app"),
+            _repo("acme/fork", fork=True),
+            _repo("acme/old", archived=True),
+            _repo("acme/stale", pushed="2025-01-01T00:00:00Z"),
+        ]
+        repos = orgscan.list_repositories(
+            "acme", days=90, fetch=lambda url, h: answer, token="", now=NOW
+        )
+        assert repos == ["acme/app"]
+
+    def test_a_user_is_listed_when_the_owner_is_not_an_organization(self) -> None:
+        urls: list[str] = []
+
+        def fetch(url: str, headers: dict[str, str]) -> Any:
+            urls.append(url)
+            return {HTTP_STATUS: 404} if "/orgs/" in url else [_repo("someone/tool")]
+
+        assert orgscan.list_repositories("someone", days=90, fetch=fetch, token="", now=NOW) == [
+            "someone/tool"
+        ]
+        assert "/users/someone/repos" in urls[-1]
+
+    def test_falls_back_to_search_when_listing_is_refused(self) -> None:
+        def fetch(url: str, headers: dict[str, str]) -> Any:
+            if "/search/" in url:
+                return {"items": [_repo("acme/app")]}
+            return {HTTP_STATUS: 403}
+
+        assert orgscan.list_repositories("acme", days=90, fetch=fetch, token="", now=NOW) == [
+            "acme/app"
+        ]
+
+    def test_an_unreachable_api_is_an_error_not_an_empty_org(self) -> None:
+        with pytest.raises(orgscan.OrgScanError, match="unreachable"):
+            orgscan.list_repositories("acme", days=90, fetch=lambda u, h: None, token="", now=NOW)
+
+
+class TestRepository:
+    def test_a_release_the_advisory_leaves_out_is_reported(self) -> None:
+        fetch_text = _files({"acme/app": {"uv.lock": UV_LOCK_AFFECTED}})
+        result = orgscan.check_repository("acme/app", fetch_text=fetch_text)
+        assert result.lockfiles == ["uv.lock"]
+        assert [(c.package, c.version, c.upgrade_to) for c in result.corrections] == [
+            ("transformers", "5.14.1", "5.17.0")
+        ]
+        assert not result.problem
+
+    def test_the_fixed_release_is_clean(self) -> None:
+        fetch_text = _files({"acme/app": {"uv.lock": UV_LOCK_FIXED}})
+        assert orgscan.check_repository("acme/app", fetch_text=fetch_text).corrections == []
+
+    @pytest.mark.parametrize(
+        ("files", "uncovered"),
+        [
+            ({"uv.lock": UV_LOCK_FIXED, ".github/dependabot.yml": PIP_ONLY}, True),
+            (
+                {
+                    "uv.lock": UV_LOCK_FIXED,
+                    ".github/dependabot.yml": PIP_ONLY.replace('"pip"', '"uv"'),
+                },
+                False,
+            ),
+            ({"requirements.txt": "django==5.2.9\n", ".github/dependabot.yml": PIP_ONLY}, False),
+        ],
+    )
+    def test_uv_lock_left_to_the_pip_ecosystem(
+        self, files: dict[str, str], uncovered: bool
+    ) -> None:
+        result = orgscan.check_repository("acme/app", fetch_text=_files({"acme/app": files}))
+        assert result.uv_lock_uncovered is uncovered
+
+    def test_a_file_that_cannot_be_fetched_is_not_checked_not_clean(self) -> None:
+        result = orgscan.check_repository(
+            "acme/app", fetch_text=_files({"acme/app": {"uv.lock": None}})
+        )
+        assert result.problem == "could not fetch uv.lock"
+        assert result.corrections == []
+
+
+def test_report_names_findings_and_what_was_not_checked() -> None:
+    affected = orgscan.check_repository(
+        "acme/app", fetch_text=_files({"acme/app": {"uv.lock": UV_LOCK_AFFECTED}})
+    )
+    uncovered = orgscan.RepoResult("acme/lib", lockfiles=["uv.lock"], uv_lock_uncovered=True)
+    failed = orgscan.RepoResult("acme/broken", problem="could not fetch uv.lock")
+    text = "\n".join(orgscan.report_lines("acme", [affected, uncovered, failed], 90))
+    assert "acme/app: transformers 5.14.1 (GHSA-x9r9-c232-4q39" in text
+    assert "Upgrade to 5.17.0." in text
+    assert "  acme/lib" in text
+    assert "acme/broken (could not fetch uv.lock)" in text
+
+
+def test_cli_json_and_fail_on_findings(capsys: pytest.CaptureFixture[str]) -> None:
+    results = [
+        orgscan.check_repository(
+            "acme/app", fetch_text=_files({"acme/app": {"uv.lock": UV_LOCK_AFFECTED}})
+        )
+    ]
+    with patch("depquiet.orgscan.scan", return_value=results):
+        assert main(["org", "acme", "--json"]) == 0
+        report = json.loads(capsys.readouterr().out)
+        assert report["repositories"][0]["corrections"][0]["package"] == "transformers"
+        assert main(["org", "acme", "--fail-on-findings"]) == 1
+
+
+def test_cli_listing_failure_exits_2(capsys: pytest.CaptureFixture[str]) -> None:
+    with patch("depquiet.orgscan.scan", side_effect=orgscan.OrgScanError("GitHub answered 403")):
+        assert main(["org", "acme"]) == 2
+    assert "GitHub answered 403" in capsys.readouterr().err

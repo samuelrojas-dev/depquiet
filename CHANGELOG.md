@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.89.0] - 2026-12-12
+
+### Added
+- `depquiet org OWNER`: the two checks scanners cannot do, across every active repository of a
+  GitHub organization or user, read-only. It fetches each repository's root lockfiles and
+  Dependabot config, then reports locked releases an advisory's range wrongly leaves out (the
+  corrections depquiet ships) and `uv.lock` files Dependabot's `pip` ecosystem never refreshes.
+  A repository whose files could not be fetched is reported as not checked, never as clean.
+  `--days`, `--limit`, `--json`, `--fail-on-findings`. Lists repositories with GitHub's API and
+  falls back to its search API when listing is refused. Done by hand on 54 organizations first;
+  on redis (30 days) it reproduces that run in about 12 seconds.
+
 ## [0.88.1] - 2026-12-12
 
 ### Fixed
