@@ -32,7 +32,8 @@ Add `--range-check` to find what scanners miss: installed or locked releases an 
 range leaves out that still have the code its fix removes (Python environments, `Cargo.lock`,
 `go.mod`, `composer.lock`, `Gemfile.lock`, `package-lock.json`). At least 6,049 public repositories lock
 such a release, 2,138 of them on transformers 5.9 to 5.16
-([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md)).
+([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md);
+[the write-up](https://dev.to/samuelrojasdev/your-vulnerability-scanner-says-clean-sometimes-its-wrong-and-heres-why-2n9c)).
 Every scan also checks your lockfiles, offline, against the
 [advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
 46 corrections sent to GitHub (8 merged so far, 6 withdrawn), 9 confirmed by the package's
