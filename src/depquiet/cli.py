@@ -199,6 +199,11 @@ def org_main(argv: list[str]) -> int:
     parser.add_argument(
         "--limit", type=int, default=1000, help="At most this many repositories (1000)"
     )
+    parser.add_argument(
+        "--deep",
+        action="store_true",
+        help="Read lockfiles in subdirectories too (lists files with a tree-only git clone)",
+    )
     parser.add_argument("--json", action="store_true", dest="json_output")
     parser.add_argument(
         "--fail-on-findings",
@@ -207,7 +212,7 @@ def org_main(argv: list[str]) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        results = org_scan(args.owner, days=args.days, limit=args.limit)
+        results = org_scan(args.owner, days=args.days, limit=args.limit, deep=args.deep)
     except OrgScanError as exc:
         print(f"depquiet org: {exc}", file=sys.stderr)
         return 2
@@ -217,13 +222,14 @@ def org_main(argv: list[str]) -> int:
                 {
                     "owner": args.owner,
                     "days": args.days,
+                    "deep": args.deep,
                     "repositories": [r.to_dict() for r in results],
                 },
                 indent=2,
             )
         )
     else:
-        print("\n".join(report_lines(args.owner, results, args.days)))
+        print("\n".join(report_lines(args.owner, results, args.days, args.deep)))
     if any(r.problem for r in results) and not any(r.lockfiles for r in results):
         return 2
     return 1 if args.fail_on_findings and any(r.corrections for r in results) else 0
