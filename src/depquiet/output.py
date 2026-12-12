@@ -39,6 +39,7 @@ _SOURCE_LABELS = {
     "npm": "npm audit",
     "pnpm": "pnpm audit",
     "osv": "lockfiles, via OSV.dev",
+    "pypi": "Python, via PyPI's advisory data",
     "sbom": "SBOM",
 }
 
@@ -90,7 +91,7 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None
     # Header
     print()
     print(
-        f"{_c(_BOLD, 'depquiet')} scan — {_source_label(result.package_manager)} "
+        f"{_c(_BOLD, 'depquiet')} scan — {_source_label(result.source or result.package_manager)} "
         f"({_count(result.total_dependencies, 'vulnerable package')})"
     )
     print()
