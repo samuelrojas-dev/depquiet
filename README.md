@@ -201,7 +201,7 @@ On a public uv SDK with 71 open Dependabot alerts and `requires-python = ">=3.9"
 Its maintainers had reached the same "raise the floor and relock" change by hand, as had
 the maintainers of another uv project whose Dependabot pytest update had failed four times.
 
-<a id="merged-upstream"></a>**Merged upstream.** I used depquiet to find or check these updates. Each project's maintainers merged its pull request in November 2026.
+<a id="merged-upstream"></a>**Merged upstream.** I used depquiet to find or check these updates. Each project's maintainers merged its pull request in November or December 2026.
 
 | Project | What was merged | How it went |
 |---|---|---|
@@ -212,6 +212,7 @@ the maintainers of another uv project whose Dependabot pytest update had failed 
 | [Horizon](https://github.com/Thysrael/Horizon/pull/252) | `requires-python = ">=3.11.5"`, one soupsieve 4.1.3 | Merged as proposed. |
 | [wagtail](https://github.com/wagtail/wagtail/pull/14831) | `requires-python = ">=3.11.5"`, one soupsieve 4.1.3 | **Broke the nightly install of wagtail in a downstream project** (`>=3.11`). A maintainer fixed it within hours by keeping the floor and setting `[tool.uv] environments`; depquiet now offers that for libraries (0.59.0). |
 | [banana-slides](https://github.com/Anionex/banana-slides/pull/684) | Lock split by Python, Python 3.10 still supported | Merged as proposed. |
+| [tianshou](https://github.com/thu-ml/tianshou/pull/1360) | Nine locked dependencies with security fixes, minor and patch updates only (December 2026) | Approved by the project's creator within 15 minutes and merged as proposed. The scan went from 144 alerts to 115 in the dev lock. torch and pillow were left for the maintainers. |
 
 Not every suggestion was taken: in an issue on nmdc-schema, the maintainer kept `requires-python = ">=3.11"`
 because soupsieve reached it only through the dev group, and a higher floor would have cost
