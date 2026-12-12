@@ -49,3 +49,15 @@ def _no_wheel_downloads(monkeypatch, tmp_path):
     monkeypatch.setattr("depquiet.unusedcap._download_wheel", lambda *a, **k: None)
     monkeypatch.setattr("depquiet.unusedcap.CACHE", tmp_path / "unused-caps.json")
     monkeypatch.setattr("depquiet.unusedcap.MODULES", tmp_path / "package-modules.json")
+
+
+@pytest.fixture(autouse=True)
+def _no_epss_lookups(request, monkeypatch):
+    """Scans in tests must not ask FIRST.org for EPSS scores.
+
+    Tests of the lookup itself opt in with ``@pytest.mark.epss_lookups`` and fake the HTTP layer.
+    """
+    if request.node.get_closest_marker("epss_lookups") is None:
+        monkeypatch.setattr(
+            "depquiet.filters.epss.EpssFilter._fetch_batch", lambda self, cves: None
+        )
