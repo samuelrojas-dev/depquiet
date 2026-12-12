@@ -167,3 +167,43 @@ def test_cli_listing_failure_exits_2(capsys: pytest.CaptureFixture[str]) -> None
     with patch("depquiet.orgscan.scan", side_effect=orgscan.OrgScanError("GitHub answered 403")):
         assert main(["org", "acme"]) == 2
     assert "GitHub answered 403" in capsys.readouterr().err
+
+
+class TestDeep:
+    def test_lockfiles_in_subfolders_but_not_fixtures_or_vendored(self) -> None:
+        paths = [
+            "README.md",
+            "uv.lock",
+            "services/api/uv.lock",
+            "web/package-lock.json",
+            "tests/fixtures/uv.lock",
+            "frontend/node_modules/x/package-lock.json",
+            "third_party/lib/Cargo.lock",
+            "docs/requirements.txt",
+        ]
+        assert orgscan.lockfile_paths(paths) == [
+            "uv.lock",
+            "docs/requirements.txt",
+            "web/package-lock.json",
+            "services/api/uv.lock",
+        ]
+
+    def test_a_finding_in_a_subfolder_names_its_lockfile(self) -> None:
+        fetch_text = _files({"acme/mono": {"services/api/uv.lock": UV_LOCK_AFFECTED}})
+        result = orgscan.check_repository(
+            "acme/mono",
+            fetch_text=fetch_text,
+            deep=True,
+            list_paths=lambda repo: ["README.md", "services/api/uv.lock"],
+        )
+        assert result.lockfiles == ["services/api/uv.lock"]
+        assert result.correction_paths == ["services/api/uv.lock"]
+        text = "\n".join(orgscan.report_lines("acme", [result], 90, deep=True))
+        assert "acme/mono (services/api/uv.lock): transformers 5.14.1" in text
+        assert "Every lockfile outside test fixtures" in text
+
+    def test_a_repository_that_cannot_be_listed_is_not_checked(self) -> None:
+        result = orgscan.check_repository(
+            "acme/app", fetch_text=_files({}), deep=True, list_paths=lambda repo: None
+        )
+        assert result.problem == "could not list its files"

@@ -270,7 +270,9 @@ GitHub, without cloning or running anything, and reports locked releases an advi
 wrongly leaves out (every scanner calls them clean) and `uv.lock` files Dependabot never
 refreshes because only `pip` is configured. Run on 54 large organizations by hand (December
 2026), the same two checks found 6 repositories on such a release and 9 with an uncovered
-`uv.lock`. Set `GITHUB_TOKEN` for the API rate limit.
+`uv.lock`. Add `--deep` to read lockfiles in subdirectories too (monorepos): it lists each
+repository's files with a tree-only shallow clone, skipping test fixtures and vendored code.
+Set `GITHUB_TOKEN` for the API rate limit.
 
 If the plan includes edits to your requirements, apply them with `git apply plan.diff`, then
 run the lock command the plan prints. To apply the verified plan in one step, use `depquiet --fix`.

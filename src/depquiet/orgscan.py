@@ -14,13 +14,16 @@ organizations, 6 locked a transformers or nltk release whose advisory range leav
 9 had a ``uv.lock`` that only "pip" was configured for (a tenth set version updates off
 on purpose with ``open-pull-requests-limit: 0``). This command does that run.
 
-It reads root files only: a lockfile in a subdirectory is not seen, and says so. A repository
+By default it reads root files only; ``--deep`` lists each repository's files with a
+tree-only shallow clone (no file contents) and reads every lockfile outside test fixtures
+and vendored folders. A repository
 whose files could not be fetched is reported as not checked, never as clean.
 """
 
 from __future__ import annotations
 
 import os
+import subprocess
 import tempfile
 import urllib.error
 import urllib.parse
@@ -55,6 +58,7 @@ class RepoResult:
     repository: str
     lockfiles: list[str] = field(default_factory=list)
     corrections: list[Correction] = field(default_factory=list)
+    correction_paths: list[str] = field(default_factory=list)  # the lockfile of each one
     uv_lock_uncovered: bool = False
     problem: str = ""  # why this repository was not checked, if it was not
 
@@ -176,32 +180,96 @@ def _pushed(repo: dict[str, Any]) -> datetime:
         return datetime.min.replace(tzinfo=UTC)
 
 
-def check_repository(repo: str, *, fetch_text: FetchText = _raw_text) -> RepoResult:
-    """Fetch ``repo``'s root lockfiles and Dependabot config, and run both checks."""
+# Lockfiles under these folders are fixtures or vendored code, not what the project installs.
+SKIP_DIRS = frozenset(
+    {"node_modules", "vendor", "third_party", "test", "tests", "testdata", "fixtures",
+     "__fixtures__", "test_data", "__snapshots__"}
+)  # fmt: skip
+MAX_LOCKFILES = 60
+
+ListPaths = Callable[[str], "list[str] | None"]
+
+
+def _git_paths(repo: str) -> list[str] | None:
+    """Every file path at ``repo``'s default branch, from a tree-only shallow clone."""
+    with tempfile.TemporaryDirectory(prefix="depquiet-org-tree-") as tmp:
+        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        try:
+            cloned = subprocess.run(
+                ["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--no-checkout",
+                 f"https://github.com/{repo}", tmp],
+                capture_output=True, text=True, timeout=300, env=env, check=False,
+            )  # fmt: skip
+            if cloned.returncode:
+                return None
+            listed = subprocess.run(
+                ["git", "-C", tmp, "ls-tree", "-r", "--name-only", "HEAD"],
+                capture_output=True, text=True, timeout=120, env=env, check=False,
+            )  # fmt: skip
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return listed.stdout.splitlines() if listed.returncode == 0 else None
+
+
+def lockfile_paths(paths: list[str]) -> list[str]:
+    """The project lockfiles among ``paths``: known names, outside fixtures and vendored code."""
+    out = []
+    for path in paths:
+        parts = path.split("/")
+        if parts[-1] in LOCKFILES and not SKIP_DIRS.intersection(p.lower() for p in parts[:-1]):
+            out.append(path)
+    return sorted(out, key=lambda p: (p.count("/"), p))[:MAX_LOCKFILES]
+
+
+def check_repository(
+    repo: str,
+    *,
+    fetch_text: FetchText = _raw_text,
+    deep: bool = False,
+    list_paths: ListPaths = _git_paths,
+) -> RepoResult:
+    """Fetch ``repo``'s lockfiles (root ones, or every one with ``deep``) and Dependabot
+    config, and run both checks."""
     result = RepoResult(repo)
+    if deep:
+        listed = list_paths(repo)
+        if listed is None:
+            result.problem = "could not list its files"
+            return result
+        candidates = lockfile_paths(listed)
+    else:
+        candidates = list(LOCKFILES)
     with tempfile.TemporaryDirectory(prefix="depquiet-org-") as tmp:
         root = Path(tmp)
-        for name in (*LOCKFILES, *DEPENDABOT_FILES):
+        for i, name in enumerate(candidates):
             text = fetch_text(RAW_URL.format(repo=repo, path=name))
             if text is None:
                 result.problem = f"could not fetch {name}"
                 return result
             if not text:
                 continue
-            path = root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-            if name in LOCKFILES:
-                result.lockfiles.append(name)
-        unreadable: list[str] = []
-        packages = parse_lockfiles(root, unreadable)
-        if unreadable:
-            result.problem = "could not read " + "; ".join(unreadable)
-            return result
-        result.corrections = check_corrections(packages)
-        configured = dependabot_config(root)
+            # One folder per lockfile: parse_lockfiles reads a project directory.
+            folder = root / str(i)
+            folder.mkdir()
+            (folder / name.rsplit("/", 1)[-1]).write_text(text, encoding="utf-8")
+            unreadable: list[str] = []
+            packages = parse_lockfiles(folder, unreadable)
+            if unreadable:
+                result.problem = f"could not read {name}"
+                return result
+            result.lockfiles.append(name)
+            for found in check_corrections(packages):
+                result.corrections.append(found)
+                result.correction_paths.append(name)
+        config_dir = root / "config"
+        for name in DEPENDABOT_FILES:
+            text = fetch_text(RAW_URL.format(repo=repo, path=name))
+            if text:
+                (config_dir / ".github").mkdir(parents=True, exist_ok=True)
+                (config_dir / name).write_text(text, encoding="utf-8")
+        configured = dependabot_config(config_dir)
         result.uv_lock_uncovered = (
-            (root / "uv.lock").is_file() and "pip" in configured and "uv" not in configured
+            "uv.lock" in result.lockfiles and "pip" in configured and "uv" not in configured
         )
     return result
 
@@ -215,28 +283,32 @@ def scan(
     fetch_text: FetchText = _raw_text,
     token: str | None = None,
     workers: int = 8,
+    deep: bool = False,
 ) -> list[RepoResult]:
     repos = list_repositories(owner, days=days, fetch=fetch, token=token, limit=limit)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(lambda r: check_repository(r, fetch_text=fetch_text), repos))
+        return list(
+            pool.map(lambda r: check_repository(r, fetch_text=fetch_text, deep=deep), repos)
+        )
 
 
-def report_lines(owner: str, results: list[RepoResult], days: int) -> list[str]:
+def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = False) -> list[str]:
     with_locks = [r for r in results if r.lockfiles]
     failed = [r for r in results if r.problem]
     missed = [r for r in results if r.corrections]
     uncovered = [r for r in results if r.uv_lock_uncovered]
     out = [
         f"depquiet org {owner}: {len(results)} repositories pushed in the last {days} days, "
-        f"{len(with_locks)} with a lockfile at the root.",
+        f"{len(with_locks)} with a lockfile" + ("." if deep else " at the root."),
         "",
     ]
     if missed:
         out.append("Locked releases your scanners report clean (the advisory's range is wrong):")
         for r in missed:
-            for c in r.corrections:
+            for c, path in zip(r.corrections, r.correction_paths, strict=True):
+                where = r.repository + ("" if "/" not in path else f" ({path})")
                 out.append(
-                    f"  {r.repository}: {c.package} {c.version} ({c.id}, {c.severity or 'n/a'}). "
+                    f"  {where}: {c.package} {c.version} ({c.id}, {c.severity or 'n/a'}). "
                     f"{c.note} Upgrade to {c.upgrade_to}."
                 )
         out.append("")
@@ -255,9 +327,14 @@ def report_lines(owner: str, results: list[RepoResult], days: int) -> list[str]:
             + ", ".join(f"{r.repository} ({r.problem})" for r in failed)
         )
         out.append("")
+    scope = (
+        "Every lockfile outside test fixtures and vendored folders was read."
+        if deep
+        else "Root files only: add --deep to read lockfiles in subdirectories."
+    )
     out.append(
-        "Root files only: lockfiles in subdirectories are not read. Each finding names the "
-        "release to upgrade to; check whether your code reaches the advisory's bug before "
-        "treating it as urgent (depquiet explain, --fix-evidence)."
+        f"{scope} Each finding names the release to upgrade to; check whether your code "
+        "reaches the advisory's bug before treating it as urgent (depquiet explain, "
+        "--fix-evidence)."
     )
     return out

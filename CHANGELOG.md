@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.90.0] - 2026-12-12
+
+### Added
+- `depquiet org --deep`: reads every lockfile in each repository, not only the root ones.
+  Files are listed with a tree-only shallow clone (no file contents); lockfiles under test
+  fixtures, `node_modules`, `vendor` and `third_party` are skipped, and at most 60 per
+  repository are read. A finding names its lockfile. On redis (30 days), 24 repositories have
+  a lockfile against 18 at the root.
+
 ## [0.89.0] - 2026-12-12
 
 ### Added
