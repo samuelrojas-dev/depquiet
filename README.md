@@ -137,9 +137,11 @@ open for it, and whether Dependabot's version updates look stalled: scheduled in
 (December 2026), weekly uv updates had stopped a month earlier while Dependabot kept opening
 pull requests for GitHub Actions and the docs site, so nothing looked wrong. When one of its
 pull requests has been open more than 90 days, it adds that this is likely GitHub's automatic
-pause, which also stops security updates, and that merging or closing one resumes it. Of 25
-popular Python projects with Dependabot configured and alerts that had a fix (December 2026), 6
-looked stalled, and 3 of those had a pull request open past 90 days. It reads the
+pause, which also stops security updates, and that merging or closing one resumes it. It also
+catches a `uv.lock` that no update block covers: GitHub's `pip` ecosystem handles pip,
+pip-compile, pipenv and Poetry, and only `package-ecosystem: "uv"` refreshes `uv.lock`. Of 26
+popular Python projects with Dependabot version updates configured and alerts that had a fix
+(December 2026), 9 had a `uv.lock` and listed `pip` only, and 3 others looked stalled. It reads the
 repository's pull requests through GitHub's API, read-only; Dependabot *security* updates are a
 setting it cannot see, and it says so.
 

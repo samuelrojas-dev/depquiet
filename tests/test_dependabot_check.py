@@ -217,3 +217,30 @@ def test_the_job_summary_gets_a_dependabot_section(tmp_path):
     write_summary(ScanResult(".", "uv", 0, []), out, None, lines)
     text = out.read_text(encoding="utf-8")
     assert "### 🤖 Dependabot" in text and "- No open Dependabot pull request: filelock." in text
+
+
+WEEKLY_PIP = WEEKLY_UV.replace("package-ecosystem: uv", 'package-ecosystem: "pip"')
+
+
+@pytest.mark.parametrize(
+    ("config", "lockfile", "flagged"),
+    [
+        (WEEKLY_PIP, "uv.lock", True),
+        (WEEKLY_UV, "uv.lock", False),
+        (WEEKLY_PIP + WEEKLY_UV.split("updates:\n", 1)[1], "uv.lock", False),
+        (WEEKLY_PIP, "poetry.lock", False),
+    ],
+)
+def test_pip_ecosystem_never_refreshes_a_uv_lock(tmp_path, config, lockfile, flagged):
+    # A real case (December 2026): "pip" weekly, grouped minor and patch updates, and the only
+    # Python pull requests in months widened ranges in pyproject.toml while uv.lock kept 71
+    # advisories with fixes. GitHub's docs: "pip" covers pip, pip-compile, pipenv and Poetry.
+    project = _project(tmp_path, config)
+    (project / lockfile).write_text("")
+    fetch, _ = _api([])
+    status = dc.check(project, "uv", ["pyjwt"], fetch=fetch, token="", now=NOW)
+    assert status.uv_lock_uncovered is flagged
+    # Never also called "stalled": the wrong ecosystem already explains the silence.
+    assert status.stalled is not flagged
+    assert status.to_dict()["uv_lock_not_covered"] is flagged
+    assert any('package-ecosystem "uv"' in line for line in status.lines()) is flagged
