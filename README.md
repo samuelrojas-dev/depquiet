@@ -220,6 +220,7 @@ the maintainers of another uv project whose Dependabot pytest update had failed 
 | [tianshou](https://github.com/thu-ml/tianshou/pull/1360) | Nine locked dependencies with security fixes, minor and patch updates only (December 2026) | Approved by the project's creator within 15 minutes and merged as proposed. The scan went from 144 alerts to 115 in the dev lock. torch and pillow were left for the maintainers. |
 | [kev](https://github.com/jaredpalmer/kev/pull/308) | Five locked dependencies with security fixes, minor and patch updates only (December 2026) | pip-audit went from 111 advisories to 50 in `uv.lock`. torch and pillow were left out on purpose. |
 | [mlx-audio](https://github.com/Neywa-Labs/mlx-audio/pull/1297) | `filelock` and `opentelemetry-api` in `uv.lock` (December 2026) | pip-audit went from 31 advisories to 0. The maintainer approved it and added a commit that also requires the patched versions for pip installs. |
+| [gemini-notebook-mcp-cli](https://github.com/jacob-bd/gemini-notebook-mcp-cli/pull/445) | Eight locked dependencies with security fixes, minor and patch updates only (December 2026) | PyPI's advisory data, each advisory counted once: 76 before, 5 after, none new. The PR also pointed out that `package-ecosystem: "pip"` never refreshes `uv.lock`. |
 
 Fixed after a depquiet report: in [h2o-llmstudio #1163](https://github.com/h2oai/h2o-llmstudio/issues/1163)
 I reported that its pinned `transformers` 5.15.0 is affected by GHSA-x9r9-c232-4q39 although
