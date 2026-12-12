@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.87.0] - 2026-12-12
+
+### Added
+- A Python project is still scanned when pip-audit is not installed and OSV.dev cannot be
+  reached: depquiet looks every exact pin in `uv.lock`, `poetry.lock` or pinned requirement
+  files up in PyPI's advisory data (the data pip-audit reads by default). One failed lookup
+  still means "not scanned"; versions PyPI does not have (local `+cpu` builds, private
+  packages) are named as not audited. The report header says "via PyPI's advisory data".
+
+### Fixed
+- A scanner's error no longer starts mid-word when the tool printed its own deprecation
+  warnings first: `warning:` lines are left out of the message.
+
 ## [0.86.0] - 2026-12-11
 
 ### Added

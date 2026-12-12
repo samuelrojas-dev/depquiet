@@ -3,7 +3,8 @@
 A scanner that isn't installed, can't reach its database, or returns an error
 must never look like "no vulnerabilities". Each runner here returns the
 scanner's report or raises :class:`ScanError`; the engine then tries the
-OSV.dev fallback and, if that fails too, reports the project as not scanned.
+OSV.dev fallback, for Python projects PyPI's advisory data after that, and if
+those fail too, reports the project as not scanned.
 """
 
 from __future__ import annotations
@@ -14,6 +15,10 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -30,7 +35,10 @@ def _tail(text: str, limit: int = 300) -> str:
         lines = [line.strip() for line in text.splitlines() if line.strip()]
         if lines:
             return lines[-1][-limit:]
-    text = " ".join(text.split())
+    # A tool's own deprecation warnings ("warning: The `UV_NATIVE_TLS` ...") say
+    # nothing about the failure and, cut at the limit, start the message mid-word.
+    kept = [line for line in text.splitlines() if not line.lstrip().startswith("warning:")]
+    text = " ".join(" ".join(kept).split()) or " ".join(text.split())
     return text[-limit:] if text else "no output"
 
 
@@ -508,3 +516,93 @@ def run_pip_audit(project: Path) -> dict[str, Any]:
         if notes:
             report["depquiet_notes"] = notes
         return report
+
+
+PYPI_JSON_URL = "https://pypi.org/pypi/{name}/{version}/json"
+
+
+def _pypi_vulns(name: str, version: str, timeout: int = 30) -> list[dict[str, Any]] | None:
+    """PyPI's advisories for one release; ``None`` when PyPI has no such release.
+
+    Any other failure raises: a lookup that did not happen must not read as clean.
+    """
+    url = PYPI_JSON_URL.format(
+        name=urllib.parse.quote(name, safe=""), version=urllib.parse.quote(version, safe="")
+    )
+    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise ScanError(f"PyPI answered {e.code} for {name}=={version}.") from e
+    except (OSError, ValueError) as e:
+        raise ScanError(f"could not reach PyPI ({e}).") from e
+    found = data.get("vulnerabilities") if isinstance(data, dict) else None
+    if not isinstance(found, list):
+        raise ScanError(f"PyPI returned no advisory list for {name}=={version}.")
+    return found
+
+
+def run_pypi_advisories(project: Path) -> dict[str, Any]:
+    """Look up the project's exact pins in PyPI's advisory data, without pip-audit.
+
+    The last resort when pip-audit is not installed and OSV.dev cannot be reached
+    (a proxy that allows package registries only). PyPI serves the same OSV data
+    that pip-audit reads by default, so the report has pip-audit's shape and is
+    parsed by the same parser. Only exact pins are looked up: nothing is resolved.
+    """
+    project = project.resolve()
+    notes: list[str] = []
+    lock = next((project / n for n in ("uv.lock", "poetry.lock") if (project / n).exists()), None)
+    if lock is not None:
+        try:
+            pins, variants = lock_pins(lock)
+        except (ValueError, KeyError, OSError) as e:
+            raise ScanError(f"could not read {lock.name}: {e}") from e
+        pins += variants
+    elif requirement_files(project):
+        plan = _plan_requirements(project)
+        notes = plan.notes
+        pins = list(plan.pins)
+        for path, lenient in plan.resolve:
+            pins += lenient
+            loose = plan.unpinned.get(path, [])
+            notes.append(
+                f"Looked up the exact versions in {path.name} only; packages they pull "
+                "in were not resolved."
+                + (f" Not audited, having no exact version: {', '.join(loose)}." if loose else "")
+            )
+        pins = list(dict.fromkeys(pins))
+    else:
+        raise ScanError("PyPI lookup needs a uv.lock, poetry.lock or pinned requirements file.")
+    if not pins:
+        raise ScanError("found no exact versions to look up on PyPI.")
+
+    pairs = [tuple(pin.split("==", 1)) for pin in pins]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        answers = list(pool.map(lambda nv: _pypi_vulns(nv[0], nv[1]), pairs))
+
+    missing: list[str] = []
+    deps: list[dict[str, Any]] = []
+    for (name, version), found in zip(pairs, answers, strict=True):
+        if found is None:
+            missing.append(f"{name}=={version}")
+            continue
+        vulns = [
+            {
+                "id": v.get("id", ""),
+                "aliases": list(v.get("aliases") or []),
+                "fix_versions": list(v.get("fixed_in") or []),
+                "description": v.get("details") or v.get("summary") or "",
+            }
+            for v in found
+            if isinstance(v, dict) and not v.get("withdrawn")
+        ]
+        deps.append({"name": name, "version": version, "vulns": vulns})
+    if missing:
+        more = f" and {len(missing) - 5} more" if len(missing) > 5 else ""
+        shown = ", ".join(missing[:5]) + more
+        notes.append(f"Not on PyPI, so not audited: {shown}.")
+    return {"dependencies": deps, "depquiet_notes": notes}

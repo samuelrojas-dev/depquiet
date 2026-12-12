@@ -394,6 +394,9 @@ class ScanResult:
     # True once the scan was matched against the CISA KEV catalog. Without it,
     # "not on KEV" is unknown, not a finding.
     kev_checked: bool = False
+    # What produced the alerts when the package manager's name would misstate it:
+    # "pypi" when depquiet looked the pins up on PyPI itself, without pip-audit.
+    source: str = ""
 
     @property
     def action(self) -> list[TriageResult]:

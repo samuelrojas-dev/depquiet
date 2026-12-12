@@ -51,7 +51,9 @@ uv audit --frozen --output-format json | depquiet --stdin --fix-plan
 ```
 
 In a uv project without pip-audit installed, plain `depquiet` audits `uv.lock` with `uv audit`
-on its own.
+on its own. If OSV.dev is blocked too (a company proxy that allows package registries only),
+depquiet looks the locked versions up in PyPI's advisory data, the same data pip-audit reads,
+and says so at the top of the report.
 
 Or let the GitHub Action open the pull request for you, every week (the
 [workflow](#the-pull-request-dependabot-would-not-open) is below).

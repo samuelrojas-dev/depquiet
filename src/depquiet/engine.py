@@ -53,6 +53,7 @@ from depquiet.scanners import (
     run_npm_audit,
     run_pip_audit,
     run_pnpm_audit,
+    run_pypi_advisories,
     run_uv_audit,
 )
 
@@ -267,6 +268,7 @@ def scan(
 
     vulns: list[Vulnerability] = []
     scan_note = ""
+    source = ""
     if audit_json is not None:
         # Use provided JSON (piped input or testing)
         # Auto-detect format — check SBOMs first, then scanner outputs
@@ -338,6 +340,8 @@ def scan(
     else:
         try:
             vulns, pm, scan_note = _run_scanner(pm, project, offline=skip_epss)
+            if pm == "pypi":
+                pm, source = "pip", "pypi"
         except ScanError as e:
             return ScanResult(
                 project_path=str(project),
@@ -356,6 +360,7 @@ def scan(
             total_dependencies=0,
             results=[],
             note=scan_note,
+            source=source,
         )
 
     # Step 2: Initialize filters
@@ -594,6 +599,7 @@ def scan(
         note=scan_note,
         cve_lookups_failed=cve_lookups_failed,
         epss_lookups_failed=epss_filter.failed,
+        source=source,
     )
 
 
@@ -645,8 +651,21 @@ def _run_scanner(
         try:
             vulns = OsvScanner.scan_checked(project)
         except ScanError as e:
-            raise ScanError(f"{first} OSV.dev fallback failed too: {e}") from None
-        return vulns, "osv", f"{first} Scanned lockfiles with OSV.dev instead."
+            first = _sentence(f"{first} OSV.dev fallback failed too: {e}")
+            if pm not in ("pip", "uv"):
+                raise ScanError(first) from None
+        else:
+            return vulns, "osv", f"{first} Scanned lockfiles with OSV.dev instead."
+        # pip-audit reads PyPI by default; PyPI is often reachable where OSV.dev
+        # is not (a proxy that allows package registries only).
+        try:
+            report = run_pypi_advisories(project)
+        except ScanError as e:
+            raise ScanError(f"{first} PyPI lookup failed too: {e}") from None
+        extra = " ".join(n for n in report.get("depquiet_notes", []) if isinstance(n, str))
+        note = f"{first} Looked up the locked versions in PyPI's advisory data instead."
+        note = " ".join(part for part in (note, extra) if part)
+        return PipAuditParser.parse(report, project), "pypi", note
     if pm == "osv":
         return OsvScanner.scan_checked(project), "osv", ""
     raise ScanError(f"no scanner available for {pm or 'this project'}.")
