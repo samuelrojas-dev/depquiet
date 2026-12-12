@@ -207,3 +207,36 @@ class TestDeep:
             "acme/app", fetch_text=_files({}), deep=True, list_paths=lambda repo: None
         )
         assert result.problem == "could not list its files"
+
+
+def test_paths_with_spaces_are_quoted() -> None:
+    urls: list[str] = []
+
+    def fetch_text(url: str) -> str:
+        urls.append(url)
+        return ""
+
+    orgscan.check_repository(
+        "acme/app",
+        fetch_text=fetch_text,
+        deep=True,
+        list_paths=lambda repo: ["1. Fabric/Fabric App/package-lock.json"],
+    )
+    assert "/HEAD/1.%20Fabric/Fabric%20App/package-lock.json" in urls[0]
+
+
+def test_one_failing_repository_does_not_stop_the_scan() -> None:
+    def check(repo: str, **kwargs: Any) -> orgscan.RepoResult:
+        if repo == "acme/bad":
+            raise ValueError("boom")
+        return orgscan.RepoResult(repo, lockfiles=["uv.lock"])
+
+    with (
+        patch("depquiet.orgscan.list_repositories", return_value=["acme/bad", "acme/good"]),
+        patch("depquiet.orgscan.check_repository", side_effect=check),
+    ):
+        results = orgscan.scan("acme")
+    assert [(r.repository, r.problem) for r in results] == [
+        ("acme/bad", "failed: ValueError: boom"),
+        ("acme/good", ""),
+    ]

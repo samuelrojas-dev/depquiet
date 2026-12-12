@@ -68,6 +68,11 @@ class RepoResult:
         return out
 
 
+def _raw_url(repo: str, path: str) -> str:
+    """The raw URL of ``path``; folder names can have spaces ("1. Fabric/Fabric App")."""
+    return RAW_URL.format(repo=repo, path=urllib.parse.quote(path))
+
+
 def _raw_text(url: str) -> str | None:
     """The file at ``url``; ``""`` when it does not exist, ``None`` when it cannot be read."""
     request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
@@ -77,7 +82,7 @@ def _raw_text(url: str) -> str | None:
             return data.decode("utf-8", errors="replace")
     except urllib.error.HTTPError as error:
         return "" if error.code == 404 else None
-    except (urllib.error.URLError, OSError, TimeoutError):
+    except (urllib.error.URLError, OSError, TimeoutError, ValueError):
         return None
 
 
@@ -242,7 +247,7 @@ def check_repository(
     with tempfile.TemporaryDirectory(prefix="depquiet-org-") as tmp:
         root = Path(tmp)
         for i, name in enumerate(candidates):
-            text = fetch_text(RAW_URL.format(repo=repo, path=name))
+            text = fetch_text(_raw_url(repo, name))
             if text is None:
                 result.problem = f"could not fetch {name}"
                 return result
@@ -263,7 +268,7 @@ def check_repository(
                 result.correction_paths.append(name)
         config_dir = root / "config"
         for name in DEPENDABOT_FILES:
-            text = fetch_text(RAW_URL.format(repo=repo, path=name))
+            text = fetch_text(_raw_url(repo, name))
             if text:
                 (config_dir / ".github").mkdir(parents=True, exist_ok=True)
                 (config_dir / name).write_text(text, encoding="utf-8")
@@ -286,10 +291,16 @@ def scan(
     deep: bool = False,
 ) -> list[RepoResult]:
     repos = list_repositories(owner, days=days, fetch=fetch, token=token, limit=limit)
+
+    def one(repo: str) -> RepoResult:
+        # One repository that cannot be read must not stop the others, nor read as clean.
+        try:
+            return check_repository(repo, fetch_text=fetch_text, deep=deep)
+        except Exception as exc:
+            return RepoResult(repo, problem=f"failed: {type(exc).__name__}: {exc}"[:200])
+
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(
-            pool.map(lambda r: check_repository(r, fetch_text=fetch_text, deep=deep), repos)
-        )
+        return list(pool.map(one, repos))
 
 
 def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = False) -> list[str]:
