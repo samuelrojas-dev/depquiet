@@ -1,0 +1,263 @@
+"""``depquiet org OWNER``: what scanners miss, across every repository of an organization.
+
+Two checks a security team cannot get from its scanners, run over each active, non-fork,
+non-archived repository's root lockfiles and Dependabot config, fetched read-only:
+
+- **corrections**: a locked release an advisory's range leaves out, from the corrections
+  depquiet ships (``corrections.py``). pip-audit, Dependabot and every scanner that reads the
+  advisory report these releases clean. Offline once the files are fetched.
+- **uv.lock not covered**: a ``uv.lock`` whose Dependabot config lists ``pip`` and not ``uv``,
+  so the version updates never refresh it (``dependabot_check``).
+
+Found by hand first (December 12, 2026): across 534 active Python repositories of 54 large
+organizations, 6 locked a transformers or nltk release whose advisory range leaves it out, and
+9 had a ``uv.lock`` that only "pip" was configured for (a tenth set version updates off
+on purpose with ``open-pull-requests-limit: 0``). This command does that run.
+
+It reads root files only: a lockfile in a subdirectory is not seen, and says so. A repository
+whose files could not be fetched is reported as not checked, never as clean.
+"""
+
+from __future__ import annotations
+
+import os
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from depquiet.corrections import Correction
+from depquiet.corrections import check as check_corrections
+from depquiet.dependabot_check import config as dependabot_config
+from depquiet.fixevidence import HTTP_STATUS, _get_json
+from depquiet.parsers.osv import _LOCKFILE_PARSERS, parse_lockfiles
+
+RAW_URL = "https://raw.githubusercontent.com/{repo}/HEAD/{path}"
+LOCKFILES = tuple(name for name, _ in _LOCKFILE_PARSERS)
+DEPENDABOT_FILES = (".github/dependabot.yml", ".github/dependabot.yaml")
+
+Fetch = Callable[[str, dict[str, str]], Any]
+FetchText = Callable[[str], "str | None"]
+
+
+class OrgScanError(Exception):
+    """The organization's repositories could not be listed."""
+
+
+@dataclass
+class RepoResult:
+    repository: str
+    lockfiles: list[str] = field(default_factory=list)
+    corrections: list[Correction] = field(default_factory=list)
+    uv_lock_uncovered: bool = False
+    problem: str = ""  # why this repository was not checked, if it was not
+
+    def to_dict(self) -> dict[str, Any]:
+        out = asdict(self)
+        out["corrections"] = [c.to_dict() for c in self.corrections]
+        return out
+
+
+def _raw_text(url: str) -> str | None:
+    """The file at ``url``; ``""`` when it does not exist, ``None`` when it cannot be read."""
+    request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data: bytes = response.read()
+            return data.decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as error:
+        return "" if error.code == 404 else None
+    except (urllib.error.URLError, OSError, TimeoutError):
+        return None
+
+
+def _headers(token: str | None) -> dict[str, str]:
+    token = (
+        token
+        if token is not None
+        else (
+            os.environ.get("DEPQUIET_GITHUB_TOKEN")
+            or os.environ.get("GITHUB_TOKEN")
+            or os.environ.get("GH_TOKEN")
+            or ""
+        )
+    )
+    headers = {"Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
+def list_repositories(
+    owner: str,
+    *,
+    days: int,
+    fetch: Fetch = _get_json,
+    token: str | None = None,
+    now: datetime | None = None,
+    limit: int = 1000,
+) -> list[str]:
+    """Active repositories of ``owner`` (an organization or a user): pushed in the last
+    ``days``, not forks, not archived, most recently pushed first."""
+    headers = _headers(token)
+    since = (now or datetime.now(UTC)) - timedelta(days=days)
+    owner_q = urllib.parse.quote(owner, safe="")
+    found: list[dict[str, Any]] = []
+    kind = "orgs"
+    page = 1
+    while len(found) < limit:
+        url = (
+            f"https://api.github.com/{kind}/{owner_q}/repos"
+            f"?type=public&sort=pushed&direction=desc&per_page=100&page={page}"
+        )
+        answer = fetch(url, headers)
+        not_org = isinstance(answer, dict) and answer.get(HTTP_STATUS) == 404
+        if kind == "orgs" and page == 1 and not_org:
+            kind = "users"  # not an organization: list it as a user
+            continue
+        if not isinstance(answer, list) and page == 1:
+            # Some tokens (an app scoped to other repositories) may not list an owner's
+            # repositories; the search API covers organizations and users alike.
+            searched = _search_repositories(owner, since, fetch, headers, limit)
+            if searched is not None:
+                return searched
+        if not isinstance(answer, list):
+            code = answer.get(HTTP_STATUS) if isinstance(answer, dict) else None
+            raise OrgScanError(
+                f"GitHub answered {code} listing {owner}'s repositories"
+                if code
+                else "GitHub's API is unreachable"
+            )
+        found += answer
+        if len(answer) < 100 or _pushed(answer[-1]) < since:
+            break
+        page += 1
+    repos = [
+        str(r["full_name"])
+        for r in found
+        if not r.get("fork") and not r.get("archived") and _pushed(r) >= since
+    ]
+    return repos[:limit]
+
+
+def _search_repositories(
+    owner: str, since: datetime, fetch: Fetch, headers: dict[str, str], limit: int
+) -> list[str] | None:
+    """The same repositories through the search API, or None when it fails too."""
+    query = urllib.parse.quote(
+        f"user:{owner} fork:false archived:false pushed:>={since:%Y-%m-%d}", safe=":>="
+    )
+    repos: list[str] = []
+    for page in range(1, 11):  # the search API stops at 1,000 results
+        answer = fetch(
+            f"https://api.github.com/search/repositories?q={query}"
+            f"&sort=updated&order=desc&per_page=100&page={page}",
+            headers,
+        )
+        items = answer.get("items") if isinstance(answer, dict) else None
+        if not isinstance(items, list):
+            return repos or None
+        repos += [str(r["full_name"]) for r in items if not r.get("fork")]
+        if len(items) < 100 or len(repos) >= limit:
+            break
+    return repos[:limit]
+
+
+def _pushed(repo: dict[str, Any]) -> datetime:
+    try:
+        return datetime.fromisoformat(str(repo.get("pushed_at", "")).replace("Z", "+00:00"))
+    except ValueError:
+        return datetime.min.replace(tzinfo=UTC)
+
+
+def check_repository(repo: str, *, fetch_text: FetchText = _raw_text) -> RepoResult:
+    """Fetch ``repo``'s root lockfiles and Dependabot config, and run both checks."""
+    result = RepoResult(repo)
+    with tempfile.TemporaryDirectory(prefix="depquiet-org-") as tmp:
+        root = Path(tmp)
+        for name in (*LOCKFILES, *DEPENDABOT_FILES):
+            text = fetch_text(RAW_URL.format(repo=repo, path=name))
+            if text is None:
+                result.problem = f"could not fetch {name}"
+                return result
+            if not text:
+                continue
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            if name in LOCKFILES:
+                result.lockfiles.append(name)
+        unreadable: list[str] = []
+        packages = parse_lockfiles(root, unreadable)
+        if unreadable:
+            result.problem = "could not read " + "; ".join(unreadable)
+            return result
+        result.corrections = check_corrections(packages)
+        configured = dependabot_config(root)
+        result.uv_lock_uncovered = (
+            (root / "uv.lock").is_file() and "pip" in configured and "uv" not in configured
+        )
+    return result
+
+
+def scan(
+    owner: str,
+    *,
+    days: int = 90,
+    limit: int = 1000,
+    fetch: Fetch = _get_json,
+    fetch_text: FetchText = _raw_text,
+    token: str | None = None,
+    workers: int = 8,
+) -> list[RepoResult]:
+    repos = list_repositories(owner, days=days, fetch=fetch, token=token, limit=limit)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(lambda r: check_repository(r, fetch_text=fetch_text), repos))
+
+
+def report_lines(owner: str, results: list[RepoResult], days: int) -> list[str]:
+    with_locks = [r for r in results if r.lockfiles]
+    failed = [r for r in results if r.problem]
+    missed = [r for r in results if r.corrections]
+    uncovered = [r for r in results if r.uv_lock_uncovered]
+    out = [
+        f"depquiet org {owner}: {len(results)} repositories pushed in the last {days} days, "
+        f"{len(with_locks)} with a lockfile at the root.",
+        "",
+    ]
+    if missed:
+        out.append("Locked releases your scanners report clean (the advisory's range is wrong):")
+        for r in missed:
+            for c in r.corrections:
+                out.append(
+                    f"  {r.repository}: {c.package} {c.version} ({c.id}, {c.severity or 'n/a'}). "
+                    f"{c.note} Upgrade to {c.upgrade_to}."
+                )
+        out.append("")
+    else:
+        out.append("No locked release that an advisory's range leaves out.")
+        out.append("")
+    if uncovered:
+        out.append(
+            'uv.lock that Dependabot never refreshes (dependabot.yml lists "pip", not "uv"):'
+        )
+        out += [f"  {r.repository}" for r in uncovered]
+        out.append("")
+    if failed:
+        out.append(
+            f"Not checked ({len(failed)}): "
+            + ", ".join(f"{r.repository} ({r.problem})" for r in failed)
+        )
+        out.append("")
+    out.append(
+        "Root files only: lockfiles in subdirectories are not read. Each finding names the "
+        "release to upgrade to; check whether your code reaches the advisory's bug before "
+        "treating it as urgent (depquiet explain, --fix-evidence)."
+    )
+    return out

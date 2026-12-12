@@ -262,7 +262,15 @@ depquiet --check-fixes                   # uv projects: can each fix actually be
 depquiet --fix-evidence                  # Python: does your code even load what each fix changed?
 depquiet --range-check                   # vulnerable releases the advisory calls clean (Python, Rust, Go, PHP, Ruby, npm)
 depquiet --fix-plan plan.diff --fix-plan-report plan.md   # uv, Poetry, npm: the diff, and a pull request description
+depquiet org microsoft                   # every active repo of an org: what scanners miss (read-only)
 ```
+
+`depquiet org` reads each active repository's root lockfiles and Dependabot config through
+GitHub, without cloning or running anything, and reports locked releases an advisory's range
+wrongly leaves out (every scanner calls them clean) and `uv.lock` files Dependabot never
+refreshes because only `pip` is configured. Run on 54 large organizations by hand (December
+2026), the same two checks found 6 repositories on such a release and 9 with an uncovered
+`uv.lock`. Set `GITHUB_TOKEN` for the API rate limit.
 
 If the plan includes edits to your requirements, apply them with `git apply plan.diff`, then
 run the lock command the plan prints. To apply the verified plan in one step, use `depquiet --fix`.
