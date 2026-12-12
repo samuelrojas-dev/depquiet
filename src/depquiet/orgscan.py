@@ -25,6 +25,7 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -59,6 +60,7 @@ class RepoResult:
     lockfiles: list[str] = field(default_factory=list)
     corrections: list[Correction] = field(default_factory=list)
     correction_paths: list[str] = field(default_factory=list)  # the lockfile of each one
+    unreadable: list[str] = field(default_factory=list)  # "path: why", read past
     uv_lock_uncovered: bool = False
     problem: str = ""  # why this repository was not checked, if it was not
 
@@ -73,17 +75,33 @@ def _raw_url(repo: str, path: str) -> str:
     return RAW_URL.format(repo=repo, path=urllib.parse.quote(path))
 
 
-def _raw_text(url: str) -> str | None:
-    """The file at ``url``; ``""`` when it does not exist, ``None`` when it cannot be read."""
+RETRIES = 4
+
+
+def _raw_text(url: str, *, sleep: Callable[[float], None] = time.sleep) -> str | None:
+    """The file at ``url``; ``""`` when it does not exist, ``None`` when it cannot be read.
+
+    GitHub answers 429 when many files are fetched in a row (microsoft/vscode's lockfiles,
+    December 2026): wait as long as it asks, up to a minute, and try again."""
     request = urllib.request.Request(url, headers={"User-Agent": "depquiet"})
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            data: bytes = response.read()
-            return data.decode("utf-8", errors="replace")
-    except urllib.error.HTTPError as error:
-        return "" if error.code == 404 else None
-    except (urllib.error.URLError, OSError, TimeoutError, ValueError):
-        return None
+    for attempt in range(RETRIES):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data: bytes = response.read()
+                return data.decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return ""
+            if error.code not in (429, 502, 503) or attempt == RETRIES - 1:
+                return None
+            try:
+                wait = float(error.headers.get("Retry-After") or 0)
+            except (TypeError, ValueError):
+                wait = 0.0
+            sleep(min(max(wait, 2.0 ** (attempt + 1)), 60.0))
+        except (urllib.error.URLError, OSError, TimeoutError, ValueError):
+            return None
+    return None
 
 
 def _headers(token: str | None) -> dict[str, str]:
@@ -192,13 +210,25 @@ SKIP_DIRS = frozenset(
 )  # fmt: skip
 MAX_LOCKFILES = 60
 
-ListPaths = Callable[[str], "list[str] | None"]
+ReadTree = Callable[[str], "dict[str, str] | None"]
 
 
-def _git_paths(repo: str) -> list[str] | None:
-    """Every file path at ``repo``'s default branch, from a tree-only shallow clone."""
+def _git_lockfiles(repo: str) -> dict[str, str] | None:
+    """``repo``'s lockfiles and Dependabot config, path -> text, from one shallow clone.
+
+    The clone holds no file contents until asked (``--filter=blob:none``); only the
+    lockfiles are read, with ``git cat-file``. Reading them from GitHub's raw file host one
+    by one hit its rate limit on large repositories (microsoft/vscode, December 2026).
+    Symlinks are left out: the file they point to is listed under its own path."""
     with tempfile.TemporaryDirectory(prefix="depquiet-org-tree-") as tmp:
         env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+
+        def git(*args: str, stdin: str | None = None, timeout: int = 300) -> Any:
+            return subprocess.run(
+                ["git", "-C", tmp, *args], input=stdin, capture_output=True, text=True,
+                timeout=timeout, env=env, check=False,
+            )  # fmt: skip
+
         try:
             cloned = subprocess.run(
                 ["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--no-checkout",
@@ -207,13 +237,60 @@ def _git_paths(repo: str) -> list[str] | None:
             )  # fmt: skip
             if cloned.returncode:
                 return None
-            listed = subprocess.run(
-                ["git", "-C", tmp, "ls-tree", "-r", "--name-only", "HEAD"],
-                capture_output=True, text=True, timeout=120, env=env, check=False,
+            if git("rev-parse", "--verify", "-q", "HEAD", timeout=60).returncode:
+                return {}  # an empty repository: no commit, so no files
+            listed = git("ls-tree", "-r", "HEAD", timeout=120)
+            if listed.returncode:
+                return None
+            # "<mode> <type> <oid>\t<path>"; a symlink (120000) is left out.
+            oids = {}
+            for line in listed.stdout.splitlines():
+                meta, tab, path = line.partition("\t")
+                if tab and not meta.startswith("120000 "):
+                    oids[path] = meta.split()[2]
+            wanted = [*lockfile_paths(list(oids)), *(p for p in DEPENDABOT_FILES if p in oids)]
+            if not wanted:
+                return {}
+            # cat-file fetches the missing contents it is asked for; a checkout of the same
+            # files took minutes on microsoft/vscode's tree, this takes a second.
+            batch = subprocess.run(
+                ["git", "-C", tmp, "cat-file", "--batch"],
+                input="".join(oids[p] + "\n" for p in wanted).encode(),
+                capture_output=True, timeout=300, env=env, check=False,
             )  # fmt: skip
         except (OSError, subprocess.SubprocessError):
             return None
-        return listed.stdout.splitlines() if listed.returncode == 0 else None
+        if batch.returncode:
+            return None
+        out: dict[str, str] = {}
+        data, pos = batch.stdout, 0
+        for path in wanted:
+            end = data.find(b"\n", pos)
+            header = data[pos:end].decode(errors="replace").split()
+            if end < 0 or len(header) != 3 or header[1] != "blob":
+                return None
+            size = int(header[2])
+            out[path] = data[end + 1 : end + 1 + size].decode("utf-8", errors="replace")
+            pos = end + 1 + size + 1
+        return out
+
+
+def _symlink_target(name: str, text: str) -> str | None:
+    """The path a symlinked lockfile points to, as GitHub's raw files serve it, or None."""
+    body = text.strip()
+    base = name.rsplit("/", 1)[-1]
+    if "\n" in body or len(body) > 300 or not body.endswith(base) or body == base:
+        return None
+    folder = name.rsplit("/", 1)[0] if "/" in name else ""
+    parts = [p for p in (folder.split("/") if folder else [])]
+    for piece in body.split("/"):
+        if piece == "..":
+            if not parts:
+                return None  # points outside the repository
+            parts.pop()
+        elif piece not in ("", "."):
+            parts.append(piece)
+    return "/".join(parts)
 
 
 def lockfile_paths(paths: list[str]) -> list[str]:
@@ -231,26 +308,40 @@ def check_repository(
     *,
     fetch_text: FetchText = _raw_text,
     deep: bool = False,
-    list_paths: ListPaths = _git_paths,
+    read_tree: ReadTree | None = None,
 ) -> RepoResult:
     """Fetch ``repo``'s lockfiles (root ones, or every one with ``deep``) and Dependabot
     config, and run both checks."""
     result = RepoResult(repo)
     if deep:
-        listed = list_paths(repo)
-        if listed is None:
-            result.problem = "could not list its files"
+        tree = (read_tree or _git_lockfiles)(repo)
+        if tree is None:
+            result.problem = "could not read its files"
             return result
-        candidates = lockfile_paths(listed)
+        candidates = lockfile_paths(list(tree))
+
+        def get(name: str) -> str | None:
+            return tree.get(name, "")
     else:
         candidates = list(LOCKFILES)
+
+        def get(name: str) -> str | None:
+            return fetch_text(_raw_url(repo, name))
+
     with tempfile.TemporaryDirectory(prefix="depquiet-org-") as tmp:
         root = Path(tmp)
         for i, name in enumerate(candidates):
-            text = fetch_text(_raw_url(repo, name))
+            text = get(name)
             if text is None:
-                result.problem = f"could not fetch {name}"
-                return result
+                result.unreadable.append(f"{name}: could not fetch it")
+                continue
+            target = _symlink_target(name, text)
+            if target is not None:
+                # GitHub serves a symlink as its target path: read the file it points to,
+                # unless --deep reads that file anyway.
+                if deep or target in candidates:
+                    continue
+                text = get(target) or ""
             if not text:
                 continue
             # One folder per lockfile: parse_lockfiles reads a project directory.
@@ -260,15 +351,18 @@ def check_repository(
             unreadable: list[str] = []
             packages = parse_lockfiles(folder, unreadable)
             if unreadable:
-                result.problem = f"could not read {name}"
-                return result
+                # One broken lockfile (a missing comma, a stray control character) is reported;
+                # the repository's other lockfiles are still read.
+                reason = unreadable[0].split("(", 1)[-1].rstrip(")")
+                result.unreadable.append(f"{name}: {reason}"[:200])
+                continue
             result.lockfiles.append(name)
             for found in check_corrections(packages):
                 result.corrections.append(found)
                 result.correction_paths.append(name)
         config_dir = root / "config"
         for name in DEPENDABOT_FILES:
-            text = fetch_text(_raw_url(repo, name))
+            text = get(name)
             if text:
                 (config_dir / ".github").mkdir(parents=True, exist_ok=True)
                 (config_dir / name).write_text(text, encoding="utf-8")
@@ -331,6 +425,12 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
             'uv.lock that Dependabot never refreshes (dependabot.yml lists "pip", not "uv"):'
         )
         out += [f"  {r.repository}" for r in uncovered]
+        out.append("")
+    partly = [r for r in results if r.unreadable]
+    if partly:
+        out.append(f"Lockfiles that could not be read ({sum(len(r.unreadable) for r in partly)}):")
+        for r in partly:
+            out += [f"  {r.repository}: {u}" for u in r.unreadable]
         out.append("")
     if failed:
         out.append(
