@@ -110,6 +110,9 @@ class DependabotStatus:
     stalled: bool = False
     oldest_open: str = ""  # date of the oldest open Dependabot pull request
     paused: bool = False  # stalled, with a pull request open past GitHub's 90-day pause rule
+    # uv.lock is there, but dependabot.yml names "pip" and not "uv": GitHub's "pip" ecosystem
+    # covers pip, pip-compile, pipenv and Poetry, never uv.lock.
+    uv_lock_uncovered: bool = False
     problem: str = ""  # why the API part could not be read, if it could not
     notes: list[str] = field(default_factory=list)
 
@@ -123,6 +126,7 @@ class DependabotStatus:
             "stalled": self.stalled,
             "oldest_open": self.oldest_open,
             "likely_paused": self.paused,
+            "uv_lock_not_covered": self.uv_lock_uncovered,
             "problem": self.problem,
         }
 
@@ -145,6 +149,12 @@ class DependabotStatus:
             out.append(f"   Already has an open Dependabot pull request: {listed}.")
         if self.uncovered:
             out.append(f"   No open Dependabot pull request: {', '.join(self.uncovered)}.")
+        if self.uv_lock_uncovered:
+            out.append(
+                '   ⚠️  dependabot.yml uses package-ecosystem "pip", which does not cover '
+                "uv.lock: Dependabot's version updates will never refresh it. Add an update "
+                'block with package-ecosystem "uv".'
+            )
         if self.stalled:
             schedule = ", ".join(f"{e} {i}" for e, i in self.configured.items() if i)
             out.append(
@@ -177,6 +187,9 @@ def check(
     configured = {e: i for e, i in config(path).items() if e in wanted}
     fixable = sorted(dict.fromkeys(fixable), key=str.lower)
     status = DependabotStatus(slug, configured, {}, fixable)
+    status.uv_lock_uncovered = (
+        (path / "uv.lock").is_file() and "pip" in configured and "uv" not in configured
+    )
     if not slug:
         status.problem = "no GitHub repository found: set GITHUB_REPOSITORY or a github.com origin"
         return status
@@ -226,7 +239,8 @@ def check(
     opened = sorted(str(p.get("created_at", ""))[:10] for p in bot if p.get("state") == "open")
     status.oldest_open = next((d for d in opened if d), "")
     days = [INTERVAL_DAYS.get(i, 0) for i in configured.values() if i]
-    if status.uncovered and days:
+    # With uv.lock uncovered the missing pull requests are explained; "stalled" would mislead.
+    if status.uncovered and days and not status.uv_lock_uncovered:
         limit = max(14, STALL_INTERVALS * min(days))
         now = now or datetime.now(UTC)
         if not status.last_pr:

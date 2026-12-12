@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.88.0] - 2026-12-12
+
+### Added
+- `--dependabot-check` says when a project has `uv.lock` but `.github/dependabot.yml` lists
+  `package-ecosystem: "pip"` and not `"uv"`. GitHub's `pip` ecosystem covers pip, pip-compile,
+  pipenv and Poetry, so Dependabot's version updates never refresh that `uv.lock`. Such a
+  project is no longer called "stalled": the missing pull requests are explained. JSON:
+  `uv_lock_not_covered`. Of 26 popular Python projects with version updates configured and
+  fixable alerts (December 2026), 9 were set up this way; 3 of the 6 previously reported as
+  stalled were among them.
+
 ## [0.87.0] - 2026-12-12
 
 ### Added
