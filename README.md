@@ -219,6 +219,12 @@ the maintainers of another uv project whose Dependabot pytest update had failed 
 | [tianshou](https://github.com/thu-ml/tianshou/pull/1360) | Nine locked dependencies with security fixes, minor and patch updates only (December 2026) | Approved by the project's creator within 15 minutes and merged as proposed. The scan went from 144 alerts to 115 in the dev lock. torch and pillow were left for the maintainers. |
 | [kev](https://github.com/jaredpalmer/kev/pull/308) | Five locked dependencies with security fixes, minor and patch updates only (December 2026) | pip-audit went from 111 advisories to 50 in `uv.lock`. torch and pillow were left out on purpose. |
 
+Fixed after a depquiet report: in [h2o-llmstudio #1163](https://github.com/h2oai/h2o-llmstudio/issues/1163)
+I reported that its pinned `transformers` 5.15.0 is affected by GHSA-x9r9-c232-4q39 although
+scanners don't flag it, fixed in 5.17.0. Another contributor sent the update
+([#1166](https://github.com/h2oai/h2o-llmstudio/pull/1166)) and the maintainers merged it on
+December 12, 2026.
+
 Not every suggestion was taken: in an issue on nmdc-schema, the maintainer kept `requires-python = ">=3.11"`
 because soupsieve reached it only through the dev group, and a higher floor would have cost
 downstream packages an install. depquiet now says when that is the case (0.59.0).
