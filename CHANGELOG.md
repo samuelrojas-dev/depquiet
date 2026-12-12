@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.91.0] - 2026-12-12
+
+Found by running `depquiet org --deep` over 85 large organizations: 13 of 5,149 repositories
+came back "not checked". Each cause was a depquiet bug or a gap:
+
+### Fixed
+- **pnpm lockfiles with very long snapshot keys could not be read, in every scan.** YAML
+  writes a key longer than 1,024 characters as an explicit key (`? key` / `: value`), and pnpm
+  does so for deeply nested peer suffixes (hashicorp/design-system, cloudflare/cf,
+  Shopify/checkout-sheet-kit-react-native). Those lockfiles now read package for package the
+  same as a full YAML parser (2,830, 730 and 1,051 packages).
+- `depquiet org`: a symlinked lockfile was read as its target path. GitHub serves a symlink as
+  that path; the root check now reads the file it points to, and `--deep` leaves symlinks out
+  (the target is listed under its own path).
+- `depquiet org`: one unreadable lockfile (aws-lambda-web-adapter has a `package-lock.json`
+  missing a comma, sailing-analytics one with a stray control character) no longer hides the
+  repository's other lockfiles. It is listed under "Lockfiles that could not be read".
+- `depquiet org`: an empty repository (no commit) is no longer "not checked".
+- `depquiet org`: a 429 from GitHub's raw file host is retried, waiting as long as it asks.
+
+### Changed
+- `depquiet org --deep` reads the lockfiles from its tree-only clone with `git cat-file`
+  instead of one download each: microsoft/vscode went from a rate limit to 9 lockfiles read in
+  46 seconds.
+
 ## [0.90.1] - 2026-12-12
 
 ### Fixed

@@ -129,12 +129,45 @@ class TestRepository:
         result = orgscan.check_repository("acme/app", fetch_text=_files({"acme/app": files}))
         assert result.uv_lock_uncovered is uncovered
 
-    def test_a_file_that_cannot_be_fetched_is_not_checked_not_clean(self) -> None:
+    def test_a_file_that_cannot_be_fetched_is_reported_not_clean(self) -> None:
         result = orgscan.check_repository(
             "acme/app", fetch_text=_files({"acme/app": {"uv.lock": None}})
         )
-        assert result.problem == "could not fetch uv.lock"
+        assert result.unreadable == ["uv.lock: could not fetch it"]
         assert result.corrections == []
+
+    def test_a_broken_lockfile_does_not_hide_the_others(self) -> None:
+        # aws-lambda-web-adapter (December 2026): a package-lock.json with a missing comma.
+        files = {"package-lock.json": '{"a": 1 "b": 2}', "uv.lock": UV_LOCK_AFFECTED}
+        result = orgscan.check_repository("acme/app", fetch_text=_files({"acme/app": files}))
+        assert result.lockfiles == ["uv.lock"]
+        assert [c.package for c in result.corrections] == ["transformers"]
+        assert len(result.unreadable) == 1
+        assert result.unreadable[0].startswith("package-lock.json: ")
+        text = "\n".join(orgscan.report_lines("acme", [result], 90))
+        assert "Lockfiles that could not be read (1):" in text
+
+    def test_a_symlinked_root_lockfile_is_read_where_it_points(self) -> None:
+        # canonical/k8s-operator: uv.lock -> charms/worker/k8s/uv.lock
+        files = {
+            "uv.lock": "charms/worker/k8s/uv.lock",
+            "charms/worker/k8s/uv.lock": UV_LOCK_AFFECTED,
+        }
+        result = orgscan.check_repository("acme/app", fetch_text=_files({"acme/app": files}))
+        assert [c.version for c in result.corrections] == ["5.14.1"]
+        assert result.unreadable == []
+
+    @pytest.mark.parametrize(
+        ("name", "text", "target"),
+        [
+            ("ts/pnpm-lock.yaml", "../pnpm-lock.yaml", "pnpm-lock.yaml"),
+            ("uv.lock", "charms/worker/k8s/uv.lock", "charms/worker/k8s/uv.lock"),
+            ("uv.lock", "../../uv.lock", None),
+            ("uv.lock", UV_LOCK_AFFECTED, None),
+        ],
+    )
+    def test_symlink_targets(self, name: str, text: str, target: str | None) -> None:
+        assert orgscan._symlink_target(name, text) == target
 
 
 def test_report_names_findings_and_what_was_not_checked() -> None:
@@ -194,7 +227,7 @@ class TestDeep:
             "acme/mono",
             fetch_text=fetch_text,
             deep=True,
-            list_paths=lambda repo: ["README.md", "services/api/uv.lock"],
+            read_tree=lambda repo: {"services/api/uv.lock": UV_LOCK_AFFECTED},
         )
         assert result.lockfiles == ["services/api/uv.lock"]
         assert result.correction_paths == ["services/api/uv.lock"]
@@ -204,25 +237,14 @@ class TestDeep:
 
     def test_a_repository_that_cannot_be_listed_is_not_checked(self) -> None:
         result = orgscan.check_repository(
-            "acme/app", fetch_text=_files({}), deep=True, list_paths=lambda repo: None
+            "acme/app", fetch_text=_files({}), deep=True, read_tree=lambda repo: None
         )
-        assert result.problem == "could not list its files"
+        assert result.problem == "could not read its files"
 
 
 def test_paths_with_spaces_are_quoted() -> None:
-    urls: list[str] = []
-
-    def fetch_text(url: str) -> str:
-        urls.append(url)
-        return ""
-
-    orgscan.check_repository(
-        "acme/app",
-        fetch_text=fetch_text,
-        deep=True,
-        list_paths=lambda repo: ["1. Fabric/Fabric App/package-lock.json"],
-    )
-    assert "/HEAD/1.%20Fabric/Fabric%20App/package-lock.json" in urls[0]
+    url = orgscan._raw_url("acme/app", "1. Fabric/Fabric App/package-lock.json")
+    assert url.endswith("/acme/app/HEAD/1.%20Fabric/Fabric%20App/package-lock.json")
 
 
 def test_one_failing_repository_does_not_stop_the_scan() -> None:
@@ -240,3 +262,67 @@ def test_one_failing_repository_does_not_stop_the_scan() -> None:
         ("acme/bad", "failed: ValueError: boom"),
         ("acme/good", ""),
     ]
+
+
+def test_a_rate_limited_file_is_fetched_again() -> None:
+    import io
+    import urllib.error
+
+    calls: list[float] = []
+    answers = [
+        urllib.error.HTTPError("u", 429, "x", {"Retry-After": "3"}, io.BytesIO()),  # type: ignore[arg-type]
+        io.BytesIO(b"lock contents"),
+    ]
+
+    def urlopen(request: Any, timeout: int) -> Any:
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    with patch("depquiet.orgscan.urllib.request.urlopen", side_effect=urlopen):
+        assert orgscan._raw_text("https://raw/x", sleep=calls.append) == "lock contents"
+    assert calls == [3.0]
+
+
+def test_an_empty_repository_has_no_files_not_a_failure(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import subprocess
+
+    def run(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        code = 1 if "rev-parse" in args else 0  # cloned, but no commit
+        return subprocess.CompletedProcess(args, code, "", "")
+
+    with patch("depquiet.orgscan.subprocess.run", side_effect=run):
+        assert orgscan._git_lockfiles("acme/empty") == {}
+
+
+def test_deep_reads_lockfiles_from_the_clone_and_skips_symlinks() -> None:
+    import subprocess
+
+    tree = (
+        "100644 blob aaa\tuv.lock\n"
+        "120000 blob bbb\tts/uv.lock\n"
+        "100644 blob ccc\ttests/fixtures/uv.lock\n"
+        "100644 blob ddd\t.github/dependabot.yml\n"
+    )
+    blobs = {"aaa": UV_LOCK_AFFECTED.encode(), "ddd": PIP_ONLY.encode()}
+    asked: list[str] = []
+
+    def run(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[Any]:
+        if "ls-tree" in args:
+            return subprocess.CompletedProcess(args, 0, tree, "")
+        if "cat-file" in args:
+            asked.extend(kwargs["input"].decode().split())
+            body = b"".join(
+                f"{oid} blob {len(blobs[oid])}\n".encode() + blobs[oid] + b"\n" for oid in asked
+            )
+            return subprocess.CompletedProcess(args, 0, body, b"")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    with patch("depquiet.orgscan.subprocess.run", side_effect=run):
+        files = orgscan._git_lockfiles("acme/app")
+    assert asked == ["aaa", "ddd"]
+    assert files == {"uv.lock": UV_LOCK_AFFECTED, ".github/dependabot.yml": PIP_ONLY}
+    result = orgscan.check_repository("acme/app", deep=True, read_tree=lambda repo: files)
+    assert [c.version for c in result.corrections] == ["5.14.1"]
+    assert result.uv_lock_uncovered is True

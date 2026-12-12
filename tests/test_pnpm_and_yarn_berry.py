@@ -514,3 +514,26 @@ def test_unreadable_lockfile_is_not_skipped_silently(tmp_path: Path) -> None:
     assert len(unreadable) == 1 and unreadable[0].startswith("pnpm-lock.yaml")
     with pytest.raises(ScanError, match=r"could not read pnpm-lock\.yaml"):
         OsvScanner.scan_checked(tmp_path)
+
+
+def test_explicit_yaml_keys_for_long_snapshot_keys(tmp_path):
+    # hashicorp/design-system, cloudflare/cf, Shopify (December 2026): YAML writes a key
+    # longer than 1,024 characters as "? key" / ": value", and the value's block mapping
+    # starts on the ":" line.
+    from depquiet.pnpm_lock import parse_pnpm_lock
+
+    long_peer = "(" + "x" * 1100 + ")"
+    (tmp_path / "pnpm-lock.yaml").write_text(
+        "lockfileVersion: '9.0'\n\n"
+        "importers:\n\n  .:\n    dependencies:\n      a:\n        specifier: ^1.0.0\n"
+        "        version: 1.0.0\n\n"
+        "packages:\n\n  a@1.0.0:\n    resolution: {integrity: sha512-x}\n\n"
+        "  b@2.0.0:\n    resolution: {integrity: sha512-y}\n\n"
+        "snapshots:\n\n"
+        f"  ? 'a@1.0.0{long_peer}'\n"
+        "  : dependencies:\n      b: 2.0.0\n\n"
+        "  b@2.0.0: {}\n"
+    )
+    lock = parse_pnpm_lock(tmp_path / "pnpm-lock.yaml")
+    assert sorted(lock.packages) == [("a", "1.0.0"), ("b", "2.0.0")]
+    assert lock.edges["a"] == {"b"}

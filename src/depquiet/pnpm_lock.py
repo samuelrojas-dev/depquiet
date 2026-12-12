@@ -97,6 +97,39 @@ def _package_identity(key: str) -> tuple[str, str]:
     return name, version
 
 
+def _join_explicit_keys(lines: list[str]) -> list[str]:
+    """``? key`` then ``: value`` -> ``key: value``.
+
+    YAML writes a key longer than 1,024 characters as an explicit key, and pnpm does so for
+    snapshot keys with deeply nested peer suffixes (hashicorp/design-system, cloudflare/cf,
+    December 2026). Each such key fits on its ``?`` line.
+    """
+    out: list[str] = []
+    pending: tuple[int, str] | None = None
+    for raw in lines:
+        stripped = raw.lstrip(" ")
+        indent = len(raw) - len(stripped)
+        if pending is not None and stripped and not stripped.startswith("#"):
+            key_indent, key = pending
+            pending = None
+            if indent == key_indent and stripped.startswith(":"):
+                rest = stripped[1:].strip()
+                out.append(" " * indent + key + ":")
+                if rest:
+                    # ``: dependencies:`` opens the value's block mapping on the same line;
+                    # its first key belongs one level deeper.
+                    out.append(" " * (indent + 2) + rest)
+                continue
+            raise ValueError(f"unsupported pnpm lock line: {raw.strip()[:80]!r}")
+        if stripped.startswith("? "):
+            pending = (indent, stripped[2:].strip())
+            continue
+        out.append(raw)
+    if pending is not None:
+        raise ValueError("unsupported pnpm lock: an explicit key without a value")
+    return out
+
+
 def parse_pnpm_lock(path: Path) -> PnpmLock:
     lock = PnpmLock()
     seen: set[tuple[str, str]] = set()
@@ -104,7 +137,8 @@ def parse_pnpm_lock(path: Path) -> PnpmLock:
     entry = ""  # importer path, or package name for packages/snapshots
     sub = ""  # section inside the entry
     dep = ""  # importer dependency whose details follow
-    for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    lines = _join_explicit_keys(path.read_text(encoding="utf-8").splitlines())
+    for number, raw in enumerate(lines, 1):
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
         if raw.startswith("---"):
