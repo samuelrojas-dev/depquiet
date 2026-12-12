@@ -46,6 +46,8 @@ INTERVAL_DAYS = {
 }
 # Stalled: no Dependabot pull request for this many schedule intervals, and at least two weeks.
 STALL_INTERVALS = 3
+# GitHub pauses Dependabot when one of its pull requests has been open this long untouched.
+PAUSE_DAYS = 90
 
 
 def _norm(name: str) -> str:
@@ -106,6 +108,8 @@ class DependabotStatus:
     uncovered: list[str]  # fixable packages with no open Dependabot pull request
     last_pr: str = ""  # date of the newest Dependabot pull request, any state
     stalled: bool = False
+    oldest_open: str = ""  # date of the oldest open Dependabot pull request
+    paused: bool = False  # stalled, with a pull request open past GitHub's 90-day pause rule
     problem: str = ""  # why the API part could not be read, if it could not
     notes: list[str] = field(default_factory=list)
 
@@ -117,6 +121,8 @@ class DependabotStatus:
             "uncovered": self.uncovered,
             "last_pr": self.last_pr,
             "stalled": self.stalled,
+            "oldest_open": self.oldest_open,
+            "likely_paused": self.paused,
             "problem": self.problem,
         }
 
@@ -145,6 +151,13 @@ class DependabotStatus:
                 f"   ⚠️  Version updates are scheduled ({schedule}), but the newest "
                 f"Dependabot pull request here was opened on {self.last_pr or 'no date'}: "
                 "Dependabot looks stalled for these."
+            )
+        if self.paused:
+            out.append(
+                f"   A Dependabot pull request has been open since {self.oldest_open}. GitHub "
+                "pauses Dependabot (security updates too) once one has been open 90 days and "
+                "nobody has merged, closed or commented on a Dependabot pull request in that "
+                "time, so this is likely that pause. Merging or closing one of them resumes it."
             )
         return out
 
@@ -210,6 +223,8 @@ def check(
         if numbers:
             status.covered[package] = numbers
     status.uncovered = [p for p in fixable if p not in status.covered]
+    opened = sorted(str(p.get("created_at", ""))[:10] for p in bot if p.get("state") == "open")
+    status.oldest_open = next((d for d in opened if d), "")
     days = [INTERVAL_DAYS.get(i, 0) for i in configured.values() if i]
     if status.uncovered and days:
         limit = max(14, STALL_INTERVALS * min(days))
@@ -219,4 +234,7 @@ def check(
         else:
             last = datetime.fromisoformat(status.last_pr).replace(tzinfo=UTC)
             status.stalled = (now - last).days > limit
+        if status.stalled and status.oldest_open:
+            oldest = datetime.fromisoformat(status.oldest_open).replace(tzinfo=UTC)
+            status.paused = (now - oldest).days > PAUSE_DAYS
     return status

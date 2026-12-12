@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.86.0] - 2026-12-11
+
+### Added
+- `--dependabot-check` says when a stall is likely GitHub's automatic pause: a Dependabot pull
+  request open for more than 90 days, which GitHub treats as inactivity and answers by pausing
+  Dependabot, security updates included, until someone merges, closes or comments on one of its
+  pull requests. The JSON report gains `oldest_open` and `likely_paused`. depquiet cannot see the
+  repository's last interaction with Dependabot, so it says "likely", not "paused".
+
 ## [0.85.0] - 2026-12-11
 
 ### Added

@@ -133,7 +133,11 @@ input) says, for each alert with a fixed release, whether Dependabot already has
 open for it, and whether Dependabot's version updates look stalled: scheduled in
 `.github/dependabot.yml`, yet no pull request for that ecosystem in weeks. In one popular project
 (December 2026), weekly uv updates had stopped a month earlier while Dependabot kept opening
-pull requests for GitHub Actions and the docs site, so nothing looked wrong. It reads the
+pull requests for GitHub Actions and the docs site, so nothing looked wrong. When one of its
+pull requests has been open more than 90 days, it adds that this is likely GitHub's automatic
+pause, which also stops security updates, and that merging or closing one resumes it. Of 25
+popular Python projects with Dependabot configured and alerts that had a fix (December 2026), 6
+looked stalled, and 3 of those had a pull request open past 90 days. It reads the
 repository's pull requests through GitHub's API, read-only; Dependabot *security* updates are a
 setting it cannot see, and it says so.
 
