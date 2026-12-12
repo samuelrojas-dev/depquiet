@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.90.1] - 2026-12-12
+
+### Fixed
+- `depquiet org --deep` stopped on a lockfile whose folder has a space in its name (a
+  Microsoft repository has `1. Fabric/Fabric App/package-lock.json`): paths are now quoted.
+  One repository that fails for any reason is now listed as not checked instead of stopping
+  the scan of the whole organization.
+
 ## [0.90.0] - 2026-12-12
 
 ### Added
