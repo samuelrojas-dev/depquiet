@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.88.1] - 2026-12-12
+
+### Fixed
+- `--dependabot-check` no longer treats a block with `open-pull-requests-limit: 0` as
+  version updates: that is "security updates only" on purpose, so it is neither stalled nor a
+  `uv.lock` left uncovered. Found on a Databricks repository set up that way.
+- The test suite no longer reaches FIRST.org's EPSS API: eight tests did, and passed only
+  because a failed lookup is handled. Tests of the lookup opt in with `epss_lookups`.
+
 ## [0.88.0] - 2026-12-12
 
 ### Added

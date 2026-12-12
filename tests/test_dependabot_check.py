@@ -244,3 +244,17 @@ def test_pip_ecosystem_never_refreshes_a_uv_lock(tmp_path, config, lockfile, fla
     assert status.stalled is not flagged
     assert status.to_dict()["uv_lock_not_covered"] is flagged
     assert any('package-ecosystem "uv"' in line for line in status.lines()) is flagged
+
+
+def test_security_updates_only_blocks_are_not_version_updates(tmp_path):
+    # dbt-databricks (December 2026): "Python dependencies - security updates only", with
+    # open-pull-requests-limit: 0. Neither stalled nor an uncovered uv.lock.
+    config = WEEKLY_PIP.replace(
+        "interval: weekly", "interval: weekly\n    open-pull-requests-limit: 0", 1
+    )
+    project = _project(tmp_path, config)
+    (project / "uv.lock").write_text("")
+    assert "pip" not in dc.config(project)
+    fetch, _ = _api([])
+    status = dc.check(project, "uv", ["pyjwt"], fetch=fetch, token="", now=NOW)
+    assert (status.configured, status.stalled, status.uv_lock_uncovered) == ({}, False, False)

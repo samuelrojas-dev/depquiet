@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from depquiet.filters.epss import EpssFilter
 from depquiet.models import Severity, TriageResult, Verdict, Vulnerability
 from depquiet.output import _priority
@@ -45,6 +47,7 @@ def test_default_filter_never_filters_even_a_tiny_score():
     assert not f.check(_vuln("GHSA-xxxx-yyyy-zzzz", ["CVE-2024-2"]))
 
 
+@pytest.mark.epss_lookups
 def test_explicit_threshold_filters_through_the_alias():
     f = EpssFilter(threshold=0.1)
     with patch(

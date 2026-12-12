@@ -86,6 +86,7 @@ def config(path: Path) -> dict[str, str]:
     else:
         return {}
     out: dict[str, str] = {}
+    disabled: set[str] = set()
     current = None
     for line in text.splitlines():
         line = line.split("#", 1)[0]
@@ -97,7 +98,11 @@ def config(path: Path) -> dict[str, str]:
         interval = re.match(r"\s*interval:\s*[\"']?(\w+)", line)
         if interval and current and not out[current]:
             out[current] = interval.group(1)
-    return out
+        # open-pull-requests-limit: 0 turns version updates off on purpose (security updates
+        # only), so such a block neither stalls nor leaves a lockfile uncovered.
+        if current and re.match(r"\s*open-pull-requests-limit:\s*[\"']?0[\"']?\s*$", line):
+            disabled.add(current)
+    return {e: i for e, i in out.items() if e not in disabled}
 
 
 @dataclass

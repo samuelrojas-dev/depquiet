@@ -83,6 +83,7 @@ def _answer(monkeypatch, body: object) -> None:
     monkeypatch.setattr("depquiet.filters.epss.urllib.request.urlopen", fake)
 
 
+@pytest.mark.epss_lookups
 def test_epss_network_failure_is_counted(monkeypatch) -> None:
     import urllib.error
 
@@ -96,6 +97,7 @@ def test_epss_network_failure_is_counted(monkeypatch) -> None:
     "body",
     [[], {"data": "x"}, {"data": None}, "text", {"nodata": []}],
 )
+@pytest.mark.epss_lookups
 def test_epss_unreadable_answer_is_counted_not_a_crash(monkeypatch, body) -> None:
     _answer(monkeypatch, body)
     epss = EpssFilter()
@@ -103,6 +105,7 @@ def test_epss_unreadable_answer_is_counted_not_a_crash(monkeypatch, body) -> Non
     assert epss.failed == 1
 
 
+@pytest.mark.epss_lookups
 def test_epss_skips_bad_entries_and_keeps_good_ones(monkeypatch) -> None:
     _answer(
         monkeypatch,
@@ -121,6 +124,7 @@ def test_epss_skips_bad_entries_and_keeps_good_ones(monkeypatch) -> None:
     assert epss.failed == 0
 
 
+@pytest.mark.epss_lookups
 def test_cli_warns_when_epss_is_unavailable(tmp_path, monkeypatch, capsys) -> None:
     import urllib.error
 

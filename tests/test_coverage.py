@@ -177,6 +177,7 @@ class TestEpssFilter:
             ef._fetch_batch(["CVE-2024-0001"])
         assert "CVE-2024-0001" not in ef._cache
 
+    @pytest.mark.epss_lookups
     def test_fetch_batch_success(self):
         """Successful API response → scores cached."""
         ef = EpssFilter()
@@ -412,6 +413,7 @@ class TestEngineBranches:
         ).encode()
         return mock_response
 
+    @pytest.mark.epss_lookups
     def test_scan_with_epss_lookup_keeps_action(self):
         """A low EPSS score is shown but never downgrades an alert by default."""
         audit_json = self._make_npm_audit("CVE-2024-1111", "pkg-epss")
@@ -432,6 +434,7 @@ class TestEngineBranches:
         assert pkg[0].epss_score == 0.25
         assert pkg[0].epss_percentile == 0.80
 
+    @pytest.mark.epss_lookups
     def test_scan_with_epss_low_filtered(self):
         """EPSS below threshold → FILTERED with LOW_EPSS reason."""
         audit_json = self._make_npm_audit("CVE-2024-2222", "pkg-low")
