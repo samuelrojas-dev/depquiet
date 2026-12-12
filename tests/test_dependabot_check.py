@@ -76,6 +76,20 @@ def test_stalled_like_pr_agent(tmp_path):
     assert "looks stalled" in "\n".join(status.lines())
 
 
+@pytest.mark.parametrize(("opened", "paused"), [("2026-05-01", True), ("2026-10-01", False)])
+def test_an_old_open_pull_request_points_at_githubs_90_day_pause(tmp_path, opened, paused):
+    # Stalled since May. An open pull request older than 90 days explains it; a newer one does not.
+    items = [
+        {"number": 7, "state": "open", "created_at": f"{opened}T00:00:00Z", "title": "bump x"},
+        {"number": 5, "state": "closed", "created_at": "2026-04-01T00:00:00Z", "title": "bump y"},
+    ]
+    fetch, _ = _api(items)
+    status = dc.check(_project(tmp_path), "uv", ["filelock"], fetch=fetch, token="", now=NOW)
+    assert status.stalled and status.oldest_open == opened
+    assert status.paused is paused and status.to_dict()["likely_paused"] is paused
+    assert ("90 days" in "\n".join(status.lines())) is paused
+
+
 def test_open_pull_request_covers_its_package_only(tmp_path):
     items = [
         {
