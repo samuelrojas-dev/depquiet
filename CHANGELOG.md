@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.93.1] - 2026-12-12
+
+### Fixed
+- `depquiet org --deep`: on a slow link a repository with several lockfiles could be reported
+  "not checked", because each file's contents were fetched in its own request and the reads
+  ran past the timeout (microsoft/vscode's nine lockfiles took over five minutes). They are
+  now fetched in one request first.
+
 ## [0.93.0] - 2026-12-12
 
 ### Added
