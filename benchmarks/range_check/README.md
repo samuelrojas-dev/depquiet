@@ -96,14 +96,14 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-64 in all (the last 18, on December 12 and 13, are advisories that name no fixed release). Nine were confirmed on
+66 in all (the last 20, on December 12 and 13, are advisories that name no fixed release). Nine were confirmed on
 their pull request by a maintainer of the package. GitHub merged three on December 7, 2026
 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and two on December 8 (pebble, and
 AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on December 9, and skipper and AVideo's
 GHSA-6vrj-ph27-qfp3 on December 10. Six were withdrawn because the releases they add were never
 published on the registry: nukeviet's two and dolibarr's (Packagist, December 10; GitHub closed
 the first, rightly) and gogs' three (Go proxy, December 11); see *A mistake in the Packagist
-part* below. The other 51 are open as of December 13, and until GitHub accepts them their
+part* below. The other 53 are open as of December 13, and until GitHub accepts them their
 ranges, and the scanners that read them, stay as they are.
 
 | Advisory | Package | Pull request |
@@ -160,6 +160,8 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-7g5w-pq96-8c5w | flash-attn | [#12588](https://github.com/github/advisory-database/pull/12588) |
 | GHSA-cpcw-9h9m-wqw9 | clearml | [#12589](https://github.com/github/advisory-database/pull/12589) |
 | GHSA-36m8-w8qf-g76p, GHSA-gwv6-pq6m-p3rq, GHSA-qwrp-wghp-94q2 | sglang | [#12614](https://github.com/github/advisory-database/pull/12614) to [#12616](https://github.com/github/advisory-database/pull/12616) |
+| GHSA-q9r5-6hrr-9ph7 | smolagents | [#12617](https://github.com/github/advisory-database/pull/12617) |
+| GHSA-gx77-xgc2-4888 | ray | [#12618](https://github.com/github/advisory-database/pull/12618) |
 | GHSA-f4hp-rmr7-r7v8 | torch | [#12607](https://github.com/github/advisory-database/pull/12607) |
 | GHSA-9r5m-9576-7f6x | liquidjs (npm) | [#12608](https://github.com/github/advisory-database/pull/12608) |
 | GHSA-xjvp-7243-rg9h | github.com/charmbracelet/wish (Go) | [#12594](https://github.com/github/advisory-database/pull/12594) |
@@ -238,6 +240,17 @@ serves: the upload path traversal (7302) is fixed in 0.5.22, so 0.5.12.post1 to 
 out; the two remote code execution sinks, `dill.loads` in the custom logit processor (7304) and
 `pickle.loads` on the multimodal scheduler's ROUTER socket (7301), are still in 1.0.0 (December 1,
 2026), the latest release. Every scanner reports sglang after 0.5.12 clean (#12614 to #12616).
+
+Two more critical ones held. smolagents's
+[GHSA-q9r5-6hrr-9ph7](https://github.com/advisories/GHSA-q9r5-6hrr-9ph7) ends at 1.23.0, but the
+1.24.0 wheel still unpickles remote executor output (four `pickle.loads` calls, as in 1.23.0);
+the fix shipped in 1.25.0 (#12617). Ray's
+[GHSA-gx77-xgc2-4888](https://github.com/advisories/GHSA-gx77-xgc2-4888), an insecure default
+the vendor said it would change, ends at 2.52.0; token auth stayed off by default
+(`AUTH_MODE "disabled"`) at every tag through 2.60.1 and became the default in 2.61.0 (#12618).
+Read and dropped: mlflow's GHSA-7qhf-v65m-g5f3 (the fix is in 3.10.0, inside the range), vLLM's
+GHSA-pgr7-mhp5-fgjp (disputed by the maintainers) and GHSA-98f3-hwg4-4rf7 (its fix pull request
+was closed unmerged, so there is nothing to check against).
 
 ## Beyond PyPI: Rust, Go, PHP and Ruby
 

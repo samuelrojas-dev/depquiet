@@ -1,5 +1,5 @@
 {
- "note": "Advisories the open-range list leaves out. fixed_in_next_release: a commit naming the advisory is in the first release after its range (git tags; the range study, December 2026), so the advisory is right. corrected: a correction in corrections.json already covers it. GHSA-gvp8-978c-rx2q (pyjwt) was added by hand: its v2.14.0 changelog records the fix, and 2.14.0 is the next release.",
+ "note": "Advisories the open-range list leaves out. fixed_in_next_release: a commit naming the advisory is in the first release after its range (git tags; the range study, December 2026), so the advisory is right. corrected: a correction in corrections.json already covers it. GHSA-gvp8-978c-rx2q (pyjwt) was added by hand: its v2.14.0 changelog records the fix, and 2.14.0 is the next release. no_gap: advisories read by hand whose later releases are not left out vulnerable, with the reason.",
  "fixed_in_next_release": [
   "GHSA-2f9h-23f7-8gcx",
   "GHSA-2fhx-q92v-5fhv",
@@ -228,6 +228,7 @@
   "GHSA-ggwq-vrgp-6gv4",
   "GHSA-gwpx-q2h9-wxgx",
   "GHSA-gwv6-pq6m-p3rq",
+  "GHSA-gx77-xgc2-4888",
   "GHSA-gx9m-whjm-85jf",
   "GHSA-h7wm-ph43-c39p",
   "GHSA-h86x-mv66-gr5q",
@@ -235,6 +236,7 @@
   "GHSA-m6mh-2hw2-555x",
   "GHSA-pf3p-v9xp-mrvf",
   "GHSA-pv87-r9qf-x56p",
+  "GHSA-q9r5-6hrr-9ph7",
   "GHSA-qpv2-rwc8-c993",
   "GHSA-qwrp-wghp-94q2",
   "GHSA-r4xr-m393-778m",
@@ -255,5 +257,11 @@
   "GHSA-x9r9-c232-4q39",
   "GHSA-xjvp-7243-rg9h",
   "GHSA-xpfv-89vg-r562"
- ]
+ ],
+ "no_gap": {
+  "GHSA-7qhf-v65m-g5f3": "mlflow: the job-route authentication is in 3.10.0, inside the range.",
+  "GHSA-r3h5-4585-7x3w": "@astrojs/node: the fix is already in 11.1.11, the range's end.",
+  "GHSA-8g87-j6q8-g93x": "mistune: fixed in 3.2.1, the next release.",
+  "GHSA-pgr7-mhp5-fgjp": "vllm: disputed by the maintainers (internal API); left as GitHub set it."
+ }
 }

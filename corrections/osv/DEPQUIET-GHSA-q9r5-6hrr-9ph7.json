@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-q9r5-6hrr-9ph7",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-q9r5-6hrr-9ph7"
+ ],
+ "summary": "Corrected affected versions for GHSA-q9r5-6hrr-9ph7",
+ "details": "Hugging Face smolagents: Unsafe deserialization in Remote Python Executor leads to RCE\n\nEnds at 1.23.0; 1.24.0 still unpickles remote executor output, fixed in 1.25.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12617.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "smolagents"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.25.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-q9r5-6hrr-9ph7"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12617"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/huggingface/smolagents/commit/41a3b005fadc6edd587a3ac6f6812987da405e26"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "smolagents"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "1.23.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-07T05:44:44Z"
+ }
+}

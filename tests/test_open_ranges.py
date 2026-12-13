@@ -166,7 +166,9 @@ def test_shipped_list_is_well_formed() -> None:
         assert row["id"].startswith("GHSA-") and row["last_affected"] and row["affected"]
         assert open_ranges.vkey(row["last_affected"]) is not None
     checked = json.loads((ROOT / "corrections" / "open_ranges_checked.json").read_text("utf-8"))
-    skipped = set(checked["fixed_in_next_release"]) | set(checked["corrected"])
+    skipped = (
+        set(checked["fixed_in_next_release"]) | set(checked["corrected"]) | set(checked["no_gap"])
+    )
     assert not skipped & {row["id"] for row in rows}
 
 
