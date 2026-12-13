@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-f4hp-rmr7-r7v8",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-f4hp-rmr7-r7v8"
+ ],
+ "summary": "Corrected affected versions for GHSA-f4hp-rmr7-r7v8",
+ "details": "PyTorch is Vulnerable to Memory Consumption through pad_packed_sequence Function\n\nEnds at 2.6.0; 2.7.0 to 2.9.1 lack the empty-batch check, first in 2.10.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12607.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "torch"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.10.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-f4hp-rmr7-r7v8"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12607"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/pytorch/pytorch/commit/494518046816d29099b7d056a74ffa5c244fdcdd"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "torch"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "2.6.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-06-09T21:56:31Z"
+ }
+}

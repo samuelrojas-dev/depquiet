@@ -4625,6 +4625,106 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-f4hp-rmr7-r7v8",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Ends at 2.6.0; 2.7.0 to 2.9.1 lack the empty-batch check, first in 2.10.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12607",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "torch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.10.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "torch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.6.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-9r5m-9576-7f6x",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 10.24.0; 10.25.0 still ships the vulnerable limiter, fixed in 10.25.1.",
+   "correction": "https://github.com/github/advisory-database/pull/12608",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "liquidjs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "10.25.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "liquidjs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "10.24.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
