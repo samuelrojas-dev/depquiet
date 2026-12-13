@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.92.0] - 2026-12-12
+
+### Fixed
+- **Requirement files other than `requirements.txt` were not read by the advisory range
+  check, the OSV fallback, the SBOM inventory or `--range-check`.** A project that keeps
+  `requirements-prod.txt` or the `requirements/` folder layout (`base.txt`,
+  `production.txt`) got its pip-audit scan, but a release an advisory's range leaves out went
+  unreported. Those files are now read, with the same rule the pip-audit path uses:
+  development files (`requirements-dev.txt`, `requirements/test.txt`) only when they are all
+  the project has.
+- `depquiet org --deep` reads the same files (development ones left out), after every
+  lockfile under the per-repository cap. The study's first limit was this gap.
+
 ## [0.91.0] - 2026-12-12
 
 Found by running `depquiet org --deep` over 85 large organizations: 13 of 5,149 repositories

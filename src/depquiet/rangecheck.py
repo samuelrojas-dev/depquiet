@@ -58,7 +58,7 @@ from depquiet.fixevidence import (
     fix_commits,
     project_site_dirs,
 )
-from depquiet.parsers.osv import parse_lockfiles
+from depquiet.parsers.osv import parse_lockfiles, requirement_variants
 from depquiet.pynames import pep503
 
 CACHE_DIR = Path.home() / ".cache" / "depquiet" / "range-check"
@@ -903,7 +903,9 @@ def collect(
         return check_sites(sites, sources)
     if project_site_dirs(project):
         return check_sites(project_site_dirs(project), sources)
-    if not any((project / name).is_file() for name in PYTHON_LOCKFILES):
+    if not any((project / name).is_file() for name in PYTHON_LOCKFILES) and not (
+        requirement_variants(project)
+    ):
         print(
             "depquiet: --range-check found no .venv and no Python lockfile "
             f"({', '.join(PYTHON_LOCKFILES)}); the Python part was skipped.",

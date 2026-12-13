@@ -235,6 +235,36 @@ class TestDeep:
         assert "acme/mono (services/api/uv.lock): transformers 5.14.1" in text
         assert "Every lockfile outside test fixtures" in text
 
+    def test_requirement_variants_but_not_development_files(self) -> None:
+        paths = [
+            "requirements/base.txt",
+            "requirements/test.txt",
+            "requirements-prod.txt",
+            "requirements-dev.txt",
+            "api/requirements_gpu.txt",
+            "docs/notes.txt",
+            "tests/requirements-ci.txt",
+            "uv.lock",
+            "web/deep/package-lock.json",
+        ]
+        # Lockfiles come first, so the cap never drops one for a requirement variant.
+        assert orgscan.lockfile_paths(paths) == [
+            "uv.lock",
+            "web/deep/package-lock.json",
+            "requirements-prod.txt",
+            "api/requirements_gpu.txt",
+            "requirements/base.txt",
+        ]
+
+    def test_a_finding_in_a_requirement_variant_names_its_file(self) -> None:
+        files = {"requirements/base.txt": "transformers==5.14.1\nrequests>=2\n"}
+        result = orgscan.check_repository(
+            "acme/app", fetch_text=_files({}), deep=True, read_tree=lambda repo: files
+        )
+        assert result.lockfiles == ["requirements/base.txt"]
+        assert result.correction_paths == ["requirements/base.txt"]
+        assert [c.package for c in result.corrections] == ["transformers"]
+
     def test_a_repository_that_cannot_be_listed_is_not_checked(self) -> None:
         result = orgscan.check_repository(
             "acme/app", fetch_text=_files({}), deep=True, read_tree=lambda repo: None

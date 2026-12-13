@@ -41,6 +41,7 @@ from depquiet.corrections import check as check_corrections
 from depquiet.dependabot_check import config as dependabot_config
 from depquiet.fixevidence import HTTP_STATUS, _get_json
 from depquiet.parsers.osv import _LOCKFILE_PARSERS, parse_lockfiles
+from depquiet.scanners import is_tooling_requirements
 
 RAW_URL = "https://raw.githubusercontent.com/{repo}/HEAD/{path}"
 LOCKFILES = tuple(name for name, _ in _LOCKFILE_PARSERS)
@@ -293,14 +294,30 @@ def _symlink_target(name: str, text: str) -> str | None:
     return "/".join(parts)
 
 
+def is_requirement_variant(path: str) -> bool:
+    """``requirements-prod.txt`` or ``requirements/base.txt``, not a development file
+    (``requirements-dev.txt``, ``requirements/test.txt``) and not ``requirements.txt``."""
+    parts = path.split("/")
+    base = parts[-1]
+    named = base.startswith("requirements") and base.endswith(".txt")
+    in_folder = len(parts) > 1 and parts[-2] == "requirements" and base.endswith(".txt")
+    return (
+        base != "requirements.txt"
+        and (named or in_folder)
+        and not is_tooling_requirements(Path(base))
+    )
+
+
 def lockfile_paths(paths: list[str]) -> list[str]:
-    """The project lockfiles among ``paths``: known names, outside fixtures and vendored code."""
+    """The project lockfiles among ``paths``: known names and requirement variants, outside
+    fixtures and vendored code. Lockfiles come before requirement variants under the cap."""
     out = []
     for path in paths:
         parts = path.split("/")
-        if parts[-1] in LOCKFILES and not SKIP_DIRS.intersection(p.lower() for p in parts[:-1]):
+        known = parts[-1] in LOCKFILES or is_requirement_variant(path)
+        if known and not SKIP_DIRS.intersection(p.lower() for p in parts[:-1]):
             out.append(path)
-    return sorted(out, key=lambda p: (p.count("/"), p))[:MAX_LOCKFILES]
+    return sorted(out, key=lambda p: (is_requirement_variant(p), p.count("/"), p))[:MAX_LOCKFILES]
 
 
 def check_repository(
@@ -347,7 +364,9 @@ def check_repository(
             # One folder per lockfile: parse_lockfiles reads a project directory.
             folder = root / str(i)
             folder.mkdir()
-            (folder / name.rsplit("/", 1)[-1]).write_text(text, encoding="utf-8")
+            # A requirement variant is read alone, as the folder's requirements.txt.
+            base = "requirements.txt" if is_requirement_variant(name) else name.rsplit("/", 1)[-1]
+            (folder / base).write_text(text, encoding="utf-8")
             unreadable: list[str] = []
             packages = parse_lockfiles(folder, unreadable)
             if unreadable:
