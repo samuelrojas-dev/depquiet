@@ -96,14 +96,14 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-61 in all (the last 15, on December 12 and 13, are advisories that name no fixed release). Nine were confirmed on
+64 in all (the last 18, on December 12 and 13, are advisories that name no fixed release). Nine were confirmed on
 their pull request by a maintainer of the package. GitHub merged three on December 7, 2026
 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and two on December 8 (pebble, and
 AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on December 9, and skipper and AVideo's
 GHSA-6vrj-ph27-qfp3 on December 10. Six were withdrawn because the releases they add were never
 published on the registry: nukeviet's two and dolibarr's (Packagist, December 10; GitHub closed
 the first, rightly) and gogs' three (Go proxy, December 11); see *A mistake in the Packagist
-part* below. The other 48 are open as of December 13, and until GitHub accepts them their
+part* below. The other 51 are open as of December 13, and until GitHub accepts them their
 ranges, and the scanners that read them, stay as they are.
 
 | Advisory | Package | Pull request |
@@ -159,6 +159,7 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-h7wm-ph43-c39p | scrapy | [#12587](https://github.com/github/advisory-database/pull/12587) |
 | GHSA-7g5w-pq96-8c5w | flash-attn | [#12588](https://github.com/github/advisory-database/pull/12588) |
 | GHSA-cpcw-9h9m-wqw9 | clearml | [#12589](https://github.com/github/advisory-database/pull/12589) |
+| GHSA-36m8-w8qf-g76p, GHSA-gwv6-pq6m-p3rq, GHSA-qwrp-wghp-94q2 | sglang | [#12614](https://github.com/github/advisory-database/pull/12614) to [#12616](https://github.com/github/advisory-database/pull/12616) |
 | GHSA-f4hp-rmr7-r7v8 | torch | [#12607](https://github.com/github/advisory-database/pull/12607) |
 | GHSA-9r5m-9576-7f6x | liquidjs (npm) | [#12608](https://github.com/github/advisory-database/pull/12608) |
 | GHSA-xjvp-7243-rg9h | github.com/charmbracelet/wish (Go) | [#12594](https://github.com/github/advisory-database/pull/12594) |
@@ -229,6 +230,14 @@ first present at v2.10.0 (#12607). liquidjs's
 but the 10.25.0 tarball on npm still has the vulnerable limiter in all six builds; fixed in
 10.25.1 (#12608). Astro's link showed the fix already in the last release the range names, and
 mistune's in the next one: both advisories are right.
+
+The leads without a fix link were read one by one, critical first. sglang's three critical
+advisories (CVE-2026-7301, 7302 and 7304, published in May 2026 with no patch; CERT/CC
+VU#777338 says the maintainers did not respond) all end at 0.5.12. Read in the wheels PyPI
+serves: the upload path traversal (7302) is fixed in 0.5.22, so 0.5.12.post1 to 0.5.21 are left
+out; the two remote code execution sinks, `dill.loads` in the custom logit processor (7304) and
+`pickle.loads` on the multimodal scheduler's ROUTER socket (7301), are still in 1.0.0 (December 1,
+2026), the latest release. Every scanner reports sglang after 0.5.12 clean (#12614 to #12616).
 
 ## Beyond PyPI: Rust, Go, PHP and Ruby
 

@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-gwv6-pq6m-p3rq",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-13T00:00:00Z",
+ "upstream": [
+  "GHSA-gwv6-pq6m-p3rq"
+ ],
+ "summary": "Corrected affected versions for GHSA-gwv6-pq6m-p3rq",
+ "details": "SGLanG: Multimodal scheduler deserializes untrusted pickle data on 0.0.0.0 ROUTER socket\n\nEnds at 0.5.12, but no release has a fix: the scheduler still calls pickle.loads on ROUTER messages in 1.0.0, the latest.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12615.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "sglang"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.5.5"
+      },
+      {
+       "last_affected": "1.0.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-gwv6-pq6m-p3rq"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12615"
+  },
+  {
+   "type": "FIX",
+   "url": "https://antiproof.pages.dev/blog/three-rces-in-sglang/"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "sglang"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.5.5"
+       },
+       {
+        "last_affected": "0.5.12"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-29T17:23:09Z"
+ }
+}

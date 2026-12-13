@@ -192,6 +192,7 @@
  "corrected": [
   "GHSA-243v-98vx-264h",
   "GHSA-2hp7-65r3-wv54",
+  "GHSA-36m8-w8qf-g76p",
   "GHSA-3w96-p6vh-c298",
   "GHSA-4685-2x5r-65pj",
   "GHSA-4mrc-w7jh-hx4j",
@@ -226,6 +227,7 @@
   "GHSA-fwj4-6wgp-mpxm",
   "GHSA-ggwq-vrgp-6gv4",
   "GHSA-gwpx-q2h9-wxgx",
+  "GHSA-gwv6-pq6m-p3rq",
   "GHSA-gx9m-whjm-85jf",
   "GHSA-h7wm-ph43-c39p",
   "GHSA-h86x-mv66-gr5q",
@@ -234,6 +236,7 @@
   "GHSA-pf3p-v9xp-mrvf",
   "GHSA-pv87-r9qf-x56p",
   "GHSA-qpv2-rwc8-c993",
+  "GHSA-qwrp-wghp-94q2",
   "GHSA-r4xr-m393-778m",
   "GHSA-r8g9-w4f3-9crm",
   "GHSA-v2v2-hph8-q5xp",

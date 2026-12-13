@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-36m8-w8qf-g76p",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-13T00:00:00Z",
+ "upstream": [
+  "GHSA-36m8-w8qf-g76p"
+ ],
+ "summary": "Corrected affected versions for GHSA-36m8-w8qf-g76p",
+ "details": "SGLang: Unauthenticated RCE via --enable-custom-logit-processor\n\nEnds at 0.5.12, but no release has a fix: dill.loads in _cache_from_str is still in 1.0.0, the latest.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12614.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "sglang"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.4.1.post7"
+      },
+      {
+       "last_affected": "1.0.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-36m8-w8qf-g76p"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12614"
+  },
+  {
+   "type": "FIX",
+   "url": "https://antiproof.pages.dev/blog/three-rces-in-sglang/"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "sglang"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.4.1.post7"
+       },
+       {
+        "last_affected": "0.5.12"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-29T17:29:23Z"
+ }
+}

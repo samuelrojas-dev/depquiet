@@ -4725,6 +4725,156 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-36m8-w8qf-g76p",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 0.5.12, but no release has a fix: dill.loads in _cache_from_str is still in 1.0.0, the latest.",
+   "correction": "https://github.com/github/advisory-database/pull/12614",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "sglang"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.4.1.post7"
+        },
+        {
+         "last_affected": "1.0.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "sglang"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.4.1.post7"
+        },
+        {
+         "last_affected": "0.5.12"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-gwv6-pq6m-p3rq",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 0.5.12, but no release has a fix: the scheduler still calls pickle.loads on ROUTER messages in 1.0.0, the latest.",
+   "correction": "https://github.com/github/advisory-database/pull/12615",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "sglang"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.5.5"
+        },
+        {
+         "last_affected": "1.0.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "sglang"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.5.5"
+        },
+        {
+         "last_affected": "0.5.12"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-qwrp-wghp-94q2",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 0.5.12; 0.5.12.post1 to 0.5.21 save uploads under the client's filename, fixed in 0.5.22.",
+   "correction": "https://github.com/github/advisory-database/pull/12616",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "sglang"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.5.5"
+        },
+        {
+         "fixed": "0.5.22"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "sglang"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.5.5"
+        },
+        {
+         "last_affected": "0.5.12"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

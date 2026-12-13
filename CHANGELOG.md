@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.98.0] - 2026-12-13
+
+### Added
+- Three critical sglang corrections, from `--open-ranges` leads. The advisories end at 0.5.12,
+  but the two remote code execution sinks (CVE-2026-7304, CVE-2026-7301) are still in 1.0.0,
+  the latest release, and the upload path traversal (CVE-2026-7302) was fixed only in 0.5.22.
+  Checked in the wheels PyPI serves. 51 corrections are open now.
+
 ## [0.97.0] - 2026-12-13
 
 ### Added
