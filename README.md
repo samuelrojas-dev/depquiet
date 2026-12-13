@@ -269,9 +269,10 @@ depquiet org microsoft                   # every active repo of an org: what sca
 `depquiet org` reads each active repository's root lockfiles and Dependabot config through
 GitHub, without cloning or running anything, and reports locked releases an advisory's range
 wrongly leaves out (every scanner calls them clean) and `uv.lock` files Dependabot never
-refreshes because only `pip` is configured. Run on 54 large organizations by hand (December
-2026), the same two checks found 6 repositories on such a release and 9 with an uncovered
-`uv.lock`. Add `--deep` to read lockfiles in subdirectories too (monorepos): it lists each
+refreshes because only `pip` is configured. Run with `--deep` over 85 large organizations
+(December 2026): 12,895 lockfiles in 5,141 active repositories, 66 of them on a release every
+scanner calls clean, in 50 repositories at 18 companies, and none whose code reaches the bug
+([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/org_scan/README.md)). Add `--deep` to read lockfiles in subdirectories too (monorepos): it lists each
 repository's files with a tree-only shallow clone, skipping test fixtures and vendored code.
 Set `GITHUB_TOKEN` for the API rate limit.
 
