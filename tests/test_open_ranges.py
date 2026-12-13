@@ -82,10 +82,9 @@ def test_another_range_of_the_advisory_that_covers_it_wins(rows) -> None:
     ]
     name = "org.asynchttpclient:async-http-client"
     rows(_row(package=name, last="2.16.1", ranges=ranges, ecosystem="Maven"))
-    # 3.0.5 is covered by the fixed 3.x range: scanners report it, nothing to add.
+    # The 2.x range is an old branch: 3.x names its fix, so nothing above 2.16.1 is listed.
     assert open_ranges.check([(name, "3.0.5", "Maven")]) == []
-    # 3.0.14 is past both ranges.
-    assert [o.version for o in open_ranges.check([(name, "3.0.14", "Maven")])] == ["3.0.14"]
+    assert open_ranges.check([(name, "3.0.14", "Maven")]) == []
 
 
 def test_names_match_the_way_the_ecosystem_does(rows) -> None:
@@ -100,7 +99,8 @@ def test_most_severe_first_and_the_text_is_capped(rows) -> None:
         *(_row(package=f"p{i}", severity="LOW", id_=f"GHSA-low{i}") for i in range(11)),
         _row(package="zz", severity="CRITICAL", id_="GHSA-crit"),
     )
-    found = open_ranges.check([*((f"p{i}", "9.0.0", "PyPI") for i in range(11)), ("zz", "9.0.0", "PyPI")])
+    pins = [*((f"p{i}", "9.0.0", "PyPI") for i in range(11)), ("zz", "9.0.0", "PyPI")]
+    found = open_ranges.check(pins)
     assert found[0].id == "GHSA-crit"
     lines = open_ranges.open_range_lines(found)
     assert "range ended (12)" in lines[0] and "nothing shows the fix is in" in lines[0]
@@ -126,28 +126,29 @@ def _run(tmp_path: Path, *extra: str) -> int:
         return main(["--path", str(tmp_path), "--offline", *extra])
 
 
-def test_scan_lists_open_ranges_in_text_and_json(tmp_path, capsys, rows) -> None:
+def test_scan_lists_open_ranges_only_when_asked(tmp_path, capsys, rows) -> None:
     rows(_row())
     (tmp_path / "requirements.txt").write_text("aim==3.29.1\n")
-    _run(tmp_path)
+    _run(tmp_path, "--json")
+    assert "open_ranges" not in json.loads(capsys.readouterr().out)
+    _run(tmp_path, "--open-ranges")
     out = capsys.readouterr().out
     assert "you lock a release from the year after their range ended (1)" in out
     assert "aim 3.29.1: GHSA-aaaa-bbbb-cccc (critical) ends at 3.25.0" in out
-    _run(tmp_path, "--json")
+    _run(tmp_path, "--open-ranges", "--json")
     data = json.loads(capsys.readouterr().out)
     assert data["open_ranges"][0]["first_release_after"] == "3.25.1"
-    _run(tmp_path, "--no-open-ranges", "--json")
-    assert "open_ranges" not in json.loads(capsys.readouterr().out)
 
 
 def test_org_report_lists_open_ranges_and_never_fails_on_them(rows) -> None:
     from depquiet import orgscan
 
     rows(_row())
-    result = orgscan.check_repository(
-        "acme/app",
-        fetch_text=lambda url: "aim==3.29.1\n" if url.endswith("/requirements.txt") else "",
-    )
+    def fetch(url: str) -> str:
+        return "aim==3.29.1\n" if url.endswith("/requirements.txt") else ""
+
+    assert orgscan.check_repository("acme/app", fetch_text=fetch).open_ranges == []
+    result = orgscan.check_repository("acme/app", fetch_text=fetch, open_ranges=True)
     assert [o.id for o in result.open_ranges] == ["GHSA-aaaa-bbbb-cccc"]
     assert result.open_range_paths == ["requirements.txt"]
     text = "\n".join(orgscan.report_lines("acme", [result], 90))

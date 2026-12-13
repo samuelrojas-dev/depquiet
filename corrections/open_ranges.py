@@ -12,8 +12,9 @@ every package entry whose ranges end in ``last_affected`` with no fixed release 
 releases above it, asks the package's registry which releases came out since, and writes
 ``../src/depquiet/data/open_ranges.json``. An entry is left out when:
 
-- another range of the same advisory and package already covers the releases above it (an
-  advisory can carry a 2.x range that ends at ``last_affected`` and a 3.x one that is fixed);
+- the advisory names a fixed release above the open range: the open range is an old branch
+  (a 2.x range ending at ``last_affected`` beside a 3.x one fixed in 3.0.14), and the
+  releases above it are fixed or covered;
 - the registry has no regular release above the range (nothing for a lockfile to hold);
 - ``open_ranges_checked.json`` records that the fix shipped in the very next release (the
   advisory is right) or that a correction already covers it (``depquiet scan`` reports those).
@@ -54,7 +55,7 @@ def _get(url: str) -> bytes | None:
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
             return r.read()
-    except Exception:  # noqa: BLE001 - a registry that does not answer leaves the entry out
+    except Exception:
         return None
 
 
@@ -108,9 +109,8 @@ def releases(ecosystem: str, name: str) -> dict[str, str] | None:
         out = dict.fromkeys(raw.decode().split(), "")
     elif ecosystem == "Maven":
         group, _, artifact = name.partition(":")
-        raw = _get(
-            f"https://repo1.maven.org/maven2/{group.replace('.', '/')}/{artifact}/maven-metadata.xml"
-        )
+        folder = f"https://repo1.maven.org/maven2/{group.replace('.', '/')}/{artifact}"
+        raw = _get(f"{folder}/maven-metadata.xml")
         if raw is None:
             return None
         out = dict.fromkeys(re.findall(r"<version>([^<]+)</version>", raw.decode()), "")
@@ -134,11 +134,12 @@ def release_day(ecosystem: str, name: str, version: str, known: str) -> str:
         with urllib.request.urlopen(req, timeout=60) as r:
             stamp = r.headers.get("Last-Modified", "")
         return datetime.strptime(stamp, "%a, %d %b %Y %H:%M:%S %Z").date().isoformat()
-    except Exception:  # noqa: BLE001
+    except Exception:
         return ""
 
 
 NEAR_DAYS = 365
+NEAR_MAX = 15  # releases: some packages publish daily, and a year of them is too many
 NEAR_FALLBACK = 3  # releases, when the registry gives no dates
 
 
@@ -160,6 +161,8 @@ def near_releases(
         if day and day <= limit:
             near.append(version.removeprefix("v"))
             outside = 0
+            if len(near) >= NEAR_MAX:
+                break
         else:
             # Maintenance branches put dates out of version order; stop after a run of misses.
             outside += 1
@@ -171,6 +174,20 @@ def near_releases(
 def _regular(version: str) -> bool:
     key = vkey(version)
     return key is not None and key[1] != 0  # a pre-release sorts with flag 0
+
+
+def fix_above(entries: list[dict[str, Any]], last: str) -> bool:
+    """Whether the advisory names a fixed release above ``last``: the open range is then an
+    old branch (Angular's 18.x while 19.x and later have the fix), and releases past it are
+    fixed."""
+    top = vkey(last)
+    return top is not None and any(
+        (fixed := vkey(event["fixed"])) is not None and fixed > top
+        for entry in entries
+        for rng in entry.get("ranges", [])
+        for event in rng.get("events", [])
+        if "fixed" in event
+    )
 
 
 def candidates(advisory_dir: Path) -> list[dict[str, Any]]:
@@ -198,6 +215,8 @@ def candidates(advisory_dir: Path) -> list[dict[str, Any]]:
             if not keys:
                 continue
             top = max(zip(keys, lasts, strict=True))[1]
+            if fix_above(entries, top):
+                continue  # an old branch left unfixed while a newer one has the fix
             found.append(
                 {
                     "id": adv["id"],
@@ -237,7 +256,8 @@ def build(advisory_dir: Path, workers: int = 16) -> dict[str, Any]:
         later = sorted(
             (vkey(v), v)
             for v in versions
-            if _regular(v) and (vkey(v) or last) > last
+            if _regular(v)
+            and (vkey(v) or last) > last
             # another range of the same advisory covers it: not an open range
             and not github_covers(row["affected"], v.removeprefix("v"))
         )

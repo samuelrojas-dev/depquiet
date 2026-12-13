@@ -5,7 +5,9 @@ An advisory published before a fix exists ends its range at the release that was
 clean. Some do have the fix; in others it shipped releases later, or never: the range study
 found 13 such advisories by hand (lmdb, scrapy, flash-attn, wish and others, December 2026).
 
-Nothing in the advisory tells the two apart, so this check never calls a release vulnerable.
+Nothing in the advisory tells the two apart, and most often the fix did ship in the next
+release and the range was never updated (pyjwt's GHSA-gvp8-978c-rx2q, December 2026). So the
+check is opt-in (``--open-ranges``) and never calls a release vulnerable: it gives leads.
 It lists the locked releases that came out within a year of the range's end (every confirmed
 case so far is in that window; further out the fix is likely in), so a person can look at the
 package's release notes (for Python, ``--range-check`` reads the code itself). The list ships
@@ -72,6 +74,16 @@ def _index() -> dict[tuple[str, str], tuple[dict[str, Any], ...]]:
     return {k: tuple(v) for k, v in out.items()}
 
 
+def _fix_above(entries: list[dict[str, Any]], last: tuple[Any, ...]) -> bool:
+    return any(
+        (fixed := vkey(event["fixed"])) is not None and fixed > last
+        for entry in entries
+        for rng in entry.get("ranges", [])
+        for event in rng.get("events", [])
+        if "fixed" in event
+    )
+
+
 def check(packages: Iterable[tuple[str, str, str]]) -> list[OpenRange]:
     """Open ranges that ``packages`` (name, version, ecosystem) are past, most severe first."""
     found: dict[tuple[str, str, str], OpenRange] = {}
@@ -85,6 +97,8 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[OpenRange]:
             last = vkey(row["last_affected"])
             if last is None or key <= last:
                 continue  # inside the range: every scanner already reports it
+            if _fix_above(row["affected"], last):
+                continue  # an old branch: the newer releases have the fix
             if github_covers(row["affected"], version):
                 continue  # another range of the advisory covers it
             near = any(vkey(v) == key for v in row.get("near") or ())

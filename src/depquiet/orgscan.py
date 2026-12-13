@@ -39,9 +39,9 @@ from typing import Any
 from depquiet.corrections import Correction
 from depquiet.corrections import check as check_corrections
 from depquiet.dependabot_check import config as dependabot_config
+from depquiet.fixevidence import HTTP_STATUS, _get_json
 from depquiet.open_ranges import OpenRange
 from depquiet.open_ranges import check as check_open_ranges
-from depquiet.fixevidence import HTTP_STATUS, _get_json
 from depquiet.parsers.osv import _LOCKFILE_PARSERS, parse_lockfiles
 from depquiet.scanners import is_tooling_requirements
 
@@ -342,6 +342,7 @@ def check_repository(
     fetch_text: FetchText = _raw_text,
     deep: bool = False,
     read_tree: ReadTree | None = None,
+    open_ranges: bool = False,
 ) -> RepoResult:
     """Fetch ``repo``'s lockfiles (root ones, or every one with ``deep``) and Dependabot
     config, and run both checks."""
@@ -395,9 +396,10 @@ def check_repository(
             for found in check_corrections(packages):
                 result.corrections.append(found)
                 result.correction_paths.append(name)
-            for past in check_open_ranges(packages):
-                result.open_ranges.append(past)
-                result.open_range_paths.append(name)
+            if open_ranges:
+                for past in check_open_ranges(packages):
+                    result.open_ranges.append(past)
+                    result.open_range_paths.append(name)
         config_dir = root / "config"
         for name in DEPENDABOT_FILES:
             text = get(name)
@@ -421,13 +423,14 @@ def scan(
     token: str | None = None,
     workers: int = 8,
     deep: bool = False,
+    open_ranges: bool = False,
 ) -> list[RepoResult]:
     repos = list_repositories(owner, days=days, fetch=fetch, token=token, limit=limit)
 
     def one(repo: str) -> RepoResult:
         # One repository that cannot be read must not stop the others, nor read as clean.
         try:
-            return check_repository(repo, fetch_text=fetch_text, deep=deep)
+            return check_repository(repo, fetch_text=fetch_text, deep=deep, open_ranges=open_ranges)
         except Exception as exc:
             return RepoResult(repo, problem=f"failed: {type(exc).__name__}: {exc}"[:200])
 

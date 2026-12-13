@@ -31,8 +31,6 @@ from depquiet.baseline import apply_baseline, load_baseline
 from depquiet.config import load_config
 from depquiet.corrections import Correction, correction_lines
 from depquiet.corrections import check as check_corrections
-from depquiet.open_ranges import OpenRange, open_range_lines
-from depquiet.open_ranges import check as check_open_ranges
 from depquiet.dependabot_check import DependabotStatus
 from depquiet.dependabot_check import check as check_dependabot
 from depquiet.diff import diff_scans, diff_to_json, format_diff, format_diff_markdown
@@ -60,6 +58,8 @@ from depquiet.kev import KevCatalog, apply_kev, fetch_kev_catalog, load_kev_from
 from depquiet.license import LicenseReport, print_license_report, scan_licenses
 from depquiet.models import ScanResult, TriageResult
 from depquiet.npmplan import build_npm_plan, is_npm_project
+from depquiet.open_ranges import OpenRange, open_range_lines
+from depquiet.open_ranges import check as check_open_ranges
 from depquiet.output import print_scan_result
 from depquiet.parsers.osv import parse_lockfiles
 from depquiet.parsers.sbom import SbomParser
@@ -206,6 +206,12 @@ def org_main(argv: list[str]) -> int:
         action="store_true",
         help="Read lockfiles in subdirectories too (lists files with a tree-only git clone)",
     )
+    parser.add_argument(
+        "--open-ranges",
+        action="store_true",
+        help="Also list locked releases from the year after an advisory range that names no "
+        "fix ended: leads to check, not findings (never counted by --fail-on-findings)",
+    )
     parser.add_argument("--json", action="store_true", dest="json_output")
     parser.add_argument(
         "--fail-on-findings",
@@ -214,7 +220,13 @@ def org_main(argv: list[str]) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        results = org_scan(args.owner, days=args.days, limit=args.limit, deep=args.deep)
+        results = org_scan(
+            args.owner,
+            days=args.days,
+            limit=args.limit,
+            deep=args.deep,
+            open_ranges=args.open_ranges,
+        )
     except OrgScanError as exc:
         print(f"depquiet org: {exc}", file=sys.stderr)
         return 2
@@ -756,10 +768,12 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "(corrections proposed to GitHub and checked by hand). The check is offline",
     )
     parser.add_argument(
-        "--no-open-ranges",
+        "--open-ranges",
         action="store_true",
-        help="Do not list locked releases past the end of an advisory range that names no fix "
-        "(scanners report them clean; nothing shows the fix is in). The check is offline",
+        help="Also list locked releases from the year after an advisory range that names no fix "
+        "ended. Scanners report them clean, but nothing shows the fix is in; often it shipped in "
+        "the next release and the advisory was never updated, so this is a lead to check, not "
+        "a finding. The check is offline",
     )
     parser.add_argument(
         "--range-check",
@@ -1214,7 +1228,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         notices.extend(correction_lines(corrections))
 
     open_ranges: list[OpenRange] | None = None
-    if not args.no_open_ranges:
+    if args.open_ranges:
         open_ranges = check_open_ranges(parse_lockfiles(args.path))
         notices.extend(open_range_lines(open_ranges))
 
