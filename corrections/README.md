@@ -10,9 +10,9 @@ commit and the published releases, and sent to GitHub as a correction to its adv
 release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
 longer reported, since the scanners already alert on them.
 
-## Status (December 12, 2026)
+## Status (December 13, 2026)
 
-68 corrections: 8 merged, 6 closed, 54 still reported. The 21 added on December 12 and 13 are
+73 corrections: 8 merged, 6 closed, 59 still reported. The 26 added on December 12 and 13 are
 advisories that name no fixed release (see *Advisories that name no fixed release* in the
 [study](../benchmarks/range_check/README.md)). The 6 closed ones add releases no
 one can install from the registry: nukeviet's GHSA-64rr-pp78-62ww and GHSA-x45f-j34v-75xm
@@ -27,7 +27,7 @@ the study confirmed; the others were sent by the study.
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 16 |
-| Go | 13 |
+| Go | 18 |
 | PyPI | 26 |
 | npm | 5 |
 | crates.io | 2 |

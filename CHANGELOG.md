@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.101.0] - 2026-12-13
+
+### Added
+- Five critical Dgraph corrections (GHSA-p5rh-vmhp-gvcw, GHSA-mrxx-39g5-ph77,
+  GHSA-95mq-xwj4-r47p, GHSA-vvf7-6rmr-m29q, GHSA-x92x-px7w-4gx4): GitHub's advisories leave out
+  `github.com/hypermodeinc/dgraph/v24`, the module path of Dgraph 24.1.x. A lockfile on it is
+  now flagged below 24.1.6, 24.1.8 or 24.1.9. 59 corrections are open.
+
 ## [0.100.0] - 2026-12-13
 
 ### Added
