@@ -137,11 +137,11 @@ def _parse_yarn_lock(path: Path) -> list[PackageInfo]:
 
 
 def _parse_requirements_txt(path: Path) -> list[PackageInfo]:
-    """Parse requirements.txt (pinned versions only)."""
+    """Parse requirements.txt (pinned versions only). pip reads these files as UTF-8."""
     results: list[PackageInfo] = []
     seen: set[str] = set()
 
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or line.startswith("-"):
             continue
