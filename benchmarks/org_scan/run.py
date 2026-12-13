@@ -8,27 +8,51 @@ OUTDIR. Already written organizations are skipped, so a stopped run resumes. The
 repositories; it stays local, and only counts are published.
 """
 
+from __future__ import annotations
+
 import json
 import sys
 import time
 from pathlib import Path
+
 from depquiet import orgscan
-ORGS = """microsoft google google-deepmind google-research googleapis GoogleCloudPlatform facebook facebookresearch
-meta-llama pytorch aws awslabs aws-samples amzn amazon-science NVIDIA apple IBM Netflix uber lyft airbnb stripe
-Shopify square block twitter linkedin salesforce oracle intel Azure Azure-Samples openai anthropics huggingface
-databricks snowflakedb elastic redis mongodb confluentinc DataDog getsentry grafana cloudflare vercel hashicorp
-docker mozilla canonical spotify pinterest dropbox zillow Yelp etsy paypal adobe SAP SAP-samples cisco vmware
-palantir twilio atlassian gitlabhq github slackapi zendesk okta auth0 HubSpot intuit eBay alibaba Tencent
-bytedance baidu PaddlePaddle deepseek-ai mistralai cohere-ai langchain-ai run-llama""".split()
-out = Path(sys.argv[1]); out.mkdir(exist_ok=True)
-for org in ORGS:
-    f = out / f"{org}.json"
-    if f.exists(): continue
-    t = time.time()
-    try:
-        res = orgscan.scan(org, days=60, limit=100, deep=True, workers=12)
-        f.write_text(json.dumps([r.to_dict() for r in res]))
-        n = sum(len(r.corrections) for r in res); u = sum(r.uv_lock_uncovered for r in res)
-        print(f"{org}: {len(res)} repos, {sum(bool(r.lockfiles) for r in res)} with locks, {n} findings, {u} uv-uncovered, {sum(bool(r.problem) for r in res)} unchecked ({time.time()-t:.0f}s)", flush=True)
-    except Exception as e:
-        print(f"{org}: ERROR {e}", flush=True)
+
+ORGS = [
+    *"microsoft google google-deepmind google-research googleapis GoogleCloudPlatform".split(),
+    *"facebook facebookresearch meta-llama pytorch aws awslabs aws-samples amzn".split(),
+    *"amazon-science NVIDIA apple IBM Netflix uber lyft airbnb stripe Shopify square".split(),
+    *"block twitter linkedin salesforce oracle intel Azure Azure-Samples openai".split(),
+    *"anthropics huggingface databricks snowflakedb elastic redis mongodb".split(),
+    *"confluentinc DataDog getsentry grafana cloudflare vercel hashicorp docker".split(),
+    *"mozilla canonical spotify pinterest dropbox zillow Yelp etsy paypal adobe SAP".split(),
+    *"SAP-samples cisco vmware palantir twilio atlassian gitlabhq github slackapi".split(),
+    *"zendesk okta auth0 HubSpot intuit eBay alibaba Tencent bytedance baidu".split(),
+    *"PaddlePaddle deepseek-ai mistralai cohere-ai langchain-ai run-llama".split(),
+]
+
+
+def main() -> None:
+    out = Path(sys.argv[1])
+    out.mkdir(exist_ok=True)
+    for org in ORGS:
+        target = out / f"{org}.json"
+        if target.exists():
+            continue
+        start = time.time()
+        try:
+            results = orgscan.scan(org, days=60, limit=100, deep=True, workers=12)
+        except orgscan.OrgScanError as exc:
+            print(f"{org}: ERROR {exc}", flush=True)
+            continue
+        target.write_text(json.dumps([r.to_dict() for r in results]))
+        findings = sum(len(r.corrections) for r in results)
+        with_locks = sum(bool(r.lockfiles) for r in results)
+        print(
+            f"{org}: {len(results)} repositories, {with_locks} with a lockfile, "
+            f"{findings} findings ({time.time() - start:.0f} s)",
+            flush=True,
+        )
+
+
+if __name__ == "__main__":
+    main()
