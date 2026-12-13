@@ -4487,6 +4487,56 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-h86x-mv66-gr5q",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 2.0.11; 2.0.12 still ships the vulnerable escapeshellarg, fixed in 2.0.13.",
+   "correction": "https://github.com/github/advisory-database/pull/12593",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "locutus"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.0.13"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "locutus"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.0.11"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

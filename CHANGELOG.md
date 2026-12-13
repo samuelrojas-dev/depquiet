@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.94.0] - 2026-12-12
+
+### Added
+- Advisory correction for locutus (npm, critical): GHSA-h86x-mv66-gr5q ends at 2.0.11, but the
+  2.0.12 tarball on npm still has the vulnerable `escapeshellarg`; fixed in 2.0.13. 45
+  corrections are open now.
+
 ## [0.93.1] - 2026-12-12
 
 ### Fixed

@@ -5093,6 +5093,66 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-h86x-mv66-gr5q",
+   "path": "2021/07/GHSA-h86x-mv66-gr5q/GHSA-h86x-mv66-gr5q.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12593",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "OS Command Injection in Locutus",
+   "note": "Ends at 2.0.11; 2.0.12 still ships the vulnerable escapeshellarg, fixed in 2.0.13.",
+   "fix_commits": [
+    "https://github.com/locutusjs/locutus/commit/a05e9e733a84759fff85c4790056867e492476aa"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "locutus"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.0.13"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2021-07-26T19:28:18Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "locutus"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "2.0.11"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
