@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.100.0] - 2026-12-13
+
+### Added
+- boltz correction GHSA-fjm6-8xp2-4fwc (high): `mol.py` is byte-identical in 2.0.0 and 2.2.1,
+  the latest, and no release has a fix. 54 corrections are open.
+
+### Changed
+- `--open-ranges` leaves out three more advisories read by hand (hickory-proto, a
+  pytorch-lightning one and a vLLM one), with the reason in `open_ranges_checked.json`.
+
 ## [0.99.0] - 2026-12-13
 
 ### Added

@@ -5671,6 +5671,66 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-fjm6-8xp2-4fwc",
+   "path": "2026/02/GHSA-fjm6-8xp2-4fwc/GHSA-fjm6-8xp2-4fwc.json",
+   "found": "2026-12-13",
+   "correction": "https://github.com/github/advisory-database/pull/12619",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Boltz contains an insecure deserialization vulnerability in its molecule loading functionality",
+   "note": "Ends at 2.0.0, but no release has a fix: mol.py is byte-identical in 2.0.0 and 2.2.1, the latest.",
+   "fix_commits": [
+    "https://github.com/jwohlwend/boltz/blob/cb04aeccdd480fd4db707f0bbafde538397fa2ac/src/boltz/data/mol.py#L80"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "boltz"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-04T19:43:50Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "boltz"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "2.0.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
