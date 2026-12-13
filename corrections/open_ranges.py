@@ -17,7 +17,8 @@ releases above it, asks the package's registry which releases came out since, an
   releases above it are fixed or covered;
 - the registry has no regular release above the range (nothing for a lockfile to hold);
 - ``open_ranges_checked.json`` records that the fix shipped in the very next release (the
-  advisory is right) or that a correction already covers it (``depquiet scan`` reports those).
+  advisory is right), that a correction already covers it (``depquiet scan`` reports those),
+  or that it was read by hand and leaves no vulnerable release out (``no_gap``, with why).
 
 Usage: python corrections/open_ranges.py ADVISORY_DATABASE_DIR [--workers N]
 """
@@ -242,7 +243,11 @@ def candidates(advisory_dir: Path) -> list[dict[str, Any]]:
 
 def build(advisory_dir: Path, workers: int = 16) -> dict[str, Any]:
     checked = json.loads(CHECKED.read_text("utf-8")) if CHECKED.is_file() else {}
-    skip = set(checked.get("fixed_in_next_release", [])) | set(checked.get("corrected", []))
+    skip = (
+        set(checked.get("fixed_in_next_release", []))
+        | set(checked.get("corrected", []))
+        | set(checked.get("no_gap", {}))
+    )
     rows = [r for r in candidates(advisory_dir) if r["id"] not in skip]
     names = sorted({(r["ecosystem"], r["package"]) for r in rows})
     with ThreadPoolExecutor(workers) as pool:

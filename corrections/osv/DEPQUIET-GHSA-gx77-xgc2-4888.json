@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-gx77-xgc2-4888",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-gx77-xgc2-4888"
+ ],
+ "summary": "Corrected affected versions for GHSA-gx77-xgc2-4888",
+ "details": "Ray's New Token Authentication is Disabled By Default\n\nEnds at 2.52.0; token auth stayed off by default through 2.60.1, the default since 2.61.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12618.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "ray"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.61.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-gx77-xgc2-4888"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12618"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/ray-project/ray/commit/8b6e26dc0f68db5b3fe8f81d27f5336bb68ff690"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "ray"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "2.52.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-12-01T20:51:10Z"
+ }
+}

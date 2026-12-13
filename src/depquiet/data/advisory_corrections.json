@@ -4875,6 +4875,106 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-q9r5-6hrr-9ph7",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 1.23.0; 1.24.0 still unpickles remote executor output, fixed in 1.25.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12617",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "smolagents"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.25.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "smolagents"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.23.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-gx77-xgc2-4888",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 2.52.0; token auth stayed off by default through 2.60.1, the default since 2.61.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12618",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "ray"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.61.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "ray"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.52.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

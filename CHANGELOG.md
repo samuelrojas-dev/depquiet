@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.99.0] - 2026-12-13
+
+### Added
+- Two critical corrections from `--open-ranges` leads: smolagents GHSA-q9r5-6hrr-9ph7 (1.24.0
+  still unpickles remote executor output, fixed in 1.25.0) and Ray GHSA-gx77-xgc2-4888 (token
+  auth stayed off by default through 2.60.1, the default since 2.61.0). 53 corrections are open.
+
+### Changed
+- `--open-ranges` leaves out advisories read by hand that leave no vulnerable release out
+  (`no_gap` in `corrections/open_ranges_checked.json`, with the reason for each).
+
 ## [0.98.0] - 2026-12-13
 
 ### Added
