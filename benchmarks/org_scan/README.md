@@ -1,6 +1,6 @@
 # What scanners miss in large organizations' open source
 
-`depquiet org --deep` (0.92.0) run over the public repositories of 85 large organizations on
+`depquiet org --deep` (0.93.1) run over the public repositories of 85 large organizations on
 December 12, 2026. It asks the two questions a scanner cannot answer: does a locked release
 sit in a range an advisory got wrong, and does Dependabot actually refresh the lockfile?
 
@@ -11,25 +11,27 @@ sit in a range an advisory got wrong, and does Dependabot actually refresh the l
 | Organizations | 85 |
 | Active repositories (pushed in the last 60 days, at most 100 per organization, no forks, not archived) | 5,138 |
 | Repositories with at least one lockfile | 3,364 |
-| Lockfiles read (every one outside test fixtures and vendored folders, requirement files included) | 13,496 |
+| Lockfiles read (every one outside test fixtures and vendored folders, requirement files included) | 13,455 |
 | Repositories not checked | 0 |
-| **Lockfiles on a release every scanner reports clean, though the advisory's range is wrong** | **85** |
-| Repositories with such a lockfile | 58, in 26 GitHub organizations of 20 companies and projects |
+| **Lockfiles on a release every scanner reports clean, though the advisory's range is wrong** | **93** (113 advisory matches) |
+| Repositories with such a lockfile | 63, in 27 GitHub organizations of 21 companies and projects |
 | `uv.lock` files that Dependabot never refreshes (its config lists `pip`, not `uv`) | 8 |
 | Lockfiles that are not valid files at all | 2 |
 
-The 85 by advisory:
+The 113 matches by advisory:
 
 | Advisory | Package | Locked releases the range leaves out | Lockfiles | Repositories |
 |:--|:--|:--|--:|--:|
 | [GHSA-x9r9-c232-4q39](https://github.com/advisories/GHSA-x9r9-c232-4q39) (high) | transformers | 5.9.0 to 5.16.1 (fix in 5.17.0) | 60 | 38 |
-| [GHSA-9r6g-266r-89x4](https://github.com/advisories/GHSA-9r6g-266r-89x4) (high) | nltk | 3.9.4 to 3.10.2 (fix in 3.10.3) | 10 | 10 |
-| [GHSA-vqwp-45wm-r9r5](https://github.com/advisories/GHSA-vqwp-45wm-r9r5) (low) | streamlit | 1.53.1 to 1.58.0 (palette fix in 1.59.0) | 9 | 8 |
+| [GHSA-9r6g-266r-89x4](https://github.com/advisories/GHSA-9r6g-266r-89x4) (high) | nltk | 3.9.4 to 3.10.2 (fix in 3.10.3) | 11 | 11 |
+| [GHSA-vqwp-45wm-r9r5](https://github.com/advisories/GHSA-vqwp-45wm-r9r5) (low) | streamlit | 1.53.1 to 1.58.0 (palette fix in 1.59.0) | 10 | 9 |
 | [GHSA-ff77-26x5-69cr](https://github.com/advisories/GHSA-ff77-26x5-69cr) | tomcat-embed-core | 9.0.x below 9.0.76 | 2 | 1 |
 | [GHSA-926x-3r5x-gfhw](https://github.com/advisories/GHSA-926x-3r5x-gfhw) | langchain-core | 0.3.83 (Dependabot's bound only; pip-audit flags it) | 2 | 2 |
 | [GHSA-6c4r-fmh3-7rh8](https://github.com/advisories/GHSA-6c4r-fmh3-7rh8) | vllm | 0.18.x (fix in 0.19.0) | 2 | 2 |
+| [GHSA-9q62-r72g-pvv7](https://github.com/advisories/GHSA-9q62-r72g-pvv7) and four more (critical, high) | lmdb | 0.98 to 2.0.0 (fix in 2.1.0) | 5 (each matches all five) | 4 |
+| [GHSA-7g5w-pq96-8c5w](https://github.com/advisories/GHSA-7g5w-pq96-8c5w) (high) | flash-attn | 2.8.3.post1 (fix in 2.8.3.post2) | 1 | 1 |
 
-Each range was checked against OSV.dev on the day of the run: all six were still wrong. The
+Each range was checked against OSV.dev on the day of the run: all were still wrong. The lmdb and flash-attn ones are advisories that name no fixed release, found the same day (see the [range study](../range_check/README.md#advisories-that-name-no-fixed-release)). The
 corrections are proposed to GitHub's advisory database
 ([corrections](../../corrections/README.md)); until they are merged, pip-audit, Dependabot and
 every tool that reads the advisory report these releases clean.
@@ -44,9 +46,17 @@ notebooks, at the default branch):
 | Advisory | Lockfiles | Import the package | Use the API | Make the call that reaches the bug |
 |:--|--:|--:|--:|--:|
 | transformers: `generate(custom_generate=...)` | 60 | 51 | 49 (`.generate(`) | **0** |
-| nltk: a Stanford tagger or parser | 10 | 5 | 0 | **0** |
+| nltk: a Stanford tagger or parser | 11 | 5 | 0 | **0** |
 
-So, as far as their code shows, none of these projects is exposed. The other 15 (streamlit's
+So, as far as their code shows, none of these projects is exposed through those two.
+
+lmdb is different. Its bugs are triggered by opening a crafted `data.mdb` file, and 3 of the 4
+repositories open LMDB files: two load atomistic datasets in ASE's `.aselmdb` format, which
+users download (OMol25 and others), and one keeps its own cache in LMDB. So their code reaches
+the vulnerable function; whether the file can come from someone else depends on where the
+dataset comes from, usually the publisher's own servers. The fourth does not open LMDB in its
+own code. One of the four also caps `lmdb<=1.7.3` in the package it publishes, so its users
+cannot get the fix at all. The other 15 (streamlit's
 weak cache hash needs local access and is rated low; the langchain-core one needs untrusted
 template strings; the vllm one needs crafted multichannel audio; the Tomcat one is in smoke
 tests) were not profiled. The finding is not "these companies are vulnerable": it is that
@@ -58,9 +68,14 @@ corrects every scanner at once.
 The first run read lockfiles and `requirements.txt` only. The pins in `requirements-sft.txt`,
 `requirements.lock.txt` or `requirements/gpu.txt` were not read, and that gap was not limited to
 `depquiet org`: pip-audit audited those files, but depquiet's own range check never saw them.
-Fixed in 0.92.0, and the run above repeated with it: 19 more lockfiles (18 transformers, 1
+Fixed in 0.92.0, and the run repeated with it: 19 more lockfiles (18 transformers, 1
 vllm) in 8 more repositories, none of the first run's 66 gone. The first run's counts were 5,141
 repositories, 3,340 with a lockfile, 12,895 lockfiles, 66 findings in 50 repositories.
+
+The run above is the third, with 0.93.1: it adds the 11 corrections for advisories that name no
+fixed release, which found 6 more lockfiles (lmdb in 5, flash-attn in 1); 2 more come from a
+repository that changed between runs. 0.93.1 also fixes a gap this run found: microsoft/vscode
+came back "not checked" on a slow link, because its lockfiles were fetched one request each.
 
 PyTorch is counted as a project of its own, not as Meta's: the PyTorch Foundation runs it.
 
