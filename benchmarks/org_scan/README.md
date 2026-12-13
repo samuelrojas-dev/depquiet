@@ -1,0 +1,79 @@
+# What scanners miss in large organizations' open source
+
+`depquiet org --deep` run over the public repositories of 85 large organizations on
+December 12, 2026. It asks the two questions a scanner cannot answer: does a locked release
+sit in a range an advisory got wrong, and does Dependabot actually refresh the lockfile?
+
+## Result
+
+| | |
+|:--|--:|
+| Organizations | 85 |
+| Active repositories (pushed in the last 60 days, at most 100 per organization, no forks, not archived) | 5,141 |
+| Repositories with at least one lockfile | 3,340 |
+| Lockfiles read (every one outside test fixtures and vendored folders) | 12,895 |
+| Repositories not checked | 0 |
+| **Lockfiles on a release every scanner reports clean, though the advisory's range is wrong** | **66** |
+| Repositories with such a lockfile | 50, at 18 companies |
+| `uv.lock` files that Dependabot never refreshes (its config lists `pip`, not `uv`) | 8 |
+| Lockfiles that are not valid files at all | 2 |
+
+The 66 by advisory:
+
+| Advisory | Package | Locked releases the range leaves out | Lockfiles | Repositories |
+|:--|:--|:--|--:|--:|
+| [GHSA-x9r9-c232-4q39](https://github.com/advisories/GHSA-x9r9-c232-4q39) (high) | transformers | 5.9.0 to 5.16.1 (fix in 5.17.0) | 42 | 30 |
+| [GHSA-9r6g-266r-89x4](https://github.com/advisories/GHSA-9r6g-266r-89x4) (high) | nltk | 3.9.4 to 3.10.2 (fix in 3.10.3) | 10 | 10 |
+| [GHSA-vqwp-45wm-r9r5](https://github.com/advisories/GHSA-vqwp-45wm-r9r5) (low) | streamlit | 1.53.1 to 1.58.0 (palette fix in 1.59.0) | 9 | 8 |
+| [GHSA-ff77-26x5-69cr](https://github.com/advisories/GHSA-ff77-26x5-69cr) | tomcat-embed-core | 9.0.x below 9.0.76 | 2 | 1 |
+| [GHSA-926x-3r5x-gfhw](https://github.com/advisories/GHSA-926x-3r5x-gfhw) | langchain-core | 0.3.83 (Dependabot's bound only; pip-audit flags it) | 2 | 2 |
+| [GHSA-6c4r-fmh3-7rh8](https://github.com/advisories/GHSA-6c4r-fmh3-7rh8) | vllm | 0.18.x (fix in 0.19.0) | 1 | 1 |
+
+Each range was checked against OSV.dev on the day of the run: all six were still wrong. The
+corrections are proposed to GitHub's advisory database
+([corrections](../../corrections/README.md)); until they are merged, pip-audit, Dependabot and
+every tool that reads the advisory report these releases clean.
+
+## Who can reach the bug
+
+A wrong range says a release has the vulnerable code, not that a project calls it. Each
+repository with a transformers or nltk finding was read with the profiles of
+[`../range_check/reach_code.py`](../range_check/reach_code.py) (its Python files and
+notebooks, at the default branch):
+
+| Advisory | Lockfiles | Import the package | Use the API | Make the call that reaches the bug |
+|:--|--:|--:|--:|--:|
+| transformers: `generate(custom_generate=...)` | 42 | 36 | 34 (`.generate(`) | **0** |
+| nltk: a Stanford tagger or parser | 10 | 5 | 0 | **0** |
+
+So, as far as their code shows, none of these projects is exposed. The other 14 (streamlit's
+weak cache hash needs local access and is rated low; the langchain-core one needs untrusted
+template strings; the vllm one needs crafted multichannel audio; the Tomcat one is in smoke
+tests) were not profiled. The finding is not "these companies are vulnerable": it is that
+their scanners cannot tell, because the advisory data is wrong, and one fix at the source
+corrects every scanner at once.
+
+## What the run found in depquiet
+
+The first pass left 13 repositories "not checked". Every cause was a depquiet bug or gap, all
+fixed in 0.91.0: pnpm lockfiles whose snapshot keys are longer than 1,024 characters (YAML
+writes them as explicit keys; this affected every depquiet scan of such a project),
+symlinked lockfiles, empty repositories, GitHub's raw-file rate limit on very large
+repositories, and one malformed lockfile hiding the rest of its repository. The two lockfiles
+that remain unreadable are invalid JSON in their own repositories (a missing comma, a stray
+control character); fixes were offered to both.
+
+## Limits
+
+- At most 100 repositories per organization, pushed in the last 60 days; the 60-day window and
+  the cap make this a sample of active code, not an inventory.
+- Lockfiles only: a requirement file other than `requirements.txt` (for example
+  `requirements-dev.txt`) is not read, and a `requirements.txt` counts only its exact pins.
+- The check knows the 33 advisory ranges depquiet found wrong and still open; a range nobody
+  has checked can be wrong too.
+- Reachability is read from code at the default branch; code built at run time, private forks
+  and deployments are not seen.
+
+Repositories are not named here: the output stays local and only counts are published. To run
+it yourself on one organization: `depquiet org <organization> --deep` (set `GITHUB_TOKEN`).
+The full run: [`run.py`](run.py).
