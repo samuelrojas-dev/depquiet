@@ -31,6 +31,8 @@ from depquiet.baseline import apply_baseline, load_baseline
 from depquiet.config import load_config
 from depquiet.corrections import Correction, correction_lines
 from depquiet.corrections import check as check_corrections
+from depquiet.open_ranges import OpenRange, open_range_lines
+from depquiet.open_ranges import check as check_open_ranges
 from depquiet.dependabot_check import DependabotStatus
 from depquiet.dependabot_check import check as check_dependabot
 from depquiet.diff import diff_scans, diff_to_json, format_diff, format_diff_markdown
@@ -754,6 +756,12 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "(corrections proposed to GitHub and checked by hand). The check is offline",
     )
     parser.add_argument(
+        "--no-open-ranges",
+        action="store_true",
+        help="Do not list locked releases past the end of an advisory range that names no fix "
+        "(scanners report them clean; nothing shows the fix is in). The check is offline",
+    )
+    parser.add_argument(
         "--range-check",
         action="store_true",
         help="Python projects: find installed releases that an advisory's range leaves out "
@@ -1205,6 +1213,11 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         corrections = check_corrections(parse_lockfiles(args.path))
         notices.extend(correction_lines(corrections))
 
+    open_ranges: list[OpenRange] | None = None
+    if not args.no_open_ranges:
+        open_ranges = check_open_ranges(parse_lockfiles(args.path))
+        notices.extend(open_range_lines(open_ranges))
+
     range_check: list[Missed] | None = None
     if args.range_check:
         python = {"pip", "uv", "poetry"} & set(result.package_manager.split("+"))
@@ -1261,6 +1274,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             fix_plan=fix_plan,
             range_check=range_check,
             corrections=corrections,
+            open_ranges=open_ranges,
             dependabot=dependabot,
         )
     else:
@@ -1661,6 +1675,7 @@ def _print_json(
     fix_plan: FixPlan | None = None,
     range_check: list[Missed] | None = None,
     corrections: list[Correction] | None = None,
+    open_ranges: list[OpenRange] | None = None,
     dependabot: DependabotStatus | None = None,
 ) -> None:
     """Print machine-readable JSON output."""
@@ -1742,6 +1757,8 @@ def _print_json(
         out["range_check"] = [m.to_dict() for m in range_check]
     if corrections is not None:
         out["advisory_corrections"] = [c.to_dict() for c in corrections]
+    if open_ranges is not None:
+        out["open_ranges"] = [o.to_dict() for o in open_ranges]
     if dependabot is not None:
         out["dependabot"] = dependabot.to_dict()
 
