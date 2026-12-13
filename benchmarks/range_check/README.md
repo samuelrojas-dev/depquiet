@@ -161,6 +161,7 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-cpcw-9h9m-wqw9 | clearml | [#12589](https://github.com/github/advisory-database/pull/12589) |
 | GHSA-36m8-w8qf-g76p, GHSA-gwv6-pq6m-p3rq, GHSA-qwrp-wghp-94q2 | sglang | [#12614](https://github.com/github/advisory-database/pull/12614) to [#12616](https://github.com/github/advisory-database/pull/12616) |
 | GHSA-fjm6-8xp2-4fwc | boltz | [#12619](https://github.com/github/advisory-database/pull/12619) |
+| GHSA-p5rh-vmhp-gvcw, GHSA-mrxx-39g5-ph77, GHSA-95mq-xwj4-r47p, GHSA-vvf7-6rmr-m29q, GHSA-x92x-px7w-4gx4 | github.com/hypermodeinc/dgraph/v24 (Go) | [#12620](https://github.com/github/advisory-database/pull/12620) to [#12624](https://github.com/github/advisory-database/pull/12624) |
 | GHSA-q9r5-6hrr-9ph7 | smolagents | [#12617](https://github.com/github/advisory-database/pull/12617) |
 | GHSA-gx77-xgc2-4888 | ray | [#12618](https://github.com/github/advisory-database/pull/12618) |
 | GHSA-f4hp-rmr7-r7v8 | torch | [#12607](https://github.com/github/advisory-database/pull/12607) |
@@ -261,6 +262,18 @@ pytorch-lightning's two and mem0's and llm's: a mapping that does not fit the pa
 behaviour that depends on the installed torch, or a feature that runs the code it is given by
 design. mlflow's GHSA-g6pg-52vf-843h was left: its trace permission checks grew over several
 releases and no single fixed release could be shown.
+
+Five critical Dgraph advisories missed a module path, not a release. Dgraph's v24.1.x releases
+declare `github.com/hypermodeinc/dgraph/v24` in their `go.mod`, and GitHub's database named no
+advisory under that path, so a Go project on Dgraph 24 got nothing from it. The Go vulnerability
+database had them. Each fix was checked in the tagged code: GHSA-p5rh-vmhp-gvcw is fixed in
+24.1.6, GHSA-mrxx-39g5-ph77 in 24.1.8, and GHSA-95mq-xwj4-r47p, GHSA-vvf7-6rmr-m29q and
+GHSA-x92x-px7w-4gx4 in 24.1.9 (#12620 to #12624, which add the path).
+
+One record pointed the other way. PYSEC-2023-315 (CVE-2023-25617) is a flaw in SAP
+BusinessObjects, but the PyPA database maps it to the PyPI package `sap-ai-sdk-base`, first
+released in 2025, so pip-audit flags every version of it. A pull request to withdraw it is open
+at [pypa/advisory-database#443](https://github.com/pypa/advisory-database/pull/443).
 
 ## Beyond PyPI: Rust, Go, PHP and Ruby
 

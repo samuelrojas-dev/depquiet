@@ -1,0 +1,169 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-mrxx-39g5-ph77",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-13T00:00:00Z",
+ "upstream": [
+  "GHSA-mrxx-39g5-ph77"
+ ],
+ "summary": "Corrected affected versions for GHSA-mrxx-39g5-ph77",
+ "details": "Dgraph: Pre-Auth Full Database Exfiltration via DQL Injection in Upsert Condition Field\n\nLeaves out github.com/hypermodeinc/dgraph/v24, the module path Dgraph's v24.1.x releases declare; the Go vulnerability database (GO-2026-5516) has it fixed in 24.1.8.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12621.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/dgraph-io/dgraph/v25"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "25.3.3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/dgraph-io/dgraph/v24"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "24.1.8"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/dgraph-io/dgraph"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.2.8"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/hypermodeinc/dgraph/v24"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "24.1.8"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-mrxx-39g5-ph77"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12621"
+  },
+  {
+   "type": "FIX",
+   "url": "https://pkg.go.dev/vuln/GO-2026-5516"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/dgraph-io/dgraph/v25"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "25.3.3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/dgraph-io/dgraph/v24"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "24.1.8"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/dgraph-io/dgraph"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "1.2.8"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-04T20:08:33Z"
+ }
+}
