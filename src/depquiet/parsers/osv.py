@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from depquiet.models import Severity, Vulnerability, short_title
-from depquiet.scanners import ScanError
+from depquiet.scanners import ScanError, is_tooling_requirements, requirement_files
 
 _OSV_BATCH_URL = "https://api.osv.dev/v1/querybatch"
 _OSV_VULN_URL = "https://api.osv.dev/v1/vulns/"
@@ -137,11 +137,11 @@ def _parse_yarn_lock(path: Path) -> list[PackageInfo]:
 
 
 def _parse_requirements_txt(path: Path) -> list[PackageInfo]:
-    """Parse requirements.txt (pinned versions only)."""
+    """Parse requirements.txt (pinned versions only). pip reads these files as UTF-8."""
     results: list[PackageInfo] = []
     seen: set[str] = set()
 
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or line.startswith("-"):
             continue
@@ -360,16 +360,30 @@ _LOCKFILE_PARSERS: list[tuple[str, Any]] = [
 ]
 
 
+def requirement_variants(project: Path) -> list[Path]:
+    """Requirement files other than ``requirements.txt``: ``requirements-*.txt`` and
+    ``requirements/*.txt``.
+
+    Development files (``requirements-dev.txt``, ``requirements/test.txt``) are left out
+    unless they are all the project has, as the pip-audit path does.
+    """
+    files = requirement_files(project)
+    kept = [f for f in files if not is_tooling_requirements(f)] or files
+    return [f for f in kept if f != project / "requirements.txt"]
+
+
 def detect_lockfiles(project: Path) -> list[tuple[Path, str]]:
     """Find all lockfiles in a project directory.
 
-    Returns list of (path, lockfile_name) tuples.
+    Returns list of (path, lockfile_name) tuples; a requirement variant is named by its
+    path relative to the project.
     """
     found: list[tuple[Path, str]] = []
     for lockfile_name, _ in _LOCKFILE_PARSERS:
         path = project / lockfile_name
         if path.exists():
             found.append((path, lockfile_name))
+    found += [(f, f.relative_to(project).as_posix()) for f in requirement_variants(project)]
     return found
 
 
@@ -382,8 +396,14 @@ def parse_lockfiles(project: Path, unreadable: list[str] | None = None) -> list[
     all_packages: list[PackageInfo] = []
     seen: set[str] = set()
 
-    for lockfile_name, parser_func in _LOCKFILE_PARSERS:
-        path = project / lockfile_name
+    sources: list[tuple[str, Path, Any]] = [
+        (name, project / name, parser) for name, parser in _LOCKFILE_PARSERS
+    ]
+    sources += [
+        (f.relative_to(project).as_posix(), f, _parse_requirements_txt)
+        for f in requirement_variants(project)
+    ]
+    for lockfile_name, path, parser_func in sources:
         if path.exists():
             try:
                 packages = parser_func(path)

@@ -375,6 +375,29 @@ class TestParseLockfiles:
         pkgs = parse_lockfiles(tmp_path)
         assert len(pkgs) == 1
 
+    def test_requirement_variants_are_read(self, tmp_path: Path) -> None:
+        """A project without requirements.txt still has its pins read, and corrections
+        checked: requirements-prod.txt and the requirements/ folder layout."""
+        (tmp_path / "requirements-prod.txt").write_text("flask==3.0.0\n")
+        (tmp_path / "requirements").mkdir()
+        (tmp_path / "requirements" / "base.txt").write_text("requests==2.31.0\n")
+        (tmp_path / "requirements" / "test.txt").write_text("pytest==8.0.0\n")
+        assert sorted(p[0] for p in parse_lockfiles(tmp_path)) == ["flask", "requests"]
+        assert sorted(name for _, name in detect_lockfiles(tmp_path)) == [
+            "requirements-prod.txt",
+            "requirements/base.txt",
+        ]
+
+    def test_development_files_are_read_when_they_are_all_there_is(self, tmp_path: Path) -> None:
+        (tmp_path / "requirements-dev.txt").write_text("pytest==8.0.0\n")
+        assert [p[0] for p in parse_lockfiles(tmp_path)] == ["pytest"]
+
+    def test_an_unreadable_variant_is_named(self, tmp_path: Path) -> None:
+        (tmp_path / "requirements-prod.txt").write_bytes(b"flask==3.0.0\n\xff\xfe\n")
+        unreadable: list[str] = []
+        parse_lockfiles(tmp_path, unreadable)
+        assert [u.split(" ", 1)[0] for u in unreadable] == ["requirements-prod.txt"]
+
     def test_malformed_lockfile_skipped(self, tmp_path: Path) -> None:
         (tmp_path / "package-lock.json").write_text("not json")
         (tmp_path / "requirements.txt").write_text("flask==3.0.0\n")
