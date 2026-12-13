@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-h86x-mv66-gr5q",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-h86x-mv66-gr5q"
+ ],
+ "summary": "Corrected affected versions for GHSA-h86x-mv66-gr5q",
+ "details": "OS Command Injection in Locutus\n\nEnds at 2.0.11; 2.0.12 still ships the vulnerable escapeshellarg, fixed in 2.0.13.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12593.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "locutus"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.0.13"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-h86x-mv66-gr5q"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12593"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/locutusjs/locutus/commit/a05e9e733a84759fff85c4790056867e492476aa"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "locutus"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "2.0.11"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2021-07-26T19:28:18Z"
+ }
+}
