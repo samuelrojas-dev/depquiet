@@ -4975,6 +4975,56 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-fjm6-8xp2-4fwc",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 2.0.0, but no release has a fix: mol.py is byte-identical in 2.0.0 and 2.2.1, the latest.",
+   "correction": "https://github.com/github/advisory-database/pull/12619",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "boltz"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "boltz"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.0.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

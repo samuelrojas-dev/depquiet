@@ -224,6 +224,7 @@
   "GHSA-ff77-26x5-69cr",
   "GHSA-fgxv-gw55-r5fq",
   "GHSA-fj74-qxj7-r3vc",
+  "GHSA-fjm6-8xp2-4fwc",
   "GHSA-fwj4-6wgp-mpxm",
   "GHSA-ggwq-vrgp-6gv4",
   "GHSA-gwpx-q2h9-wxgx",
@@ -262,6 +263,9 @@
   "GHSA-7qhf-v65m-g5f3": "mlflow: the job-route authentication is in 3.10.0, inside the range.",
   "GHSA-r3h5-4585-7x3w": "@astrojs/node: the fix is already in 11.1.11, the range's end.",
   "GHSA-8g87-j6q8-g93x": "mistune: fixed in 3.2.1, the next release.",
-  "GHSA-pgr7-mhp5-fgjp": "vllm: disputed by the maintainers (internal API); left as GitHub set it."
+  "GHSA-pgr7-mhp5-fgjp": "vllm: disputed by the maintainers (internal API); left as GitHub set it.",
+  "GHSA-3v94-mw7p-v465": "hickory-proto: DnssecDnsHandle left hickory-proto in 0.26.0 (now in hickory-net, which the advisory covers as fixed).",
+  "GHSA-98fp-7v67-4v3q": "pytorch-lightning: LightningApp is not in the pytorch-lightning package; nothing to compare.",
+  "GHSA-98f3-hwg4-4rf7": "vllm: the linked fix pull request was closed unmerged; nothing to check against."
  }
 }

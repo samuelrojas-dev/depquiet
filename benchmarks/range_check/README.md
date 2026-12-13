@@ -96,14 +96,14 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-66 in all (the last 20, on December 12 and 13, are advisories that name no fixed release). Nine were confirmed on
+67 in all (the last 21, on December 12 and 13, are advisories that name no fixed release). Nine were confirmed on
 their pull request by a maintainer of the package. GitHub merged three on December 7, 2026
 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and two on December 8 (pebble, and
 AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on December 9, and skipper and AVideo's
 GHSA-6vrj-ph27-qfp3 on December 10. Six were withdrawn because the releases they add were never
 published on the registry: nukeviet's two and dolibarr's (Packagist, December 10; GitHub closed
 the first, rightly) and gogs' three (Go proxy, December 11); see *A mistake in the Packagist
-part* below. The other 53 are open as of December 13, and until GitHub accepts them their
+part* below. The other 54 are open as of December 13, and until GitHub accepts them their
 ranges, and the scanners that read them, stay as they are.
 
 | Advisory | Package | Pull request |
@@ -160,6 +160,7 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-7g5w-pq96-8c5w | flash-attn | [#12588](https://github.com/github/advisory-database/pull/12588) |
 | GHSA-cpcw-9h9m-wqw9 | clearml | [#12589](https://github.com/github/advisory-database/pull/12589) |
 | GHSA-36m8-w8qf-g76p, GHSA-gwv6-pq6m-p3rq, GHSA-qwrp-wghp-94q2 | sglang | [#12614](https://github.com/github/advisory-database/pull/12614) to [#12616](https://github.com/github/advisory-database/pull/12616) |
+| GHSA-fjm6-8xp2-4fwc | boltz | [#12619](https://github.com/github/advisory-database/pull/12619) |
 | GHSA-q9r5-6hrr-9ph7 | smolagents | [#12617](https://github.com/github/advisory-database/pull/12617) |
 | GHSA-gx77-xgc2-4888 | ray | [#12618](https://github.com/github/advisory-database/pull/12618) |
 | GHSA-f4hp-rmr7-r7v8 | torch | [#12607](https://github.com/github/advisory-database/pull/12607) |
@@ -251,6 +252,15 @@ the vendor said it would change, ends at 2.52.0; token auth stayed off by defaul
 Read and dropped: mlflow's GHSA-7qhf-v65m-g5f3 (the fix is in 3.10.0, inside the range), vLLM's
 GHSA-pgr7-mhp5-fgjp (disputed by the maintainers) and GHSA-98f3-hwg4-4rf7 (its fix pull request
 was closed unmerged, so there is nothing to check against).
+
+Of the high ones, boltz's [GHSA-fjm6-8xp2-4fwc](https://github.com/advisories/GHSA-fjm6-8xp2-4fwc)
+held: `boltz/data/mol.py` is byte-identical in the 2.0.0 and 2.2.1 wheels, the `pickle.load` the
+advisory links included, and 2.2.1 is the latest; it already existed when the advisory came out
+(#12619). hickory-proto's was dropped (the vulnerable handle left the crate in 0.26.0), so were
+pytorch-lightning's two and mem0's and llm's: a mapping that does not fit the package, a
+behaviour that depends on the installed torch, or a feature that runs the code it is given by
+design. mlflow's GHSA-g6pg-52vf-843h was left: its trace permission checks grew over several
+releases and no single fixed release could be shown.
 
 ## Beyond PyPI: Rust, Go, PHP and Ruby
 
