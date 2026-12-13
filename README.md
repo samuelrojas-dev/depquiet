@@ -270,9 +270,9 @@ depquiet org microsoft                   # every active repo of an org: what sca
 GitHub, without cloning or running anything, and reports locked releases an advisory's range
 wrongly leaves out (every scanner calls them clean) and `uv.lock` files Dependabot never
 refreshes because only `pip` is configured. Run with `--deep` over 85 large organizations
-(December 2026): 13,496 lockfiles and requirement files in 5,138 active repositories, 85 of them
-on a release every scanner calls clean, in 58 repositories at 20 companies and projects, and none
-whose code reaches the bug
+(December 2026): 13,455 lockfiles and requirement files in 5,138 active repositories, 93 of them
+on a release every scanner calls clean, in 63 repositories at 21 companies and projects. For
+transformers and nltk none of them reaches the bug; for lmdb, 3 of 4 repositories open LMDB files
 ([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/org_scan/README.md)). Add `--deep` to read lockfiles in subdirectories too (monorepos): it lists each
 repository's files with a tree-only shallow clone, skipping test fixtures and vendored code.
 Set `GITHUB_TOKEN` for the API rate limit.
