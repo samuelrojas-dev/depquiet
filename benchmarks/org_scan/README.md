@@ -1,6 +1,6 @@
 # What scanners miss in large organizations' open source
 
-`depquiet org --deep` run over the public repositories of 85 large organizations on
+`depquiet org --deep` (0.92.0) run over the public repositories of 85 large organizations on
 December 12, 2026. It asks the two questions a scanner cannot answer: does a locked release
 sit in a range an advisory got wrong, and does Dependabot actually refresh the lockfile?
 
@@ -9,25 +9,25 @@ sit in a range an advisory got wrong, and does Dependabot actually refresh the l
 | | |
 |:--|--:|
 | Organizations | 85 |
-| Active repositories (pushed in the last 60 days, at most 100 per organization, no forks, not archived) | 5,141 |
-| Repositories with at least one lockfile | 3,340 |
-| Lockfiles read (every one outside test fixtures and vendored folders) | 12,895 |
+| Active repositories (pushed in the last 60 days, at most 100 per organization, no forks, not archived) | 5,138 |
+| Repositories with at least one lockfile | 3,364 |
+| Lockfiles read (every one outside test fixtures and vendored folders, requirement files included) | 13,496 |
 | Repositories not checked | 0 |
-| **Lockfiles on a release every scanner reports clean, though the advisory's range is wrong** | **66** |
-| Repositories with such a lockfile | 50, at 18 companies |
+| **Lockfiles on a release every scanner reports clean, though the advisory's range is wrong** | **85** |
+| Repositories with such a lockfile | 58, in 26 GitHub organizations of 20 companies and projects |
 | `uv.lock` files that Dependabot never refreshes (its config lists `pip`, not `uv`) | 8 |
 | Lockfiles that are not valid files at all | 2 |
 
-The 66 by advisory:
+The 85 by advisory:
 
 | Advisory | Package | Locked releases the range leaves out | Lockfiles | Repositories |
 |:--|:--|:--|--:|--:|
-| [GHSA-x9r9-c232-4q39](https://github.com/advisories/GHSA-x9r9-c232-4q39) (high) | transformers | 5.9.0 to 5.16.1 (fix in 5.17.0) | 42 | 30 |
+| [GHSA-x9r9-c232-4q39](https://github.com/advisories/GHSA-x9r9-c232-4q39) (high) | transformers | 5.9.0 to 5.16.1 (fix in 5.17.0) | 60 | 38 |
 | [GHSA-9r6g-266r-89x4](https://github.com/advisories/GHSA-9r6g-266r-89x4) (high) | nltk | 3.9.4 to 3.10.2 (fix in 3.10.3) | 10 | 10 |
 | [GHSA-vqwp-45wm-r9r5](https://github.com/advisories/GHSA-vqwp-45wm-r9r5) (low) | streamlit | 1.53.1 to 1.58.0 (palette fix in 1.59.0) | 9 | 8 |
 | [GHSA-ff77-26x5-69cr](https://github.com/advisories/GHSA-ff77-26x5-69cr) | tomcat-embed-core | 9.0.x below 9.0.76 | 2 | 1 |
 | [GHSA-926x-3r5x-gfhw](https://github.com/advisories/GHSA-926x-3r5x-gfhw) | langchain-core | 0.3.83 (Dependabot's bound only; pip-audit flags it) | 2 | 2 |
-| [GHSA-6c4r-fmh3-7rh8](https://github.com/advisories/GHSA-6c4r-fmh3-7rh8) | vllm | 0.18.x (fix in 0.19.0) | 1 | 1 |
+| [GHSA-6c4r-fmh3-7rh8](https://github.com/advisories/GHSA-6c4r-fmh3-7rh8) | vllm | 0.18.x (fix in 0.19.0) | 2 | 2 |
 
 Each range was checked against OSV.dev on the day of the run: all six were still wrong. The
 corrections are proposed to GitHub's advisory database
@@ -43,15 +43,26 @@ notebooks, at the default branch):
 
 | Advisory | Lockfiles | Import the package | Use the API | Make the call that reaches the bug |
 |:--|--:|--:|--:|--:|
-| transformers: `generate(custom_generate=...)` | 42 | 36 | 34 (`.generate(`) | **0** |
+| transformers: `generate(custom_generate=...)` | 60 | 51 | 49 (`.generate(`) | **0** |
 | nltk: a Stanford tagger or parser | 10 | 5 | 0 | **0** |
 
-So, as far as their code shows, none of these projects is exposed. The other 14 (streamlit's
+So, as far as their code shows, none of these projects is exposed. The other 15 (streamlit's
 weak cache hash needs local access and is rated low; the langchain-core one needs untrusted
 template strings; the vllm one needs crafted multichannel audio; the Tomcat one is in smoke
 tests) were not profiled. The finding is not "these companies are vulnerable": it is that
 their scanners cannot tell, because the advisory data is wrong, and one fix at the source
 corrects every scanner at once.
+
+## Requirement files
+
+The first run read lockfiles and `requirements.txt` only. The pins in `requirements-sft.txt`,
+`requirements.lock.txt` or `requirements/gpu.txt` were not read, and that gap was not limited to
+`depquiet org`: pip-audit audited those files, but depquiet's own range check never saw them.
+Fixed in 0.92.0, and the run above repeated with it: 19 more lockfiles (18 transformers, 1
+vllm) in 8 more repositories, none of the first run's 66 gone. The first run's counts were 5,141
+repositories, 3,340 with a lockfile, 12,895 lockfiles, 66 findings in 50 repositories.
+
+PyTorch is counted as a project of its own, not as Meta's: the PyTorch Foundation runs it.
 
 ## What the run found in depquiet
 
@@ -67,8 +78,9 @@ control character); fixes were offered to both.
 
 - At most 100 repositories per organization, pushed in the last 60 days; the 60-day window and
   the cap make this a sample of active code, not an inventory.
-- Lockfiles only: a requirement file other than `requirements.txt` (for example
-  `requirements-dev.txt`) is not read, and a `requirements.txt` counts only its exact pins.
+- Requirement files are read when named `requirements*.txt` or kept in a `requirements/`
+  folder; development ones (`requirements-dev.txt`, `requirements/test.txt`) are left out, and
+  a requirement file counts only its exact pins. Other names (`constraints.txt`) are not read.
 - The check knows the 33 advisory ranges depquiet found wrong and still open; a range nobody
   has checked can be wrong too.
 - Reachability is read from code at the default branch; code built at run time, private forks
