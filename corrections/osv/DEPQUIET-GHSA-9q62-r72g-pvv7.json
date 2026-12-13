@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-9q62-r72g-pvv7",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-9q62-r72g-pvv7"
+ ],
+ "summary": "Corrected affected versions for GHSA-9q62-r72g-pvv7",
+ "details": "py-lmdb Invalid write operation\n\nEnds at 0.97; 0.98 to 2.0.0 still bundle the unpatched LMDB, fixed in 2.1.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12582.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "lmdb"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.1.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-9q62-r72g-pvv7"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12582"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/jnwatson/py-lmdb/commit/4454d12634a478166dc52a5cf0edd9ef92b16832"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "lmdb"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "0.97"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-09-30T16:46:11Z"
+ }
+}

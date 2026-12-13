@@ -3937,6 +3937,256 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-9q62-r72g-pvv7",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 0.97; 0.98 to 2.0.0 still bundle the unpatched LMDB, fixed in 2.1.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12582",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.1.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.97"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-c74c-p4p7-r8q5",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 0.97; 0.98 to 2.0.0 still bundle the unpatched LMDB, fixed in 2.1.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12583",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.1.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.97"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-r8g9-w4f3-9crm",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 0.97; 0.98 to 2.0.0 still bundle the unpatched LMDB, fixed in 2.1.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12584",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.1.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.97"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-pf3p-v9xp-mrvf",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Ends at 0.97; 0.98 to 2.0.0 still bundle the unpatched LMDB, fixed in 2.1.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12585",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.1.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.97"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-ggwq-vrgp-6gv4",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 0.97; 0.98 to 2.0.0 still bundle the unpatched LMDB, fixed in 2.1.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12586",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.1.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lmdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.97"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
