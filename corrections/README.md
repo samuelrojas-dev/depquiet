@@ -10,9 +10,11 @@ commit and the published releases, and sent to GitHub as a correction to its adv
 release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
 longer reported, since the scanners already alert on them.
 
-## Status (December 10, 2026)
+## Status (December 12, 2026)
 
-47 corrections: 8 merged, 6 closed, 33 still reported. The 6 closed ones add releases no
+58 corrections: 8 merged, 6 closed, 44 still reported. The 11 added on December 12 are
+advisories that name no fixed release (see *Advisories that name no fixed release* in the
+[study](../benchmarks/range_check/README.md)). The 6 closed ones add releases no
 one can install from the registry: nukeviet's GHSA-64rr-pp78-62ww and GHSA-x45f-j34v-75xm
 and dolibarr's GHSA-7fg5-vc77-69fp (tags Packagist never listed; GitHub closed the first on
 December 10 and I withdrew the other two), and gogs' GHSA-vgjm-2cpf-4g7c,
@@ -26,7 +28,7 @@ the study confirmed; the others were sent by the study.
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 12 |
-| PyPI | 8 |
+| PyPI | 19 |
 | npm | 3 |
 | crates.io | 2 |
 | Maven | 3 |

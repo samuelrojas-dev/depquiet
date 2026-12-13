@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-7g5w-pq96-8c5w",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-7g5w-pq96-8c5w"
+ ],
+ "summary": "Corrected affected versions for GHSA-7g5w-pq96-8c5w",
+ "details": "flash-attention contains an insecure deserialization vulnerability in its checkpoint loading mechanism\n\nEnds at 2.8.3; 2.8.3.post1 still lacks weights_only=True, backported in 2.8.3.post2.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12588.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "flash_attn"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.8.3.post2"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-7g5w-pq96-8c5w"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12588"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/Dao-AILab/flash-attention/commit/fa74eb74aca901f722e3b6c1644ab10e92cac330"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "flash_attn"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "2.8.3"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-18T15:22:20Z"
+ }
+}

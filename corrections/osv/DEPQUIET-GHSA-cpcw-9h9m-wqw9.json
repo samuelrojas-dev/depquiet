@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-cpcw-9h9m-wqw9",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-cpcw-9h9m-wqw9"
+ ],
+ "summary": "Corrected affected versions for GHSA-cpcw-9h9m-wqw9",
+ "details": "Allegro AI ClearML vulnerable to deserialization of untrusted data\n\nEnds at 1.14.1; 1.14.2 came out before the fix, which first shipped in 1.14.3.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12589.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "clearml"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.17.0"
+      },
+      {
+       "fixed": "1.14.3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-cpcw-9h9m-wqw9"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12589"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/allegroai/clearml/commit/e506831599bd8e072e5e54266abfccdfbe4be2ac"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "clearml"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.17.0"
+       },
+       {
+        "last_affected": "1.14.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-02-16T21:57:45Z"
+ }
+}

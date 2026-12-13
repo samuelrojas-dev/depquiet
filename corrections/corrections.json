@@ -4733,6 +4733,366 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-h7wm-ph43-c39p",
+   "path": "2022/05/GHSA-h7wm-ph43-c39p/GHSA-h7wm-ph43-c39p.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12587",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Scrapy denial of service vulnerability",
+   "note": "Ends at 2.15.2; the memory limit that fixes it first shipped in 2.20.0.",
+   "fix_commits": [
+    "https://github.com/scrapy/scrapy/commit/a0e3b34479d272129b1710f6aabe0652ddb9939c"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "scrapy"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.7"
+        },
+        {
+         "fixed": "2.20.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-20T22:25:25Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "scrapy"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0.7"
+         },
+         {
+          "last_affected": "2.15.2"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-7g5w-pq96-8c5w",
+   "path": "2026/05/GHSA-7g5w-pq96-8c5w/GHSA-7g5w-pq96-8c5w.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12588",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "flash-attention contains an insecure deserialization vulnerability in its checkpoint loading mechanism",
+   "note": "Ends at 2.8.3; 2.8.3.post1 still lacks weights_only=True, backported in 2.8.3.post2.",
+   "fix_commits": [
+    "https://github.com/Dao-AILab/flash-attention/commit/fa74eb74aca901f722e3b6c1644ab10e92cac330"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "flash_attn"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.8.3.post2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-18T15:22:20Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "flash_attn"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "2.8.3"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-cpcw-9h9m-wqw9",
+   "path": "2024/02/GHSA-cpcw-9h9m-wqw9/GHSA-cpcw-9h9m-wqw9.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12589",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Allegro AI ClearML vulnerable to deserialization of untrusted data",
+   "note": "Ends at 1.14.1; 1.14.2 came out before the fix, which first shipped in 1.14.3.",
+   "fix_commits": [
+    "https://github.com/allegroai/clearml/commit/e506831599bd8e072e5e54266abfccdfbe4be2ac"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "clearml"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.17.0"
+        },
+        {
+         "fixed": "1.14.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-02-16T21:57:45Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "clearml"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0.17.0"
+         },
+         {
+          "last_affected": "1.14.1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-v9wr-8wrm-h6p7",
+   "path": "2024/08/GHSA-v9wr-8wrm-h6p7/GHSA-v9wr-8wrm-h6p7.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12590",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "Mage AI Path Traversal vulnerability",
+   "note": "Ends at 0.9.73; the fix first shipped in 0.9.77.",
+   "fix_commits": [
+    "https://github.com/mage-ai/mage-ai/commit/0f385463d4aa8b8a27adbf9bb1c61d578e6aad14"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.9.77"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-08-23T22:51:30Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mage-ai"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "0.9.73"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-cgxv-795x-3vqr",
+   "path": "2024/08/GHSA-cgxv-795x-3vqr/GHSA-cgxv-795x-3vqr.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12591",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "Mage AI Path Traversal vulnerability",
+   "note": "Ends at 0.9.73; the fix first shipped in 0.9.77.",
+   "fix_commits": [
+    "https://github.com/mage-ai/mage-ai/commit/0f385463d4aa8b8a27adbf9bb1c61d578e6aad14"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.9.77"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-08-23T22:51:32Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mage-ai"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "0.9.73"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-4mrc-w7jh-hx4j",
+   "path": "2024/08/GHSA-4mrc-w7jh-hx4j/GHSA-4mrc-w7jh-hx4j.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12592",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "Mage AI Path Traversal vulnerability",
+   "note": "Ends at 0.9.73; the fix first shipped in 0.9.77.",
+   "fix_commits": [
+    "https://github.com/mage-ai/mage-ai/commit/0f385463d4aa8b8a27adbf9bb1c61d578e6aad14"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.9.77"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-08-23T22:51:35Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mage-ai"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "0.9.73"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

@@ -96,14 +96,14 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-46 in all (Tomcat and Quarkus were the last, on December 10 and 11). Nine were confirmed on
+57 in all (the last 11, on December 12, are advisories that name no fixed release). Nine were confirmed on
 their pull request by a maintainer of the package. GitHub merged three on December 7, 2026
 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and two on December 8 (pebble, and
 AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on December 9, and skipper and AVideo's
 GHSA-6vrj-ph27-qfp3 on December 10. Six were withdrawn because the releases they add were never
 published on the registry: nukeviet's two and dolibarr's (Packagist, December 10; GitHub closed
 the first, rightly) and gogs' three (Go proxy, December 11); see *A mistake in the Packagist
-part* below. The other 33 are open as of December 11, and until GitHub accepts them their
+part* below. The other 44 are open as of December 12, and until GitHub accepts them their
 ranges, and the scanners that read them, stay as they are.
 
 | Advisory | Package | Pull request |
@@ -155,6 +155,11 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-v7hg-77v9-2445 | dolphinscheduler-master (Maven) | [#12481](https://github.com/github/advisory-database/pull/12481) |
 | GHSA-ff77-26x5-69cr | tomcat-catalina, tomcat-embed-core (Maven) | [#12507](https://github.com/github/advisory-database/pull/12507) |
 | GHSA-6hc9-cf8x-hf83 | quarkus-oidc (Maven) | [#12524](https://github.com/github/advisory-database/pull/12524) |
+| GHSA-9q62-r72g-pvv7, GHSA-c74c-p4p7-r8q5, GHSA-r8g9-w4f3-9crm, GHSA-pf3p-v9xp-mrvf, GHSA-ggwq-vrgp-6gv4 | lmdb | [#12582](https://github.com/github/advisory-database/pull/12582) to [#12586](https://github.com/github/advisory-database/pull/12586) |
+| GHSA-h7wm-ph43-c39p | scrapy | [#12587](https://github.com/github/advisory-database/pull/12587) |
+| GHSA-7g5w-pq96-8c5w | flash-attn | [#12588](https://github.com/github/advisory-database/pull/12588) |
+| GHSA-cpcw-9h9m-wqw9 | clearml | [#12589](https://github.com/github/advisory-database/pull/12589) |
+| GHSA-v9wr-8wrm-h6p7, GHSA-cgxv-795x-3vqr, GHSA-4mrc-w7jh-hx4j | mage-ai | [#12590](https://github.com/github/advisory-database/pull/12590) to [#12592](https://github.com/github/advisory-database/pull/12592) |
 
 An earlier correction for transformers (#10502) was closed by its author without review.
 
@@ -162,6 +167,33 @@ New advisories get the same check every week: the `advisory watch` workflow
 ([`watch.py`](watch.py)) runs it on the PyPI advisories published in the last 30 days and lists
 what it finds for checking by hand. On the 1,182 published in the 160 days to December 3, it
 found transformers and nltk and nothing else.
+
+## Advisories that name no fixed release
+
+When an advisory is published before a fix exists, GitHub writes its range as "affected up to
+the latest release" (`last_affected`) and names no fixed release. Every scanner then reports
+each later release clean, whether or not it has the fix. On December 12, 2026, 5,823 reviewed
+advisories had such a range; 757 are PyPI ones, and for 465 of those the package has published
+releases since the advisory came out.
+
+For each of the 465, the project's git history was searched for commits naming the advisory's
+GHSA or CVE id, and the first release tag holding them taken as the real fix. 58 had such a
+commit; for 29 the fix landed later than the release right after the range. Each was then read
+on the code, as above: the lines the fix adds are in the fixed release and absent from the
+releases the range leaves out. 11 passed and were checked by hand against the commit and the
+project's own release notes; the other 18 (salt, langflow, cinder and others) were unclear and
+are not counted.
+
+| Package | Advisories | Releases every scanner reports clean | Fixed in | Evidence |
+|:--|--:|:--|:--|:--|
+| lmdb | 5 (CVE-2019-16224 to 16228) | 0.98 to 2.0.0 (18 releases, 2019 to 2026) | 2.1.0 | its 2.1.0 ChangeLog, "Security release", lists all five |
+| scrapy | 1 (CVE-2017-14158) | 2.16.0 to 2.19.0 | 2.20.0 | the 2.20.0 release notes name the CVE and link the advisory |
+| flash-attn | 1 (CVE-2026-31253) | 2.8.3.post1 | 2.8.3.post2 | the backport commit names the CVE |
+| clearml | 1 (CVE-2024-24590) | 1.14.2 | 1.14.3 | 1.14.2 came out two days before the fix |
+| mage-ai | 3 (CVE-2024-45188 to 45190) | 0.9.74 to 0.9.76 | 0.9.77 | the fix commit names all three |
+
+The search finds only fixes whose commit names the id, and 388 of the 465 had none, so this is a
+floor. Corrections were sent on December 12 (#12582 to #12592).
 
 ## Beyond PyPI: Rust, Go, PHP and Ruby
 

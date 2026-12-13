@@ -4187,6 +4187,306 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-h7wm-ph43-c39p",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 2.15.2; the memory limit that fixes it first shipped in 2.20.0.",
+   "correction": "https://github.com/github/advisory-database/pull/12587",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "scrapy"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.7"
+        },
+        {
+         "fixed": "2.20.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "scrapy"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.7"
+        },
+        {
+         "last_affected": "2.15.2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-7g5w-pq96-8c5w",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 2.8.3; 2.8.3.post1 still lacks weights_only=True, backported in 2.8.3.post2.",
+   "correction": "https://github.com/github/advisory-database/pull/12588",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "flash_attn"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.8.3.post2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "flash_attn"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.8.3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-cpcw-9h9m-wqw9",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Ends at 1.14.1; 1.14.2 came out before the fix, which first shipped in 1.14.3.",
+   "correction": "https://github.com/github/advisory-database/pull/12589",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "clearml"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.17.0"
+        },
+        {
+         "fixed": "1.14.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "clearml"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.17.0"
+        },
+        {
+         "last_affected": "1.14.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-v9wr-8wrm-h6p7",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Ends at 0.9.73; the fix first shipped in 0.9.77.",
+   "correction": "https://github.com/github/advisory-database/pull/12590",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.9.77"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.9.73"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-cgxv-795x-3vqr",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Ends at 0.9.73; the fix first shipped in 0.9.77.",
+   "correction": "https://github.com/github/advisory-database/pull/12591",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.9.77"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.9.73"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-4mrc-w7jh-hx4j",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Ends at 0.9.73; the fix first shipped in 0.9.77.",
+   "correction": "https://github.com/github/advisory-database/pull/12592",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.9.77"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mage-ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.9.73"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
