@@ -144,6 +144,7 @@ def test_org_report_lists_open_ranges_and_never_fails_on_them(rows) -> None:
     from depquiet import orgscan
 
     rows(_row())
+
     def fetch(url: str) -> str:
         return "aim==3.29.1\n" if url.endswith("/requirements.txt") else ""
 

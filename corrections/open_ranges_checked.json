@@ -1,5 +1,5 @@
 {
- "note": "Advisories the open-range list leaves out. fixed_in_next_release: a commit naming the advisory is in the first release after its range (git tags; the range study, December 2026), so the advisory is right. corrected: a correction in corrections.json already covers it.",
+ "note": "Advisories the open-range list leaves out. fixed_in_next_release: a commit naming the advisory is in the first release after its range (git tags; the range study, December 2026), so the advisory is right. corrected: a correction in corrections.json already covers it. GHSA-gvp8-978c-rx2q (pyjwt) was added by hand: its v2.14.0 changelog records the fix, and 2.14.0 is the next release.",
  "fixed_in_next_release": [
   "GHSA-2f9h-23f7-8gcx",
   "GHSA-2fhx-q92v-5fhv",
@@ -99,6 +99,7 @@
   "GHSA-gpgp-w4x2-h3h7",
   "GHSA-gph2-j4c9-vhhr",
   "GHSA-gv94-wp4h-vv8p",
+  "GHSA-gvp8-978c-rx2q",
   "GHSA-h54m-c522-h6qr",
   "GHSA-h7x2-h6g9-p789",
   "GHSA-hg7g-56h5-5pqr",

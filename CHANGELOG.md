@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.96.0] - 2026-12-13
+
+### Added
+- **`--open-ranges`** (and `depquiet org --open-ranges`): locked releases from the year after
+  an advisory range that names no fix ended. Every scanner reports them clean, and sometimes
+  the fix shipped releases later or never (the 13 corrections of December 12 and 13 were found
+  this way). The list ships with depquiet (1,718 advisories in seven ecosystems, built by
+  `corrections/open_ranges.py`), so the check is offline. It is off by default and gives leads,
+  not findings: on 10 large organizations it listed 227 leads in 106 repositories, and the
+  common case is a fix that shipped in the next release while the range was never updated
+  ([docs/open-ranges.md](docs/open-ranges.md)).
+
 ## [0.95.0] - 2026-12-13
 
 ### Added
