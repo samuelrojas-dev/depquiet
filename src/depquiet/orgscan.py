@@ -40,6 +40,8 @@ from depquiet.corrections import Correction
 from depquiet.corrections import check as check_corrections
 from depquiet.dependabot_check import config as dependabot_config
 from depquiet.fixevidence import HTTP_STATUS, _get_json
+from depquiet.open_ranges import OpenRange
+from depquiet.open_ranges import check as check_open_ranges
 from depquiet.parsers.osv import _LOCKFILE_PARSERS, parse_lockfiles
 from depquiet.scanners import is_tooling_requirements
 
@@ -64,10 +66,13 @@ class RepoResult:
     unreadable: list[str] = field(default_factory=list)  # "path: why", read past
     uv_lock_uncovered: bool = False
     problem: str = ""  # why this repository was not checked, if it was not
+    open_ranges: list[OpenRange] = field(default_factory=list)
+    open_range_paths: list[str] = field(default_factory=list)  # the lockfile of each one
 
     def to_dict(self) -> dict[str, Any]:
         out = asdict(self)
         out["corrections"] = [c.to_dict() for c in self.corrections]
+        out["open_ranges"] = [o.to_dict() for o in self.open_ranges]
         return out
 
 
@@ -210,6 +215,8 @@ SKIP_DIRS = frozenset(
      "__fixtures__", "test_data", "__snapshots__"}
 )  # fmt: skip
 MAX_LOCKFILES = 60
+ORG_OPEN_SHOWN = 20
+_SEVERITY = {"CRITICAL": 0, "HIGH": 1, "MODERATE": 2, "MEDIUM": 2, "LOW": 3}
 
 ReadTree = Callable[[str], "dict[str, str] | None"]
 
@@ -335,6 +342,7 @@ def check_repository(
     fetch_text: FetchText = _raw_text,
     deep: bool = False,
     read_tree: ReadTree | None = None,
+    open_ranges: bool = False,
 ) -> RepoResult:
     """Fetch ``repo``'s lockfiles (root ones, or every one with ``deep``) and Dependabot
     config, and run both checks."""
@@ -388,6 +396,10 @@ def check_repository(
             for found in check_corrections(packages):
                 result.corrections.append(found)
                 result.correction_paths.append(name)
+            if open_ranges:
+                for past in check_open_ranges(packages):
+                    result.open_ranges.append(past)
+                    result.open_range_paths.append(name)
         config_dir = root / "config"
         for name in DEPENDABOT_FILES:
             text = get(name)
@@ -411,13 +423,14 @@ def scan(
     token: str | None = None,
     workers: int = 8,
     deep: bool = False,
+    open_ranges: bool = False,
 ) -> list[RepoResult]:
     repos = list_repositories(owner, days=days, fetch=fetch, token=token, limit=limit)
 
     def one(repo: str) -> RepoResult:
         # One repository that cannot be read must not stop the others, nor read as clean.
         try:
-            return check_repository(repo, fetch_text=fetch_text, deep=deep)
+            return check_repository(repo, fetch_text=fetch_text, deep=deep, open_ranges=open_ranges)
         except Exception as exc:
             return RepoResult(repo, problem=f"failed: {type(exc).__name__}: {exc}"[:200])
 
@@ -447,6 +460,28 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
         out.append("")
     else:
         out.append("No locked release that an advisory's range leaves out.")
+        out.append("")
+    past = [
+        (r, o, path)
+        for r in results
+        for o, path in zip(r.open_ranges, r.open_range_paths, strict=True)
+        if o.near
+    ]
+    if past:
+        past.sort(key=lambda x: (_SEVERITY.get(x[1].severity.upper(), 4), x[0].repository))
+        out.append(
+            f"Locked releases from the year after an advisory range that names no fix ended "
+            f"({len(past)}): scanners report them clean, but nothing shows the fix is in. Check "
+            "the release notes."
+        )
+        for r, o, path in past[:ORG_OPEN_SHOWN]:
+            where = r.repository + ("" if "/" not in path else f" ({path})")
+            out.append(
+                f"  {where}: {o.package} {o.version} ({o.id}, {o.severity or 'n/a'}) ends at "
+                f"{o.last_affected}."
+            )
+        if len(past) > ORG_OPEN_SHOWN:
+            out.append(f"  ... and {len(past) - ORG_OPEN_SHOWN} more (--json lists them all).")
         out.append("")
     if uncovered:
         out.append(
