@@ -356,3 +356,33 @@ def test_deep_reads_lockfiles_from_the_clone_and_skips_symlinks() -> None:
     result = orgscan.check_repository("acme/app", deep=True, read_tree=lambda repo: files)
     assert [c.version for c in result.corrections] == ["5.14.1"]
     assert result.uv_lock_uncovered is True
+
+
+@pytest.mark.parametrize("prefetch_fails", [False, True])
+def test_deep_fetches_the_lockfiles_in_one_request_first(prefetch_fails: bool) -> None:
+    import subprocess
+
+    tree = "100644 blob aaa\tuv.lock\n100644 blob bbb\tweb/package-lock.json\n"
+    blobs = {"aaa": UV_LOCK_AFFECTED.encode(), "bbb": b'{"packages": {}}'}
+    calls: list[list[str]] = []
+
+    def run(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[Any]:
+        calls.append(args)
+        if "ls-tree" in args:
+            return subprocess.CompletedProcess(args, 0, tree, "")
+        if "fetch" in args:
+            return subprocess.CompletedProcess(args, 128 if prefetch_fails else 0, "", "")
+        if "cat-file" in args:
+            asked = kwargs["input"].decode().split()
+            body = b"".join(
+                f"{oid} blob {len(blobs[oid])}\n".encode() + blobs[oid] + b"\n" for oid in asked
+            )
+            return subprocess.CompletedProcess(args, 0, body, b"")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    with patch("depquiet.orgscan.subprocess.run", side_effect=run):
+        files = orgscan._git_lockfiles("acme/app")
+    fetches = [c for c in calls if "fetch" in c]
+    assert len(fetches) == 1 and fetches[0][-2:] == ["aaa", "bbb"]
+    assert calls.index(fetches[0]) < next(i for i, c in enumerate(calls) if "cat-file" in c)
+    assert set(files) == {"uv.lock", "web/package-lock.json"}

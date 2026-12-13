@@ -252,8 +252,17 @@ def _git_lockfiles(repo: str) -> dict[str, str] | None:
             wanted = [*lockfile_paths(list(oids)), *(p for p in DEPENDABOT_FILES if p in oids)]
             if not wanted:
                 return {}
-            # cat-file fetches the missing contents it is asked for; a checkout of the same
-            # files took minutes on microsoft/vscode's tree, this takes a second.
+            # Fetch every wanted file's contents in one request first: cat-file fetches a
+            # missing object one request at a time, which on a slow link ran past the
+            # timeout for microsoft/vscode's nine lockfiles (December 2026). If this fails,
+            # cat-file still fetches what is missing.
+            oid_list = list(dict.fromkeys(oids[p] for p in wanted))
+            for start in range(0, len(oid_list), 200):
+                git(
+                    "-c", "fetch.negotiationAlgorithm=noop", "fetch", "-q", "--no-tags",
+                    "--no-write-fetch-head", "--filter=blob:none", "origin",
+                    *oid_list[start : start + 200],
+                )  # fmt: skip
             batch = subprocess.run(
                 ["git", "-C", tmp, "cat-file", "--batch"],
                 input="".join(oids[p] + "\n" for p in wanted).encode(),
