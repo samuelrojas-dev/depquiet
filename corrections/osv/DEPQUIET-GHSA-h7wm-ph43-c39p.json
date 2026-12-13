@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-h7wm-ph43-c39p",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-h7wm-ph43-c39p"
+ ],
+ "summary": "Corrected affected versions for GHSA-h7wm-ph43-c39p",
+ "details": "Scrapy denial of service vulnerability\n\nEnds at 2.15.2; the memory limit that fixes it first shipped in 2.20.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12587.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "scrapy"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.7"
+      },
+      {
+       "fixed": "2.20.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-h7wm-ph43-c39p"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12587"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/scrapy/scrapy/commit/a0e3b34479d272129b1710f6aabe0652ddb9939c"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "scrapy"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.7"
+       },
+       {
+        "last_affected": "2.15.2"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-20T22:25:25Z"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-cgxv-795x-3vqr",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-12T00:00:00Z",
+ "upstream": [
+  "GHSA-cgxv-795x-3vqr"
+ ],
+ "summary": "Corrected affected versions for GHSA-cgxv-795x-3vqr",
+ "details": "Mage AI Path Traversal vulnerability\n\nEnds at 0.9.73; the fix first shipped in 0.9.77.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12591.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "mage-ai"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.9.77"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-cgxv-795x-3vqr"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12591"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/mage-ai/mage-ai/commit/0f385463d4aa8b8a27adbf9bb1c61d578e6aad14"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "mage-ai"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "0.9.73"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-08-23T22:51:32Z"
+ }
+}

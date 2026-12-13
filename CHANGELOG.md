@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.93.0] - 2026-12-12
+
+### Added
+- **11 advisory corrections** (44 open now): advisories that name no fixed release, whose
+  range ends at the release that was current when they came out. lmdb 0.98 to 2.0.0 (five
+  CVE-2019-1622x advisories, fixed in 2.1.0), scrapy 2.16.0 to 2.19.0 (fixed in 2.20.0),
+  flash-attn 2.8.3.post1, clearml 1.14.2, and mage-ai 0.9.74 to 0.9.76 (three advisories). Every
+  scanner reports these releases clean; `depquiet scan` and `depquiet org` now flag them.
+
 ## [0.92.0] - 2026-12-12
 
 ### Fixed
