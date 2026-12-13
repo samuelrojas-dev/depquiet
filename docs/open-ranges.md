@@ -9,7 +9,8 @@ it shipped releases later, or never. On December 12 and 13, 2026 the range study
 such advisories by hand: lmdb 0.98 to 2.0.0 (five CVEs), scrapy 2.16.0 to 2.19.0, flash-attn
 2.8.3.post1, clearml 1.14.2, mage-ai 0.9.74 to 0.9.76, locutus 2.0.12 and wish 1.4.8
 ([corrections](../corrections/README.md), [method](../benchmarks/range_check/README.md#advisories-that-name-no-fixed-release)).
-Nothing in the advisory tells the two cases apart.
+Nothing in the advisory tells the two cases apart. Two more came from this check's own leads
+on 10 large organizations: torch 2.7.0 to 2.9.1 and liquidjs 10.25.0.
 
 ```bash
 depquiet --open-ranges                  # leads in this project's lockfiles

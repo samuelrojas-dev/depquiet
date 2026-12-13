@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.97.0] - 2026-12-13
+
+### Added
+- Two advisory corrections found from `--open-ranges` leads: torch GHSA-f4hp-rmr7-r7v8 (2.7.0 to
+  2.9.1 lack the fix, first in 2.10.0) and liquidjs GHSA-9r5m-9576-7f6x (high; the 10.25.0
+  tarball still has the vulnerable limiter, fixed in 10.25.1). 48 corrections are open now.
+
 ## [0.96.0] - 2026-12-13
 
 ### Added

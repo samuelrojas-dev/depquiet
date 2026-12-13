@@ -5251,6 +5251,126 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-f4hp-rmr7-r7v8",
+   "path": "2025/03/GHSA-f4hp-rmr7-r7v8/GHSA-f4hp-rmr7-r7v8.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12607",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "PyTorch is Vulnerable to Memory Consumption through pad_packed_sequence Function",
+   "note": "Ends at 2.6.0; 2.7.0 to 2.9.1 lack the empty-batch check, first in 2.10.0.",
+   "fix_commits": [
+    "https://github.com/pytorch/pytorch/commit/494518046816d29099b7d056a74ffa5c244fdcdd"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "torch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.10.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-06-09T21:56:31Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "torch"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "2.6.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-9r5m-9576-7f6x",
+   "path": "2026/03/GHSA-9r5m-9576-7f6x/GHSA-9r5m-9576-7f6x.json",
+   "found": "2026-12-12",
+   "correction": "https://github.com/github/advisory-database/pull/12608",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "LiquidJS: memoryLimit Bypass through Negative Range Values Leads to Process Crash",
+   "note": "Ends at 10.24.0; 10.25.0 still ships the vulnerable limiter, fixed in 10.25.1.",
+   "fix_commits": [
+    "https://github.com/harttle/liquidjs/commit/95ddefc056a11a44d9e753fd47a39db2c241e578"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "liquidjs"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "10.25.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-03-30T13:53:35Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "liquidjs"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "10.24.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
