@@ -462,12 +462,14 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
         (r, o, path)
         for r in results
         for o, path in zip(r.open_ranges, r.open_range_paths, strict=True)
+        if o.near
     ]
     if past:
         past.sort(key=lambda x: (_SEVERITY.get(x[1].severity.upper(), 4), x[0].repository))
         out.append(
-            f"Locked releases past an advisory range that names no fix ({len(past)}): scanners "
-            "report them clean, but nothing shows the fix is in. Check the release notes."
+            f"Locked releases from the year after an advisory range that names no fix ended "
+            f"({len(past)}): scanners report them clean, but nothing shows the fix is in. Check "
+            "the release notes."
         )
         for r, o, path in past[:ORG_OPEN_SHOWN]:
             where = r.repository + ("" if "/" not in path else f" ({path})")

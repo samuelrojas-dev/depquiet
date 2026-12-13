@@ -30,7 +30,7 @@ import sys
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -138,6 +138,36 @@ def release_day(ecosystem: str, name: str, version: str, known: str) -> str:
         return ""
 
 
+NEAR_DAYS = 365
+NEAR_FALLBACK = 3  # releases, when the registry gives no dates
+
+
+def near_releases(
+    row: dict[str, Any], later: list[str], versions: dict[str, str], first_day: str
+) -> list[str]:
+    """The releases past the range that came out within a year of the first one.
+
+    Nothing says where the fix landed. The releases right after the range are the likeliest to
+    miss it (every confirmed case so far is within a year of the range's end), and the further a
+    release is, the likelier it has it; depquiet shows only these by default.
+    """
+    if not first_day:
+        return [v.removeprefix("v") for v in later[:NEAR_FALLBACK]]
+    limit = (datetime.fromisoformat(first_day) + timedelta(days=NEAR_DAYS)).date().isoformat()
+    near, outside = [], 0
+    for version in later:
+        day = release_day(row["ecosystem"], row["package"], version, versions[version])
+        if day and day <= limit:
+            near.append(version.removeprefix("v"))
+            outside = 0
+        else:
+            # Maintenance branches put dates out of version order; stop after a run of misses.
+            outside += 1
+            if outside >= 3:
+                break
+    return near or [later[0].removeprefix("v")]
+
+
 def _regular(version: str) -> bool:
     key = vkey(version)
     return key is not None and key[1] != 0  # a pre-release sorts with flag 0
@@ -214,11 +244,11 @@ def build(advisory_dir: Path, workers: int = 16) -> dict[str, Any]:
         if not later:
             continue
         first = later[0][1]
+        first_day = release_day(row["ecosystem"], row["package"], first, versions[first])
         row["first_release_after"] = first.removeprefix("v")
-        row["first_release_after_day"] = release_day(
-            row["ecosystem"], row["package"], first, versions[first]
-        )
+        row["first_release_after_day"] = first_day
         row["releases_after"] = len(later)
+        row["near"] = near_releases(row, [v for _, v in later], versions, first_day)
         kept.append(row)
     kept.sort(key=lambda r: (r["ecosystem"], r["package"].lower(), r["id"]))
     return {

@@ -22,6 +22,7 @@ def _row(
     severity: str = "CRITICAL",
     ecosystem: str = "PyPI",
     id_: str = "GHSA-aaaa-bbbb-cccc",
+    near: tuple[str, ...] = ("3.25.1", "3.29.1", "9.0.0", "3.0.14", "2.8.3.post1"),
 ) -> dict[str, Any]:
     events = [{"introduced": "0"}, {"last_affected": last}]
     return {
@@ -33,6 +34,7 @@ def _row(
         "package": package,
         "last_affected": last,
         "first_release_after": "3.25.1",
+        "near": list(near),
         "affected": [
             {
                 "package": {"ecosystem": ecosystem, "name": package},
@@ -60,6 +62,16 @@ def test_a_release_past_the_range_is_listed_and_one_inside_is_not(rows) -> None:
     assert open_ranges.check([("aim", "3.25.0", "PyPI"), ("aim", "3.1.0", "PyPI")]) == []
     # A version that does not parse is never listed.
     assert open_ranges.check([("aim", "main", "PyPI")]) == []
+
+
+def test_a_release_far_past_the_range_is_counted_not_listed(rows) -> None:
+    rows(_row(near=("3.25.1",)))
+    found = open_ranges.check([("aim", "3.29.1", "PyPI")])
+    assert [o.near for o in found] == [False]
+    assert open_ranges.open_range_lines(found) == [
+        "1 locked release is more than a year past an advisory range that names no fix; "
+        "the fix is likely in, so they are not listed (--json lists them)."
+    ]
 
 
 def test_another_range_of_the_advisory_that_covers_it_wins(rows) -> None:
@@ -91,7 +103,7 @@ def test_most_severe_first_and_the_text_is_capped(rows) -> None:
     found = open_ranges.check([*((f"p{i}", "9.0.0", "PyPI") for i in range(11)), ("zz", "9.0.0", "PyPI")])
     assert found[0].id == "GHSA-crit"
     lines = open_ranges.open_range_lines(found)
-    assert "(12)" in lines[0] and "nothing shows the fix is in" in lines[0]
+    assert "range ended (12)" in lines[0] and "nothing shows the fix is in" in lines[0]
     assert "zz 9.0.0: GHSA-crit (critical) ends at 3.25.0 and names no fix." in lines[1]
     assert lines[-1] == "   ... and 2 more (--json lists them all)."
     assert open_ranges.open_range_lines([]) == []
@@ -119,7 +131,7 @@ def test_scan_lists_open_ranges_in_text_and_json(tmp_path, capsys, rows) -> None
     (tmp_path / "requirements.txt").write_text("aim==3.29.1\n")
     _run(tmp_path)
     out = capsys.readouterr().out
-    assert "Advisories that name no fix, and you lock a release past their range (1)" in out
+    assert "you lock a release from the year after their range ended (1)" in out
     assert "aim 3.29.1: GHSA-aaaa-bbbb-cccc (critical) ends at 3.25.0" in out
     _run(tmp_path, "--json")
     data = json.loads(capsys.readouterr().out)
@@ -184,11 +196,22 @@ def test_builder_keeps_open_ranges_and_drops_covered_ones(tmp_path, monkeypatch)
         (folder / f"{id_}.json").write_text(json.dumps(advisory(id_, ranges)))
     monkeypatch.setattr(builder, "CHECKED", tmp_path / "none.json")
     monkeypatch.setattr(
-        builder, "releases", lambda eco, name: {"0.9": "", "1.0": "", "1.1": "2024-02-01", "1.2rc1": ""}
+        builder,
+        "releases",
+        lambda eco, name: {
+            "0.9": "",
+            "1.0": "",
+            "1.1": "2024-02-01",
+            "1.2rc1": "",
+            "1.3": "2024-06-01",
+            "2.0": "2025-09-01",
+        },
     )
     data = builder.build(tmp_path, workers=1)
     kept = {r["id"]: r for r in data["open_ranges"]}
     # The second advisory's fixed range covers 1.1: no open range.
     assert set(kept) == {"GHSA-open-0000-0000"}
     assert kept["GHSA-open-0000-0000"]["first_release_after"] == "1.1"
-    assert kept["GHSA-open-0000-0000"]["releases_after"] == 1  # the pre-release is not counted
+    # The pre-release is not counted; 2.0 came out more than a year after 1.1.
+    assert kept["GHSA-open-0000-0000"]["releases_after"] == 3
+    assert kept["GHSA-open-0000-0000"]["near"] == ["1.1", "1.3"]

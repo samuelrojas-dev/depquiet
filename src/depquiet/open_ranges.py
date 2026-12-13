@@ -6,7 +6,8 @@ clean. Some do have the fix; in others it shipped releases later, or never: the 
 found 13 such advisories by hand (lmdb, scrapy, flash-attn, wish and others, December 2026).
 
 Nothing in the advisory tells the two apart, so this check never calls a release vulnerable.
-It lists the locked releases that are past such a range, so a person can look at the
+It lists the locked releases that came out within a year of the range's end (every confirmed
+case so far is in that window; further out the fix is likely in), so a person can look at the
 package's release notes (for Python, ``--range-check`` reads the code itself). The list ships
 with depquiet (``data/open_ranges.json``, built by ``corrections/open_ranges.py``) and the
 check needs no network. Advisories whose fix is known to be in the next release, and those a
@@ -42,6 +43,7 @@ class OpenRange:
     last_affected: str
     first_release_after: str
     published: str
+    near: bool  # within a year of the range's end: shown by default
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -85,6 +87,7 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[OpenRange]:
                 continue  # inside the range: every scanner already reports it
             if github_covers(row["affected"], version):
                 continue  # another range of the advisory covers it
+            near = any(vkey(v) == key for v in row.get("near") or ())
             found.setdefault(
                 (row["id"], name, version),
                 OpenRange(
@@ -97,6 +100,7 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[OpenRange]:
                     last_affected=row["last_affected"],
                     first_release_after=row.get("first_release_after") or "",
                     published=row.get("published") or "",
+                    near=near,
                 ),
             )
     return sorted(
@@ -106,14 +110,24 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[OpenRange]:
 
 
 def open_range_lines(found: list[OpenRange]) -> list[str]:
-    if not found:
-        return []
-    lines = [
-        f"Advisories that name no fix, and you lock a release past their range ({len(found)}): "
-        "scanners report these clean, but nothing shows the fix is in. Check the package's "
-        "release notes (for Python, --range-check reads the code).",
-        *(o.line() for o in found[:SHOWN]),
-    ]
-    if len(found) > SHOWN:
-        lines.append(f"   ... and {len(found) - SHOWN} more (--json lists them all).")
+    """Text for the releases near a range's end; the rest are counted, and --json lists them."""
+    near = [o for o in found if o.near]
+    far = len(found) - len(near)
+    lines: list[str] = []
+    if near:
+        lines += [
+            f"Advisories that name no fix, and you lock a release from the year after their "
+            f"range ended ({len(near)}): scanners report these clean, but nothing shows the fix "
+            "is in. Check the package's release notes (for Python, --range-check reads the "
+            "code).",
+            *(o.line() for o in near[:SHOWN]),
+        ]
+        if len(near) > SHOWN:
+            lines.append(f"   ... and {len(near) - SHOWN} more (--json lists them all).")
+    if far:
+        lines.append(
+            f"{far} locked release{'s are' if far > 1 else ' is'} more than a year past an "
+            "advisory range that names no fix; the fix is likely in, so they are not listed "
+            "(--json lists them)."
+        )
     return lines
