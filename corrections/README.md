@@ -12,7 +12,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 12, 2026)
 
-59 corrections: 8 merged, 6 closed, 45 still reported. The 12 added on December 12 are
+60 corrections: 8 merged, 6 closed, 46 still reported. The 13 added on December 12 and 13 are
 advisories that name no fixed release (see *Advisories that name no fixed release* in the
 [study](../benchmarks/range_check/README.md)). The 6 closed ones add releases no
 one can install from the registry: nukeviet's GHSA-64rr-pp78-62ww and GHSA-x45f-j34v-75xm
@@ -27,7 +27,7 @@ the study confirmed; the others were sent by the study.
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 16 |
-| Go | 12 |
+| Go | 13 |
 | PyPI | 19 |
 | npm | 4 |
 | crates.io | 2 |

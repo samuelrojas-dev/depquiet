@@ -386,3 +386,16 @@ def test_deep_fetches_the_lockfiles_in_one_request_first(prefetch_fails: bool) -
     assert len(fetches) == 1 and fetches[0][-2:] == ["aaa", "bbb"]
     assert calls.index(fetches[0]) < next(i for i, c in enumerate(calls) if "cat-file" in c)
     assert set(files) == {"uv.lock", "web/package-lock.json"}
+
+
+def test_a_correction_with_no_fixed_release_names_no_upgrade() -> None:
+    from depquiet.corrections import check
+
+    found = check([("github.com/charmbracelet/wish", "v1.4.8", "Go")])
+    assert [c.id for c in found] == ["GHSA-xjvp-7243-rg9h"]
+    result = orgscan.RepoResult(
+        "acme/ssh", lockfiles=["go.sum"], corrections=found, correction_paths=["go.sum"]
+    )
+    text = "\n".join(orgscan.report_lines("acme", [result], 90))
+    assert "github.com/charmbracelet/wish 1.4.8 (GHSA-xjvp-7243-rg9h, CRITICAL)" in text
+    assert "Upgrade to" not in text

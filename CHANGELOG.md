@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.95.0] - 2026-12-13
+
+### Added
+- Advisory correction for github.com/charmbracelet/wish (Go, critical): GHSA-xjvp-7243-rg9h ends
+  at 1.4.7, but v1.4.8 is a docs-only release without the SCP path traversal fix, and no v1
+  release has it. 46 corrections are open now.
+
+### Fixed
+- `depquiet org` no longer prints "Upgrade to ." for a correction that names no fixed release.
+
 ## [0.94.0] - 2026-12-12
 
 ### Added

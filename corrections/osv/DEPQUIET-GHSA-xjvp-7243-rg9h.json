@@ -1,0 +1,112 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-xjvp-7243-rg9h",
+ "modified": "2026-12-09T00:00:00Z",
+ "published": "2026-12-13T00:00:00Z",
+ "upstream": [
+  "GHSA-xjvp-7243-rg9h"
+ ],
+ "summary": "Corrected affected versions for GHSA-xjvp-7243-rg9h",
+ "details": "Wish has SCP Path Traversal that allows arbitrary file read/write\n\nEnds at 1.4.7; 1.4.8 is a docs-only release without the fix, and no v1 release has it: move to charm.land/wish/v2 2.0.1 or later.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12594.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "charm.land/wish/v2"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.0.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/charmbracelet/wish"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.4.8"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-xjvp-7243-rg9h"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12594"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/charmbracelet/wish/commit/b53c3fe"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "charm.land/wish/v2"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "2.0.1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/charmbracelet/wish"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "1.4.7"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-08T21:47:01Z"
+ }
+}

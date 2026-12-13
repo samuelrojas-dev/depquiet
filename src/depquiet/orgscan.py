@@ -442,7 +442,7 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
                 where = r.repository + ("" if "/" not in path else f" ({path})")
                 out.append(
                     f"  {where}: {c.package} {c.version} ({c.id}, {c.severity or 'n/a'}). "
-                    f"{c.note} Upgrade to {c.upgrade_to}."
+                    f"{c.note}" + (f" Upgrade to {c.upgrade_to}." if c.upgrade_to else "")
                 )
         out.append("")
     else:

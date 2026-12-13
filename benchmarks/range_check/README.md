@@ -96,14 +96,14 @@ moved its lock from transformers 5.13.1 to 5.17.0 after [#16108](https://github.
 
 Every advisory confirmed here, in this table, in *Beyond PyPI* and in *Back to 2020* below, now
 has a proposed correction in [github/advisory-database](https://github.com/github/advisory-database):
-58 in all (the last 12, on December 12, are advisories that name no fixed release). Nine were confirmed on
+59 in all (the last 13, on December 12 and 13, are advisories that name no fixed release). Nine were confirmed on
 their pull request by a maintainer of the package. GitHub merged three on December 7, 2026
 (wasmtime, ammonia, and AVideo's GHSA-fj74-qxj7-r3vc) and two on December 8 (pebble, and
 AVideo's GHSA-pv87-r9qf-x56p), Fastify's reply-from on December 9, and skipper and AVideo's
 GHSA-6vrj-ph27-qfp3 on December 10. Six were withdrawn because the releases they add were never
 published on the registry: nukeviet's two and dolibarr's (Packagist, December 10; GitHub closed
 the first, rightly) and gogs' three (Go proxy, December 11); see *A mistake in the Packagist
-part* below. The other 45 are open as of December 12, and until GitHub accepts them their
+part* below. The other 46 are open as of December 13, and until GitHub accepts them their
 ranges, and the scanners that read them, stay as they are.
 
 | Advisory | Package | Pull request |
@@ -159,6 +159,7 @@ ranges, and the scanners that read them, stay as they are.
 | GHSA-h7wm-ph43-c39p | scrapy | [#12587](https://github.com/github/advisory-database/pull/12587) |
 | GHSA-7g5w-pq96-8c5w | flash-attn | [#12588](https://github.com/github/advisory-database/pull/12588) |
 | GHSA-cpcw-9h9m-wqw9 | clearml | [#12589](https://github.com/github/advisory-database/pull/12589) |
+| GHSA-xjvp-7243-rg9h | github.com/charmbracelet/wish (Go) | [#12594](https://github.com/github/advisory-database/pull/12594) |
 | GHSA-h86x-mv66-gr5q | locutus (npm) | [#12593](https://github.com/github/advisory-database/pull/12593) |
 | GHSA-v9wr-8wrm-h6p7, GHSA-cgxv-795x-3vqr, GHSA-4mrc-w7jh-hx4j | mage-ai | [#12590](https://github.com/github/advisory-database/pull/12590) to [#12592](https://github.com/github/advisory-database/pull/12592) |
 
@@ -204,6 +205,17 @@ vulnerable `escapeshellarg` of [GHSA-h86x-mv66-gr5q](https://github.com/advisori
 (critical), fixed in 2.0.13 (#12593). The 11 PyPI ones were checked the same way afterwards, in the
 sdists and wheels PyPI serves: each fix is missing from every left-out release checked and present
 in the fixed one.
+
+Then the other registries, on December 13: crates.io (73 advisories with releases since),
+Packagist (618), Go (214), Maven (673) and RubyGems (11). 7 candidates came out and 1 held.
+Four async-http-client advisories and contao's were false candidates of the method itself: it
+read each range alone, and those advisories carry a second range that already covers the
+releases. Hazelcast's and gitoxide's "fix commits" only mention the id, and silverstripe's 3.x
+line was never shown to be affected. The one that held is wish
+([GHSA-xjvp-7243-rg9h](https://github.com/advisories/GHSA-xjvp-7243-rg9h), critical): the
+github.com/charmbracelet/wish module ends at 1.4.7, but v1.4.8 (November 30, 2026) is 1.4.7 plus a
+docs-only commit, without the SCP path traversal fix, which only charm.land/wish/v2 has (#12594).
+Every correction above was also checked against all of its advisory's ranges.
 
 ## Beyond PyPI: Rust, Go, PHP and Ruby
 
