@@ -5153,6 +5153,104 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-xjvp-7243-rg9h",
+   "path": "2026/04/GHSA-xjvp-7243-rg9h/GHSA-xjvp-7243-rg9h.json",
+   "found": "2026-12-13",
+   "correction": "https://github.com/github/advisory-database/pull/12594",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "Wish has SCP Path Traversal that allows arbitrary file read/write",
+   "note": "Ends at 1.4.7; 1.4.8 is a docs-only release without the fix, and no v1 release has it: move to charm.land/wish/v2 2.0.1 or later.",
+   "fix_commits": [
+    "https://github.com/charmbracelet/wish/commit/b53c3fe"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "charm.land/wish/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.0.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/charmbracelet/wish"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.4.8"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-08T21:47:01Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "charm.land/wish/v2"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "2.0.1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/charmbracelet/wish"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.4.7"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
