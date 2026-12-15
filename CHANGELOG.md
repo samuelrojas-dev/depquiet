@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.104.0] - 2026-12-15
+
+### Added
+- A Go advisory that names a package (`golang.org/x/net/html`, `github.com/lxc/incus/v6/cmd/incusd`)
+  says where the vulnerable code is, so the scan now says whether the project's own `.go` files
+  import that package: "Your code imports golang.org/x/net/html." or "No .go file here imports
+  it; a dependency still may." The finding is kept either way (`"imported"` in `--json`). An
+  Incus client user, for example, sees that its code does not import the daemon an advisory is
+  about.
+
 ## [0.103.2] - 2026-12-15
 
 ### Added

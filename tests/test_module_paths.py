@@ -293,3 +293,54 @@ def test_majors_read_github_bound(bound: str, majors: set[int]) -> None:
         "database_specific": {"last_known_affected_version_range": bound},
     }
     assert b._majors(entry) == majors
+
+
+def _package_correction() -> corrections.Correction:
+    return corrections.Correction(
+        id="GHSA-aaaa-bbbb-cccc",
+        ecosystem="Go",
+        package="golang.org/x/net",
+        version="0.32.0",
+        severity="HIGH",
+        note="",
+        upgrade_to="0.33.0",
+        correction="",
+        confirmed_by_maintainer=False,
+        kind="package_path",
+        named="golang.org/x/net/html",
+    )
+
+
+@pytest.mark.parametrize(
+    ("source", "imported", "says"),
+    [
+        (
+            'package main\n\nimport (\n\t"fmt"\n\t"golang.org/x/net/html"\n)\n',
+            "yes",
+            "Your code imports golang.org/x/net/html.",
+        ),
+        (
+            'package main\n\nimport "golang.org/x/net/http2"\n// "golang.org/x/net/html"\n',
+            "no",
+            "No .go file here imports golang.org/x/net/html; a dependency still may.",
+        ),
+    ],
+)
+def test_package_path_says_whether_the_project_imports_the_package(
+    tmp_path: Path, source: str, imported: str, says: str
+) -> None:
+    (tmp_path / "main.go").write_text(source, encoding="utf-8")
+    other = corrections.Correction(
+        **(_package_correction().to_dict() | {"kind": "module_path", "named": "x"})
+    )
+    found = corrections.with_go_imports([_package_correction(), other], tmp_path)
+    assert found[0].imported == imported
+    assert says in found[0].line()
+    assert found[1].imported == ""  # only package path corrections are annotated
+
+
+def test_without_go_source_nothing_is_said(tmp_path: Path) -> None:
+    (tmp_path / "go.mod").write_text("module x\n", encoding="utf-8")
+    found = corrections.with_go_imports([_package_correction()], tmp_path)
+    assert found[0].imported == ""
+    assert "imports" not in found[0].line().split("lockfile.")[-1].split("Upgrade")[0]

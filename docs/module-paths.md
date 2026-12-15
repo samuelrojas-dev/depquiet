@@ -30,6 +30,13 @@ Go advisories that name the wrong module path for a release you lock (1): GitHub
    github.com/git-lfs/git-lfs/v3 3.7.0: GHSA-6pvw-g552-53c5 (high) names github.com/git-lfs/git-lfs, but this major is published only as github.com/git-lfs/git-lfs/v3, so the advisory matches no lockfile. Its range covers this release. Upgrade to 3.7.1. The Go vulnerability database names github.com/git-lfs/git-lfs/v3 (GO-2025-4038), so govulncheck and OSV.dev report it; tools that read GitHub's advisory, such as Dependabot, do not.
 ```
 
+A package path also says where the vulnerable code is. For those, a scan reads the `import`
+lines of the project's `.go` files (comments ignored) and adds "Your code imports
+golang.org/x/net/html." or "No .go file here imports golang.org/x/net/html; a dependency still
+may." The finding stays either way: a dependency can import the package, and only a call graph
+(govulncheck) shows whether its code runs. `--json` carries it as `"imported": "yes"` or `"no"`;
+it is empty when there is no Go source to read, or when part of it could not be read.
+
 They are counted by `--fail-on-findings`, listed under `advisory_corrections` in `--json` (with
 `"kind": "module_path"` or `"package_path"`, and the `named` path), and reported by `depquiet org`.
 
