@@ -90,12 +90,17 @@ The first list (0.102.0) had two entries it should not have: an LXD advisory rea
 Incus, because the builder followed the path a `go.mod` declares, and antrea releases past
 2.5.1, because it ignored GitHub's `< 2.5.2` bound. 0.102.1 fixed both.
 
-Package paths: 40 advisories on 19 modules, among them golang.org/x/net (`html`, two),
-golang.org/x/crypto (`ssh/agent`), go.opentelemetry.io/otel (`baggage` and `propagation`, two),
-github.com/go-chi/chi from v1 to v5 (`middleware`, two), github.com/yuin/goldmark,
-github.com/caddyserver/caddy/v2, github.com/argoproj/argo-cd/v2, k8s.io/kubernetes and
-github.com/lxc/incus/v6 and /v7 (20, 7 of them critical). For chi before v5 and for u-root the
-Go vulnerability database does not name the module either.
+Package paths: 17 advisories, among them golang.org/x/net (`html`, two), golang.org/x/crypto
+(`ssh/agent`), go.opentelemetry.io/otel (`baggage` and `propagation`, two), github.com/go-chi/chi
+from v1 to v5 (`middleware`, two), github.com/yuin/goldmark, github.com/caddyserver/caddy/v2,
+github.com/argoproj/argo-cd/v2, the Incus client and k8s.io/kubernetes (`pkg/kubelet`). For chi
+before v5 and for u-root the Go vulnerability database does not name the module either.
+
+A command is left out: an advisory that names `.../cmd/incusd` or `k8s.io/kubernetes/cmd/kubelet`
+is about a program, a `package main` nothing can import, so no project that locks the module
+has its code. Naming the module would alert every user of its library packages (an Incus client)
+for a daemon's flaw. 0.103.0 listed 23 such advisories (Incus' daemon, kubelet, kube-apiserver
+and pinchtab); 0.104.1 took them out.
 
 Some already have a correction waiting at GitHub from someone else (centrifugo, gofiber, kuma,
 telepresence, kube-router, cosign and gobgp, December 2026). When GitHub merges one, the next

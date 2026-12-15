@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.104.1] - 2026-12-15
+
+### Fixed
+- The package path list no longer names a module for an advisory about a command
+  (`github.com/lxc/incus/v6/cmd/incusd`, `k8s.io/kubernetes/cmd/kubelet`). A command is a
+  `package main` that nothing can import, so no project that locks the module has its code,
+  and every user of the module's library packages (an Incus client) was told about a daemon's
+  flaw. 23 advisories left the list; 17 remain.
+
 ## [0.104.0] - 2026-12-15
 
 ### Added

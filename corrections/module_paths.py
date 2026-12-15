@@ -285,8 +285,16 @@ def _is_module(path: str) -> bool:
     return bool(_get(f"{PROXY}/{_escape(path)}/@latest", strict=False))
 
 
+_COMMAND = re.compile(r"/cmd(/|$)")
+
+
 def package_module(name: str) -> str:
     """The module ``name`` is a package of, when ``name`` is no module itself; else ""."""
+    if _COMMAND.search(name):
+        # A command (``cmd/incusd``) is a ``package main``: nothing can import it, so no
+        # project that locks the module has its code, and naming the module would alert every
+        # user of the module's library packages (an Incus client) for a daemon's flaw.
+        return ""
     if _is_module(name):
         return ""
     parts = name.split("/")

@@ -53,8 +53,9 @@ def test_shipped_rows_are_well_formed() -> None:
         if row["kind"] == "module_path":
             assert not re.search(r"/v\d+(/|$)", row["named"]), row["id"]
             assert re.search(r"/v\d+$", row["module"]), row["id"]
-        else:  # a package inside the module it maps to
+        else:  # a package inside the module it maps to, never a command
             assert row["named"].startswith(row["module"] + "/"), row["id"]
+            assert not re.search(r"/cmd(/|$)", row["named"]), row["id"]
 
 
 def test_a_package_path_advisory_reaches_its_module() -> None:
@@ -88,6 +89,8 @@ def test_package_module_finds_the_module_a_package_belongs_to() -> None:
         assert b.package_module("golang.org/x/net/html") == "golang.org/x/net"
         assert b.package_module("golang.org/x/net") == ""  # a module itself
         assert b.package_module("github.com/acme/app/v2") == ""  # a major path, not a package
+        # A command is a package main: nothing imports it, so its module is not named.
+        assert b.package_module("golang.org/x/net/cmd/tool") == ""
     with (
         patch.object(b, "_versions", side_effect=lambda m: lists.get(m, [])),
         patch.object(b, "_get", return_value='{"Version": "v0.0.0-2026"}'),
