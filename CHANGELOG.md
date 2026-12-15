@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.103.2] - 2026-12-15
+
+### Added
+- The two chi middleware corrections sent to GitHub (github/advisory-database#12736 and
+  #12737), each adding the five chi modules, v1 to v5. 18 Go path corrections are sent.
+
 ## [0.103.1] - 2026-12-15
 
 ### Added
