@@ -39,6 +39,7 @@ def _row(**over: Any) -> dict[str, Any]:
         "names": ["github.com/acme/tool"],
         "alias_names": ["github.com/acme/tool"],
         "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "3.4.1"}]}],
+        "bound": "",
     }
     return row | over
 
@@ -161,19 +162,68 @@ def test_verify_leaves_out_what_is_right_or_not_installable(
         assert b.verify(_row(**over)) is None
 
 
-def test_verify_follows_the_path_go_mod_declares() -> None:
+def test_verify_leaves_out_a_path_whose_go_mod_declares_another() -> None:
+    # github.com/lxc/lxd now serves Incus, a fork: an LXD advisory says nothing about it.
     b = _builder()
-    lists = {"github.com/acme/tool/v3": ["v3.4.0"], "acme.dev/tool/v3": ["v3.3.0", "v3.4.0"]}
+    lists = {"github.com/acme/tool/v3": ["v3.4.0"], "acme.dev/tool/v3": ["v3.4.0"]}
     with (
         patch.object(b, "_versions", side_effect=lambda m: lists.get(m, [])),
         patch.object(b, "_declared", side_effect=lambda m, v: "acme.dev/tool/v3"),
     ):
-        kept = b.verify(_row())
-    assert kept is not None and kept["module"] == "acme.dev/tool/v3"
-    assert kept["releases_in_range"] == 2
+        assert b.verify(_row()) is None
+
+
+def test_verify_skips_releases_the_proxy_cannot_serve() -> None:
+    # The proxy lists releases whose go.mod it cannot fetch; the newest one that loads decides.
+    b = _builder()
+    lists = {"github.com/acme/tool/v3": ["v3.3.0", "v3.4.0"]}
+    mods = {"v3.4.0": "", "v3.3.0": "github.com/acme/tool/v3"}
     with (
         patch.object(b, "_versions", side_effect=lambda m: lists.get(m, [])),
-        patch.object(b, "_declared", side_effect=lambda m, v: "acme.dev/tool/v3"),
+        patch.object(b, "_declared", side_effect=lambda m, v: mods[v]),
     ):
-        named = _row(alias_names=["github.com/acme/tool", "acme.dev/tool/v3"])
-        assert b.verify(named) is None  # the advisory already names the declared path
+        assert b.verify(_row()) is not None
+    with (
+        patch.object(b, "_versions", side_effect=lambda m: lists.get(m, [])),
+        patch.object(b, "_declared", side_effect=lambda m, v: ""),
+    ):
+        assert b.verify(_row()) is None  # none loads: not installable from the proxy
+
+
+def test_github_bound_limits_the_range() -> None:
+    # antrea: "introduced 2.5.0" with no fix, but GitHub's bound "< 2.5.2" ends it.
+    b = _builder()
+    ranges = [{"type": "SEMVER", "events": [{"introduced": "2.5.0"}]}]
+    lists = {"github.com/acme/tool/v2": ["v2.5.0", "v2.5.1", "v2.5.2", "v2.6.0"]}
+    with patch.object(b, "_versions", side_effect=lambda m: lists.get(m, [])):
+        assert b._inside("github.com/acme/tool/v2", 2, ranges, "< 2.5.2") == ["v2.5.0", "v2.5.1"]
+    row = {
+        "id": "GHSA-aaaa-bbbb-cccc",
+        "severity": "HIGH",
+        "named": "github.com/acme/tool",
+        "module": "github.com/acme/tool/v2",
+        "ranges": ranges,
+        "bound": "< 2.5.2",
+        "go_vulndb": [],
+    }
+    with (
+        patch.object(corrections, "load_module_paths", return_value=(row,)),
+        patch.object(corrections, "load", return_value=()),
+    ):
+        found = corrections.check(
+            [("github.com/acme/tool/v2", v, "Go") for v in ("v2.5.1", "v2.5.2")]
+        )
+    assert [c.version for c in found] == ["2.5.1"]
+
+
+@pytest.mark.parametrize(
+    ("bound", "majors"),
+    [("< 2.4.5", {2}), ("< 3.0.0", set()), ("<= 6.0.3", {6})],
+)
+def test_majors_read_github_bound(bound: str, majors: set[int]) -> None:
+    b = _builder()
+    entry = {
+        "ranges": [{"events": [{"introduced": "1.11.0"}]}],
+        "database_specific": {"last_known_affected_version_range": bound},
+    }
+    assert b._majors(entry) == majors

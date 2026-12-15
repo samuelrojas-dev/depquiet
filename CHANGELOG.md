@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.102.1] - 2026-12-15
+
+### Fixed
+- The Go module path list had two wrong entries. An LXD advisory was read as one about Incus:
+  `github.com/lxc/lxd` now serves Incus, a fork, and the builder followed the path its
+  `go.mod` declares. It no longer does. Antrea releases from 2.5.2 were reported although
+  GitHub's `< 2.5.2` bound ends the range; the builder and the scan now read that bound, as
+  Dependabot does. The list is now 32 advisories on 23 modules; for 4 of them no database
+  names the right module.
+- The list builder no longer drops an entry silently when the Go proxy or OSV.dev fails: it
+  retries, and stops if a failure persists. A release the proxy lists but cannot serve does
+  not count.
+
 ## [0.102.0] - 2026-12-15
 
 ### Added

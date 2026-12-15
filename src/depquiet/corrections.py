@@ -203,12 +203,16 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                 )
             )
     for row in load_module_paths():
-        entry = [{"package": {"ecosystem": "Go", "name": row["module"]}, "ranges": row["ranges"]}]
+        entry: list[dict[str, Any]] = [
+            {"package": {"ecosystem": "Go", "name": row["module"]}, "ranges": row["ranges"]}
+        ]
+        if row.get("bound"):
+            entry[0]["last_known_affected_version_range"] = row["bound"]
         for name, version, ecosystem in pins:
             if ecosystem != "Go" or name != row["module"] or vkey(version) is None:
                 continue
-            if not covered(entry, version):
-                continue
+            if not github_covers(entry, version):
+                continue  # the range as GitHub reads it, with its last_known_affected bound
             key = (row["id"], name, version)
             if key in seen:
                 continue

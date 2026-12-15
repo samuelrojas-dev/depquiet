@@ -31,12 +31,14 @@ advisory and keeps a package entry when all of these hold:
 1. It names a path with no `/vN` suffix, and a bound of one of its ranges is a release of major
    N >= 2. Pseudo-versions are left out: they are real versions of the path they name.
 2. The Go module proxy has no release of that major on the named path, `+incompatible` included.
-3. The proxy serves `PATH/vN` releases inside the range, and the `go.mod` of the newest one
-   declares `module PATH/vN`. A repository can tag 2.x releases before its `go.mod` moves to
-   `/v2`, and those are not installable under either path: OpenBao's 2.0 to 2.6 are published
-   only as pseudo-versions of the bare path, which is what its advisories name, so they are
-   right and left out. When the `go.mod` declares another path ending in `/vN` (a renamed
-   repository), that path is checked instead.
+3. The proxy serves `PATH/vN` releases inside the range (as GitHub reads it, with the
+   `last_known_affected_version_range` bound Dependabot also uses), and the `go.mod` of the
+   newest one the proxy can serve declares `module PATH/vN`. A repository can tag 2.x releases
+   before its `go.mod` moves to `/v2`, and those are not installable under either path:
+   OpenBao's 2.0 to 2.6 are published only as pseudo-versions of the bare path, which is what
+   its advisories name, so they are right and left out. A `go.mod` that declares another path
+   is left out too: `github.com/lxc/lxd` now serves Incus, a fork, not the LXD its advisory is
+   about. So are releases the proxy lists but cannot serve (antrea.io/antrea/v2 before 2.5.2).
 4. Neither the advisory nor another one with a shared alias (a CVE) names that module. Dragonfly's
    advisories name `github.com/dragonflyoss/dragonfly` with fixes in 2.x, but they also name
    `d7y.io/dragonfly/v2`, the path its 2.x releases declare, so they are left out.
@@ -49,13 +51,16 @@ OSV.dev), so the message can say which tools already report it.
 
 ## What it found (December 15, 2026)
 
-33 advisories, on 24 modules: argo-cd, nats-server, git-lfs, centrifugo, kube-router, kuma,
-telepresence, gofiber, cosign, imgproxy, OpenList, sftpgo, gotify and others. 5 are critical and
-11 high. For 27 the Go vulnerability database names the right module, so govulncheck and OSV.dev
-report the releases and GitHub's advisory, which Dependabot reads, does not. For 6, no database
-names it: antrea.io/antrea/v2, github.com/lxc/incus/v6, github.com/mattermost/mattermost-server/v6,
-github.com/heroiclabs/nakama/v3, github.com/bits-and-blooms/bloom/v3 and
-github.com/traefik/traefik/v3.
+32 advisories, on 23 modules: argo-cd, nats-server, git-lfs, centrifugo, kube-router, kuma,
+telepresence, gofiber, cosign, imgproxy, OpenList, sftpgo, gotify and others. For 28 the Go
+vulnerability database names the right module, so govulncheck and OSV.dev report the releases
+and GitHub's advisory, which Dependabot reads, does not. For 4, no database names it:
+github.com/mattermost/mattermost-server/v6, github.com/heroiclabs/nakama/v3,
+github.com/bits-and-blooms/bloom/v3 and github.com/traefik/traefik/v3.
+
+The first list (0.102.0) had two entries it should not have: an LXD advisory read as one about
+Incus, because the builder followed the path a `go.mod` declares, and antrea releases past
+2.5.1, because it ignored GitHub's `< 2.5.2` bound. 0.102.1 fixed both.
 
 Some already have a correction waiting at GitHub from someone else (centrifugo, gofiber, kuma,
 telepresence, kube-router, cosign and gobgp, December 2026). When GitHub merges one, the next
@@ -65,5 +70,8 @@ build of the list drops it.
 
 - Only bounds of major 2 or above are read. A range "from 0 to fixed 6.9.0" is checked against
   the `/v6` module only, not `/v3` to `/v5`, though the advisory may mean those too.
+- The proxy sometimes answers "temporarily unavailable" for good. The builder retries, reads a
+  release list that keeps failing as absent, and stops on any other failure rather than ship a
+  list with holes.
 - The list ships with depquiet and is rebuilt by running the script (last on December 15,
   2026), so an advisory published or corrected since then is not in it.
