@@ -66,6 +66,21 @@ Some already have a correction waiting at GitHub from someone else (centrifugo, 
 telepresence, kube-router, cosign and gobgp, December 2026). When GitHub merges one, the next
 build of the list drops it.
 
+## Corrections sent to GitHub
+
+Each adds the major-version module with the advisory's own range, checked against the proxy and,
+where the advisory names no fixed release, the fix commit's first tag:
+
+| Advisory | Module added | Pull request |
+|:--|:--|:--|
+| GHSA-vpjc-4jcv-jc29 (critical) | github.com/nats-io/nats-server/v2 | [#12709](https://github.com/github/advisory-database/pull/12709) |
+| GHSA-6pvw-g552-53c5 (high) | github.com/git-lfs/git-lfs/v3 | [#12710](https://github.com/github/advisory-database/pull/12710) |
+| GHSA-fgwp-pwqq-g3w4 (high) | github.com/bits-and-blooms/bloom/v3 | [#12711](https://github.com/github/advisory-database/pull/12711) |
+| GHSA-xv59-gc3r-rf92 (high) | github.com/heroiclabs/nakama/v3, fixed in 3.13.0 (the fix commit, ce8d392, is not in 3.12.0) | [#12712](https://github.com/github/advisory-database/pull/12712) |
+
+A scan names the pull request beside the release it reports. They are listed in
+[`module_paths_sent.json`](../corrections/module_paths_sent.json).
+
 ## Limits
 
 - Only bounds of major 2 or above are read. A range "from 0 to fixed 6.9.0" is checked against

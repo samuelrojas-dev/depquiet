@@ -1,0 +1,9 @@
+{
+ "about": "Corrections sent to GitHub that add the major-version module path to an advisory module_paths.py found. The builder copies the pull request into each entry; when GitHub merges one, the advisory names the module and the next build drops the entry.",
+ "sent": {
+  "GHSA-vpjc-4jcv-jc29": "https://github.com/github/advisory-database/pull/12709",
+  "GHSA-6pvw-g552-53c5": "https://github.com/github/advisory-database/pull/12710",
+  "GHSA-fgwp-pwqq-g3w4": "https://github.com/github/advisory-database/pull/12711",
+  "GHSA-xv59-gc3r-rf92": "https://github.com/github/advisory-database/pull/12712"
+ }
+}

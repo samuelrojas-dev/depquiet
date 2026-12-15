@@ -88,6 +88,27 @@ def test_a_major_module_release_inside_the_range_is_reported() -> None:
     assert "Advisory ranges that leave out" not in text
 
 
+def test_a_sent_correction_is_named_in_the_line() -> None:
+    found = corrections.Correction(
+        id="GHSA-aaaa-bbbb-cccc",
+        ecosystem="Go",
+        package="github.com/acme/tool/v3",
+        version="3.4.0",
+        severity="HIGH",
+        note="",
+        upgrade_to="3.4.1",
+        correction="https://github.com/github/advisory-database/pull/1",
+        confirmed_by_maintainer=False,
+        kind="module_path",
+        named="github.com/acme/tool",
+    )
+    assert found.line().endswith(
+        "Correction proposed to GitHub: https://github.com/github/advisory-database/pull/1."
+    )
+    sent = [r for r in corrections.load_module_paths() if r.get("correction")]
+    assert {r["id"] for r in sent} >= {"GHSA-vpjc-4jcv-jc29", "GHSA-6pvw-g552-53c5"}
+
+
 def test_without_a_go_vulndb_id_it_says_no_database_names_the_module() -> None:
     assert "Neither GitHub's advisory nor the Go vulnerability database" in (
         corrections._module_path_note({"module": "x/v2", "go_vulndb": []})

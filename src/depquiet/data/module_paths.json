@@ -31,7 +31,8 @@
    "go_vulndb": [
     "GO-2022-0359",
     "GO-2022-0516"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-2f5v-8r3f-8pww",
@@ -62,7 +63,8 @@
    "go_vulndb": [
     "GO-2022-0359",
     "GO-2022-0516"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-2f5v-8r3f-8pww",
@@ -93,7 +95,8 @@
    "go_vulndb": [
     "GO-2022-0359",
     "GO-2022-0516"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3cqf-953p-h5cp",
@@ -123,7 +126,8 @@
    "newest_in_range": "v2.9.16",
    "go_vulndb": [
     "GO-2024-2898"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3cqf-953p-h5cp",
@@ -153,7 +157,8 @@
    "newest_in_range": "v2.10.11",
    "go_vulndb": [
     "GO-2024-2898"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3cqf-953p-h5cp",
@@ -183,7 +188,8 @@
    "newest_in_range": "v2.11.2",
    "go_vulndb": [
     "GO-2024-2898"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3jfq-742w-xg8j",
@@ -213,7 +219,8 @@
    "newest_in_range": "v2.3.16",
    "go_vulndb": [
     "GO-2023-1577"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3jfq-742w-xg8j",
@@ -243,7 +250,8 @@
    "newest_in_range": "v2.4.22",
    "go_vulndb": [
     "GO-2023-1577"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3jfq-742w-xg8j",
@@ -273,7 +281,8 @@
    "newest_in_range": "v2.5.10",
    "go_vulndb": [
     "GO-2023-1577"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3jfq-742w-xg8j",
@@ -303,7 +312,8 @@
    "newest_in_range": "v2.6.1",
    "go_vulndb": [
     "GO-2023-1577"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-7943-82jg-wmw5",
@@ -333,7 +343,8 @@
    "newest_in_range": "v2.2.10",
    "go_vulndb": [
     "GO-2022-0518"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-7943-82jg-wmw5",
@@ -363,7 +374,8 @@
    "newest_in_range": "v2.3.5",
    "go_vulndb": [
     "GO-2022-0518"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-7943-82jg-wmw5",
@@ -393,7 +405,8 @@
    "newest_in_range": "v2.4.4",
    "go_vulndb": [
     "GO-2022-0518"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-h6h5-6fmq-rh28",
@@ -423,7 +436,8 @@
    "newest_in_range": "v2.1.10",
    "go_vulndb": [
     "GO-2022-0358"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-h6h5-6fmq-rh28",
@@ -453,7 +467,8 @@
    "newest_in_range": "v2.2.5",
    "go_vulndb": [
     "GO-2022-0358"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-h6h5-6fmq-rh28",
@@ -483,7 +498,8 @@
    "newest_in_range": "v2.3.0-rc5",
    "go_vulndb": [
     "GO-2022-0358"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-pmjg-52h9-72qv",
@@ -513,7 +529,8 @@
    "newest_in_range": "v2.3.5",
    "go_vulndb": [
     "GO-2022-0517"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-pmjg-52h9-72qv",
@@ -543,7 +560,8 @@
    "newest_in_range": "v2.4.4",
    "go_vulndb": [
     "GO-2022-0517"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-q9hr-j4rf-8fjc",
@@ -573,7 +591,8 @@
    "newest_in_range": "v2.3.13",
    "go_vulndb": [
     "GO-2023-1520"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-q9hr-j4rf-8fjc",
@@ -603,7 +622,8 @@
    "newest_in_range": "v2.4.19",
    "go_vulndb": [
     "GO-2023-1520"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-q9hr-j4rf-8fjc",
@@ -633,7 +653,8 @@
    "newest_in_range": "v2.5.7",
    "go_vulndb": [
     "GO-2023-1520"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-q9hr-j4rf-8fjc",
@@ -663,7 +684,8 @@
    "newest_in_range": "v2.6.0-rc4",
    "go_vulndb": [
     "GO-2023-1520"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-r9cr-hvjj-496v",
@@ -693,7 +715,8 @@
    "newest_in_range": "v2.1.10",
    "go_vulndb": [
     "GO-2022-0357"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-r9cr-hvjj-496v",
@@ -723,7 +746,8 @@
    "newest_in_range": "v2.2.5",
    "go_vulndb": [
     "GO-2022-0357"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-r9cr-hvjj-496v",
@@ -753,7 +777,8 @@
    "newest_in_range": "v2.3.0-rc5",
    "go_vulndb": [
     "GO-2022-0357"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-fgwp-pwqq-g3w4",
@@ -781,7 +806,8 @@
    "bound": "",
    "releases_in_range": 5,
    "newest_in_range": "v3.3.0",
-   "go_vulndb": []
+   "go_vulndb": [],
+   "correction": "https://github.com/github/advisory-database/pull/12711"
   },
   {
    "id": "GHSA-9468-v6mj-fppw",
@@ -811,7 +837,8 @@
    "newest_in_range": "v6.8.4",
    "go_vulndb": [
     "GO-2026-6490"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-v5mh-h5hx-7v92",
@@ -839,7 +866,8 @@
    "newest_in_range": "v2.8.1",
    "go_vulndb": [
     "GO-2026-5653"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-cf7g-cm7q-rq7f",
@@ -869,7 +897,8 @@
    "newest_in_range": "v2.3.4",
    "go_vulndb": [
     "GO-2022-1015"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-f92v-grc2-w2fg",
@@ -899,7 +928,8 @@
    "newest_in_range": "v6.0.3",
    "go_vulndb": [
     "GO-2022-0760"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-6pvw-g552-53c5",
@@ -929,7 +959,8 @@
    "newest_in_range": "v3.7.0",
    "go_vulndb": [
     "GO-2025-4038"
-   ]
+   ],
+   "correction": "https://github.com/github/advisory-database/pull/12710"
   },
   {
    "id": "GHSA-gv83-gqw6-9j2c",
@@ -959,7 +990,8 @@
    "newest_in_range": "v3.3.0",
    "go_vulndb": [
     "GO-2026-5912"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3244-8mff-w398",
@@ -987,7 +1019,8 @@
    "newest_in_range": "v2.2.2",
    "go_vulndb": [
     "GO-2023-1471"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-xv6x-456v-24xh",
@@ -1017,7 +1050,8 @@
    "newest_in_range": "v2.2.1",
    "go_vulndb": [
     "GO-2022-1208"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-xv59-gc3r-rf92",
@@ -1045,7 +1079,8 @@
    "bound": "",
    "releases_in_range": 16,
    "newest_in_range": "v3.12.0",
-   "go_vulndb": []
+   "go_vulndb": [],
+   "correction": "https://github.com/github/advisory-database/pull/12712"
   },
   {
    "id": "GHSA-j2hp-6m75-v4j4",
@@ -1075,7 +1110,8 @@
    "newest_in_range": "v3.27.1",
    "go_vulndb": [
     "GO-2025-3422"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1105,7 +1141,8 @@
    "newest_in_range": "v2.7.24",
    "go_vulndb": [
     "GO-2026-5102"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1135,7 +1172,8 @@
    "newest_in_range": "v2.11.12",
    "go_vulndb": [
     "GO-2026-5102"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1165,7 +1203,8 @@
    "newest_in_range": "v2.12.9",
    "go_vulndb": [
     "GO-2026-5102"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1195,7 +1234,8 @@
    "newest_in_range": "v2.13.4",
    "go_vulndb": [
     "GO-2026-5102"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-gwpf-95jc-63rv",
@@ -1223,7 +1263,8 @@
    "bound": "",
    "releases_in_range": 1,
    "newest_in_range": "v6.6.0",
-   "go_vulndb": []
+   "go_vulndb": [],
+   "correction": ""
   },
   {
    "id": "GHSA-gwpf-95jc-63rv",
@@ -1251,7 +1292,8 @@
    "bound": "",
    "releases_in_range": 1,
    "newest_in_range": "v6.5.0",
-   "go_vulndb": []
+   "go_vulndb": [],
+   "correction": ""
   },
   {
    "id": "GHSA-gwpf-95jc-63rv",
@@ -1279,7 +1321,8 @@
    "bound": "",
    "releases_in_range": 3,
    "newest_in_range": "v6.4.2",
-   "go_vulndb": []
+   "go_vulndb": [],
+   "correction": ""
   },
   {
    "id": "GHSA-gwpf-95jc-63rv",
@@ -1307,7 +1350,8 @@
    "bound": "",
    "releases_in_range": 23,
    "newest_in_range": "v6.3.7",
-   "go_vulndb": []
+   "go_vulndb": [],
+   "correction": ""
   },
   {
    "id": "GHSA-vpjc-4jcv-jc29",
@@ -1337,7 +1381,8 @@
    "newest_in_range": "v2.7.3",
    "go_vulndb": [
     "GO-2023-2066"
-   ]
+   ],
+   "correction": "https://github.com/github/advisory-database/pull/12709"
   },
   {
    "id": "GHSA-h6cj-26g5-67fv",
@@ -1367,7 +1412,8 @@
    "newest_in_range": "v4.2.2",
    "go_vulndb": [
     "GO-2026-6368"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-w88c-9vg8-cmq8",
@@ -1397,7 +1443,8 @@
    "newest_in_range": "v4.3.0",
    "go_vulndb": [
     "GO-2026-5699"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-mv7x-27pc-8c96",
@@ -1427,7 +1474,8 @@
    "newest_in_range": "v4.2.1-rc1",
    "go_vulndb": [
     "GO-2023-1808"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-wmfc-g86p-fjvr",
@@ -1457,7 +1505,8 @@
    "newest_in_range": "v4.2.1-rc1",
    "go_vulndb": [
     "GO-2023-1809"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-8c8w-f7wp-2jr2",
@@ -1487,7 +1536,8 @@
    "newest_in_range": "v9.6.15",
    "go_vulndb": [
     "GO-2023-2071"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-wfqv-66vq-46rm",
@@ -1517,7 +1567,8 @@
    "newest_in_range": "v3.0.4",
    "go_vulndb": [
     "GO-2026-4529"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-4qg8-fj49-pxjh",
@@ -1547,7 +1598,8 @@
    "newest_in_range": "v2.0.2",
    "go_vulndb": [
     "GO-2025-4192"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-j8j4-rw65-56r6",
@@ -1577,7 +1629,8 @@
    "newest_in_range": "v2.30.1",
    "go_vulndb": [
     "GO-2026-6947"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-5jgq-x857-p8xw",
@@ -1607,7 +1660,8 @@
    "newest_in_range": "v2.0.0",
    "go_vulndb": [
     "GO-2022-0348"
-   ]
+   ],
+   "correction": ""
   },
   {
    "id": "GHSA-7v4p-328v-8v5g",
@@ -1635,7 +1689,8 @@
    "bound": "",
    "releases_in_range": 3,
    "newest_in_range": "v3.0.0-beta3",
-   "go_vulndb": []
+   "go_vulndb": [],
+   "correction": ""
   }
  ]
 }
