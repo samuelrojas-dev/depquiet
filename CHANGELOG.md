@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.104.5] - 2026-12-15
+
+### Added
+- A Juju maintainer approved the juju/utils correction (#12741); the scan says so. Three Go
+  path corrections are confirmed by the package's maintainer.
+
 ## [0.104.4] - 2026-12-15
 
 ### Added

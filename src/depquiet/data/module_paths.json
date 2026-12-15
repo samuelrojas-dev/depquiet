@@ -1708,7 +1708,7 @@
     "GO-2025-3798"
    ],
    "correction": "https://github.com/github/advisory-database/pull/12741",
-   "confirmed_by_maintainer": false
+   "confirmed_by_maintainer": true
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",

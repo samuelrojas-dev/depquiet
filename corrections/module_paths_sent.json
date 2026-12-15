@@ -33,6 +33,7 @@
  },
  "confirmed_by_maintainer": {
   "GHSA-h6cj-26g5-67fv": "Approved on the pull request by jyxjjj, an OpenList maintainer (December 15, 2026).",
-  "GHSA-hcm4-6hpj-vghm": "Approved on the pull request by brandtkeller, a Zarf maintainer (December 15, 2026)."
+  "GHSA-hcm4-6hpj-vghm": "Approved on the pull request by brandtkeller, a Zarf maintainer (December 15, 2026).",
+  "GHSA-h34r-jxqm-qgpr": "Approved on the pull request by hpidcock, a Juju maintainer (December 15, 2026)."
  }
 }

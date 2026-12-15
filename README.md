@@ -43,7 +43,7 @@ It also catches [Go advisories that name the wrong module path](https://github.c
 `github.com/foo/bar/v2`, so Dependabot reports those releases clean (argo-cd, nats-server,
 git-lfs, centrifugo and others), and 17 name a package instead of its module
 (`golang.org/x/net/html`, `go-chi/chi/v5/middleware`, OpenTelemetry's `baggage`). For 4 of the
-first, no database names the right module. Corrections for 29 are at GitHub so far, two approved by the package's maintainer (OpenList and Zarf).
+first, no database names the right module. Corrections for 29 are at GitHub so far, three approved by the package's maintainer (OpenList, Zarf and Juju).
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
 I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer
