@@ -83,13 +83,14 @@ def vkey(version: str) -> tuple[Any, ...] | None:
     # Maven: "3.0.0.Final", "1.0.GA" and "2.0.RELEASE" are the release itself.
     if not pre or pre.lower() in ("final", "ga", "release"):
         return (nums, 1, ())
-    # "M19" sorts after "M2": the number after the letters counts as a number.
+    # Letters first, then the number after them: "rc3" sorts after "beta4", as semver's
+    # string order has it, and "M19" after "M2", which semver's would not.
     parts = tuple(
-        (0, int(p), "")
+        (0, int(p), 0)
         if p.isdigit()
-        else (1, int(m.group(2)), m.group(1).lower())
+        else (1, m.group(1).lower(), int(m.group(2)))
         if (m := re.fullmatch(r"([A-Za-z]+)(\d+)", p))
-        else (1, 0, p.lower())
+        else (1, p.lower(), 0)
         for p in pre.split(".")
     )
     # Composer's "p1"/"patch" suffixes come after the release; anything else before it.

@@ -765,7 +765,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "--no-corrections",
         action="store_true",
         help="Do not check the lockfiles against the advisory ranges depquiet found wrong "
-        "(corrections proposed to GitHub and checked by hand). The check is offline",
+        "(corrections proposed to GitHub and checked by hand) and the Go advisories that name "
+        "a module path their major was never published under. The check is offline",
     )
     parser.add_argument(
         "--open-ranges",
