@@ -113,6 +113,10 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-xv6x-456v-24xh (moderate) | github.com/gotify/server/v2 | [#12727](https://github.com/github/advisory-database/pull/12727) |
 | GHSA-mv7x-27pc-8c96 (moderate) | github.com/pydio/cells/v4 | [#12728](https://github.com/github/advisory-database/pull/12728) |
 | GHSA-wmfc-g86p-fjvr (moderate) | github.com/pydio/cells/v4 | [#12729](https://github.com/github/advisory-database/pull/12729) |
+| GHSA-w32m-9786-jp63 (high) | golang.org/x/net, for the package golang.org/x/net/html | [#12731](https://github.com/github/advisory-database/pull/12731) |
+| GHSA-w4gw-w5jq-g9jh (moderate) | golang.org/x/net, for the package golang.org/x/net/html | [#12732](https://github.com/github/advisory-database/pull/12732) |
+| GHSA-56w8-48fp-6mgv (high) | golang.org/x/crypto, for the package golang.org/x/crypto/ssh/agent | [#12733](https://github.com/github/advisory-database/pull/12733) |
+| GHSA-c97m-vxhj-p7j6 (moderate) | github.com/yuin/goldmark, for the package .../renderer/html | [#12734](https://github.com/github/advisory-database/pull/12734) |
 
 A scan names the pull request beside the release it reports. They are listed in
 [`module_paths_sent.json`](../corrections/module_paths_sent.json).
