@@ -14,6 +14,12 @@ time. Corrections GitHub has merged are skipped, since scanners already alert on
 A release is reported only when the corrected range covers it and GitHub's range does not.
 GitHub's range is the OSV range plus the ``last_known_affected_version_range`` bound GitHub
 keeps beside it, which is what Dependabot matches.
+
+The same check covers a second kind of error, found by code rather than by hand: a Go advisory
+that names ``github.com/foo/bar`` with a range in 2.x, a major only ever published as
+``github.com/foo/bar/v2``. Matching is by exact module path, so the advisory reaches no lockfile
+(``data/module_paths.json``, built by ``corrections/module_paths.py``; see
+docs/module-paths.md).
 """
 
 from __future__ import annotations
@@ -44,6 +50,8 @@ class Correction:
     upgrade_to: str
     correction: str
     confirmed_by_maintainer: bool
+    kind: str = "range"  # or "module_path": the advisory names a path this major is not under
+    named: str = ""  # for "module_path", the path the advisory names
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -51,11 +59,35 @@ class Correction:
     def line(self) -> str:
         sev = f" ({self.severity.lower()})" if self.severity else ""
         upgrade = f" Upgrade to {self.upgrade_to}." if self.upgrade_to else ""
+        if self.kind == "module_path":
+            return (
+                f"   {self.package} {self.version}: {self.id}{sev} names {self.named}, but this "
+                f"major is published only as {self.package}, so the advisory matches no lockfile. "
+                f"Its range covers this release.{upgrade} {self.note}"
+            ).rstrip()
         who = ", confirmed by the package's maintainer" if self.confirmed_by_maintainer else ""
         return (
             f"   {self.package} {self.version}: {self.id}{sev} leaves this release out. "
             f"{self.note}{upgrade} Correction proposed to GitHub: {self.correction}{who}."
         )
+
+
+@cache
+def load_module_paths() -> tuple[dict[str, Any], ...]:
+    """Go advisories that name a module path their range's major was never published under."""
+    raw = (files("depquiet") / "data" / "module_paths.json").read_text("utf-8")
+    return tuple(json.loads(raw)["module_paths"])
+
+
+def _module_path_note(row: dict[str, Any]) -> str:
+    ids = row.get("go_vulndb") or []
+    if ids:
+        return (
+            f"The Go vulnerability database names {row['module']} ({', '.join(ids)}), so "
+            "govulncheck and OSV.dev report it; tools that read GitHub's advisory, such as "
+            "Dependabot, do not."
+        )
+    return "Neither GitHub's advisory nor the Go vulnerability database names this module."
 
 
 @cache
@@ -170,14 +202,53 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                     confirmed_by_maintainer=bool(record.get("confirmed_by_maintainer")),
                 )
             )
+    for row in load_module_paths():
+        entry = [{"package": {"ecosystem": "Go", "name": row["module"]}, "ranges": row["ranges"]}]
+        for name, version, ecosystem in pins:
+            if ecosystem != "Go" or name != row["module"] or vkey(version) is None:
+                continue
+            if not covered(entry, version):
+                continue
+            key = (row["id"], name, version)
+            if key in seen:
+                continue
+            seen.add(key)
+            found.append(
+                Correction(
+                    id=row["id"],
+                    ecosystem="Go",
+                    package=name,
+                    version=version,
+                    severity=row.get("severity") or "",
+                    note=_module_path_note(row),
+                    upgrade_to=_upgrade_to(entry, version),
+                    correction="",
+                    confirmed_by_maintainer=False,
+                    kind="module_path",
+                    named=row["named"],
+                )
+            )
     return found
 
 
 def correction_lines(found: list[Correction]) -> list[str]:
     if not found:
         return []
-    return [
-        f"Advisory ranges that leave out a release you lock ({len(found)}): scanners report "
-        "these releases clean. Each was checked by hand against the advisory's fix commit.",
-        *(c.line() for c in found),
-    ]
+    ranges = [c for c in found if c.kind != "module_path"]
+    paths = [c for c in found if c.kind == "module_path"]
+    lines: list[str] = []
+    if ranges:
+        lines += [
+            f"Advisory ranges that leave out a release you lock ({len(ranges)}): scanners "
+            "report these releases clean. Each was checked by hand against the advisory's fix "
+            "commit.",
+            *(c.line() for c in ranges),
+        ]
+    if paths:
+        lines += [
+            f"Go advisories that name the wrong module path for a release you lock "
+            f"({len(paths)}): GitHub's advisory gives the range under a path this major was "
+            "never published under, so Dependabot reports these releases clean.",
+            *(c.line() for c in paths),
+        ]
+    return lines

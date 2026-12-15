@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.102.0] - 2026-12-15
+
+### Added
+- Go advisories that name the wrong module path. 33 of GitHub's reviewed advisories give a
+  range of major 2 or later under `github.com/foo/bar` when that major is published only as
+  `github.com/foo/bar/v2`; matching is by exact path, so Dependabot reports those releases
+  clean. Every scan now checks Go lockfiles against them, offline (`--no-corrections` skips
+  it), and says whether the Go vulnerability database has the right module (it does for 27;
+  for 6, no database does). The list is built by `corrections/module_paths.py`, which keeps an
+  entry only when the Go proxy serves releases of the right module inside the range and their
+  `go.mod` declares it. See docs/module-paths.md.
+
+### Fixed
+- Pre-releases with different labels sorted by their number first, so `3.0.0-rc3` came before
+  `3.0.0-beta4`. The label now comes first (`M19` still sorts after `M2`).
+
 ## [0.101.0] - 2026-12-13
 
 ### Added

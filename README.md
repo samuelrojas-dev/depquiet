@@ -38,6 +38,10 @@ Every scan also checks your lockfiles, offline, against the
 [advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
 72 corrections sent to GitHub (8 merged so far, 6 withdrawn), 9 confirmed by the package's
 maintainer. For the ones still open, it names the release to upgrade to while GitHub reviews them. They are also published as OSV records.
+It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
+33 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
+`github.com/foo/bar/v2`, so Dependabot reports those releases clean (argo-cd, nats-server,
+git-lfs, centrifugo and others). For 6 of them no database names the right module.
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
 I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer
@@ -448,6 +452,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Range check](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/range-check.md) | `--range-check`: installed releases an advisory's range leaves out that still have the code its fix removes (Python, Cargo.lock, go.mod, composer.lock, Gemfile.lock, package-lock.json) |
 | [Open ranges](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/open-ranges.md) | `--open-ranges`: locked releases from the year after an advisory range that names no fix ended, offline, in seven ecosystems; leads to check, off by default |
 | [Advisory corrections](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md) | advisory ranges found wrong and checked by hand: checked on every scan (`--no-corrections` to skip), and published as OSV records |
+| [Go module paths](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md) | Go advisories that give a 2.x or later range under a path that major was never published under: checked on every scan, offline |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |
 | [CI integration](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/ci.md) | the GitHub Action, its inputs and outputs, exit codes |

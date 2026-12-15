@@ -1,0 +1,6 @@
+{
+ "about": "Go advisories that name a bare module path with a bound of major >= 2, read by hand and right as they are. module_paths.py leaves them out.",
+ "right_as_is": {
+  "GHSA-3h3x-2hwv-hr52": "golang-fips/openssl: the repository's owner removed the v2 module from this advisory (github/advisory-database#4950); only v1 is affected."
+ }
+}

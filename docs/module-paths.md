@@ -1,0 +1,69 @@
+# Go advisories that name the wrong module path
+
+A Go module at major version 2 or above has its own path. Release 2.0.3 of
+`github.com/foo/bar` is published as `github.com/foo/bar/v2`; the path `github.com/foo/bar` never
+has a 2.0.3 (unless the repository has no `go.mod`, the `+incompatible` case). Go tools match an
+advisory to a lockfile by that exact path.
+
+So an advisory that names `github.com/foo/bar` with "fixed in 2.0.3" reaches nobody. No lockfile
+holds `github.com/foo/bar` at a 2.x release, and the projects that lock `github.com/foo/bar/v2`
+below 2.0.3 are reported clean by every tool that reads the advisory. GitHub fixes these when
+someone sends a correction (it merged one for cosign's `/v2` and `/v3` paths in November 2026),
+but many are still there.
+
+Every `depquiet` scan checks your Go lockfiles against a list of them, offline, along with the
+[advisory corrections](../corrections/README.md); `--no-corrections` skips both. A release
+appears only when the advisory's own range covers it under the path it is published under:
+
+```
+Go advisories that name the wrong module path for a release you lock (1): GitHub's advisory gives the range under a path this major was never published under, so Dependabot reports these releases clean.
+   github.com/git-lfs/git-lfs/v3 3.7.0: GHSA-6pvw-g552-53c5 (high) names github.com/git-lfs/git-lfs, but this major is published only as github.com/git-lfs/git-lfs/v3, so the advisory matches no lockfile. Its range covers this release. Upgrade to 3.7.1. The Go vulnerability database names github.com/git-lfs/git-lfs/v3 (GO-2025-4038), so govulncheck and OSV.dev report it; tools that read GitHub's advisory, such as Dependabot, do not.
+```
+
+They are counted by `--fail-on-findings`, listed under `advisory_corrections` in `--json` (with
+`"kind": "module_path"` and the `named` path), and reported by `depquiet org`.
+
+## How the list is built
+
+[`corrections/module_paths.py`](../corrections/module_paths.py) reads every GitHub-reviewed Go
+advisory and keeps a package entry when all of these hold:
+
+1. It names a path with no `/vN` suffix, and a bound of one of its ranges is a release of major
+   N >= 2. Pseudo-versions are left out: they are real versions of the path they name.
+2. The Go module proxy has no release of that major on the named path, `+incompatible` included.
+3. The proxy serves `PATH/vN` releases inside the range, and the `go.mod` of the newest one
+   declares `module PATH/vN`. A repository can tag 2.x releases before its `go.mod` moves to
+   `/v2`, and those are not installable under either path: OpenBao's 2.0 to 2.6 are published
+   only as pseudo-versions of the bare path, which is what its advisories name, so they are
+   right and left out. When the `go.mod` declares another path ending in `/vN` (a renamed
+   repository), that path is checked instead.
+4. Neither the advisory nor another one with a shared alias (a CVE) names that module. Dragonfly's
+   advisories name `github.com/dragonflyoss/dragonfly` with fixes in 2.x, but they also name
+   `d7y.io/dragonfly/v2`, the path its 2.x releases declare, so they are left out.
+5. [`module_paths_checked.json`](../corrections/module_paths_checked.json) does not record it as
+   read by hand and right as it is (golang-fips/openssl's GHSA-3h3x-2hwv-hr52, where the
+   repository's owner removed the v2 module).
+
+For each entry it also records the Go vulnerability database ids that name the module (through
+OSV.dev), so the message can say which tools already report it.
+
+## What it found (December 15, 2026)
+
+33 advisories, on 24 modules: argo-cd, nats-server, git-lfs, centrifugo, kube-router, kuma,
+telepresence, gofiber, cosign, imgproxy, OpenList, sftpgo, gotify and others. 5 are critical and
+11 high. For 27 the Go vulnerability database names the right module, so govulncheck and OSV.dev
+report the releases and GitHub's advisory, which Dependabot reads, does not. For 6, no database
+names it: antrea.io/antrea/v2, github.com/lxc/incus/v6, github.com/mattermost/mattermost-server/v6,
+github.com/heroiclabs/nakama/v3, github.com/bits-and-blooms/bloom/v3 and
+github.com/traefik/traefik/v3.
+
+Some already have a correction waiting at GitHub from someone else (centrifugo, gofiber, kuma,
+telepresence, kube-router, cosign and gobgp, December 2026). When GitHub merges one, the next
+build of the list drops it.
+
+## Limits
+
+- Only bounds of major 2 or above are read. A range "from 0 to fixed 6.9.0" is checked against
+  the `/v6` module only, not `/v3` to `/v5`, though the advisory may mean those too.
+- The list ships with depquiet and is rebuilt by running the script (last on December 15,
+  2026), so an advisory published or corrected since then is not in it.

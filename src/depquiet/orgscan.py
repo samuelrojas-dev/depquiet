@@ -449,13 +449,22 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
         "",
     ]
     if missed:
-        out.append("Locked releases your scanners report clean (the advisory's range is wrong):")
+        out.append(
+            "Locked releases your scanners report clean (the advisory's range or module path is "
+            "wrong):"
+        )
         for r in missed:
             for c, path in zip(r.corrections, r.correction_paths, strict=True):
                 where = r.repository + ("" if "/" not in path else f" ({path})")
                 out.append(
                     f"  {where}: {c.package} {c.version} ({c.id}, {c.severity or 'n/a'}). "
-                    f"{c.note}" + (f" Upgrade to {c.upgrade_to}." if c.upgrade_to else "")
+                    + (
+                        f"The advisory names {c.named}, a path this major is not published under. "
+                        if c.kind == "module_path"
+                        else ""
+                    )
+                    + f"{c.note}"
+                    + (f" Upgrade to {c.upgrade_to}." if c.upgrade_to else "")
                 )
         out.append("")
     else:
