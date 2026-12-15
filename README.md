@@ -228,6 +228,11 @@ scanners don't flag it, fixed in 5.17.0. Another contributor sent the update
 ([#1166](https://github.com/h2oai/h2o-llmstudio/pull/1166)) and the maintainers merged it on
 December 12, 2026.
 
+Also found by depquiet: an organization scan could not read SAP's `db/package-lock.json` in
+sailing-analytics because a stray control byte made it invalid JSON, so `npm ci` failed on it
+too. The one-byte fix ([#153](https://github.com/SAP/sailing-analytics/pull/153)) was approved
+and merged on December 14, 2026.
+
 Not every suggestion was taken: in an issue on nmdc-schema, the maintainer kept `requires-python = ">=3.11"`
 because soupsieve reached it only through the dev group, and a higher floor would have cost
 downstream packages an install. depquiet now says when that is the case (0.59.0).

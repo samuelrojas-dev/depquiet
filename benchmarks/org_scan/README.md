@@ -87,7 +87,8 @@ writes them as explicit keys; this affected every depquiet scan of such a projec
 symlinked lockfiles, empty repositories, GitHub's raw-file rate limit on very large
 repositories, and one malformed lockfile hiding the rest of its repository. The two lockfiles
 that remain unreadable are invalid JSON in their own repositories (a missing comma, a stray
-control character); fixes were offered to both.
+control character); fixes were offered to both. SAP merged the control-character fix in
+[sailing-analytics #153](https://github.com/SAP/sailing-analytics/pull/153) on December 14, 2026.
 
 ## Limits
 
