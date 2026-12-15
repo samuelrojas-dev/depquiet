@@ -142,6 +142,9 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-r9cr-hvjj-496v (high) | github.com/argoproj/argo-cd/v2, three ranges | [#12746](https://github.com/github/advisory-database/pull/12746) |
 | GHSA-3cqf-953p-h5cp (moderate) | github.com/argoproj/argo-cd/v2, three ranges | [#12747](https://github.com/github/advisory-database/pull/12747) |
 | GHSA-h6h5-6fmq-rh28 (moderate) | github.com/argoproj/argo-cd/v2, three ranges | [#12748](https://github.com/github/advisory-database/pull/12748) |
+| GHSA-pmjg-52h9-72qv (low) | github.com/argoproj/argo-cd/v2, two ranges | [#12749](https://github.com/github/advisory-database/pull/12749) |
+| GHSA-87p9-x75h-p4j2 (moderate) | github.com/argoproj/argo-cd/v2, for the package .../server, three ranges | [#12750](https://github.com/github/advisory-database/pull/12750) |
+| GHSA-55qj-gj3x-jq9r (moderate) | k8s.io/kubernetes, for the package .../pkg/kubelet, three ranges | [#12751](https://github.com/github/advisory-database/pull/12751) |
 
 The form rejects a CVSS v4 vector with the `E:P` threat metric, so the chi and Caddy corrections drop
 only that metric; the base metrics and the High severity are unchanged, and the comment says so.
