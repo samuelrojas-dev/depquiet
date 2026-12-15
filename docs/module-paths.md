@@ -138,6 +138,10 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-2f5v-8r3f-8pww (critical) | github.com/argoproj/argo-cd/v2, three ranges | [#12742](https://github.com/github/advisory-database/pull/12742) |
 | GHSA-3jfq-742w-xg8j (critical) | github.com/argoproj/argo-cd/v2, four ranges | [#12743](https://github.com/github/advisory-database/pull/12743) |
 | GHSA-q9hr-j4rf-8fjc (critical) | github.com/argoproj/argo-cd/v2, four ranges | [#12744](https://github.com/github/advisory-database/pull/12744) |
+| GHSA-7943-82jg-wmw5 (high) | github.com/argoproj/argo-cd/v2, three ranges | [#12745](https://github.com/github/advisory-database/pull/12745) |
+| GHSA-r9cr-hvjj-496v (high) | github.com/argoproj/argo-cd/v2, three ranges | [#12746](https://github.com/github/advisory-database/pull/12746) |
+| GHSA-3cqf-953p-h5cp (moderate) | github.com/argoproj/argo-cd/v2, three ranges | [#12747](https://github.com/github/advisory-database/pull/12747) |
+| GHSA-h6h5-6fmq-rh28 (moderate) | github.com/argoproj/argo-cd/v2, three ranges | [#12748](https://github.com/github/advisory-database/pull/12748) |
 
 The form rejects a CVSS v4 vector with the `E:P` threat metric, so the chi and Caddy corrections drop
 only that metric; the base metrics and the High severity are unchanged, and the comment says so.

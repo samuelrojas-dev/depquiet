@@ -25,7 +25,11 @@
   "GHSA-h34r-jxqm-qgpr": "https://github.com/github/advisory-database/pull/12741",
   "GHSA-2f5v-8r3f-8pww": "https://github.com/github/advisory-database/pull/12742",
   "GHSA-3jfq-742w-xg8j": "https://github.com/github/advisory-database/pull/12743",
-  "GHSA-q9hr-j4rf-8fjc": "https://github.com/github/advisory-database/pull/12744"
+  "GHSA-q9hr-j4rf-8fjc": "https://github.com/github/advisory-database/pull/12744",
+  "GHSA-7943-82jg-wmw5": "https://github.com/github/advisory-database/pull/12745",
+  "GHSA-r9cr-hvjj-496v": "https://github.com/github/advisory-database/pull/12746",
+  "GHSA-3cqf-953p-h5cp": "https://github.com/github/advisory-database/pull/12747",
+  "GHSA-h6h5-6fmq-rh28": "https://github.com/github/advisory-database/pull/12748"
  },
  "confirmed_by_maintainer": {
   "GHSA-h6cj-26g5-67fv": "Approved on the pull request by jyxjjj, an OpenList maintainer (December 15, 2026).",
