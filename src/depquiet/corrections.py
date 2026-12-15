@@ -27,9 +27,10 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from functools import cache
 from importlib.resources import files
+from pathlib import Path
 from typing import Any
 
 from depquiet.rangecheck_locks import covered, vkey
@@ -54,6 +55,9 @@ class Correction:
     # "package_path": it names a package inside the module instead of the module.
     kind: str = "range"
     named: str = ""  # for the two path kinds, the path the advisory names
+    # For "package_path", whether a .go file of the project imports the named package
+    # ("yes" or "no"); "" when the project's Go source was not read.
+    imported: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -69,9 +73,14 @@ class Correction:
                 else f"names {self.named}, a package inside {self.package}, not the module a "
                 "lockfile holds"
             )
+            uses = {
+                "yes": f" Your code imports {self.named}.",
+                "no": f" No .go file here imports {self.named}; a dependency still may.",
+            }.get(self.imported, "")
             return (
                 f"   {self.package} {self.version}: {self.id}{sev} {what}, so the advisory "
-                f"matches no lockfile. Its range covers this release.{upgrade} {self.note}"
+                f"matches no lockfile. Its range covers this release.{upgrade}{uses} "
+                f"{self.note}"
                 + (
                     f" Correction proposed to GitHub: {self.correction}{who}."
                     if self.correction
@@ -253,6 +262,33 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                 )
             )
     return found
+
+
+def with_go_imports(found: list[Correction], project: Path) -> list[Correction]:
+    """``found``, with each package path correction saying whether the project's own Go code
+    imports the package the advisory names. A package the project does not import can still
+    reach it through a dependency, so this informs and never drops a correction."""
+    if not any(c.kind == "package_path" for c in found):
+        return found
+    from depquiet.filters.reachability import _go_extract_imports, _read_text, _source_files
+
+    errors: list[OSError] = []
+    files = _source_files(project, {".go"}, onerror=errors.append)
+    if errors or not files:
+        return found  # incomplete or no Go source: say nothing rather than "not imported"
+    imports: set[str] = set()
+    for f in files:
+        try:
+            imports |= _go_extract_imports(_read_text(f))
+        except OSError:
+            return found  # incomplete: say nothing rather than "not imported"
+    out = []
+    for c in found:
+        if c.kind == "package_path":
+            hit = any(i == c.named or i.startswith(c.named + "/") for i in imports)
+            c = replace(c, imported="yes" if hit else "no")
+        out.append(c)
+    return out
 
 
 def correction_lines(found: list[Correction]) -> list[str]:

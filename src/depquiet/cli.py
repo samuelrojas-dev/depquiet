@@ -29,7 +29,7 @@ from depquiet.annotations import build_annotations, write_annotations
 from depquiet.assessment import assess_finding, decision_trace_to_json
 from depquiet.baseline import apply_baseline, load_baseline
 from depquiet.config import load_config
-from depquiet.corrections import Correction, correction_lines
+from depquiet.corrections import Correction, correction_lines, with_go_imports
 from depquiet.corrections import check as check_corrections
 from depquiet.dependabot_check import DependabotStatus
 from depquiet.dependabot_check import check as check_dependabot
@@ -1225,7 +1225,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
 
     corrections: list[Correction] | None = None
     if not args.no_corrections:
-        corrections = check_corrections(parse_lockfiles(args.path))
+        corrections = with_go_imports(check_corrections(parse_lockfiles(args.path)), args.path)
         notices.extend(correction_lines(corrections))
 
     open_ranges: list[OpenRange] | None = None
