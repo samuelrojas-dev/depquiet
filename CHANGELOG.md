@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.104.3] - 2026-12-15
+
+### Added
+- Three critical Argo CD corrections sent to GitHub, each adding argo-cd/v2 for every range
+  (github/advisory-database#12742 to #12744). 25 Go path corrections are sent.
+- A Zarf maintainer approved the Zarf correction (#12740); the scan says so.
+
 ## [0.104.2] - 2026-12-15
 
 ### Added

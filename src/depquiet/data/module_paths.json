@@ -33,7 +33,7 @@
     "GO-2022-0359",
     "GO-2022-0516"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12742",
    "confirmed_by_maintainer": false
   },
   {
@@ -67,7 +67,7 @@
     "GO-2022-0359",
     "GO-2022-0516"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12742",
    "confirmed_by_maintainer": false
   },
   {
@@ -101,7 +101,7 @@
     "GO-2022-0359",
     "GO-2022-0516"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12742",
    "confirmed_by_maintainer": false
   },
   {
@@ -233,7 +233,7 @@
    "go_vulndb": [
     "GO-2023-1577"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12743",
    "confirmed_by_maintainer": false
   },
   {
@@ -266,7 +266,7 @@
    "go_vulndb": [
     "GO-2023-1577"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12743",
    "confirmed_by_maintainer": false
   },
   {
@@ -299,7 +299,7 @@
    "go_vulndb": [
     "GO-2023-1577"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12743",
    "confirmed_by_maintainer": false
   },
   {
@@ -332,7 +332,7 @@
    "go_vulndb": [
     "GO-2023-1577"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12743",
    "confirmed_by_maintainer": false
   },
   {
@@ -728,7 +728,7 @@
    "go_vulndb": [
     "GO-2023-1520"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12744",
    "confirmed_by_maintainer": false
   },
   {
@@ -761,7 +761,7 @@
    "go_vulndb": [
     "GO-2023-1520"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12744",
    "confirmed_by_maintainer": false
   },
   {
@@ -794,7 +794,7 @@
    "go_vulndb": [
     "GO-2023-1520"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12744",
    "confirmed_by_maintainer": false
   },
   {
@@ -827,7 +827,7 @@
    "go_vulndb": [
     "GO-2023-1520"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12744",
    "confirmed_by_maintainer": false
   },
   {
@@ -2455,7 +2455,7 @@
     "GO-2026-4636"
    ],
    "correction": "https://github.com/github/advisory-database/pull/12740",
-   "confirmed_by_maintainer": false
+   "confirmed_by_maintainer": true
   },
   {
    "id": "GHSA-5wrp-cwcj-q835",
