@@ -464,7 +464,7 @@
    "go_vulndb": [
     "GO-2024-2902"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12750",
    "confirmed_by_maintainer": false
   },
   {
@@ -497,7 +497,7 @@
    "go_vulndb": [
     "GO-2024-2902"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12750",
    "confirmed_by_maintainer": false
   },
   {
@@ -530,7 +530,7 @@
    "go_vulndb": [
     "GO-2024-2902"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12750",
    "confirmed_by_maintainer": false
   },
   {
@@ -662,7 +662,7 @@
    "go_vulndb": [
     "GO-2022-0517"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12749",
    "confirmed_by_maintainer": false
   },
   {
@@ -695,7 +695,7 @@
    "go_vulndb": [
     "GO-2022-0517"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12749",
    "confirmed_by_maintainer": false
   },
   {
@@ -2784,7 +2784,7 @@
    "go_vulndb": [
     "GO-2024-2753"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12751",
    "confirmed_by_maintainer": false
   },
   {
@@ -2817,7 +2817,7 @@
    "go_vulndb": [
     "GO-2024-2753"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12751",
    "confirmed_by_maintainer": false
   },
   {
@@ -2850,7 +2850,7 @@
    "go_vulndb": [
     "GO-2024-2753"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12751",
    "confirmed_by_maintainer": false
   }
  ]
