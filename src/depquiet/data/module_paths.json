@@ -898,7 +898,7 @@
    "go_vulndb": [
     "GO-2022-1015"
    ],
-   "correction": ""
+   "correction": "https://github.com/github/advisory-database/pull/12723"
   },
   {
    "id": "GHSA-f92v-grc2-w2fg",
@@ -1111,7 +1111,7 @@
    "go_vulndb": [
     "GO-2025-3422"
    ],
-   "correction": ""
+   "correction": "https://github.com/github/advisory-database/pull/12720"
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1413,7 +1413,7 @@
    "go_vulndb": [
     "GO-2026-6368"
    ],
-   "correction": ""
+   "correction": "https://github.com/github/advisory-database/pull/12721"
   },
   {
    "id": "GHSA-w88c-9vg8-cmq8",
@@ -1537,7 +1537,7 @@
    "go_vulndb": [
     "GO-2023-2071"
    ],
-   "correction": ""
+   "correction": "https://github.com/github/advisory-database/pull/12722"
   },
   {
    "id": "GHSA-wfqv-66vq-46rm",

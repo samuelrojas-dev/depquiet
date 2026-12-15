@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.102.3] - 2026-12-15
+
+### Added
+- Four more Go module path corrections sent to GitHub: imgproxy/v3, OpenList/v4, croc/v9 and
+  sftpgo/v2 (github/advisory-database#12720 to #12723). 8 are sent.
+
 ## [0.102.2] - 2026-12-15
 
 ### Added

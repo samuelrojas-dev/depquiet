@@ -4,6 +4,10 @@
   "GHSA-vpjc-4jcv-jc29": "https://github.com/github/advisory-database/pull/12709",
   "GHSA-6pvw-g552-53c5": "https://github.com/github/advisory-database/pull/12710",
   "GHSA-fgwp-pwqq-g3w4": "https://github.com/github/advisory-database/pull/12711",
-  "GHSA-xv59-gc3r-rf92": "https://github.com/github/advisory-database/pull/12712"
+  "GHSA-xv59-gc3r-rf92": "https://github.com/github/advisory-database/pull/12712",
+  "GHSA-j2hp-6m75-v4j4": "https://github.com/github/advisory-database/pull/12720",
+  "GHSA-h6cj-26g5-67fv": "https://github.com/github/advisory-database/pull/12721",
+  "GHSA-8c8w-f7wp-2jr2": "https://github.com/github/advisory-database/pull/12722",
+  "GHSA-cf7g-cm7q-rq7f": "https://github.com/github/advisory-database/pull/12723"
  }
 }
