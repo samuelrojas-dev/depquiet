@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.103.1] - 2026-12-15
+
+### Added
+- Four package path corrections sent to GitHub, each adding the module beside the package the
+  advisory names: golang.org/x/net (two), golang.org/x/crypto and github.com/yuin/goldmark
+  (github/advisory-database#12731 to #12734). 16 Go path corrections are sent.
+
 ## [0.103.0] - 2026-12-15
 
 ### Added
