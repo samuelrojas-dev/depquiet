@@ -117,6 +117,11 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-w4gw-w5jq-g9jh (moderate) | golang.org/x/net, for the package golang.org/x/net/html | [#12732](https://github.com/github/advisory-database/pull/12732) |
 | GHSA-56w8-48fp-6mgv (high) | golang.org/x/crypto, for the package golang.org/x/crypto/ssh/agent | [#12733](https://github.com/github/advisory-database/pull/12733) |
 | GHSA-c97m-vxhj-p7j6 (moderate) | github.com/yuin/goldmark, for the package .../renderer/html | [#12734](https://github.com/github/advisory-database/pull/12734) |
+| GHSA-rjr7-jggh-pgcp (high) | github.com/go-chi/chi, /v2, /v3, /v4 and /v5, for their middleware packages | [#12736](https://github.com/github/advisory-database/pull/12736) |
+| GHSA-9g5q-2w5x-hmxf (high) | github.com/go-chi/chi, /v2, /v3, /v4 and /v5, for their middleware packages | [#12737](https://github.com/github/advisory-database/pull/12737) |
+
+The form rejects a CVSS v4 vector with the `E:P` threat metric, so the two chi corrections drop
+only that metric; the base metrics and the High severity are unchanged, and the comment says so.
 
 A scan names the pull request beside the release it reports. They are listed in
 [`module_paths_sent.json`](../corrections/module_paths_sent.json).
