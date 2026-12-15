@@ -17,9 +17,9 @@ package entry when all of these hold:
   so the bound cannot mean the named path;
 - the proxy serves ``PATH/vN`` releases inside the range, and the ``go.mod`` of the newest one
   declares ``module PATH/vN`` (releases a repository tagged before it moved to ``/vN`` are not
-  installable under that path, and are left out: OpenBao's 2.0 to 2.6, December 2026). When it
-  declares another path that ends in ``/vN`` (``d7y.io/dragonfly/v2`` for Dragonfly, a renamed
-  repository), that path is the module, checked the same way;
+  installable under that path, and are left out: OpenBao's 2.0 to 2.6, December 2026; so is a
+  path whose ``go.mod`` declares another one, as a renamed or taken-over repository does:
+  ``github.com/lxc/lxd`` now serves Incus, a fork, not the LXD an advisory is about);
 - neither this advisory nor another with a shared alias names ``PATH/vN``;
 - ``module_paths_checked.json`` does not record it as read by hand and right as it is.
 
@@ -37,6 +37,8 @@ import argparse
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -46,7 +48,8 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 
-from depquiet.rangecheck_locks import covered, vkey  # noqa: E402
+from depquiet.corrections import github_covers  # noqa: E402
+from depquiet.rangecheck_locks import vkey  # noqa: E402
 
 OUT = HERE.parent / "src" / "depquiet" / "data" / "module_paths.json"
 CHECKED = HERE / "module_paths_checked.json"
@@ -60,12 +63,33 @@ _SUFFIX = re.compile(r"/v\d+(/|$)")
 _PSEUDO = re.compile(r"\d{14}-[0-9a-f]{12}$")
 
 
-def _get(url: str) -> str | None:
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-            return r.read().decode("utf-8", "replace")
-    except Exception:
-        return None
+class Unavailable(RuntimeError):
+    """The proxy or OSV.dev kept failing: the list would be wrong, so the build stops."""
+
+
+def _get(url: str, strict: bool = True) -> str | None:
+    """The body, or None for "not found". Network errors and server errors that persist
+    raise: dropping an entry because a service was briefly down would ship a list with holes.
+    The proxy answers "not found: temporarily unavailable" both for a brief failure and, for
+    good, for a path or release it cannot fetch, so without ``strict`` that answer is read as
+    not found once the retries are spent."""
+    last = ""
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")
+            temporary = "temporarily unavailable" in body
+            if e.code in (404, 410) and not temporary:
+                return None
+            if temporary and not strict and attempt == 3:
+                return None
+            last = f"HTTP {e.code}: {body[:80]}"
+        except Exception as e:  # network errors, timeouts
+            last = repr(e)
+        time.sleep(2**attempt)
+    raise Unavailable(f"{url}: {last}")
 
 
 def _escape(path: str) -> str:
@@ -74,13 +98,13 @@ def _escape(path: str) -> str:
 
 
 def _versions(module: str) -> list[str]:
-    text = _get(f"{PROXY}/{_escape(module)}/@v/list") or ""
+    text = _get(f"{PROXY}/{_escape(module)}/@v/list", strict=False) or ""
     return [v for v in text.split() if v]
 
 
 def _declared(module: str, version: str) -> str:
     """The module path the ``go.mod`` of ``module`` at ``version`` declares, or ""."""
-    text = _get(f"{PROXY}/{_escape(module)}/@v/{version}.mod") or ""
+    text = _get(f"{PROXY}/{_escape(module)}/@v/{version}.mod", strict=False) or ""
     for line in text.splitlines():
         line = line.split("//")[0].strip()
         if line.startswith("module "):
@@ -93,17 +117,35 @@ def _major(version: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _bound(entry: dict[str, Any]) -> str:
+    """GitHub's ``last_known_affected_version_range`` ("< 2.5.2"), which Dependabot also reads."""
+    return str(
+        (entry.get("database_specific") or {}).get("last_known_affected_version_range") or ""
+    )
+
+
 def _majors(entry: dict[str, Any]) -> set[int]:
     """Majors >= 2 that the entry's range bounds name (pseudo-versions left out)."""
+    values = [
+        value
+        for rng in entry.get("ranges", [])
+        for event in rng.get("events", [])
+        for value in event.values()
+        if isinstance(value, str)
+    ]
+    # "< 3.0.0" only says "everything before 3": it names no 3.x release.
+    values += [
+        v
+        for op, v in re.findall(r"(<=|>=|<|>|=)?\s*(v?\d+\.\d+[^\s,]*)", _bound(entry))
+        if not (op == "<" and re.fullmatch(r"v?\d+\.0\.0", v))
+    ]
     out: set[int] = set()
-    for rng in entry.get("ranges", []):
-        for event in rng.get("events", []):
-            for value in event.values():
-                if not isinstance(value, str) or value == "0" or _PSEUDO.search(value):
-                    continue
-                major = _major(value)
-                if major is not None and major >= 2:
-                    out.add(major)
+    for value in values:
+        if value == "0" or _PSEUDO.search(value):
+            continue
+        major = _major(value)
+        if major is not None and major >= 2:
+            out.add(major)
     return out
 
 
@@ -123,8 +165,8 @@ def candidates(db: Path) -> list[dict[str, Any]]:
             names_by_alias.setdefault(alias, set()).update(names)
         for entry in go:
             name = entry["package"]["name"]
-            if _SUFFIX.search(name):
-                continue
+            if _SUFFIX.search(name) or "." not in name.split("/")[0]:
+                continue  # a major path already, or not a module path ("sftpgo")
             for major in sorted(_majors(entry)):
                 rows.append(
                     {
@@ -138,6 +180,7 @@ def candidates(db: Path) -> list[dict[str, Any]]:
                         "major": major,
                         "names": sorted(names),
                         "ranges": entry.get("ranges", []),
+                        "bound": _bound(entry),
                     }
                 )
     for row in rows:
@@ -154,36 +197,45 @@ def verify(row: dict[str, Any]) -> dict[str, Any] | None:
         return None  # this advisory, or another with a shared alias, names it
     if any(_major(v) == major for v in _versions(row["named"])):
         return None  # the named path has releases of this major (+incompatible): it is right
-    inside = _inside(module, major, row["ranges"])
-    if not inside:
-        return None
-    declared = _declared(module, inside[-1])
+    inside = _inside(module, major, row["ranges"], row["bound"])
+    # The proxy lists releases it cannot serve ("temporarily unavailable" for good), so the
+    # newest in-range release whose go.mod loads decides. A go.mod that declares another path
+    # is left out too: the repository may have been renamed or taken over
+    # (github.com/lxc/lxd now serves Incus, a fork of LXD).
+    declared = ""
+    for version in reversed(inside[-8:]):
+        declared = _declared(module, version)
+        if declared:
+            break
     if declared != module:
-        # The repository publishes the major under another path (d7y.io/dragonfly/v2 for
-        # github.com/dragonflyoss/dragonfly, a renamed repository): check that one instead.
-        if not declared.endswith(f"/v{major}") or declared in row["alias_names"]:
-            return None
-        module, inside = declared, _inside(declared, major, row["ranges"])
-        if not inside or _declared(module, inside[-1]) != module:
-            return None
+        return None
     return {k: row[k] for k in ("id", "aliases", "severity", "summary", "published", "named")} | {
         "module": module,
         "ranges": row["ranges"],
+        "bound": row["bound"],
         "releases_in_range": len(inside),
         "newest_in_range": inside[-1],
     }
 
 
-def _inside(module: str, major: int, ranges: list[dict[str, Any]]) -> list[str]:
-    """Releases of ``module`` at ``major`` that ``ranges`` cover, oldest first."""
-    entry = {"package": {"ecosystem": "Go", "name": module}, "ranges": ranges}
+def entry_for(module: str, ranges: list[dict[str, Any]], bound: str) -> dict[str, Any]:
+    """An OSV package entry for ``module``, with GitHub's bound beside the ranges."""
+    entry: dict[str, Any] = {"package": {"ecosystem": "Go", "name": module}, "ranges": ranges}
+    if bound:
+        entry["last_known_affected_version_range"] = bound
+    return entry
+
+
+def _inside(module: str, major: int, ranges: list[dict[str, Any]], bound: str = "") -> list[str]:
+    """Releases of ``module`` at ``major`` the advisory covers as GitHub reads it, oldest first."""
+    entry = entry_for(module, ranges, bound)
     return sorted(
         (
             v
             for v in _versions(module)
             if vkey(v.removeprefix("v")) is not None
             and _major(v) == major
-            and covered([entry], v.removeprefix("v"))
+            and github_covers([entry], v.removeprefix("v"))
         ),
         key=lambda v: vkey(v.removeprefix("v")) or (),
     )

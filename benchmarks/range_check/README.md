@@ -279,13 +279,13 @@ at [pypa/advisory-database#443](https://github.com/pypa/advisory-database/pull/4
 
 The Dgraph corrections above were not about versions: the advisories named a module path Dgraph
 24 is not published under. A scan of every GitHub-reviewed Go advisory on December 15, 2026 found
-33 more that give a range of major 2 or later under the bare path (`github.com/foo/bar`, "fixed in
+32 more that give a range of major 2 or later under the bare path (`github.com/foo/bar`, "fixed in
 2.0.3") when that major exists only as `github.com/foo/bar/v2`, checked against the Go module
 proxy and the `go.mod` each release declares. Go tools match by exact path, so Dependabot reports
-those releases clean; for 6 of them the Go vulnerability database does not name the right module
+those releases clean; for 4 of them the Go vulnerability database does not name the right module
 either. OpenBao's advisories look the same and are right: its 2.0 to 2.6 tags still declared the
 bare path, so they are installable only as its pseudo-versions. depquiet checks lockfiles against
-the 33 on every scan; [docs/module-paths.md](../../docs/module-paths.md) has the rules and the
+the 32 on every scan; [docs/module-paths.md](../../docs/module-paths.md) has the rules and the
 list.
 
 ## Beyond PyPI: Rust, Go, PHP and Ruby
