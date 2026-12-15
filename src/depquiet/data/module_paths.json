@@ -28,6 +28,7 @@
    "bound": "",
    "releases_in_range": 28,
    "newest_in_range": "v2.1.13",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0359",
     "GO-2022-0516"
@@ -61,6 +62,7 @@
    "bound": "",
    "releases_in_range": 9,
    "newest_in_range": "v2.2.8-1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0359",
     "GO-2022-0516"
@@ -94,6 +96,7 @@
    "bound": "",
    "releases_in_range": 2,
    "newest_in_range": "v2.3.1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0359",
     "GO-2022-0516"
@@ -127,6 +130,7 @@
    "bound": "",
    "releases_in_range": 226,
    "newest_in_range": "v2.9.16",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2024-2898"
    ],
@@ -159,6 +163,7 @@
    "bound": "",
    "releases_in_range": 12,
    "newest_in_range": "v2.10.11",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2024-2898"
    ],
@@ -191,6 +196,7 @@
    "bound": "",
    "releases_in_range": 3,
    "newest_in_range": "v2.11.2",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2024-2898"
    ],
@@ -223,6 +229,7 @@
    "bound": "",
    "releases_in_range": 17,
    "newest_in_range": "v2.3.16",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1577"
    ],
@@ -255,6 +262,7 @@
    "bound": "",
    "releases_in_range": 23,
    "newest_in_range": "v2.4.22",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1577"
    ],
@@ -287,6 +295,7 @@
    "bound": "",
    "releases_in_range": 11,
    "newest_in_range": "v2.5.10",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1577"
    ],
@@ -319,6 +328,7 @@
    "bound": "",
    "releases_in_range": 2,
    "newest_in_range": "v2.6.1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1577"
    ],
@@ -351,6 +361,7 @@
    "bound": "",
    "releases_in_range": 44,
    "newest_in_range": "v2.2.10",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0518"
    ],
@@ -383,6 +394,7 @@
    "bound": "",
    "releases_in_range": 6,
    "newest_in_range": "v2.3.5",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0518"
    ],
@@ -415,8 +427,108 @@
    "bound": "",
    "releases_in_range": 5,
    "newest_in_range": "v2.4.4",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0518"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-87p9-x75h-p4j2",
+   "aliases": [
+    "CVE-2024-37152"
+   ],
+   "severity": "MODERATE",
+   "summary": "Unauthenticated Access to sensitive settings in Argo CD",
+   "published": "2024-06-06",
+   "named": "github.com/argoproj/argo-cd/v2/server",
+   "kind": "package_path",
+   "module": "github.com/argoproj/argo-cd/v2",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.9.3"
+      },
+      {
+       "fixed": "2.9.17"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 14,
+   "newest_in_range": "v2.9.16",
+   "go_vulndb": [
+    "GO-2024-2902"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-87p9-x75h-p4j2",
+   "aliases": [
+    "CVE-2024-37152"
+   ],
+   "severity": "MODERATE",
+   "summary": "Unauthenticated Access to sensitive settings in Argo CD",
+   "published": "2024-06-06",
+   "named": "github.com/argoproj/argo-cd/v2/server",
+   "kind": "package_path",
+   "module": "github.com/argoproj/argo-cd/v2",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.10.0"
+      },
+      {
+       "fixed": "2.10.12"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 12,
+   "newest_in_range": "v2.10.11",
+   "go_vulndb": [
+    "GO-2024-2902"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-87p9-x75h-p4j2",
+   "aliases": [
+    "CVE-2024-37152"
+   ],
+   "severity": "MODERATE",
+   "summary": "Unauthenticated Access to sensitive settings in Argo CD",
+   "published": "2024-06-06",
+   "named": "github.com/argoproj/argo-cd/v2/server",
+   "kind": "package_path",
+   "module": "github.com/argoproj/argo-cd/v2",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.11.0"
+      },
+      {
+       "fixed": "2.11.3"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 3,
+   "newest_in_range": "v2.11.2",
+   "go_vulndb": [
+    "GO-2024-2902"
    ],
    "correction": "",
    "confirmed_by_maintainer": false
@@ -447,6 +559,7 @@
    "bound": "",
    "releases_in_range": 25,
    "newest_in_range": "v2.1.10",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0358"
    ],
@@ -479,6 +592,7 @@
    "bound": "",
    "releases_in_range": 6,
    "newest_in_range": "v2.2.5",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0358"
    ],
@@ -511,6 +625,7 @@
    "bound": "",
    "releases_in_range": 4,
    "newest_in_range": "v2.3.0-rc5",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0358"
    ],
@@ -543,6 +658,7 @@
    "bound": "",
    "releases_in_range": 6,
    "newest_in_range": "v2.3.5",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0517"
    ],
@@ -575,6 +691,7 @@
    "bound": "",
    "releases_in_range": 5,
    "newest_in_range": "v2.4.4",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0517"
    ],
@@ -607,6 +724,7 @@
    "bound": "",
    "releases_in_range": 68,
    "newest_in_range": "v2.3.13",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1520"
    ],
@@ -639,6 +757,7 @@
    "bound": "",
    "releases_in_range": 20,
    "newest_in_range": "v2.4.19",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1520"
    ],
@@ -671,6 +790,7 @@
    "bound": "",
    "releases_in_range": 8,
    "newest_in_range": "v2.5.7",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1520"
    ],
@@ -703,6 +823,7 @@
    "bound": "",
    "releases_in_range": 4,
    "newest_in_range": "v2.6.0-rc4",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1520"
    ],
@@ -735,6 +856,7 @@
    "bound": "",
    "releases_in_range": 25,
    "newest_in_range": "v2.1.10",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0357"
    ],
@@ -767,6 +889,7 @@
    "bound": "",
    "releases_in_range": 6,
    "newest_in_range": "v2.2.5",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0357"
    ],
@@ -799,6 +922,7 @@
    "bound": "",
    "releases_in_range": 4,
    "newest_in_range": "v2.3.0-rc5",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0357"
    ],
@@ -831,8 +955,75 @@
    "bound": "",
    "releases_in_range": 5,
    "newest_in_range": "v3.3.0",
+   "kind": "module_path",
    "go_vulndb": [],
    "correction": "https://github.com/github/advisory-database/pull/12711",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-7r4p-vjf4-gxv4",
+   "aliases": [
+    "CVE-2026-30851"
+   ],
+   "severity": "HIGH",
+   "summary": "Caddy forward_auth copy_headers Does Not Strip Client-Supplied Headers, Allowing Identity Injection and Privilege Escalation",
+   "published": "2026-03-06",
+   "named": "github.com/caddyserver/caddy/v2/modules/caddyhttp/reverseproxy",
+   "kind": "package_path",
+   "module": "github.com/caddyserver/caddy/v2",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.10.0"
+      },
+      {
+       "fixed": "2.11.2"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 7,
+   "newest_in_range": "v2.11.1",
+   "go_vulndb": [
+    "GO-2026-4639"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-m2w3-8f23-hxxf",
+   "aliases": [
+    "CVE-2026-30852"
+   ],
+   "severity": "MODERATE",
+   "summary": "Caddy's vars_regexp double-expands user input, leaking env vars and files",
+   "published": "2026-03-06",
+   "named": "github.com/caddyserver/caddy/v2/modules/caddyhttp",
+   "kind": "package_path",
+   "module": "github.com/caddyserver/caddy/v2",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.7.5"
+      },
+      {
+       "fixed": "2.11.2"
+      }
+     ]
+    }
+   ],
+   "bound": "<= 2.11.1",
+   "releases_in_range": 26,
+   "newest_in_range": "v2.11.1",
+   "go_vulndb": [
+    "GO-2026-4644"
+   ],
+   "correction": "",
    "confirmed_by_maintainer": false
   },
   {
@@ -861,6 +1052,7 @@
    "bound": "<= 6.8.4",
    "releases_in_range": 28,
    "newest_in_range": "v6.8.4",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-6490"
    ],
@@ -891,6 +1083,7 @@
    "bound": "<= 2.8.1",
    "releases_in_range": 28,
    "newest_in_range": "v2.8.1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-5653"
    ],
@@ -923,10 +1116,44 @@
    "bound": "",
    "releases_in_range": 17,
    "newest_in_range": "v2.3.4",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-1015"
    ],
    "correction": "https://github.com/github/advisory-database/pull/12723",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-g3c2-rjq2-c763",
+   "aliases": [
+    "CVE-2026-102657"
+   ],
+   "severity": "HIGH",
+   "summary": "esm.sh: web.NewHandler allows arbitrary file read via encoded dot-segment path traversal",
+   "published": "2026-11-09",
+   "named": "github.com/esm-dev/esm.sh/web",
+   "kind": "package_path",
+   "module": "github.com/esm-dev/esm.sh",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.2.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 3,
+   "newest_in_range": "v0.1.1",
+   "go_vulndb": [
+    "GO-2026-6954"
+   ],
+   "correction": "",
    "confirmed_by_maintainer": false
   },
   {
@@ -955,6 +1182,7 @@
    "bound": "<= 6.0.3",
    "releases_in_range": 4,
    "newest_in_range": "v6.0.3",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0760"
    ],
@@ -987,10 +1215,305 @@
    "bound": "<= 3.7.0",
    "releases_in_range": 18,
    "newest_in_range": "v3.7.0",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2025-4038"
    ],
    "correction": "https://github.com/github/advisory-database/pull/12710",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-9g5q-2w5x-hmxf",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi Middleware Vulnerable to Potential IP Spoofing via `X-Forwarded-For` Header in `Request.RemoteAddr` Resolution",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.9.0"
+      },
+      {
+       "last_affected": "1.5.5"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 8,
+   "newest_in_range": "v1.5.5",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-rjr7-jggh-pgcp",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.5.5"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 8,
+   "newest_in_range": "v1.5.5",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-9g5q-2w5x-hmxf",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi Middleware Vulnerable to Potential IP Spoofing via `X-Forwarded-For` Header in `Request.RemoteAddr` Resolution",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/v2/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi/v2",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "2.1.1"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 3,
+   "newest_in_range": "v2.1.1",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-rjr7-jggh-pgcp",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/v2/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi/v2",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "2.1.1"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 3,
+   "newest_in_range": "v2.1.1",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-9g5q-2w5x-hmxf",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi Middleware Vulnerable to Potential IP Spoofing via `X-Forwarded-For` Header in `Request.RemoteAddr` Resolution",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/v3/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi/v3",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "3.3.5"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 15,
+   "newest_in_range": "v3.3.5",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-rjr7-jggh-pgcp",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/v3/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi/v3",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "3.3.5"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 15,
+   "newest_in_range": "v3.3.5",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-9g5q-2w5x-hmxf",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi Middleware Vulnerable to Potential IP Spoofing via `X-Forwarded-For` Header in `Request.RemoteAddr` Resolution",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/v4/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi/v4",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "4.1.3"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 10,
+   "newest_in_range": "v4.1.3",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-rjr7-jggh-pgcp",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/v4/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi/v4",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "4.1.3"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 10,
+   "newest_in_range": "v4.1.3",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-9g5q-2w5x-hmxf",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi Middleware Vulnerable to Potential IP Spoofing via `X-Forwarded-For` Header in `Request.RemoteAddr` Resolution",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/v5/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi/v5",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "5.3.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 22,
+   "newest_in_range": "v5.2.5",
+   "go_vulndb": [
+    "GO-2026-5775"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-rjr7-jggh-pgcp",
+   "aliases": [],
+   "severity": "HIGH",
+   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
+   "published": "2026-06-25",
+   "named": "github.com/go-chi/chi/v5/middleware",
+   "kind": "package_path",
+   "module": "github.com/go-chi/chi/v5",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "5.3.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 22,
+   "newest_in_range": "v5.2.5",
+   "go_vulndb": [
+    "GO-2026-5777"
+   ],
+   "correction": "",
    "confirmed_by_maintainer": false
   },
   {
@@ -1019,6 +1542,7 @@
    "bound": "<= 3.3.0",
    "releases_in_range": 11,
    "newest_in_range": "v3.3.0",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-5912"
    ],
@@ -1049,6 +1573,7 @@
    "bound": "<= 2.2.2",
    "releases_in_range": 35,
    "newest_in_range": "v2.2.2",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1471"
    ],
@@ -1081,6 +1606,7 @@
    "bound": "<= 2.2.1",
    "releases_in_range": 34,
    "newest_in_range": "v2.2.1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-1208"
    ],
@@ -1113,6 +1639,7 @@
    "bound": "",
    "releases_in_range": 16,
    "newest_in_range": "v3.12.0",
+   "kind": "module_path",
    "go_vulndb": [],
    "correction": "https://github.com/github/advisory-database/pull/12712",
    "confirmed_by_maintainer": false
@@ -1143,10 +1670,44 @@
    "bound": "",
    "releases_in_range": 47,
    "newest_in_range": "v3.27.1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2025-3422"
    ],
    "correction": "https://github.com/github/advisory-database/pull/12720",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-h34r-jxqm-qgpr",
+   "aliases": [
+    "CVE-2025-6224"
+   ],
+   "severity": "MODERATE",
+   "summary": "juju/utils leaks private key in certs",
+   "published": "2025-07-01",
+   "named": "github.com/juju/utils/v4/cert",
+   "kind": "package_path",
+   "module": "github.com/juju/utils/v4",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "4.0.4"
+      }
+     ]
+    }
+   ],
+   "bound": "<= 4.0.3",
+   "releases_in_range": 4,
+   "newest_in_range": "v4.0.3",
+   "go_vulndb": [
+    "GO-2025-3798"
+   ],
+   "correction": "",
    "confirmed_by_maintainer": false
   },
   {
@@ -1175,6 +1736,7 @@
    "bound": "",
    "releases_in_range": 5,
    "newest_in_range": "v2.7.24",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-5102"
    ],
@@ -1207,6 +1769,7 @@
    "bound": "",
    "releases_in_range": 5,
    "newest_in_range": "v2.11.12",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-5102"
    ],
@@ -1239,6 +1802,7 @@
    "bound": "",
    "releases_in_range": 6,
    "newest_in_range": "v2.12.9",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-5102"
    ],
@@ -1271,8 +1835,699 @@
    "bound": "",
    "releases_in_range": 5,
    "newest_in_range": "v2.13.4",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-5102"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-453r-g2pg-cxxq",
+   "aliases": [
+    "CVE-2026-33898"
+   ],
+   "severity": "HIGH",
+   "summary": "Local Incus UI web server vulnerable to nuthentication bypass",
+   "published": "2026-03-27",
+   "named": "github.com/lxc/incus/v6/cmd/incus",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "6.23.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 32,
+   "newest_in_range": "v6.22.0",
+   "go_vulndb": [
+    "GO-2026-4879"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-4m88-wxj4-9qj6",
+   "aliases": [
+    "CVE-2026-40251"
+   ],
+   "severity": "HIGH",
+   "summary": "Incus Vulnerable to Panic via Snapshot Bounds Check",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.0.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5127"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-67wx-r9xr-x75x",
+   "aliases": [
+    "CVE-2026-41648"
+   ],
+   "severity": "MODERATE",
+   "summary": "Incus has Unbounded YAML Metadata Decode via Parsing",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "6.23.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5168"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-7f67-crqm-jgh7",
+   "aliases": [
+    "CVE-2026-23954"
+   ],
+   "severity": "HIGH",
+   "summary": "Incus container image templating arbitrary host file read and write",
+   "published": "2026-01-22",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      }
+     ]
+    }
+   ],
+   "bound": "< 6.21.0",
+   "releases_in_range": 30,
+   "newest_in_range": "v6.20.0",
+   "go_vulndb": [
+    "GO-2026-4357"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-8gw4-p4wq-4hcv",
+   "aliases": [
+    "CVE-2026-35527"
+   ],
+   "severity": "MODERATE",
+   "summary": "Incus has Blind SSRF via Image Import Preflight HEAD",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.0.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5254"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-98vh-x9cx-9cfp",
+   "aliases": [
+    "CVE-2026-41685"
+   ],
+   "severity": "MODERATE",
+   "summary": "Incus is affected by unbounded binary import disk exhaustion",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "6.23.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5280"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-c839-4qxr-j4x3",
+   "aliases": [
+    "CVE-2026-40243"
+   ],
+   "severity": "LOW",
+   "summary": "Incus has an OVN TLS Verification that Accepts Peer-Supplied Roots",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.0.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5319"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-fwj8-62r8-8p8m",
+   "aliases": [
+    "CVE-2026-41647"
+   ],
+   "severity": "MODERATE",
+   "summary": "Incus has Nil-Pointer Dereference via S3 Bucket Import",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "6.23.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5384"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-gc7j-g665-rxr9",
+   "aliases": [
+    "CVE-2026-40195"
+   ],
+   "severity": "HIGH",
+   "summary": "Incus has a Nil-Pointer Dereference Panic via Bucket Metadata",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.0.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5397"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-p8mm-23gg-jc9r",
+   "aliases": [
+    "CVE-2026-33542"
+   ],
+   "severity": "HIGH",
+   "summary": "Incus does not verify combined fingerprint when downloading images from simplestreams servers",
+   "published": "2026-03-27",
+   "named": "github.com/lxc/incus/v6/client",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "6.23.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 32,
+   "newest_in_range": "v6.22.0",
+   "go_vulndb": [
+    "GO-2026-4882"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-r7w7-mmxr-47r9",
+   "aliases": [
+    "CVE-2026-40197"
+   ],
+   "severity": "HIGH",
+   "summary": "Incus has a Nil-Pointer Dereference via Custom Volume Import",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.0.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5612"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-x5r6-jr56-89pv",
+   "aliases": [
+    "CVE-2026-41684"
+   ],
+   "severity": "MODERATE",
+   "summary": "Incus has Nil Dereferences on Restore via Malformed YAML",
+   "published": "2026-05-04",
+   "named": "github.com/lxc/incus/v6/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v6",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "6.23.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 33,
+   "newest_in_range": "v6.23.0",
+   "go_vulndb": [
+    "GO-2026-5742"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-2q3f-q5pq-g8wv",
+   "aliases": [
+    "CVE-2026-48749"
+   ],
+   "severity": "CRITICAL",
+   "summary": "Incus has an arbitrary file read+write on host via rootfs/ symlink in malicious image",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.2.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 4,
+   "newest_in_range": "v7.1.0",
+   "go_vulndb": [
+    "GO-2026-5798"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-48q5-w887-33wv",
+   "aliases": [
+    "CVE-2026-48751"
+   ],
+   "severity": "CRITICAL",
+   "summary": "Incus has a restricted project bypass leading to arbitrary command execution",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.2.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 4,
+   "newest_in_range": "v7.1.0",
+   "go_vulndb": [
+    "GO-2026-5799"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-4xg6-52mh-fpw8",
+   "aliases": [
+    "CVE-2026-48754"
+   ],
+   "severity": "LOW",
+   "summary": "Incus: Nil-pointer dereference in createDependentVolumesFromBackup on disk.{Volume,VolumeSnapshots,Pool}",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.1.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 3,
+   "newest_in_range": "v7.0.2",
+   "go_vulndb": [
+    "GO-2026-5800"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-73hr-m85f-64v9",
+   "aliases": [
+    "CVE-2026-48750"
+   ],
+   "severity": "CRITICAL",
+   "summary": "Incus has an arbitrary file write on host via `exec-output` symlink in crafted image",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.2.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 4,
+   "newest_in_range": "v7.1.0",
+   "go_vulndb": [
+    "GO-2026-5801"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-ccjc-4qc3-jxqc",
+   "aliases": [
+    "CVE-2026-48753"
+   ],
+   "severity": "CRITICAL",
+   "summary": "Incus has an arbitrary file write via path traversal in S3 multipart upload",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.1.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 3,
+   "newest_in_range": "v7.0.2",
+   "go_vulndb": [
+    "GO-2026-5802"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-f6m5-xw2g-xc4x",
+   "aliases": [
+    "CVE-2026-48769"
+   ],
+   "severity": "CRITICAL",
+   "summary": "Incus has an arbitrary file write on its client due to trusted image hash",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.2.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 4,
+   "newest_in_range": "v7.1.0",
+   "go_vulndb": [
+    "GO-2026-5806"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-v6mj-8pf4-hhw4",
+   "aliases": [
+    "CVE-2026-48755"
+   ],
+   "severity": "CRITICAL",
+   "summary": "Incus has an argument injection in backup compression algorithm leading to AFW and ACE",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.2.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 4,
+   "newest_in_range": "v7.1.0",
+   "go_vulndb": [
+    "GO-2026-5808"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-vxp5-584q-c479",
+   "aliases": [
+    "CVE-2026-48752"
+   ],
+   "severity": "CRITICAL",
+   "summary": "Incus has arbitrary file read+write on host via templates/ symlink in malicious image",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.2.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 4,
+   "newest_in_range": "v7.1.0",
+   "go_vulndb": [
+    "GO-2026-5803"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-xhqx-mgh3-3h7q",
+   "aliases": [
+    "CVE-2026-48756"
+   ],
+   "severity": "LOW",
+   "summary": "Incus: CreateCustomVolumeFromBackup nil-pointer dereference on volume_snapshots[*].expires_at (sibling-field variant of GHSA-r7w7)",
+   "published": "2026-06-26",
+   "named": "github.com/lxc/incus/v7/cmd/incusd",
+   "kind": "package_path",
+   "module": "github.com/lxc/incus/v7",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.1.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 3,
+   "newest_in_range": "v7.0.2",
+   "go_vulndb": [
+    "GO-2026-5810"
    ],
    "correction": "",
    "confirmed_by_maintainer": false
@@ -1303,6 +2558,7 @@
    "bound": "",
    "releases_in_range": 1,
    "newest_in_range": "v6.6.0",
+   "kind": "module_path",
    "go_vulndb": [],
    "correction": "",
    "confirmed_by_maintainer": false
@@ -1333,6 +2589,7 @@
    "bound": "",
    "releases_in_range": 1,
    "newest_in_range": "v6.5.0",
+   "kind": "module_path",
    "go_vulndb": [],
    "correction": "",
    "confirmed_by_maintainer": false
@@ -1363,6 +2620,7 @@
    "bound": "",
    "releases_in_range": 3,
    "newest_in_range": "v6.4.2",
+   "kind": "module_path",
    "go_vulndb": [],
    "correction": "",
    "confirmed_by_maintainer": false
@@ -1393,6 +2651,7 @@
    "bound": "",
    "releases_in_range": 23,
    "newest_in_range": "v6.3.7",
+   "kind": "module_path",
    "go_vulndb": [],
    "correction": "",
    "confirmed_by_maintainer": false
@@ -1423,6 +2682,7 @@
    "bound": "",
    "releases_in_range": 27,
    "newest_in_range": "v2.7.3",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-2066"
    ],
@@ -1455,6 +2715,7 @@
    "bound": "<= 4.2.2",
    "releases_in_range": 24,
    "newest_in_range": "v4.2.2",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-6368"
    ],
@@ -1487,8 +2748,42 @@
    "bound": "",
    "releases_in_range": 4,
    "newest_in_range": "v4.3.0",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-5699"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-rw8p-c6hf-q3pg",
+   "aliases": [
+    "CVE-2026-30834"
+   ],
+   "severity": "HIGH",
+   "summary": "PinchTab has SSRF with Full Response Exfiltration via Download Handler",
+   "published": "2026-03-06",
+   "named": "github.com/pinchtab/pinchtab/cmd/pinchtab",
+   "kind": "package_path",
+   "module": "github.com/pinchtab/pinchtab",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.7.7"
+      }
+     ]
+    }
+   ],
+   "bound": "<= 0.7.6",
+   "releases_in_range": 16,
+   "newest_in_range": "v0.7.6",
+   "go_vulndb": [
+    "GO-2026-4631"
    ],
    "correction": "",
    "confirmed_by_maintainer": false
@@ -1519,6 +2814,7 @@
    "bound": "",
    "releases_in_range": 40,
    "newest_in_range": "v4.2.1-rc1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1808"
    ],
@@ -1551,6 +2847,7 @@
    "bound": "",
    "releases_in_range": 40,
    "newest_in_range": "v4.2.1-rc1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-1809"
    ],
@@ -1583,6 +2880,7 @@
    "bound": "",
    "releases_in_range": 37,
    "newest_in_range": "v9.6.15",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2023-2071"
    ],
@@ -1615,6 +2913,7 @@
    "bound": "<= 3.0.4",
    "releases_in_range": 5,
    "newest_in_range": "v3.0.4",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-4529"
    ],
@@ -1647,6 +2946,7 @@
    "bound": "<= 2.0.2",
    "releases_in_range": 3,
    "newest_in_range": "v2.0.2",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2025-4192"
    ],
@@ -1679,6 +2979,7 @@
    "bound": "",
    "releases_in_range": 640,
    "newest_in_range": "v2.30.1",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2026-6947"
    ],
@@ -1711,6 +3012,7 @@
    "bound": "",
    "releases_in_range": 1,
    "newest_in_range": "v2.0.0",
+   "kind": "module_path",
    "go_vulndb": [
     "GO-2022-0348"
    ],
@@ -1743,7 +3045,600 @@
    "bound": "",
    "releases_in_range": 3,
    "newest_in_range": "v3.0.0-beta3",
+   "kind": "module_path",
    "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-mq35-x99r-54fc",
+   "aliases": [
+    "CVE-2020-7666"
+   ],
+   "severity": "HIGH",
+   "summary": "github.com/u-root/u-root/pkg/cpio Arbitrary File Write via Archive Extraction (Zip Slip)",
+   "published": "2024-04-24",
+   "named": "github.com/u-root/u-root/pkg/cpio",
+   "kind": "package_path",
+   "module": "github.com/u-root/u-root",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "7.0.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 19,
+   "newest_in_range": "v1.0.1",
+   "go_vulndb": [],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-c97m-vxhj-p7j6",
+   "aliases": [
+    "CVE-2026-5160"
+   ],
+   "severity": "MODERATE",
+   "summary": "goldmark vulnerable to Cross-site Scripting (XSS)",
+   "published": "2026-04-17",
+   "named": "github.com/yuin/goldmark/renderer/html",
+   "kind": "package_path",
+   "module": "github.com/yuin/goldmark",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.7.17"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 97,
+   "newest_in_range": "v1.7.16",
+   "go_vulndb": [
+    "GO-2026-5320"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-hcm4-6hpj-vghm",
+   "aliases": [
+    "CVE-2026-29064"
+   ],
+   "severity": "HIGH",
+   "summary": "Zarf's symlink targets in archives are not validated against destination directory",
+   "published": "2026-03-06",
+   "named": "github.com/zarf-dev/zarf/src/pkg/archive",
+   "kind": "package_path",
+   "module": "github.com/zarf-dev/zarf",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.54.0"
+      },
+      {
+       "fixed": "0.73.1"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 42,
+   "newest_in_range": "v0.73.1-rc1",
+   "go_vulndb": [
+    "GO-2026-4636"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-5wrp-cwcj-q835",
+   "aliases": [
+    "CVE-2026-41178"
+   ],
+   "severity": "MODERATE",
+   "summary": "opentelemetry-go's baggage parsing no longer caps raw header length",
+   "published": "2026-05-28",
+   "named": "go.opentelemetry.io/otel/baggage",
+   "kind": "package_path",
+   "module": "go.opentelemetry.io/otel",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.41.0"
+      },
+      {
+       "fixed": "1.42.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 1,
+   "newest_in_range": "v1.41.0",
+   "go_vulndb": [
+    "GO-2026-5158"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-5wrp-cwcj-q835",
+   "aliases": [
+    "CVE-2026-41178"
+   ],
+   "severity": "MODERATE",
+   "summary": "opentelemetry-go's baggage parsing no longer caps raw header length",
+   "published": "2026-05-28",
+   "named": "go.opentelemetry.io/otel/propagation",
+   "kind": "package_path",
+   "module": "go.opentelemetry.io/otel",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.41.0"
+      },
+      {
+       "fixed": "1.42.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 1,
+   "newest_in_range": "v1.41.0",
+   "go_vulndb": [
+    "GO-2026-5158"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-5wrp-cwcj-q835",
+   "aliases": [
+    "CVE-2026-41178"
+   ],
+   "severity": "MODERATE",
+   "summary": "opentelemetry-go's baggage parsing no longer caps raw header length",
+   "published": "2026-05-28",
+   "named": "go.opentelemetry.io/otel/baggage",
+   "kind": "package_path",
+   "module": "go.opentelemetry.io/otel",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.43.0"
+      },
+      {
+       "fixed": "1.44.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 1,
+   "newest_in_range": "v1.43.0",
+   "go_vulndb": [
+    "GO-2026-5158"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-5wrp-cwcj-q835",
+   "aliases": [
+    "CVE-2026-41178"
+   ],
+   "severity": "MODERATE",
+   "summary": "opentelemetry-go's baggage parsing no longer caps raw header length",
+   "published": "2026-05-28",
+   "named": "go.opentelemetry.io/otel/propagation",
+   "kind": "package_path",
+   "module": "go.opentelemetry.io/otel",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.43.0"
+      },
+      {
+       "fixed": "1.44.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 1,
+   "newest_in_range": "v1.43.0",
+   "go_vulndb": [
+    "GO-2026-5158"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-rrfc-gjm9-cgrj",
+   "aliases": [
+    "CVE-2026-128086"
+   ],
+   "severity": "MODERATE",
+   "summary": "OpenTelemetry-Go: Eager W3C baggage-property materialization causes bounded memory-allocation amplification",
+   "published": "2026-11-13",
+   "named": "go.opentelemetry.io/otel/baggage",
+   "kind": "package_path",
+   "module": "go.opentelemetry.io/otel",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.0.0-RC1"
+      },
+      {
+       "fixed": "1.47.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 65,
+   "newest_in_range": "v1.47.0-rc.1",
+   "go_vulndb": [
+    "GO-2026-6975"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-rrfc-gjm9-cgrj",
+   "aliases": [
+    "CVE-2026-128086"
+   ],
+   "severity": "MODERATE",
+   "summary": "OpenTelemetry-Go: Eager W3C baggage-property materialization causes bounded memory-allocation amplification",
+   "published": "2026-11-13",
+   "named": "go.opentelemetry.io/otel/propagation",
+   "kind": "package_path",
+   "module": "go.opentelemetry.io/otel",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.0.0-RC1"
+      },
+      {
+       "fixed": "1.47.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 65,
+   "newest_in_range": "v1.47.0-rc.1",
+   "go_vulndb": [
+    "GO-2026-6975"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-56w8-48fp-6mgv",
+   "aliases": [
+    "CVE-2025-47913"
+   ],
+   "severity": "HIGH",
+   "summary": "golang.org/x/crypto/ssh/agent has a potential denial of service",
+   "published": "2025-11-14",
+   "named": "golang.org/x/crypto/ssh/agent",
+   "kind": "package_path",
+   "module": "golang.org/x/crypto",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.43.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 42,
+   "newest_in_range": "v0.42.0",
+   "go_vulndb": [
+    "GO-2025-4116"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-w32m-9786-jp63",
+   "aliases": [
+    "CVE-2024-45338"
+   ],
+   "severity": "HIGH",
+   "summary": "Non-linear parsing of case-insensitive content in golang.org/x/net/html",
+   "published": "2024-12-18",
+   "named": "golang.org/x/net/html",
+   "kind": "package_path",
+   "module": "golang.org/x/net",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.33.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 32,
+   "newest_in_range": "v0.32.0",
+   "go_vulndb": [
+    "GO-2024-3333"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-w4gw-w5jq-g9jh",
+   "aliases": [
+    "CVE-2025-47911"
+   ],
+   "severity": "MODERATE",
+   "summary": "golang.org/x/net/html has a Quadratic Parsing Complexity issue",
+   "published": "2026-02-12",
+   "named": "golang.org/x/net/html",
+   "kind": "package_path",
+   "module": "golang.org/x/net",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.45.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 44,
+   "newest_in_range": "v0.44.0",
+   "go_vulndb": [
+    "GO-2026-4440"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-55qj-gj3x-jq9r",
+   "aliases": [
+    "CVE-2020-8557"
+   ],
+   "severity": "MODERATE",
+   "summary": "Denial of service in Kubernetes",
+   "published": "2024-04-24",
+   "named": "k8s.io/kubernetes/pkg/kubelet",
+   "kind": "package_path",
+   "module": "k8s.io/kubernetes",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.1.0"
+      },
+      {
+       "fixed": "1.16.13"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 536,
+   "newest_in_range": "v1.16.13-rc.0",
+   "go_vulndb": [
+    "GO-2024-2753"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-55qj-gj3x-jq9r",
+   "aliases": [
+    "CVE-2020-8557"
+   ],
+   "severity": "MODERATE",
+   "summary": "Denial of service in Kubernetes",
+   "published": "2024-04-24",
+   "named": "k8s.io/kubernetes/pkg/kubelet",
+   "kind": "package_path",
+   "module": "k8s.io/kubernetes",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.17.0"
+      },
+      {
+       "fixed": "1.17.9"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 19,
+   "newest_in_range": "v1.17.9-rc.0",
+   "go_vulndb": [
+    "GO-2024-2753"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-55qj-gj3x-jq9r",
+   "aliases": [
+    "CVE-2020-8557"
+   ],
+   "severity": "MODERATE",
+   "summary": "Denial of service in Kubernetes",
+   "published": "2024-04-24",
+   "named": "k8s.io/kubernetes/pkg/kubelet",
+   "kind": "package_path",
+   "module": "k8s.io/kubernetes",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.18.0"
+      },
+      {
+       "fixed": "1.18.6"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 13,
+   "newest_in_range": "v1.18.6-rc.0",
+   "go_vulndb": [
+    "GO-2024-2753"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-r56h-j38w-hrqq",
+   "aliases": [
+    "CVE-2024-7598"
+   ],
+   "severity": "LOW",
+   "summary": "Kubernetes kube-apiserver Vulnerable to Race Condition",
+   "published": "2025-03-20",
+   "named": "k8s.io/kubernetes/cmd/kube-apiserver",
+   "kind": "package_path",
+   "module": "k8s.io/kubernetes",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.3.0"
+      },
+      {
+       "last_affected": "1.32.3"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 1025,
+   "newest_in_range": "v1.32.3",
+   "go_vulndb": [
+    "GO-2025-3547"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-r76g-g87f-vw8f",
+   "aliases": [
+    "CVE-2019-11245"
+   ],
+   "severity": "MODERATE",
+   "summary": "Kubelet Incorrect Privilege Assignment",
+   "published": "2024-04-24",
+   "named": "k8s.io/kubernetes/cmd/kubelet",
+   "kind": "package_path",
+   "module": "k8s.io/kubernetes",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.14.0"
+      },
+      {
+       "fixed": "1.14.3"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 6,
+   "newest_in_range": "v1.14.3-beta.0",
+   "go_vulndb": [
+    "GO-2024-2780"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-r76g-g87f-vw8f",
+   "aliases": [
+    "CVE-2019-11245"
+   ],
+   "severity": "MODERATE",
+   "summary": "Kubelet Incorrect Privilege Assignment",
+   "published": "2024-04-24",
+   "named": "k8s.io/kubernetes/cmd/kubelet",
+   "kind": "package_path",
+   "module": "k8s.io/kubernetes",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.13.0"
+      },
+      {
+       "fixed": "1.13.7"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 14,
+   "newest_in_range": "v1.13.7-beta.0",
+   "go_vulndb": [
+    "GO-2024-2780"
+   ],
    "correction": "",
    "confirmed_by_maintainer": false
   }

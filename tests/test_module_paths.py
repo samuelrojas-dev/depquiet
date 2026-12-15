@@ -44,13 +44,56 @@ def _row(**over: Any) -> dict[str, Any]:
     return row | over
 
 
-def test_shipped_rows_name_a_bare_path_and_a_major_module() -> None:
+def test_shipped_rows_are_well_formed() -> None:
     rows = corrections.load_module_paths()
-    assert rows
+    kinds = {r["kind"] for r in rows}
+    assert kinds == {"module_path", "package_path"}
     for row in rows:
-        assert not re.search(r"/v\d+(/|$)", row["named"]), row["id"]
-        assert re.search(r"/v\d+$", row["module"]), row["id"]
         assert row["releases_in_range"] >= 1
+        if row["kind"] == "module_path":
+            assert not re.search(r"/v\d+(/|$)", row["named"]), row["id"]
+            assert re.search(r"/v\d+$", row["module"]), row["id"]
+        else:  # a package inside the module it maps to
+            assert row["named"].startswith(row["module"] + "/"), row["id"]
+
+
+def test_a_package_path_advisory_reaches_its_module() -> None:
+    row = {
+        "id": "GHSA-aaaa-bbbb-cccc",
+        "severity": "HIGH",
+        "kind": "package_path",
+        "named": "golang.org/x/net/html",
+        "module": "golang.org/x/net",
+        "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "0.33.0"}]}],
+        "go_vulndb": ["GO-2024-3333"],
+    }
+    with (
+        patch.object(corrections, "load_module_paths", return_value=(row,)),
+        patch.object(corrections, "load", return_value=()),
+    ):
+        found = corrections.check(
+            [("golang.org/x/net", "v0.32.0", "Go"), ("golang.org/x/net", "v0.33.0", "Go")]
+        )
+    assert [(c.version, c.kind) for c in found] == [("0.32.0", "package_path")]
+    assert "a package inside golang.org/x/net, not the module a lockfile holds" in found[0].line()
+
+
+def test_package_module_finds_the_module_a_package_belongs_to() -> None:
+    b = _builder()
+    lists = {"golang.org/x/net": ["v0.32.0", "v0.33.0"]}
+    with (
+        patch.object(b, "_versions", side_effect=lambda m: lists.get(m, [])),
+        patch.object(b, "_get", return_value=None),
+    ):
+        assert b.package_module("golang.org/x/net/html") == "golang.org/x/net"
+        assert b.package_module("golang.org/x/net") == ""  # a module itself
+        assert b.package_module("github.com/acme/app/v2") == ""  # a major path, not a package
+    with (
+        patch.object(b, "_versions", side_effect=lambda m: lists.get(m, [])),
+        patch.object(b, "_get", return_value='{"Version": "v0.0.0-2026"}'),
+    ):
+        # A module nested in its repository, with no tags of its own (mattermost/server/v8).
+        assert b.package_module("golang.org/x/net/html") == ""
 
 
 def test_a_major_module_release_inside_the_range_is_reported() -> None:

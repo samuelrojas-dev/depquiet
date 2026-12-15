@@ -242,6 +242,100 @@ def _inside(module: str, major: int, ranges: list[dict[str, Any]], bound: str = 
     )
 
 
+def package_candidates(db: Path) -> list[dict[str, Any]]:
+    """Every Go package entry, for the check that its name is a module at all."""
+    names_by_alias: dict[str, set[str]] = {}
+    rows: list[dict[str, Any]] = []
+    for path in sorted((db / "advisories" / "github-reviewed").glob("**/GHSA-*.json")):
+        adv = json.loads(path.read_text("utf-8"))
+        if adv.get("withdrawn"):
+            continue
+        go = [e for e in adv.get("affected", []) if e["package"]["ecosystem"] == "Go"]
+        names = {e["package"]["name"] for e in go}
+        for alias in [adv["id"], *adv.get("aliases", [])]:
+            names_by_alias.setdefault(alias, set()).update(names)
+        for entry in go:
+            name = entry["package"]["name"]
+            if "." not in name.split("/")[0] or len(name.split("/")) < 3:
+                continue
+            rows.append(
+                {
+                    "id": adv["id"],
+                    "aliases": adv.get("aliases", []),
+                    "severity": (adv.get("database_specific") or {}).get("severity") or "",
+                    "summary": adv.get("summary") or "",
+                    "published": adv.get("published", "")[:10],
+                    "named": name,
+                    "ranges": entry.get("ranges", []),
+                    "bound": _bound(entry),
+                }
+            )
+    for row in rows:
+        row["alias_names"] = sorted(
+            set().union(*(names_by_alias.get(a, set()) for a in [row["id"], *row["aliases"]]))
+        )
+    return rows
+
+
+def _is_module(path: str) -> bool:
+    """Whether the proxy knows ``path`` as a module: tagged releases, or a pseudo-version
+    for a module nested in its repository with no tags of its own."""
+    if _versions(path):
+        return True
+    return bool(_get(f"{PROXY}/{_escape(path)}/@latest", strict=False))
+
+
+def package_module(name: str) -> str:
+    """The module ``name`` is a package of, when ``name`` is no module itself; else ""."""
+    if _is_module(name):
+        return ""
+    parts = name.split("/")
+    for k in range(len(parts) - 1, 1, -1):
+        prefix = "/".join(parts[:k])
+        if re.fullmatch(r"v\d+", parts[k]) and k == len(parts) - 1:
+            return ""  # a major path that does not exist (zitadel/v2): not a package
+        if _versions(prefix):
+            return prefix
+    return ""
+
+
+def verify_package(row: dict[str, Any], module: str) -> dict[str, Any] | None:
+    """The row for ``module``, when its releases are in the range and nothing names it."""
+    if not module or module in row["alias_names"]:
+        return None
+    inside = _inside_any(module, row["ranges"], row["bound"])
+    if not inside:
+        return None
+    declared = ""
+    for version in reversed(inside[-8:]):
+        declared = _declared(module, version)
+        if declared:
+            break
+    if declared != module:
+        return None
+    return {k: row[k] for k in ("id", "aliases", "severity", "summary", "published", "named")} | {
+        "kind": "package_path",
+        "module": module,
+        "ranges": row["ranges"],
+        "bound": row["bound"],
+        "releases_in_range": len(inside),
+        "newest_in_range": inside[-1],
+    }
+
+
+def _inside_any(module: str, ranges: list[dict[str, Any]], bound: str) -> list[str]:
+    """Releases of ``module`` (any major) the advisory covers as GitHub reads it."""
+    entry = entry_for(module, ranges, bound)
+    return sorted(
+        (
+            v
+            for v in _versions(module)
+            if vkey(v.removeprefix("v")) is not None and github_covers([entry], v.removeprefix("v"))
+        ),
+        key=lambda v: vkey(v.removeprefix("v")) or (),
+    )
+
+
 def go_ids(row: dict[str, Any]) -> list[str]:
     """Go vulnerability database ids (via OSV.dev) whose record names the row's module."""
     out = []
@@ -268,8 +362,16 @@ def main() -> int:
     args = ap.parse_args()
     checked = json.loads(CHECKED.read_text("utf-8"))["right_as_is"]
     rows = [r for r in candidates(args.db) if r["id"] not in checked]
+    packages = [r for r in package_candidates(args.db) if r["id"] not in checked]
     with ThreadPoolExecutor(args.workers) as ex:
-        kept = [r for r in ex.map(verify, rows) if r]
+        kept = [r | {"kind": "module_path"} for r in ex.map(verify, rows) if r]
+        names = sorted({r["named"] for r in packages})
+        module_of = dict(zip(names, ex.map(package_module, names), strict=True))
+        kept += [
+            r
+            for r in ex.map(lambda row: verify_package(row, module_of[row["named"]]), packages)
+            if r
+        ]
         for row, ids in zip(kept, ex.map(go_ids, kept), strict=True):
             row["go_vulndb"] = ids
     sent = json.loads(SENT.read_text("utf-8"))["sent"]
@@ -291,10 +393,10 @@ def main() -> int:
         + "\n",
         "utf-8",
     )
-    print(
-        f"{len(rows)} candidate entries, {len(kept)} kept "
-        f"({len({r['id'] for r in kept})} advisories, {len({r['module'] for r in kept})} modules)"
-    )
+    for kind in ("module_path", "package_path"):
+        mine = [r for r in kept if r["kind"] == kind]
+        ids, modules = len({r["id"] for r in mine}), len({r["module"] for r in mine})
+        print(f"{kind}: {len(mine)} entries kept ({ids} advisories, {modules} modules)")
     return 0
 
 
