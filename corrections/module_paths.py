@@ -273,8 +273,10 @@ def main() -> int:
         for row, ids in zip(kept, ex.map(go_ids, kept), strict=True):
             row["go_vulndb"] = ids
     sent = json.loads(SENT.read_text("utf-8"))["sent"]
+    confirmed = json.loads(SENT.read_text("utf-8")).get("confirmed_by_maintainer", {})
     for row in kept:
         row["correction"] = sent.get(row["id"], "")
+        row["confirmed_by_maintainer"] = row["id"] in confirmed
     kept.sort(key=lambda r: (r["module"].lower(), r["id"]))
     OUT.write_text(
         json.dumps(

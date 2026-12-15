@@ -78,9 +78,13 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-fgwp-pwqq-g3w4 (high) | github.com/bits-and-blooms/bloom/v3 | [#12711](https://github.com/github/advisory-database/pull/12711) |
 | GHSA-xv59-gc3r-rf92 (high) | github.com/heroiclabs/nakama/v3, fixed in 3.13.0 (the fix commit, ce8d392, is not in 3.12.0) | [#12712](https://github.com/github/advisory-database/pull/12712) |
 | GHSA-j2hp-6m75-v4j4 (moderate) | github.com/imgproxy/imgproxy/v3 | [#12720](https://github.com/github/advisory-database/pull/12720) |
-| GHSA-h6cj-26g5-67fv (moderate) | github.com/OpenListTeam/OpenList/v4 | [#12721](https://github.com/github/advisory-database/pull/12721) |
+| GHSA-h6cj-26g5-67fv (moderate) | github.com/OpenListTeam/OpenList/v4 | [#12721](https://github.com/github/advisory-database/pull/12721), approved by an OpenList maintainer |
 | GHSA-8c8w-f7wp-2jr2 (moderate) | github.com/schollz/croc/v9 | [#12722](https://github.com/github/advisory-database/pull/12722) |
 | GHSA-cf7g-cm7q-rq7f (moderate) | github.com/drakkan/sftpgo/v2 | [#12723](https://github.com/github/advisory-database/pull/12723) |
+| GHSA-3244-8mff-w398 (moderate) | github.com/gotify/server/v2 | [#12726](https://github.com/github/advisory-database/pull/12726) |
+| GHSA-xv6x-456v-24xh (moderate) | github.com/gotify/server/v2 | [#12727](https://github.com/github/advisory-database/pull/12727) |
+| GHSA-mv7x-27pc-8c96 (moderate) | github.com/pydio/cells/v4 | [#12728](https://github.com/github/advisory-database/pull/12728) |
+| GHSA-wmfc-g86p-fjvr (moderate) | github.com/pydio/cells/v4 | [#12729](https://github.com/github/advisory-database/pull/12729) |
 
 A scan names the pull request beside the release it reports. They are listed in
 [`module_paths_sent.json`](../corrections/module_paths_sent.json).

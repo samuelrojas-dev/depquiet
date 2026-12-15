@@ -105,6 +105,8 @@ def test_a_sent_correction_is_named_in_the_line() -> None:
     assert found.line().endswith(
         "Correction proposed to GitHub: https://github.com/github/advisory-database/pull/1."
     )
+    confirmed = corrections.Correction(**(found.to_dict() | {"confirmed_by_maintainer": True}))
+    assert confirmed.line().endswith("/pull/1, confirmed by the package's maintainer.")
     sent = [r for r in corrections.load_module_paths() if r.get("correction")]
     assert {r["id"] for r in sent} >= {"GHSA-vpjc-4jcv-jc29", "GHSA-6pvw-g552-53c5"}
 

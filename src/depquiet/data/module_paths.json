@@ -32,7 +32,8 @@
     "GO-2022-0359",
     "GO-2022-0516"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-2f5v-8r3f-8pww",
@@ -64,7 +65,8 @@
     "GO-2022-0359",
     "GO-2022-0516"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-2f5v-8r3f-8pww",
@@ -96,7 +98,8 @@
     "GO-2022-0359",
     "GO-2022-0516"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3cqf-953p-h5cp",
@@ -127,7 +130,8 @@
    "go_vulndb": [
     "GO-2024-2898"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3cqf-953p-h5cp",
@@ -158,7 +162,8 @@
    "go_vulndb": [
     "GO-2024-2898"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3cqf-953p-h5cp",
@@ -189,7 +194,8 @@
    "go_vulndb": [
     "GO-2024-2898"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3jfq-742w-xg8j",
@@ -220,7 +226,8 @@
    "go_vulndb": [
     "GO-2023-1577"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3jfq-742w-xg8j",
@@ -251,7 +258,8 @@
    "go_vulndb": [
     "GO-2023-1577"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3jfq-742w-xg8j",
@@ -282,7 +290,8 @@
    "go_vulndb": [
     "GO-2023-1577"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3jfq-742w-xg8j",
@@ -313,7 +322,8 @@
    "go_vulndb": [
     "GO-2023-1577"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-7943-82jg-wmw5",
@@ -344,7 +354,8 @@
    "go_vulndb": [
     "GO-2022-0518"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-7943-82jg-wmw5",
@@ -375,7 +386,8 @@
    "go_vulndb": [
     "GO-2022-0518"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-7943-82jg-wmw5",
@@ -406,7 +418,8 @@
    "go_vulndb": [
     "GO-2022-0518"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-h6h5-6fmq-rh28",
@@ -437,7 +450,8 @@
    "go_vulndb": [
     "GO-2022-0358"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-h6h5-6fmq-rh28",
@@ -468,7 +482,8 @@
    "go_vulndb": [
     "GO-2022-0358"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-h6h5-6fmq-rh28",
@@ -499,7 +514,8 @@
    "go_vulndb": [
     "GO-2022-0358"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-pmjg-52h9-72qv",
@@ -530,7 +546,8 @@
    "go_vulndb": [
     "GO-2022-0517"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-pmjg-52h9-72qv",
@@ -561,7 +578,8 @@
    "go_vulndb": [
     "GO-2022-0517"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-q9hr-j4rf-8fjc",
@@ -592,7 +610,8 @@
    "go_vulndb": [
     "GO-2023-1520"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-q9hr-j4rf-8fjc",
@@ -623,7 +642,8 @@
    "go_vulndb": [
     "GO-2023-1520"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-q9hr-j4rf-8fjc",
@@ -654,7 +674,8 @@
    "go_vulndb": [
     "GO-2023-1520"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-q9hr-j4rf-8fjc",
@@ -685,7 +706,8 @@
    "go_vulndb": [
     "GO-2023-1520"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-r9cr-hvjj-496v",
@@ -716,7 +738,8 @@
    "go_vulndb": [
     "GO-2022-0357"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-r9cr-hvjj-496v",
@@ -747,7 +770,8 @@
    "go_vulndb": [
     "GO-2022-0357"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-r9cr-hvjj-496v",
@@ -778,7 +802,8 @@
    "go_vulndb": [
     "GO-2022-0357"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-fgwp-pwqq-g3w4",
@@ -807,7 +832,8 @@
    "releases_in_range": 5,
    "newest_in_range": "v3.3.0",
    "go_vulndb": [],
-   "correction": "https://github.com/github/advisory-database/pull/12711"
+   "correction": "https://github.com/github/advisory-database/pull/12711",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-9468-v6mj-fppw",
@@ -838,7 +864,8 @@
    "go_vulndb": [
     "GO-2026-6490"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-v5mh-h5hx-7v92",
@@ -867,7 +894,8 @@
    "go_vulndb": [
     "GO-2026-5653"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-cf7g-cm7q-rq7f",
@@ -898,7 +926,8 @@
    "go_vulndb": [
     "GO-2022-1015"
    ],
-   "correction": "https://github.com/github/advisory-database/pull/12723"
+   "correction": "https://github.com/github/advisory-database/pull/12723",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-f92v-grc2-w2fg",
@@ -929,7 +958,8 @@
    "go_vulndb": [
     "GO-2022-0760"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-6pvw-g552-53c5",
@@ -960,7 +990,8 @@
    "go_vulndb": [
     "GO-2025-4038"
    ],
-   "correction": "https://github.com/github/advisory-database/pull/12710"
+   "correction": "https://github.com/github/advisory-database/pull/12710",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-gv83-gqw6-9j2c",
@@ -991,7 +1022,8 @@
    "go_vulndb": [
     "GO-2026-5912"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3244-8mff-w398",
@@ -1020,7 +1052,8 @@
    "go_vulndb": [
     "GO-2023-1471"
    ],
-   "correction": ""
+   "correction": "https://github.com/github/advisory-database/pull/12726",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-xv6x-456v-24xh",
@@ -1051,7 +1084,8 @@
    "go_vulndb": [
     "GO-2022-1208"
    ],
-   "correction": ""
+   "correction": "https://github.com/github/advisory-database/pull/12727",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-xv59-gc3r-rf92",
@@ -1080,7 +1114,8 @@
    "releases_in_range": 16,
    "newest_in_range": "v3.12.0",
    "go_vulndb": [],
-   "correction": "https://github.com/github/advisory-database/pull/12712"
+   "correction": "https://github.com/github/advisory-database/pull/12712",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-j2hp-6m75-v4j4",
@@ -1111,7 +1146,8 @@
    "go_vulndb": [
     "GO-2025-3422"
    ],
-   "correction": "https://github.com/github/advisory-database/pull/12720"
+   "correction": "https://github.com/github/advisory-database/pull/12720",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1142,7 +1178,8 @@
    "go_vulndb": [
     "GO-2026-5102"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1173,7 +1210,8 @@
    "go_vulndb": [
     "GO-2026-5102"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1204,7 +1242,8 @@
    "go_vulndb": [
     "GO-2026-5102"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -1235,7 +1274,8 @@
    "go_vulndb": [
     "GO-2026-5102"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-gwpf-95jc-63rv",
@@ -1264,7 +1304,8 @@
    "releases_in_range": 1,
    "newest_in_range": "v6.6.0",
    "go_vulndb": [],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-gwpf-95jc-63rv",
@@ -1293,7 +1334,8 @@
    "releases_in_range": 1,
    "newest_in_range": "v6.5.0",
    "go_vulndb": [],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-gwpf-95jc-63rv",
@@ -1322,7 +1364,8 @@
    "releases_in_range": 3,
    "newest_in_range": "v6.4.2",
    "go_vulndb": [],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-gwpf-95jc-63rv",
@@ -1351,7 +1394,8 @@
    "releases_in_range": 23,
    "newest_in_range": "v6.3.7",
    "go_vulndb": [],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-vpjc-4jcv-jc29",
@@ -1382,7 +1426,8 @@
    "go_vulndb": [
     "GO-2023-2066"
    ],
-   "correction": "https://github.com/github/advisory-database/pull/12709"
+   "correction": "https://github.com/github/advisory-database/pull/12709",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-h6cj-26g5-67fv",
@@ -1413,7 +1458,8 @@
    "go_vulndb": [
     "GO-2026-6368"
    ],
-   "correction": "https://github.com/github/advisory-database/pull/12721"
+   "correction": "https://github.com/github/advisory-database/pull/12721",
+   "confirmed_by_maintainer": true
   },
   {
    "id": "GHSA-w88c-9vg8-cmq8",
@@ -1444,7 +1490,8 @@
    "go_vulndb": [
     "GO-2026-5699"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-mv7x-27pc-8c96",
@@ -1475,7 +1522,8 @@
    "go_vulndb": [
     "GO-2023-1808"
    ],
-   "correction": ""
+   "correction": "https://github.com/github/advisory-database/pull/12728",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-wmfc-g86p-fjvr",
@@ -1506,7 +1554,8 @@
    "go_vulndb": [
     "GO-2023-1809"
    ],
-   "correction": ""
+   "correction": "https://github.com/github/advisory-database/pull/12729",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-8c8w-f7wp-2jr2",
@@ -1537,7 +1586,8 @@
    "go_vulndb": [
     "GO-2023-2071"
    ],
-   "correction": "https://github.com/github/advisory-database/pull/12722"
+   "correction": "https://github.com/github/advisory-database/pull/12722",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-wfqv-66vq-46rm",
@@ -1568,7 +1618,8 @@
    "go_vulndb": [
     "GO-2026-4529"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-4qg8-fj49-pxjh",
@@ -1599,7 +1650,8 @@
    "go_vulndb": [
     "GO-2025-4192"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-j8j4-rw65-56r6",
@@ -1630,7 +1682,8 @@
    "go_vulndb": [
     "GO-2026-6947"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-5jgq-x857-p8xw",
@@ -1661,7 +1714,8 @@
    "go_vulndb": [
     "GO-2022-0348"
    ],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   },
   {
    "id": "GHSA-7v4p-328v-8v5g",
@@ -1690,7 +1744,8 @@
    "releases_in_range": 3,
    "newest_in_range": "v3.0.0-beta3",
    "go_vulndb": [],
-   "correction": ""
+   "correction": "",
+   "confirmed_by_maintainer": false
   }
  ]
 }
