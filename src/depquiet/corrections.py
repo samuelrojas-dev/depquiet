@@ -50,8 +50,10 @@ class Correction:
     upgrade_to: str
     correction: str
     confirmed_by_maintainer: bool
-    kind: str = "range"  # or "module_path": the advisory names a path this major is not under
-    named: str = ""  # for "module_path", the path the advisory names
+    # "module_path": the advisory names a path this major is not published under;
+    # "package_path": it names a package inside the module instead of the module.
+    kind: str = "range"
+    named: str = ""  # for the two path kinds, the path the advisory names
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -60,11 +62,16 @@ class Correction:
         sev = f" ({self.severity.lower()})" if self.severity else ""
         upgrade = f" Upgrade to {self.upgrade_to}." if self.upgrade_to else ""
         who = ", confirmed by the package's maintainer" if self.confirmed_by_maintainer else ""
-        if self.kind == "module_path":
+        if self.kind in ("module_path", "package_path"):
+            what = (
+                f"names {self.named}, but this major is published only as {self.package}"
+                if self.kind == "module_path"
+                else f"names {self.named}, a package inside {self.package}, not the module a "
+                "lockfile holds"
+            )
             return (
-                f"   {self.package} {self.version}: {self.id}{sev} names {self.named}, but this "
-                f"major is published only as {self.package}, so the advisory matches no lockfile. "
-                f"Its range covers this release.{upgrade} {self.note}"
+                f"   {self.package} {self.version}: {self.id}{sev} {what}, so the advisory "
+                f"matches no lockfile. Its range covers this release.{upgrade} {self.note}"
                 + (
                     f" Correction proposed to GitHub: {self.correction}{who}."
                     if self.correction
@@ -85,12 +92,20 @@ def load_module_paths() -> tuple[dict[str, Any], ...]:
 
 
 def _module_path_note(row: dict[str, Any]) -> str:
+    # A missing /vN is shown to reach no Dependabot alert: GitHub's advisory API returns no
+    # match for the major module, and GitHub merges corrections that add it. For a package
+    # path, only tools that match by module are shown to miss it (Trivy's maintainers point to
+    # the advisory: aquasecurity/trivy discussion 11018); how Dependabot matches it is unknown.
+    who = (
+        "tools that match GitHub's advisory by module path, such as Trivy, do not"
+        if row.get("kind") == "package_path"
+        else "tools that read GitHub's advisory, such as Dependabot, do not"
+    )
     ids = row.get("go_vulndb") or []
     if ids:
         return (
             f"The Go vulnerability database names {row['module']} ({', '.join(ids)}), so "
-            "govulncheck and OSV.dev report it; tools that read GitHub's advisory, such as "
-            "Dependabot, do not."
+            f"govulncheck and OSV.dev report it; {who}."
         )
     return "Neither GitHub's advisory nor the Go vulnerability database names this module."
 
@@ -233,7 +248,7 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                     upgrade_to=_upgrade_to(entry, version),
                     correction=row.get("correction") or "",
                     confirmed_by_maintainer=bool(row.get("confirmed_by_maintainer")),
-                    kind="module_path",
+                    kind=row.get("kind") or "module_path",
                     named=row["named"],
                 )
             )
@@ -243,8 +258,8 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
 def correction_lines(found: list[Correction]) -> list[str]:
     if not found:
         return []
-    ranges = [c for c in found if c.kind != "module_path"]
-    paths = [c for c in found if c.kind == "module_path"]
+    ranges = [c for c in found if c.kind == "range"]
+    paths = [c for c in found if c.kind in ("module_path", "package_path")]
     lines: list[str] = []
     if ranges:
         lines += [
@@ -256,8 +271,9 @@ def correction_lines(found: list[Correction]) -> list[str]:
     if paths:
         lines += [
             f"Go advisories that name the wrong module path for a release you lock "
-            f"({len(paths)}): GitHub's advisory gives the range under a path this major was "
-            "never published under, so Dependabot reports these releases clean.",
+            f"({len(paths)}): GitHub's advisory gives the range under a path this release is "
+            "not published under (a missing /vN), or under a package instead of its module, so "
+            "tools that match the module path report it clean.",
             *(c.line() for c in paths),
         ]
     return lines

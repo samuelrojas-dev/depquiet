@@ -1,0 +1,53 @@
+# Weekly: rebuild the list of Go advisories that name the wrong module path
+# (corrections/module_paths.py) from a fresh clone of github/advisory-database, and fail when
+# it differs from the list depquiet ships, so a new advisory or a merged correction is noticed.
+# Reads the advisory database, the Go module proxy and OSV.dev; downloads and runs nothing else.
+name: module paths
+
+on:
+  schedule:
+    - cron: "17 15 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  module-paths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Clone the reviewed advisories
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/github/advisory-database "$RUNNER_TEMP/adb"
+          git -C "$RUNNER_TEMP/adb" sparse-checkout set advisories/github-reviewed
+      - name: Rebuild the list
+        run: |
+          python corrections/module_paths.py "$RUNNER_TEMP/adb" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare with the shipped list
+        run: |
+          python - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, subprocess, sys
+          now = json.load(open("src/depquiet/data/module_paths.json"))["module_paths"]
+          old = json.loads(subprocess.check_output(
+              ["git", "show", "HEAD:src/depquiet/data/module_paths.json"]))["module_paths"]
+          key = lambda r: (r["id"], r["kind"], r["named"], r["module"], json.dumps(r["ranges"]))
+          added = sorted({key(r)[:4] for r in now} - {key(r)[:4] for r in old})
+          gone = sorted({key(r)[:4] for r in old} - {key(r)[:4] for r in now})
+          for label, rows in (("New", added), ("Gone (corrected, or no longer verifiable)", gone)):
+              if rows:
+                  print(f"\n**{label}: {len(rows)}**\n")
+                  for r in rows:
+                      print(f"- {r[0]} ({r[1]}): {r[2]} -> {r[3]}")
+          if added or gone:
+              print("\nRebuild the list: python corrections/module_paths.py ADVISORY_DATABASE_DIR")
+              sys.exit(1)
+          print("The shipped list is current.")
+          EOF

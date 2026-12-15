@@ -11,17 +11,27 @@ below 2.0.3 are reported clean by every tool that reads the advisory. GitHub fix
 someone sends a correction (it merged one for cosign's `/v2` and `/v3` paths in November 2026),
 but many are still there.
 
+A second kind is the same miss from the other side: an advisory that names a package inside a
+module (`golang.org/x/net/html`, `github.com/go-chi/chi/v5/middleware`) instead of the module
+(`golang.org/x/net`, `github.com/go-chi/chi/v5`). A `go.mod` and `go.sum` hold modules, and OSV
+defines a Go package name as the module path, so tools that match by module never meet the
+package name. Trivy's maintainers said so about chi's middleware advisory
+([aquasecurity/trivy#11018](https://github.com/aquasecurity/trivy/discussions/11018)), and GitHub
+merged such a correction for another chi advisory in November 2026 (#8995). Whether Dependabot
+matches a package path is not documented, so for this kind depquiet names tools that match by
+module, not Dependabot.
+
 Every `depquiet` scan checks your Go lockfiles against a list of them, offline, along with the
 [advisory corrections](../corrections/README.md); `--no-corrections` skips both. A release
 appears only when the advisory's own range covers it under the path it is published under:
 
 ```
-Go advisories that name the wrong module path for a release you lock (1): GitHub's advisory gives the range under a path this major was never published under, so Dependabot reports these releases clean.
+Go advisories that name the wrong module path for a release you lock (1): GitHub's advisory gives the range under a path this release is not published under (a missing /vN), or under a package instead of its module, so tools that match the module path report it clean.
    github.com/git-lfs/git-lfs/v3 3.7.0: GHSA-6pvw-g552-53c5 (high) names github.com/git-lfs/git-lfs, but this major is published only as github.com/git-lfs/git-lfs/v3, so the advisory matches no lockfile. Its range covers this release. Upgrade to 3.7.1. The Go vulnerability database names github.com/git-lfs/git-lfs/v3 (GO-2025-4038), so govulncheck and OSV.dev report it; tools that read GitHub's advisory, such as Dependabot, do not.
 ```
 
 They are counted by `--fail-on-findings`, listed under `advisory_corrections` in `--json` (with
-`"kind": "module_path"` and the `named` path), and reported by `depquiet org`.
+`"kind": "module_path"` or `"package_path"`, and the `named` path), and reported by `depquiet org`.
 
 ## How the list is built
 
@@ -49,6 +59,17 @@ advisory and keeps a package entry when all of these hold:
 For each entry it also records the Go vulnerability database ids that name the module (through
 OSV.dev), so the message can say which tools already report it.
 
+For the second kind, an entry is kept when the path it names is no module at all (the proxy has
+no release list for it and no `@latest`, so a module nested in its repository without tags of
+its own, such as `github.com/mattermost/mattermost/server/v8`, is left alone), the longest prefix
+of it that is a module has releases inside the range, the `go.mod` of the newest one that loads
+declares that module, and nothing with a shared alias names the module. A name that ends in a
+major-version segment the proxy does not know (`github.com/zitadel/zitadel/v2`) is not read as a
+package: like OpenBao's, those tags were never published under that path.
+
+The list is rebuilt every week by the [module paths workflow](../.github/workflows/module-paths.yml),
+which fails when an advisory joins or leaves it.
+
 ## What it found (December 15, 2026)
 
 32 advisories, on 23 modules: argo-cd, nats-server, git-lfs, centrifugo, kube-router, kuma,
@@ -61,6 +82,13 @@ github.com/bits-and-blooms/bloom/v3 and github.com/traefik/traefik/v3.
 The first list (0.102.0) had two entries it should not have: an LXD advisory read as one about
 Incus, because the builder followed the path a `go.mod` declares, and antrea releases past
 2.5.1, because it ignored GitHub's `< 2.5.2` bound. 0.102.1 fixed both.
+
+Package paths: 40 advisories on 19 modules, among them golang.org/x/net (`html`, two),
+golang.org/x/crypto (`ssh/agent`), go.opentelemetry.io/otel (`baggage` and `propagation`, two),
+github.com/go-chi/chi from v1 to v5 (`middleware`, two), github.com/yuin/goldmark,
+github.com/caddyserver/caddy/v2, github.com/argoproj/argo-cd/v2, k8s.io/kubernetes and
+github.com/lxc/incus/v6 and /v7 (20, 7 of them critical). For chi before v5 and for u-root the
+Go vulnerability database does not name the module either.
 
 Some already have a correction waiting at GitHub from someone else (centrifugo, gofiber, kuma,
 telepresence, kube-router, cosign and gobgp, December 2026). When GitHub merges one, the next
@@ -96,5 +124,6 @@ A scan names the pull request beside the release it reports. They are listed in
 - The proxy sometimes answers "temporarily unavailable" for good. The builder retries, reads a
   release list that keeps failing as absent, and stops on any other failure rather than ship a
   list with holes.
-- The list ships with depquiet and is rebuilt by running the script (last on December 15,
-  2026), so an advisory published or corrected since then is not in it.
+- The list ships with depquiet; the weekly workflow says when it is out of date, and a release
+  carries the rebuilt list. An advisory published or corrected since the last release is not in
+  it.

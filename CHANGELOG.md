@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.103.0] - 2026-12-15
+
+### Added
+- Go advisories that name a package instead of its module: 40 of GitHub's reviewed advisories
+  name a path such as `golang.org/x/net/html` or `github.com/go-chi/chi/v5/middleware`, while a
+  lockfile holds the module (`golang.org/x/net`). Every scan now reports a locked module release
+  the range covers (`"kind": "package_path"`). The builder keeps an entry only when the named path
+  is no module (a module nested in its repository is left alone), the module has releases in the
+  range, and nothing names it. Among them: golang.org/x/net, golang.org/x/crypto, OpenTelemetry,
+  chi v1 to v5, goldmark, Caddy, Argo CD, Kubernetes and Incus.
+- A weekly workflow rebuilds the module path list from github/advisory-database and fails when
+  an advisory joins or leaves it.
+
 ## [0.102.4] - 2026-12-15
 
 ### Added

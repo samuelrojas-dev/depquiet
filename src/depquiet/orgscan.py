@@ -461,6 +461,8 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
                     + (
                         f"The advisory names {c.named}, a path this major is not published under. "
                         if c.kind == "module_path"
+                        else f"The advisory names {c.named}, a package, not this module. "
+                        if c.kind == "package_path"
                         else ""
                     )
                     + f"{c.note}"
