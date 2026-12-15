@@ -22,9 +22,13 @@
   "GHSA-p8mm-23gg-jc9r": "https://github.com/github/advisory-database/pull/12738",
   "GHSA-m2w3-8f23-hxxf": "https://github.com/github/advisory-database/pull/12739",
   "GHSA-hcm4-6hpj-vghm": "https://github.com/github/advisory-database/pull/12740",
-  "GHSA-h34r-jxqm-qgpr": "https://github.com/github/advisory-database/pull/12741"
+  "GHSA-h34r-jxqm-qgpr": "https://github.com/github/advisory-database/pull/12741",
+  "GHSA-2f5v-8r3f-8pww": "https://github.com/github/advisory-database/pull/12742",
+  "GHSA-3jfq-742w-xg8j": "https://github.com/github/advisory-database/pull/12743",
+  "GHSA-q9hr-j4rf-8fjc": "https://github.com/github/advisory-database/pull/12744"
  },
  "confirmed_by_maintainer": {
-  "GHSA-h6cj-26g5-67fv": "Approved on the pull request by jyxjjj, an OpenList maintainer (December 15, 2026)."
+  "GHSA-h6cj-26g5-67fv": "Approved on the pull request by jyxjjj, an OpenList maintainer (December 15, 2026).",
+  "GHSA-hcm4-6hpj-vghm": "Approved on the pull request by brandtkeller, a Zarf maintainer (December 15, 2026)."
  }
 }

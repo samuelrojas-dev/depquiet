@@ -133,8 +133,11 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-9g5q-2w5x-hmxf (high) | github.com/go-chi/chi, /v2, /v3, /v4 and /v5, for their middleware packages | [#12737](https://github.com/github/advisory-database/pull/12737) |
 | GHSA-p8mm-23gg-jc9r (high) | github.com/lxc/incus/v6, for the package .../client | [#12738](https://github.com/github/advisory-database/pull/12738) |
 | GHSA-m2w3-8f23-hxxf (moderate) | github.com/caddyserver/caddy/v2, for the package .../modules/caddyhttp | [#12739](https://github.com/github/advisory-database/pull/12739) |
-| GHSA-hcm4-6hpj-vghm (high) | github.com/zarf-dev/zarf, for the package .../src/pkg/archive | [#12740](https://github.com/github/advisory-database/pull/12740) |
+| GHSA-hcm4-6hpj-vghm (high) | github.com/zarf-dev/zarf, for the package .../src/pkg/archive | [#12740](https://github.com/github/advisory-database/pull/12740), approved by a Zarf maintainer |
 | GHSA-h34r-jxqm-qgpr (moderate) | github.com/juju/utils/v4, for the package .../cert | [#12741](https://github.com/github/advisory-database/pull/12741) |
+| GHSA-2f5v-8r3f-8pww (critical) | github.com/argoproj/argo-cd/v2, three ranges | [#12742](https://github.com/github/advisory-database/pull/12742) |
+| GHSA-3jfq-742w-xg8j (critical) | github.com/argoproj/argo-cd/v2, four ranges | [#12743](https://github.com/github/advisory-database/pull/12743) |
+| GHSA-q9hr-j4rf-8fjc (critical) | github.com/argoproj/argo-cd/v2, four ranges | [#12744](https://github.com/github/advisory-database/pull/12744) |
 
 The form rejects a CVSS v4 vector with the `E:P` threat metric, so the chi and Caddy corrections drop
 only that metric; the base metrics and the High severity are unchanged, and the comment says so.
