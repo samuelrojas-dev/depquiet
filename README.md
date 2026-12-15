@@ -41,7 +41,7 @@ maintainer. For the ones still open, it names the release to upgrade to while Gi
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
 32 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
 `github.com/foo/bar/v2`, so Dependabot reports those releases clean (argo-cd, nats-server,
-git-lfs, centrifugo and others). For 4 of them no database names the right module. Corrections for 8 are at GitHub so far.
+git-lfs, centrifugo and others). For 4 of them no database names the right module. Corrections for 12 are at GitHub so far, one approved by the package's maintainer (OpenList).
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
 I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer

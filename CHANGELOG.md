@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.102.4] - 2026-12-15
+
+### Added
+- Four more Go module path corrections sent to GitHub: gotify/server/v2 (two) and
+  pydio/cells/v4 (two), github/advisory-database#12726 to #12729. 12 are sent.
+- An OpenList maintainer approved the OpenList/v4 correction (#12721); the scan says so.
+
 ## [0.102.3] - 2026-12-15
 
 ### Added

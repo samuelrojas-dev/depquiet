@@ -59,14 +59,18 @@ class Correction:
     def line(self) -> str:
         sev = f" ({self.severity.lower()})" if self.severity else ""
         upgrade = f" Upgrade to {self.upgrade_to}." if self.upgrade_to else ""
+        who = ", confirmed by the package's maintainer" if self.confirmed_by_maintainer else ""
         if self.kind == "module_path":
             return (
                 f"   {self.package} {self.version}: {self.id}{sev} names {self.named}, but this "
                 f"major is published only as {self.package}, so the advisory matches no lockfile. "
                 f"Its range covers this release.{upgrade} {self.note}"
-                + (f" Correction proposed to GitHub: {self.correction}." if self.correction else "")
+                + (
+                    f" Correction proposed to GitHub: {self.correction}{who}."
+                    if self.correction
+                    else ""
+                )
             ).rstrip()
-        who = ", confirmed by the package's maintainer" if self.confirmed_by_maintainer else ""
         return (
             f"   {self.package} {self.version}: {self.id}{sev} leaves this release out. "
             f"{self.note}{upgrade} Correction proposed to GitHub: {self.correction}{who}."
@@ -228,7 +232,7 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                     note=_module_path_note(row),
                     upgrade_to=_upgrade_to(entry, version),
                     correction=row.get("correction") or "",
-                    confirmed_by_maintainer=False,
+                    confirmed_by_maintainer=bool(row.get("confirmed_by_maintainer")),
                     kind="module_path",
                     named=row["named"],
                 )
