@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.102.2] - 2026-12-15
+
+### Added
+- Corrections sent to GitHub for four Go module path advisories (nats-server/v2, git-lfs/v3,
+  bloom/v3, nakama/v3: github/advisory-database#12709 to #12712). A scan names the pull request
+  beside the release it reports; `corrections/module_paths_sent.json` lists them.
+
 ## [0.102.1] - 2026-12-15
 
 ### Fixed

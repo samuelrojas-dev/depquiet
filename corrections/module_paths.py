@@ -53,6 +53,7 @@ from depquiet.rangecheck_locks import vkey  # noqa: E402
 
 OUT = HERE.parent / "src" / "depquiet" / "data" / "module_paths.json"
 CHECKED = HERE / "module_paths_checked.json"
+SENT = HERE / "module_paths_sent.json"
 UA = {"User-Agent": "depquiet-module-paths (https://github.com/samuelrojas-dev/depquiet)"}
 PROXY = "https://proxy.golang.org"
 LICENSE = (
@@ -271,6 +272,9 @@ def main() -> int:
         kept = [r for r in ex.map(verify, rows) if r]
         for row, ids in zip(kept, ex.map(go_ids, kept), strict=True):
             row["go_vulndb"] = ids
+    sent = json.loads(SENT.read_text("utf-8"))["sent"]
+    for row in kept:
+        row["correction"] = sent.get(row["id"], "")
     kept.sort(key=lambda r: (r["module"].lower(), r["id"]))
     OUT.write_text(
         json.dumps(

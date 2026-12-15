@@ -64,6 +64,7 @@ class Correction:
                 f"   {self.package} {self.version}: {self.id}{sev} names {self.named}, but this "
                 f"major is published only as {self.package}, so the advisory matches no lockfile. "
                 f"Its range covers this release.{upgrade} {self.note}"
+                + (f" Correction proposed to GitHub: {self.correction}." if self.correction else "")
             ).rstrip()
         who = ", confirmed by the package's maintainer" if self.confirmed_by_maintainer else ""
         return (
@@ -226,7 +227,7 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                     severity=row.get("severity") or "",
                     note=_module_path_note(row),
                     upgrade_to=_upgrade_to(entry, version),
-                    correction="",
+                    correction=row.get("correction") or "",
                     confirmed_by_maintainer=False,
                     kind="module_path",
                     named=row["named"],
