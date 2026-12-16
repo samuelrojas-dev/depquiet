@@ -1,0 +1,154 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-ww28-4m4v-cq4j",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-ww28-4m4v-cq4j"
+ ],
+ "summary": "Corrected affected versions for GHSA-ww28-4m4v-cq4j",
+ "details": "BackendAI Missing Authentication for Critical Function\n\nNames only the backend.ai meta-package (last release 22.3.0); the fix is in backend.ai-manager (src/ai/backend/manager/services/auth/service.py), first released in 25.15.6 and 25.19.0 (25.19.0rc1 was never published). Someone else's pull request; the tags were checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12697.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "backend.ai"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "25.15.6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "backend.ai"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "25.16.0rc1"
+      },
+      {
+       "fixed": "25.19.0rc1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "backend.ai-manager"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "25.15.6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "backend.ai-manager"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "25.16.0rc1"
+      },
+      {
+       "fixed": "25.19.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-ww28-4m4v-cq4j"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12697"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/lablup/backend.ai/commit/d7704f506e319acff205d91bfca6e2ca92939983"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/lablup/backend.ai/commit/b6d3ddd9e285a7ce59722a37585b9298681eb82f"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "backend.ai"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "25.15.6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "backend.ai"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "25.16.0rc1"
+       },
+       {
+        "fixed": "25.19.0rc1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-10-27T15:15:53Z"
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-46c3-5xc5-wwhv",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-46c3-5xc5-wwhv"
+ ],
+ "summary": "Corrected affected versions for GHSA-46c3-5xc5-wwhv",
+ "details": "Apache Airflow: Sensitive configuration values are not masked in the logs by default\n\nNames PyPI airflow, the 2018 placeholder (one release, 0.6), so no apache-airflow user is alerted; the fix is apache-airflow 2.10.3, as PYSEC-2024-182 and Apache's announcement say. Someone else's pull request; checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/10136.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-airflow"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.10.3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-46c3-5xc5-wwhv"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/10136"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apache/airflow/pull/43040"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "airflow"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "2.10.3"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-01-21T17:59:27Z"
+ }
+}

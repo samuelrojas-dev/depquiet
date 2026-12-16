@@ -6300,6 +6300,182 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-46c3-5xc5-wwhv",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Names PyPI airflow, the 2018 placeholder (one release, 0.6), so no apache-airflow user is alerted; the fix is apache-airflow 2.10.3, as PYSEC-2024-182 and Apache's announcement say. Someone else's pull request; checked independently.",
+   "correction": "https://github.com/github/advisory-database/pull/10136",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apache-airflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.10.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "airflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.10.3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-ww28-4m4v-cq4j",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Names only the backend.ai meta-package (last release 22.3.0); the fix is in backend.ai-manager (src/ai/backend/manager/services/auth/service.py), first released in 25.15.6 and 25.19.0 (25.19.0rc1 was never published). Someone else's pull request; the tags were checked independently.",
+   "correction": "https://github.com/github/advisory-database/pull/12697",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "backend.ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "25.15.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "backend.ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "25.16.0rc1"
+        },
+        {
+         "fixed": "25.19.0rc1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "backend.ai-manager"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "25.15.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "backend.ai-manager"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "25.16.0rc1"
+        },
+        {
+         "fixed": "25.19.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "backend.ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "25.15.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "backend.ai"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "25.16.0rc1"
+        },
+        {
+         "fixed": "25.19.0rc1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
