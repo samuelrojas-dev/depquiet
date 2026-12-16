@@ -7221,50 +7221,12 @@
    "confirmed_by_maintainer": false,
    "severity": "CRITICAL",
    "summary": "BackendAI Missing Authentication for Critical Function",
-   "note": "Names only the backend.ai meta-package (last release 22.3.0); the fix is in backend.ai-manager (src/ai/backend/manager/services/auth/service.py), first released in 25.15.6 and 25.19.0 (25.19.0rc1 was never published). Someone else's pull request; the tags were checked independently.",
+   "note": "Names only the backend.ai meta-package (last release 22.3.0), whose wheel holds one file, ai/backend/meta/__init__.py, and installs backend.ai-manager only through its \"manager\" extra; the fix is in backend.ai-manager (src/ai/backend/manager/services/auth/service.py), first released in 25.15.6 and 25.19.0 (25.19.0rc1 was never published). Someone else's pull request, whose author asked to drop the backend.ai entries; the tags and the wheel were checked independently.",
    "fix_commits": [
     "https://github.com/lablup/backend.ai/commit/d7704f506e319acff205d91bfca6e2ca92939983",
     "https://github.com/lablup/backend.ai/commit/b6d3ddd9e285a7ce59722a37585b9298681eb82f"
    ],
    "affected": [
-    {
-     "package": {
-      "ecosystem": "PyPI",
-      "name": "backend.ai"
-     },
-     "ranges": [
-      {
-       "type": "ECOSYSTEM",
-       "events": [
-        {
-         "introduced": "0"
-        },
-        {
-         "fixed": "25.15.6"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "package": {
-      "ecosystem": "PyPI",
-      "name": "backend.ai"
-     },
-     "ranges": [
-      {
-       "type": "ECOSYSTEM",
-       "events": [
-        {
-         "introduced": "25.16.0rc1"
-        },
-        {
-         "fixed": "25.19.0rc1"
-        }
-       ]
-      }
-     ]
-    },
     {
      "package": {
       "ecosystem": "PyPI",

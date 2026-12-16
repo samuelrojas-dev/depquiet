@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.10] - 2026-12-16
+
+### Fixed
+- The Backend.AI correction (GHSA-ww28-4m4v-cq4j) kept the advisory's `backend.ai` entries,
+  copied from github/advisory-database #12697 before its author asked to drop them. The
+  `backend.ai` wheel is a one-file meta-package with no sign-up code, so the published OSV
+  record now lists only `backend.ai-manager`. What `depquiet scan` reports does not change.
+
 ## [0.106.9] - 2026-12-16
 
 ### Added
