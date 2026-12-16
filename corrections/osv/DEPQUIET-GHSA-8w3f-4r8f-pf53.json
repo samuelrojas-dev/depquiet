@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-8w3f-4r8f-pf53",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-8w3f-4r8f-pf53"
+ ],
+ "summary": "Corrected affected versions for GHSA-8w3f-4r8f-pf53",
+ "details": "pyLoad vulnerable to XSS through insecure CAPTCHA \n\nFixed in 0.20, the version of the captcha userscript, above every pyload-ng release; the fixed script first ships in pyload-ng 0.5.0b3.dev89.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12758.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "pyload-ng"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.5.0b3.dev89"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-8w3f-4r8f-pf53"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12758"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/pyload/pyload/commit/909e5c97885237530d1264cfceb5555870eb9546"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "pyload-ng"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.20"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-11-16T16:06:03Z"
+ }
+}

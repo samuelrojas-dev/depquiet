@@ -2,7 +2,8 @@
 
 Advisories whose version range is wrong: it leaves out releases that still have the
 vulnerable code, so every scanner that reads the advisory (Dependabot, pip-audit, osv-scanner,
-Trivy, Grype) reports those releases clean. Each one here was found by the
+Trivy, Grype) reports those releases clean, or it names a package or fixed release that
+does not match the registry. Each one here was found by the
 [range study](../benchmarks/range_check/README.md), checked by hand against the advisory's fix
 commit and the published releases, and sent to GitHub as a correction to its advisory database.
 
@@ -10,9 +11,16 @@ commit and the published releases, and sent to GitHub as a correction to its adv
 release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
 longer reported, since the scanners already alert on them.
 
-## Status (December 13, 2026)
+## Status (December 16, 2026)
 
-73 corrections: 8 merged, 6 closed, 59 still reported. The 26 added on December 12 and 13 are
+77 corrections: 8 merged, 6 closed, 63 open. The 4 added on December 16 name something the
+package's registry does not have: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
+unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
+GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
+range; praisonaiagents' GHSA-ffp3-3562-8cv3 and pyload-ng's GHSA-8w3f-4r8f-pf53 name a fixed
+version the package never had (a praisonai version, and the version of a userscript), so
+every release, fixed ones included, stays flagged. depquiet reports the first two; the other
+two only correct the fix version, so it adds no alert for them. The 26 added on December 12 and 13 are
 advisories that name no fixed release (see *Advisories that name no fixed release* in the
 [study](../benchmarks/range_check/README.md)). The 6 closed ones add releases no
 one can install from the registry: nukeviet's GHSA-64rr-pp78-62ww and GHSA-x45f-j34v-75xm
@@ -28,7 +36,7 @@ the study confirmed; the others were sent by the study.
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 18 |
-| PyPI | 26 |
+| PyPI | 30 |
 | npm | 5 |
 | crates.io | 2 |
 | Maven | 3 |
