@@ -1,0 +1,70 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-gcg3-c5p2-cqgg",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-gcg3-c5p2-cqgg"
+ ],
+ "summary": "Corrected affected versions for GHSA-gcg3-c5p2-cqgg",
+ "details": "OneUptime ClickHouse vulnerable to SQL Injection via unvalidated column identifiers in sort, select, and groupBy parameters\n\nNames npm oneuptime, OneUptime's old JS SDK (OneUptime/js-sdk, last release 2022), which does not have this code; the code ships in @oneuptime/common, whose 10.0.34 changes StatementGenerator.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12771.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@oneuptime/common"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "10.0.34"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-gcg3-c5p2-cqgg"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12771"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "oneuptime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "10.0.34"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-20T21:33:25Z"
+ }
+}

@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 16, 2026)
 
-79 corrections: 8 merged, 6 closed, 65 open. The 6 added on December 16 do not match the
+82 corrections: 8 merged, 6 closed, 68 open. The 9 added on December 16 do not match the
 package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
@@ -21,8 +21,12 @@ range; praisonaiagents' GHSA-ffp3-3562-8cv3 and pyload-ng's GHSA-8w3f-4r8f-pf53 
 version the package never had (a praisonai version, and the version of a userscript), so
 every release, fixed ones included, stays flagged; and two critical Enclave sandbox escapes,
 GHSA-grmc-r8vw-226r and GHSA-6mpw-63xj-mghh, name only `enclave-vm`, which stopped at 2.7.0
-when the package was renamed to `@enclave-vm/core`. depquiet reports MLflow, duckdb and
-`@enclave-vm/core` below 2.15.0; the praisonaiagents and pyload-ng corrections only fix the
+when the package was renamed to `@enclave-vm/core`; two OneUptime advisories,
+GHSA-wvh5-6vjm-23qh and GHSA-gcg3-c5p2-cqgg, name npm `oneuptime`, the project's old JS SDK,
+instead of `@oneuptime/common`, where the code ships; and Exiv2's GHSA-38h4-fx85-qcx7 uses
+libexiv2's version numbers for the PyPI `exiv2` package. depquiet reports MLflow, duckdb,
+`@enclave-vm/core` below 2.15.0, `@oneuptime/common` and the `exiv2` wheels that bundle
+libexiv2 0.28.1 to 0.28.4; the praisonaiagents and pyload-ng corrections only fix the
 fixed version, so it adds no alert for them. The 26 added on December 12 and 13 are
 advisories that name no fixed release (see *Advisories that name no fixed release* in the
 [study](../benchmarks/range_check/README.md)). The 6 closed ones add releases no
@@ -32,15 +36,15 @@ December 10 and I withdrew the other two), and gogs' GHSA-vgjm-2cpf-4g7c,
 GHSA-vgvf-m4fw-938j and GHSA-x9p5-w45c-7ffc (proxy.golang.org returns 404 for v0.13.4 to
 v0.14.2; withdrawn December 11). `installable.py` now checks every open correction against
 its registry each week (see the [study](../benchmarks/range_check/README.md)). 9 were confirmed on the pull request by a
-maintainer of the package. One (nltk, #10796) is someone else's earlier pull request that
-the study confirmed; the others were sent by the study.
+maintainer of the package. Two are someone else's pull requests that the study confirmed:
+nltk (#10796) and Exiv2 (#12323, whose ranges match the libexiv2 each wheel bundles); the others were sent by the study.
 
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 18 |
-| PyPI | 30 |
-| npm | 7 |
+| PyPI | 31 |
+| npm | 9 |
 | crates.io | 2 |
 | Maven | 3 |
 | RubyGems | 1 |
