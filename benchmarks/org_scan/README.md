@@ -90,6 +90,69 @@ that remain unreadable are invalid JSON in their own repositories (a missing com
 control character); fixes were offered to both. SAP merged the control-character fix in
 [sailing-analytics #153](https://github.com/SAP/sailing-analytics/pull/153) on December 14, 2026.
 
+## Go paths, December 15, 2026
+
+A second run with depquiet 0.105.0, which also knows the Go advisories that name a module or
+package path no lockfile holds ([module paths](../../docs/module-paths.md)) and reads Go
+projects at the versions their `go.mod` requires: `depquiet org <organization> --days 90
+--limit 150 --json`, root lockfiles only, over 32 large organizations (cloud, infrastructure and
+AI companies).
+
+| | |
+|:--|--:|
+| Organizations | 32 (16 reached the cap of 150 repositories) |
+| Active repositories (pushed in the last 90 days) | 3,230 |
+| Repositories with a lockfile at the root | 1,751 (1,854 lockfiles, none unreadable) |
+| Advisory matches | 398, in 305 repositories of 29 organizations |
+| of which Go advisories that name a package instead of its module | 382 |
+| of which advisory ranges depquiet found wrong | 16 |
+
+| Advisory | Module or package | Severity | Repositories | Organizations |
+|:--|:--|:--|--:|--:|
+| GHSA-rrfc-gjm9-cgrj | go.opentelemetry.io/otel (`baggage`) | moderate | 258 | 29 |
+| GHSA-w4gw-w5jq-g9jh | golang.org/x/net (`html`) | moderate | 37 | 14 |
+| GHSA-5wrp-cwcj-q835 | go.opentelemetry.io/otel (`baggage`) | moderate | 26 | 14 |
+| GHSA-56w8-48fp-6mgv | golang.org/x/crypto (`ssh/agent`) | high | 21 | 11 |
+| GHSA-w32m-9786-jp63 | golang.org/x/net (`html`) | high | 17 | 11 |
+| GHSA-c97m-vxhj-p7j6 | github.com/yuin/goldmark (`renderer/html`) | moderate | 17 | 13 |
+| GHSA-gx77-xgc2-4888 | ray (range) | critical | 9 | 4 |
+| GHSA-rjr7-jggh-pgcp, GHSA-9g5q-2w5x-hmxf | github.com/go-chi/chi, /v5 (`middleware`) | high | 3 each | 3 |
+| GHSA-x9r9-c232-4q39 | transformers (range) | high | 4 | 2 |
+| GHSA-f4hp-rmr7-r7v8 | torch (range) | moderate | 2 | 2 |
+| GHSA-7g5w-pq96-8c5w | flash-attn (range) | high | 1 | 1 |
+
+Every high and critical match was then read in the repository's code. None gave grounds for
+a report:
+
+- **Go packages (34 repositories).** A depth-1 clone of each, searched for an import of the
+  package the advisory names (vendored code left out): not one imports `golang.org/x/crypto/ssh/agent`,
+  `golang.org/x/net/html` or chi's `middleware`. They use the module's other packages or get it
+  through a dependency, which may or may not build the vulnerable package. A tool that reports the module
+  would raise all 34; depquiet now says, for a project it scans locally, whether its own code
+  imports the package (0.104.0). A call graph (govulncheck) would settle what reaches it; this
+  study did not run one.
+- **ray (9 repositories).** The advisory is that Ray's token authentication is off by default,
+  which matters where a Ray dashboard or client port is reachable. Their files were searched
+  for how they start Ray (`ray start`, `ray.init`, Ray Serve, dashboard settings). One deploys
+  Ray clusters for its users and routes the dashboard through an authenticating proxy; the
+  others use Ray in tests, on batch clusters, as a client library or to serve a model, and none
+  has a setting that exposes the dashboard. Deployments themselves were not seen.
+- **transformers (4 repositories).** The advisory is a file written to the Hub module cache,
+  before the trust check, when a model from a Hub repository an attacker controls is loaded
+  with custom generation code; the file does not run unless the user trusts remote code. None
+  of the four passes `custom_generate`; which models they load was not traced.
+- **flash-attn (1 repository).** It does not use flash-attn's checkpoint loading
+  (`flash_attn.utils.pretrained`), where the advisory's `torch.load` is.
+
+The moderate OpenTelemetry advisories are the widest: 258 repositories in 29 organizations
+lock a release before 1.47.0. The advisory itself calls the effect bounded memory-allocation
+amplification on a parsed `baggage` header, with no shown denial of service, so no repository
+was told about it either.
+
+So of 398 matches in the code of 32 large organizations, none gave grounds for a report on the
+day of the run: most were a module whose vulnerable package the repository does not import.
+Repositories and organizations are not named.
+
 ## Limits
 
 - At most 100 repositories per organization, pushed in the last 60 days; the 60-day window and
