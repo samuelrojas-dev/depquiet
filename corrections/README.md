@@ -13,14 +13,17 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 16, 2026)
 
-77 corrections: 8 merged, 6 closed, 63 open. The 4 added on December 16 name something the
-package's registry does not have: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
+79 corrections: 8 merged, 6 closed, 65 open. The 6 added on December 16 do not match the
+package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
 range; praisonaiagents' GHSA-ffp3-3562-8cv3 and pyload-ng's GHSA-8w3f-4r8f-pf53 name a fixed
 version the package never had (a praisonai version, and the version of a userscript), so
-every release, fixed ones included, stays flagged. depquiet reports the first two; the other
-two only correct the fix version, so it adds no alert for them. The 26 added on December 12 and 13 are
+every release, fixed ones included, stays flagged; and two critical Enclave sandbox escapes,
+GHSA-grmc-r8vw-226r and GHSA-6mpw-63xj-mghh, name only `enclave-vm`, which stopped at 2.7.0
+when the package was renamed to `@enclave-vm/core`. depquiet reports MLflow, duckdb and
+`@enclave-vm/core` below 2.15.0; the praisonaiagents and pyload-ng corrections only fix the
+fixed version, so it adds no alert for them. The 26 added on December 12 and 13 are
 advisories that name no fixed release (see *Advisories that name no fixed release* in the
 [study](../benchmarks/range_check/README.md)). The 6 closed ones add releases no
 one can install from the registry: nukeviet's GHSA-64rr-pp78-62ww and GHSA-x45f-j34v-75xm
@@ -37,7 +40,7 @@ the study confirmed; the others were sent by the study.
 | Packagist (PHP) | 16 |
 | Go | 18 |
 | PyPI | 30 |
-| npm | 5 |
+| npm | 7 |
 | crates.io | 2 |
 | Maven | 3 |
 | RubyGems | 1 |

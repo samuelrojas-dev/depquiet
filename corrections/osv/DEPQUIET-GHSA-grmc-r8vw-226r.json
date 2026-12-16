@@ -1,0 +1,93 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-grmc-r8vw-226r",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-grmc-r8vw-226r"
+ ],
+ "summary": "Corrected affected versions for GHSA-grmc-r8vw-226r",
+ "details": "Enclave: Sandbox Escape - callTool().then() leaks unwrapped host Promise\n\nNames only enclave-vm, which stopped at 2.7.0 when the package was renamed; the current package, @enclave-vm/core, gets the fix in 2.15.0 and its earlier releases get no alert.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12767.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "enclave-vm"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.15.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@enclave-vm/core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.15.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-grmc-r8vw-226r"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12767"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/agentfront/enclave/commit/5fcc188cbbb2c5953154eb560a508d4a8414c0f7"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "enclave-vm"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "2.15.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-09T19:27:29Z"
+ }
+}

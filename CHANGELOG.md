@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.3] - 2026-12-16
+
+### Added
+- Corrections for two critical Enclave sandbox escapes, GHSA-grmc-r8vw-226r and
+  GHSA-6mpw-63xj-mghh (github/advisory-database #12767 and #12768). They name only
+  `enclave-vm`, which stopped at 2.7.0 when the package was renamed; depquiet now reports
+  `@enclave-vm/core` below 2.15.0, the release whose published code has the fix.
+- `corrections/registry_names.py` and its weekly workflow, which found them.
+
 ## [0.106.2] - 2026-12-16
 
 ### Added

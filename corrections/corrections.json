@@ -6747,6 +6747,164 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-grmc-r8vw-226r",
+   "path": "2026/12/GHSA-grmc-r8vw-226r/GHSA-grmc-r8vw-226r.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12767",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "Enclave: Sandbox Escape - callTool().then() leaks unwrapped host Promise",
+   "note": "Names only enclave-vm, which stopped at 2.7.0 when the package was renamed; the current package, @enclave-vm/core, gets the fix in 2.15.0 and its earlier releases get no alert.",
+   "fix_commits": [
+    "https://github.com/agentfront/enclave/commit/5fcc188cbbb2c5953154eb560a508d4a8414c0f7"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "enclave-vm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@enclave-vm/core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-12-09T19:27:29Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "enclave-vm"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "2.15.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-6mpw-63xj-mghh",
+   "path": "2026/12/GHSA-6mpw-63xj-mghh/GHSA-6mpw-63xj-mghh.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12768",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "Enclave: Sandbox Escape - return-value sanitizer leaks host callback via Proxy .map()",
+   "note": "Names only enclave-vm, which stopped at 2.7.0 when the package was renamed; the current package, @enclave-vm/core, gets the fix in 2.15.0 and its earlier releases get no alert.",
+   "fix_commits": [
+    "https://github.com/agentfront/enclave/commit/5fcc188cbbb2c5953154eb560a508d4a8414c0f7"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "enclave-vm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@enclave-vm/core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-12-09T19:28:05Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "enclave-vm"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "2.15.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

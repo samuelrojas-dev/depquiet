@@ -13,6 +13,8 @@
   "GHSA-562r-8445-54r2 comfy-cli other_project": "Same as above.",
   "GHSA-q5pp-gvjg-h7v4 apm no_release": "Wrong package: Microsoft APM is apm-cli on PyPI. Someone else's correction: github/advisory-database#9338.",
   "GHSA-q5pp-gvjg-h7v4 apm other_project": "Same as above.",
-  "GHSA-7j59-v9qr-6fq9 kiota-typescript every_release": "npm kiota-typescript is npm's security holding package; the TypeScript fix is @microsoft/kiota-http-fetchlibrary 1.0.0-preview.102 (preview.100 deletes PascalCase keys from lower-cased headers, so it scrubs nothing). Someone else's correction: github/advisory-database#9779."
+  "GHSA-7j59-v9qr-6fq9 kiota-typescript every_release": "npm kiota-typescript is npm's security holding package; the TypeScript fix is @microsoft/kiota-http-fetchlibrary 1.0.0-preview.102 (preview.100 deletes PascalCase keys from lower-cased headers, so it scrubs nothing). Someone else's correction: github/advisory-database#9779.",
+  "GHSA-grmc-r8vw-226r enclave-vm every_release": "Renamed package: enclave-vm stopped at 2.7.0; the fix is @enclave-vm/core 2.15.0. Sent: github/advisory-database#12767.",
+  "GHSA-6mpw-63xj-mghh enclave-vm every_release": "Renamed package: enclave-vm stopped at 2.7.0; the fix is @enclave-vm/core 2.15.0. Sent: github/advisory-database#12768."
  }
 }
