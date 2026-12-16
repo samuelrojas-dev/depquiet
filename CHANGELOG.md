@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.7] - 2026-12-16
+
+### Fixed
+- The Dependabot check said a `uv.lock` covered only by `package-ecosystem: "pip"` is never
+  refreshed. That was wrong: ungrouped `pip` updates do change `uv.lock`, one package per pull
+  request (superdesigndev/treg, microsoft/magentic-ui, and a single update in an Azure-Samples
+  accelerator). Only grouped `pip` updates were seen to edit `pyproject.toml` and leave
+  `uv.lock` as it was (EverOS, that accelerator), and after EverOS switched to `"uv"` its
+  grouped updates changed `uv.lock`. `depquiet --dependabot-check` and `depquiet org` now flag
+  only a `uv.lock` whose `pip` block uses `groups:`, and say what was observed. The README,
+  the org-scan study and the upstream-PR table are corrected the same way.
+
 ## [0.106.6] - 2026-12-16
 
 ### Fixed
