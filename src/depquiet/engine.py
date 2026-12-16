@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -37,6 +37,7 @@ from depquiet.models import (
     WorkspaceEvidence,
 )
 from depquiet.parsers.dependabot import DependabotParser
+from depquiet.parsers.govulncheck import GovulncheckParser, is_govulncheck
 from depquiet.parsers.grype import GrypeParser
 from depquiet.parsers.npm import NpmAuditParser
 from depquiet.parsers.osv import OsvScanner, parse_osv_response, query_osv_batch
@@ -306,6 +307,9 @@ def scan(
                     return ScanResult(
                         str(project), pm or "sarif", 0, [], scanned=False, note=scan_note
                     )
+        elif is_govulncheck(audit_json):
+            pm = "govulncheck"
+            vulns = GovulncheckParser.parse(audit_json, project)
         elif "Results" in audit_json:
             vulns = TrivyParser.parse(audit_json, project)
         elif "matches" in audit_json:
@@ -393,6 +397,9 @@ def scan(
         evaluation = _evaluate_dependency(vuln, contexts, graph)
         decision = evaluation.decision
         evidence = evaluation.evidence
+        if vuln.reported_reach_note:
+            decision, evidence = _reported_reach(vuln, decision, evidence)
+        not_called = vuln.reported_reach == "imported"
 
         # Skip all filters if package is in always_flag
         # Names compare the way package managers do: ``Django`` in the config
@@ -457,6 +464,8 @@ def scan(
             decision.unreachable
             and decision.dependency_type in ("direct", "transitive")
             and FilterReason.DEV_DEPENDENCY not in reasons
+            # A Go module nothing imports is not linked: no loading by name.
+            and vuln.reported_reach != "required"
         )
         # Imported only from tests is not proof that production never loads it:
         # an ORM loads its database driver from a dialect name (Sequelize,
@@ -518,7 +527,12 @@ def scan(
         # Determine verdict
         if reasons:
             verdict = Verdict.FILTERED
-        elif declared_unused or tested_only or vuln.severity in (Severity.LOW, Severity.INFO):
+        elif (
+            declared_unused
+            or tested_only
+            or not_called
+            or vuln.severity in (Severity.LOW, Severity.INFO)
+        ):
             verdict = Verdict.REVIEW
         else:
             verdict = Verdict.ACTION
@@ -849,6 +863,29 @@ def _project_contexts(project: Path, graph: DependencyGraph) -> list[_ProjectCon
 def _flag_key(name: str) -> str:
     """Case- and separator-insensitive package name (PEP 503; npm names are lowercase)."""
     return re.sub(r"[-_.]+", "-", name.strip()).lower()
+
+
+def _reported_reach(
+    vuln: Vulnerability, decision: ReachabilityDecision, evidence: DependencyEvidence
+) -> tuple[ReachabilityDecision, DependencyEvidence]:
+    """A reachability scanner's result in place of depquiet's import analysis.
+
+    govulncheck follows imports and calls through the whole build, which
+    depquiet's own Go import scan does not. Where it did not check (a package
+    or module level scan), depquiet's analysis stands and only the note is added.
+    """
+    observations = [vuln.reported_reach_note, *evidence.observations]
+    reach = vuln.reported_reach
+    if not reach:
+        return decision, replace(evidence, observations=observations)
+    decision = replace(decision, unreachable=reach == "required", test_only=False)
+    evidence = replace(
+        evidence,
+        analysis="govulncheck",
+        usage="not_observed" if reach == "required" else "observed",
+        observations=observations,
+    )
+    return decision, evidence
 
 
 def _evaluate_dependency(

@@ -214,6 +214,12 @@ class Vulnerability:
     # Other identifiers of the same advisory (``CVE-...`` for a GHSA or PYSEC id).
     # KEV lists CVE ids only, and uv audit and pip-audit put the CVE here.
     aliases: list[str] = field(default_factory=list)
+    # How far a reachability scanner (govulncheck) traced the vulnerable code
+    # into the program: "called", "imported" (no call found), "required"
+    # (nothing imports its vulnerable packages), or "" when it did not check.
+    # It replaces depquiet's own import analysis for this finding.
+    reported_reach: str = ""
+    reported_reach_note: str = ""
 
     def __post_init__(self) -> None:
         # Scanner reports are text from outside: an escape sequence in a title
