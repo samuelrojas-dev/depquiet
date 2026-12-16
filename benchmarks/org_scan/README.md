@@ -15,7 +15,7 @@ sit in a range an advisory got wrong, and does Dependabot actually refresh the l
 | Repositories not checked | 0 |
 | **Lockfiles on a release every scanner reports clean, though the advisory's range is wrong** | **93** (113 advisory matches) |
 | Repositories with such a lockfile | 63, in 27 GitHub organizations of 21 companies and projects |
-| `uv.lock` files whose Dependabot config lists `pip`, not `uv` (see the correction below) | 8 |
+| `uv.lock` files that Dependabot's version updates never refresh (its config lists `pip`, not `uv`; see the note below) | 8 |
 | Lockfiles that are not valid files at all | 2 |
 
 The 113 matches by advisory:
@@ -63,14 +63,14 @@ tests) were not profiled. The finding is not "these companies are vulnerable": i
 their scanners cannot tell, because the advisory data is wrong, and one fix at the source
 corrects every scanner at once.
 
-**Correction (December 16, 2026).** This row first said Dependabot never refreshes these 8
-`uv.lock` files. That was wrong. With `package-ecosystem: "pip"`, ungrouped Dependabot updates do
-change `uv.lock`, one package per pull request (seen in superdesigndev/treg and
-microsoft/magentic-ui); only grouped ones were seen to edit `pyproject.toml` and leave `uv.lock`
-as it was (EverOS, an Azure-Samples accelerator), and after EverOS switched to `"uv"` its grouped
-updates changed `uv.lock`. Whether each of the 8 groups its updates was not recorded; of the
-flagged repositories still in the saved run data, 3 of 6 do. depquiet 0.106.7 flags only the
-grouped case.
+**Note on the Dependabot row (December 16, 2026).** Version updates under `pip` edit
+`pyproject.toml` and never `uv.lock`: dependabot-core's python package manager has no `uv.lock`
+support, and every `dependabot/pip/` pull request checked in three such repositories changed
+`pyproject.toml` only. Those repositories do get pull requests that change `uv.lock`, but they are
+security updates (a separate repository setting, on `dependabot/uv/` branches), which only cover
+packages with an alert. A correction published earlier the same day (depquiet 0.106.7) mistook
+those security updates for `pip` version updates and narrowed this row to grouped updates; that
+was wrong and is undone in 0.106.8.
 
 ## Requirement files
 

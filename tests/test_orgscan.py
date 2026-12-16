@@ -36,13 +36,6 @@ updates:
     schedule:
       interval: weekly
 """
-PIP_GROUPED = (
-    PIP_ONLY
-    + """    groups:
-      python-deps:
-        patterns: ["*"]
-"""
-)
 
 
 def _repo(name: str, pushed: str = "2026-12-01T00:00:00Z", **extra: Any) -> dict[str, Any]:
@@ -119,20 +112,18 @@ class TestRepository:
     @pytest.mark.parametrize(
         ("files", "uncovered"),
         [
-            ({"uv.lock": UV_LOCK_FIXED, ".github/dependabot.yml": PIP_GROUPED}, True),
-            # Ungrouped "pip" updates do change uv.lock: not flagged.
-            ({"uv.lock": UV_LOCK_FIXED, ".github/dependabot.yml": PIP_ONLY}, False),
+            ({"uv.lock": UV_LOCK_FIXED, ".github/dependabot.yml": PIP_ONLY}, True),
             (
                 {
                     "uv.lock": UV_LOCK_FIXED,
-                    ".github/dependabot.yml": PIP_GROUPED.replace('"pip"', '"uv"'),
+                    ".github/dependabot.yml": PIP_ONLY.replace('"pip"', '"uv"'),
                 },
                 False,
             ),
             ({"requirements.txt": "django==5.2.9\n", ".github/dependabot.yml": PIP_ONLY}, False),
         ],
     )
-    def test_uv_lock_left_to_grouped_pip_updates(
+    def test_uv_lock_left_to_the_pip_ecosystem(
         self, files: dict[str, str], uncovered: bool
     ) -> None:
         result = orgscan.check_repository("acme/app", fetch_text=_files({"acme/app": files}))
@@ -364,8 +355,7 @@ def test_deep_reads_lockfiles_from_the_clone_and_skips_symlinks() -> None:
     assert files == {"uv.lock": UV_LOCK_AFFECTED, ".github/dependabot.yml": PIP_ONLY}
     result = orgscan.check_repository("acme/app", deep=True, read_tree=lambda repo: files)
     assert [c.version for c in result.corrections] == ["5.14.1"]
-    # PIP_ONLY has no groups, and ungrouped "pip" updates do change uv.lock.
-    assert result.uv_lock_uncovered is False
+    assert result.uv_lock_uncovered is True
 
 
 @pytest.mark.parametrize("prefetch_fails", [False, True])

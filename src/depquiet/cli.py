@@ -191,8 +191,9 @@ def org_main(argv: list[str]) -> int:
         description=(
             "Read every active repository's root lockfiles and Dependabot config (read-only) "
             "and report locked releases an advisory's range wrongly leaves out, which scanners "
-            "call clean, and uv.lock files that grouped Dependabot updates skip. Set GITHUB_TOKEN "
-            "for the API rate limit."
+            "call clean, and uv.lock files Dependabot version updates never refresh. Set "
+            "GITHUB_TOKEN for "
+            "the API rate limit."
         ),
     )
     parser.add_argument("owner", help="GitHub organization or user, e.g. microsoft")

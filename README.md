@@ -145,13 +145,13 @@ open for it, and whether Dependabot's version updates look stalled: scheduled in
 pull requests for GitHub Actions and the docs site, so nothing looked wrong. When one of its
 pull requests has been open more than 90 days, it adds that this is likely GitHub's automatic
 pause, which also stops security updates, and that merging or closing one resumes it. It also
-catches a `uv.lock` that only a grouped `pip` block covers: in the projects checked, grouped
-`pip` updates edited `pyproject.toml` and left `uv.lock` as it was, while grouped `uv` updates
-change it. An earlier version said `pip` never refreshes `uv.lock`; that was wrong, because
-ungrouped `pip` updates do change it (one package per pull request), and depquiet no longer
-flags them (0.106.7). Of 26 popular Python projects with Dependabot version updates configured
-and alerts that had a fix (December 2026), 9 had a `uv.lock` and listed `pip` only (whether each
-grouped its updates was not recorded), and 3 others looked stalled. It reads the
+catches a `uv.lock` that no update block covers: GitHub's `pip` ecosystem handles pip,
+pip-compile, pipenv and Poetry, and only `package-ecosystem: "uv"` refreshes `uv.lock` through
+version updates. Under `pip`, version updates edit `pyproject.toml` only; the `uv.lock` pull
+requests such a repository still gets are security updates (a separate repository setting, on
+`dependabot/uv/` branches), which only cover packages with an alert. Of 26
+popular Python projects with Dependabot version updates configured and alerts that had a fix
+(December 2026), 9 had a `uv.lock` and listed `pip` only, and 3 others looked stalled. It reads the
 repository's pull requests through GitHub's API, read-only; Dependabot *security* updates are a
 setting it cannot see, and it says so.
 
@@ -229,8 +229,8 @@ the maintainers of another uv project whose Dependabot pytest update had failed 
 | [tianshou](https://github.com/thu-ml/tianshou/pull/1360) | Nine locked dependencies with security fixes, minor and patch updates only (December 2026) | Approved by the project's creator within 15 minutes and merged as proposed. The scan went from 144 alerts to 115 in the dev lock. torch and pillow were left for the maintainers. |
 | [kev](https://github.com/jaredpalmer/kev/pull/308) | Five locked dependencies with security fixes, minor and patch updates only (December 2026) | pip-audit went from 111 advisories to 50 in `uv.lock`. torch and pillow were left out on purpose. |
 | [mlx-audio](https://github.com/Neywa-Labs/mlx-audio/pull/1297) | `filelock` and `opentelemetry-api` in `uv.lock` (December 2026) | pip-audit went from 31 advisories to 0. The maintainer approved it and added a commit that also requires the patched versions for pip installs. |
-| [gemini-notebook-mcp-cli](https://github.com/jacob-bd/gemini-notebook-mcp-cli/pull/445) | Eight locked dependencies with security fixes, minor and patch updates only (December 2026) | PyPI's advisory data, each advisory counted once: 76 before, 5 after, none new. The PR also pointed out that its grouped `package-ecosystem: "pip"` updates do not refresh `uv.lock` (it said "never", which is true only of grouped updates). |
-| [EverOS](https://github.com/EverMind-AI/EverOS/pull/719) | Dependabot config: `package-ecosystem: "uv"` instead of `"pip"`, whose grouped updates had only edited `pyproject.toml` (December 2026) | Approved by a maintainer, who noted the weekly grouping and exclusions were kept, and merged. The next grouped updates (#746, #752) changed `uv.lock`. |
+| [gemini-notebook-mcp-cli](https://github.com/jacob-bd/gemini-notebook-mcp-cli/pull/445) | Eight locked dependencies with security fixes, minor and patch updates only (December 2026) | PyPI's advisory data, each advisory counted once: 76 before, 5 after, none new. The PR also pointed out that `package-ecosystem: "pip"` version updates never refresh `uv.lock`. |
+| [EverOS](https://github.com/EverMind-AI/EverOS/pull/719) | Dependabot config: `package-ecosystem: "uv"` instead of `"pip"`, whose version updates never refresh `uv.lock` (December 2026) | Approved by a maintainer, who noted the weekly grouping and exclusions were kept, and merged. The next grouped updates (#746, #752) changed `uv.lock`. |
 
 Fixed after a depquiet report: in [h2o-llmstudio #1163](https://github.com/h2oai/h2o-llmstudio/issues/1163)
 I reported that its pinned `transformers` 5.15.0 is affected by GHSA-x9r9-c232-4q39 although
