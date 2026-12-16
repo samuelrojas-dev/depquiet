@@ -1903,7 +1903,7 @@
    "newest_in_range": "v6.6.0",
    "kind": "module_path",
    "go_vulndb": [],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12754",
    "confirmed_by_maintainer": false
   },
   {
@@ -1934,7 +1934,7 @@
    "newest_in_range": "v6.5.0",
    "kind": "module_path",
    "go_vulndb": [],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12754",
    "confirmed_by_maintainer": false
   },
   {
@@ -1965,7 +1965,7 @@
    "newest_in_range": "v6.4.2",
    "kind": "module_path",
    "go_vulndb": [],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12754",
    "confirmed_by_maintainer": false
   },
   {
@@ -1996,7 +1996,7 @@
    "newest_in_range": "v6.3.7",
    "kind": "module_path",
    "go_vulndb": [],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12754",
    "confirmed_by_maintainer": false
   },
   {
@@ -2260,7 +2260,7 @@
    "go_vulndb": [
     "GO-2025-4192"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12752",
    "confirmed_by_maintainer": false
   },
   {
@@ -2326,7 +2326,7 @@
    "go_vulndb": [
     "GO-2022-0348"
    ],
-   "correction": "",
+   "correction": "https://github.com/github/advisory-database/pull/12753",
    "confirmed_by_maintainer": false
   },
   {

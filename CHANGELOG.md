@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.104.7] - 2026-12-15
+
+### Added
+- Three more Go module path corrections sent to GitHub: sigstore timestamp-authority/v2, Evmos
+  (tharsis/evmos/v2) and mattermost-server/v6, the last one named by no database before
+  (github/advisory-database#12752 to #12754). 35 Go path corrections are sent.
+
 ## [0.104.6] - 2026-12-15
 
 ### Added

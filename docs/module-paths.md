@@ -145,6 +145,9 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-pmjg-52h9-72qv (low) | github.com/argoproj/argo-cd/v2, two ranges | [#12749](https://github.com/github/advisory-database/pull/12749) |
 | GHSA-87p9-x75h-p4j2 (moderate) | github.com/argoproj/argo-cd/v2, for the package .../server, three ranges | [#12750](https://github.com/github/advisory-database/pull/12750) |
 | GHSA-55qj-gj3x-jq9r (moderate) | k8s.io/kubernetes, for the package .../pkg/kubelet, three ranges | [#12751](https://github.com/github/advisory-database/pull/12751) |
+| GHSA-4qg8-fj49-pxjh (high) | github.com/sigstore/timestamp-authority/v2 | [#12752](https://github.com/github/advisory-database/pull/12752) |
+| GHSA-5jgq-x857-p8xw (high) | github.com/tharsis/evmos/v2 | [#12753](https://github.com/github/advisory-database/pull/12753) |
+| GHSA-gwpf-95jc-63rv (moderate) | github.com/mattermost/mattermost-server/v6, four ranges | [#12754](https://github.com/github/advisory-database/pull/12754) |
 
 The form rejects a CVSS v4 vector with the `E:P` threat metric, so the chi and Caddy corrections drop
 only that metric; the base metrics and the High severity are unchanged, and the comment says so.
