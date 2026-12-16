@@ -1,0 +1,18 @@
+{
+ "note": "Candidates from registry_names.py checked by hand. Key: '<GHSA id> <package> <kind>'. Value: what was found, and the pull request when a correction was sent.",
+ "checked": {
+  "GHSA-gqch-g4w5-7qcw mlflow every_release": "Wrong package: npm mlflow is a Node.js client; the fix is PyPI mlflow 3.15.0. Sent: github/advisory-database#12756.",
+  "GHSA-gqch-g4w5-7qcw mlflow other_project": "Same as above.",
+  "GHSA-3p64-6gvh-82v5 mlflow every_release": "Wrong package, as GHSA-gqch. Someone else's correction: github/advisory-database#9154.",
+  "GHSA-3p64-6gvh-82v5 mlflow other_project": "Same as above.",
+  "GHSA-ffp3-3562-8cv3 praisonaiagents every_release": "4.5.128 is a praisonai version; the approval cache changes in praisonaiagents 1.6.164. Sent: github/advisory-database#12757.",
+  "GHSA-8w3f-4r8f-pf53 pyload-ng every_release": "0.20 is the userscript's version; the fixed script ships in pyload-ng 0.5.0b3.dev89. Sent: github/advisory-database#12758.",
+  "GHSA-6mcc-q3mg-3qg6 llama-index-vector-stores-duckdb no_release": "llama-index's version numbers; delete() is fixed in 0.3.1. Sent: github/advisory-database#12759.",
+  "GHSA-562r-8445-54r2 comfy-cli every_release": "Wrong package: the versions are comfyui-manager's. Someone else's correction: github/advisory-database#10798.",
+  "GHSA-562r-8445-54r2 comfy-cli no_release": "Same as above.",
+  "GHSA-562r-8445-54r2 comfy-cli other_project": "Same as above.",
+  "GHSA-q5pp-gvjg-h7v4 apm no_release": "Wrong package: Microsoft APM is apm-cli on PyPI. Someone else's correction: github/advisory-database#9338.",
+  "GHSA-q5pp-gvjg-h7v4 apm other_project": "Same as above.",
+  "GHSA-7j59-v9qr-6fq9 kiota-typescript every_release": "npm kiota-typescript is npm's security holding package; the TypeScript fix is @microsoft/kiota-http-fetchlibrary 1.0.0-preview.102 (preview.100 deletes PascalCase keys from lower-cased headers, so it scrubs nothing). Someone else's correction: github/advisory-database#9779."
+ }
+}

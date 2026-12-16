@@ -53,6 +53,12 @@ the study confirmed; the others were sent by the study.
   which releases only the correction covers. A merged or closed correction carries OSV's
   `withdrawn` field, dated the day it ended, so a tool reading the feed stops alerting on it.
 - `osv/all.zip`: the same records in one archive, the layout OSV.dev uses for its exports.
+- `registry_names.py`: compares each recent GitHub advisory with its package's registry
+  (PyPI, npm, crates.io, RubyGems) and lists the ones whose range flags every release
+  although it names a fix, flags none because it starts above every release, or names a
+  package the registry links to another repository. These are candidates to check by hand;
+  `registry_names_checked.json` records what each checked one turned out to be. The weekly
+  *registry names* workflow runs it over the last 30 days of advisories.
 - `build.py`: writes the files above and the copy depquiet ships
   (`src/depquiet/data/advisory_corrections.json`). `--refresh` first re-reads each advisory
   and pull request from GitHub; the weekly advisory watch reports what changed.
