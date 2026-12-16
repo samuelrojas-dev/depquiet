@@ -5951,6 +5951,144 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-grmc-r8vw-226r",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Names only enclave-vm, which stopped at 2.7.0 when the package was renamed; the current package, @enclave-vm/core, gets the fix in 2.15.0 and its earlier releases get no alert.",
+   "correction": "https://github.com/github/advisory-database/pull/12767",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "enclave-vm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@enclave-vm/core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "enclave-vm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6mpw-63xj-mghh",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Names only enclave-vm, which stopped at 2.7.0 when the package was renamed; the current package, @enclave-vm/core, gets the fix in 2.15.0 and its earlier releases get no alert.",
+   "correction": "https://github.com/github/advisory-database/pull/12768",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "enclave-vm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@enclave-vm/core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "enclave-vm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.15.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
