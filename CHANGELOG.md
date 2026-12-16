@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.0] - 2026-12-16
+
+### Added
+- `govulncheck -format json` output on `--stdin`. depquiet uses govulncheck's call graph for
+  Go findings in place of its own import scan: a called vulnerability is an action with its
+  call path, an imported package with no call is kept for review, and a required module whose
+  vulnerable packages nothing imports is filtered as unreachable. Package- and module-level
+  scans are never read as "not called" or "not imported". Tested on real output from
+  golang.org/x/vuln v1.11.0's golden tests (source, package, module, binary and stdlib).
+
 ## [0.105.1] - 2026-12-15
 
 ### Fixed

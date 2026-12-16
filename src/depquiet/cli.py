@@ -61,6 +61,7 @@ from depquiet.npmplan import build_npm_plan, is_npm_project
 from depquiet.open_ranges import OpenRange, open_range_lines
 from depquiet.open_ranges import check as check_open_ranges
 from depquiet.output import print_scan_result
+from depquiet.parsers.govulncheck import wrap_messages
 from depquiet.parsers.osv import parse_lockfiles
 from depquiet.parsers.sbom import SbomParser
 from depquiet.poetryplan import build_poetry_plan, is_poetry_project
@@ -1573,11 +1574,17 @@ def _read_stdin_report(text: str) -> Any:
                 break
             page, at = decoder.raw_decode(text, at)
             pages.append(page)
+        # govulncheck -format json prints one object per message.
+        stream = wrap_messages(pages)
+        if stream is not None:
+            return stream
         if len(pages) < 2 or not all(isinstance(p, list) for p in pages):
             raise
         return [item for page in pages for item in page]
     if isinstance(value, list) and value and all(isinstance(p, list) for p in value):
         return [item for page in value for item in page]
+    if isinstance(value, dict) and "config" in value:
+        return wrap_messages([value]) or value
     return value
 
 

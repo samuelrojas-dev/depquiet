@@ -13,6 +13,7 @@ depquiet reads the dependency alerts of these scanners, natively or through SARI
 | uv audit (uv 0.13+) | JSON | `depquiet --scanner uv`, or `uv audit --frozen --output-format json \| depquiet --stdin` |
 | Trivy | JSON or SARIF | `trivy fs --format json . \| depquiet --stdin` |
 | Grype | JSON | `grype dir:. -o json \| depquiet --stdin` |
+| govulncheck | JSON | `govulncheck -format json ./... \| depquiet --stdin` |
 | Snyk | JSON | `snyk test --json \| depquiet --stdin` |
 | Dependabot | API JSON | `gh api /repos/O/R/dependabot/alerts --paginate \| depquiet --stdin` |
 | **Any SARIF dependency scanner** | **SARIF v2.1.0** | `<scanner> --sarif \| depquiet --stdin` |
@@ -25,6 +26,30 @@ standard SARIF fields and common scanner-specific properties. A result that name
 is a code finding (CodeQL, Semgrep and other static analysis): depquiet does not triage it and
 says how many it left out, and a SARIF file with only code findings is reported as not scanned,
 never as clean.
+
+## govulncheck
+
+govulncheck (golang.org/x/vuln) follows imports and calls through the whole Go build, which
+depquiet's own import scan does not, so for its findings depquiet uses govulncheck's result
+in place of its own:
+
+| govulncheck found | Scan level | depquiet |
+|---|---|---|
+| a call to a vulnerable function | symbol (the default) | action, with the call path from your code |
+| the vulnerable package imported, no call | symbol | review: calls through reflection, `unsafe` or `linkname` are outside its analysis |
+| the vulnerable package imported | package (`-scan package`) | triaged as usual; calls were not checked |
+| the module required, no vulnerable package imported | symbol or package | filtered as unreachable: Go links statically and loads no package by name |
+| the module required | module (`-scan module`) | triaged as usual; imports were not checked |
+
+depquiet only claims what the scan level checked: a package-level report is never read as
+"not called", a module-level one never as "not imported". A report that names no scan level
+is read as package level. In binary mode (`-mode binary`) the
+findings say what the binary contains. A "not imported" result holds for the packages,
+platform and build tags govulncheck analyzed: run it on `./...`, and once per `GOOS` you ship.
+
+The Go vulnerability database gives no severity, so these findings carry none (`--fail-on`
+counts an unknown severity as meeting any threshold). A vulnerability in `stdlib` or
+`toolchain` is fixed by a newer Go release, which the finding names.
 
 ## npm component evidence
 

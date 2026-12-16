@@ -297,7 +297,7 @@ depquiet init --github   # writes the workflow: a weekly fix pull request, teste
 ```
 
 Reads `uv.lock`, `poetry.lock`, requirement files, `package-lock.json`, `pnpm-lock.yaml` and
-`yarn.lock`, or the output of `uv audit`, Trivy, Grype, Snyk, Dependabot and SARIF tools.
+`yarn.lock`, or the output of `uv audit`, govulncheck, Trivy, Grype, Snyk, Dependabot and SARIF tools.
 Runs locally, no account, MIT. All inputs: [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md).
 
 ## Use it from a coding agent (MCP)
@@ -392,8 +392,9 @@ depquiet would rather let a false positive through than dismiss a real vulnerabi
   imported by the application is kept even when its declared parent is unused.
 - **Import-level, not call-graph.** Reachability means "the package enters your app", not
   "the vulnerable function is called". It removes packages your app never loads; it does not
-  prove an imported package's vulnerable function is unused. For Go, `govulncheck` does
-  symbol-level analysis and is the better tool.
+  prove an imported package's vulnerable function is unused. For Go, pipe in
+  `govulncheck -format json ./...`: depquiet then uses its call graph instead, with the call
+  path for each called vulnerability ([Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md#govulncheck)).
 
 ### Is the fixed code even loaded? (Python)
 
@@ -437,7 +438,7 @@ dependency path, EPSS and mixed npm/Python repositories.
 | Fixes | one plan for all fixes, with the requirement, Python floor and lock changes, verified together (uv, Poetry) | security update pull requests, one per package; fails when the fix does not resolve | no |
 | When a fix is blocked | names the blocker and the change that lifts it, verified | names the conflicting dependency in the failed update's message | no |
 | Warns when the fix moves other packages back | yes | not documented | no |
-| Reachability | package level, 10 ecosystems | function level, JS/TS | no |
+| Reachability | package level, 10 ecosystems; function level for Go from govulncheck's report | function level, JS/TS | no |
 | Is the fix's code loaded | Python: the modules the fix commit changed, followed through your imports in your `.venv` | no (the function-level preview covers JS/TS) | no |
 | Dev-only alerts | every group, by name and lockfile | a runtime/development scope on each alert | excluded (uv groups) |
 | Where it runs | anywhere: CLI, any CI, any scanner's report | GitHub (Enterprise Cloud for the preview) | anywhere |
