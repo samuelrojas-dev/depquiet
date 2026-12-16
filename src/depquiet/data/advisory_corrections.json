@@ -1,6 +1,6 @@
 {
  "license": "CC-BY-4.0: depquiet advisory corrections by Samuel Rojas. Includes data from the GitHub Advisory Database (CC-BY-4.0). See corrections/LICENSE.md.",
- "checked": "2026-12-09",
+ "checked": "2026-12-16",
  "corrections": [
   {
    "id": "GHSA-9r6g-266r-89x4",
@@ -539,7 +539,7 @@
          "introduced": "0"
         },
         {
-         "fixed": "0.27.26"
+         "fixed": "0.27.35"
         }
        ]
       }
@@ -3259,7 +3259,7 @@
          "introduced": "0"
         },
         {
-         "fixed": "12.4"
+         "fixed": "14.3"
         }
        ]
       }
@@ -3459,9 +3459,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 10.5.4"
-     }
+     "last_known_affected_version_range": "<= 10.5.4"
     }
    ]
   },
@@ -3713,7 +3711,8 @@
         }
        ]
       }
-     ]
+     ],
+     "last_known_affected_version_range": "<= 9.0.102"
     },
     {
      "package": {
@@ -3770,7 +3769,8 @@
         }
        ]
       }
-     ]
+     ],
+     "last_known_affected_version_range": "<= 9.0.102"
     },
     {
      "package": {
@@ -5129,7 +5129,8 @@
         }
        ]
       }
-     ]
+     ],
+     "last_known_affected_version_range": "<= 25.3.0"
     },
     {
      "package": {
@@ -5744,6 +5745,206 @@
         },
         {
          "last_affected": "1.2.8"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-gqch-g4w5-7qcw",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Names npm mlflow, an unrelated Node.js client; the fix is in the PyPI package mlflow, first in 3.15.0, so PyPI users get no alert.",
+   "correction": "https://github.com/github/advisory-database/pull/12756",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mlflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.15.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "mlflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.15.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-ffp3-3562-8cv3",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Fixed in 4.5.128, a praisonai version praisonaiagents never had, so no release counts as fixed; the approval cache keyed only by tool name changed in praisonaiagents 1.6.164.",
+   "correction": "https://github.com/github/advisory-database/pull/12757",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "praisonaiagents"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.6.164"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "praisonaiagents"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "4.5.128"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-8w3f-4r8f-pf53",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Fixed in 0.20, the version of the captcha userscript, above every pyload-ng release; the fixed script first ships in pyload-ng 0.5.0b3.dev89.",
+   "correction": "https://github.com/github/advisory-database/pull/12758",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "pyload-ng"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.0b3.dev89"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "pyload-ng"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.20"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6mcc-q3mg-3qg6",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "The range uses llama-index versions (0.12.19 to 0.12.21), which no llama-index-vector-stores-duckdb release has, so none is flagged; delete() is injectable from 0.1.0 through 0.3.0, fixed in 0.3.1.",
+   "correction": "https://github.com/github/advisory-database/pull/12759",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "llama-index-vector-stores-duckdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "llama-index-vector-stores-duckdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.12.19"
+        },
+        {
+         "fixed": "0.12.21"
         }
        ]
       }

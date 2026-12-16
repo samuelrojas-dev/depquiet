@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-xjvp-7243-rg9h",
- "modified": "2026-12-09T00:00:00Z",
+ "modified": "2026-12-16T00:00:00Z",
  "published": "2026-12-13T00:00:00Z",
  "upstream": [
   "GHSA-xjvp-7243-rg9h"

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.2] - 2026-12-16
+
+### Added
+- Four advisory corrections sent to GitHub (#12756 to #12759), each checked against the
+  published releases. depquiet now reports locked `mlflow` releases below 3.15.0 for
+  GHSA-gqch-g4w5-7qcw (the advisory names npm `mlflow`, an unrelated Node.js client) and
+  `llama-index-vector-stores-duckdb` below 0.3.1 for GHSA-6mcc-q3mg-3qg6 (its range uses
+  llama-index's version numbers). The praisonaiagents and pyload-ng corrections only fix the
+  fixed version, so they add no alert.
+
 ## [0.106.1] - 2026-12-16
 
 ### Fixed

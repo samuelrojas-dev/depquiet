@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-c8j6-gqq8-4prj",
- "modified": "2026-12-09T00:00:00Z",
+ "modified": "2026-12-16T00:00:00Z",
  "published": "2026-12-10T00:00:00Z",
  "upstream": [
   "GHSA-c8j6-gqq8-4prj"
@@ -67,9 +67,7 @@
       ]
      }
     ],
-    "database_specific": {
-     "last_known_affected_version_range": "<= 10.5.4"
-    }
+    "last_known_affected_version_range": "<= 10.5.4"
    }
   ],
   "upstream_modified": "2025-06-20T16:05:34Z"

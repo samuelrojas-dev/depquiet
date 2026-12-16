@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-ff77-26x5-69cr",
- "modified": "2026-12-09T00:00:00Z",
+ "modified": "2026-12-16T00:00:00Z",
  "published": "2026-12-10T00:00:00Z",
  "upstream": [
   "GHSA-ff77-26x5-69cr"
@@ -203,7 +203,8 @@
        }
       ]
      }
-    ]
+    ],
+    "last_known_affected_version_range": "<= 9.0.102"
    },
    {
     "package": {
@@ -260,7 +261,8 @@
        }
       ]
      }
-    ]
+    ],
+    "last_known_affected_version_range": "<= 9.0.102"
    },
    {
     "package": {
