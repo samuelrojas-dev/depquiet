@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.9] - 2026-12-16
+
+### Added
+- Apache Airflow's GHSA-46c3-5xc5-wwhv (CVE-2024-45784, secrets in task logs) names PyPI
+  `airflow`, a 2018 placeholder, so GitHub alerts no `apache-airflow` user; depquiet now
+  reports `apache-airflow` below 2.10.3, matching github/advisory-database #10136.
+- Backend.AI's GHSA-ww28-4m4v-cq4j (critical, sign-up without authentication) names only the
+  `backend.ai` meta-package, last released in 2022; the fix is in `backend.ai-manager`.
+  depquiet now reports `backend.ai-manager` below 25.15.6, and from 25.16.0rc1 below 25.19.0
+  (25.19.0rc1 was never published), matching github/advisory-database #12697. The release
+  tags that contain the fix commits were checked independently.
+
 ## [0.106.8] - 2026-12-16
 
 ### Fixed
