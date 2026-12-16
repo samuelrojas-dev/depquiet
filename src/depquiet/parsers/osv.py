@@ -177,6 +177,15 @@ def _parse_pipfile_lock(path: Path) -> list[PackageInfo]:
     return results
 
 
+def _go_mod_version(text: str) -> tuple[int, int] | None:
+    """The ``go`` directive of a ``go.mod`` (``go 1.22.3`` -> (1, 22)), or None."""
+    for raw in text.splitlines():
+        m = re.match(r"\s*go\s+(\d+)\.(\d+)", raw.split("//", 1)[0])
+        if m:
+            return int(m.group(1)), int(m.group(2))
+    return None
+
+
 def _go_mod_selected(text: str) -> tuple[dict[str, str], set[str]]:
     """Module -> version that ``go.mod`` builds with: its ``require`` lines, after its
     ``replace`` lines (a replacement by a local directory drops the module), and every module
@@ -224,9 +233,11 @@ def _parse_go_sum(path: Path) -> list[PackageInfo]:
     and its ``/go.mod`` lines are versions whose ``go.mod`` alone was read to resolve the
     graph, never compiled. Reporting them calls a project vulnerable for versions it does
     not use. So the versions come from the ``go.mod`` beside it, which since Go 1.17 lists
-    every module the build needs, at the version it selects. A module ``go.sum`` has and
-    ``go.mod`` does not name (an older ``go.mod``) counts at the highest version whose code
-    ``go.sum`` holds; with no ``go.mod``, every module does.
+    every module the build needs, at the version it selects; a module such a ``go.mod`` does
+    not name is not built, though ``go.sum`` may keep its hashes (Tencent/WeKnora's lists
+    nats-server, which no go.mod there requires). Only with an older ``go.mod`` (``go`` below
+    1.17), or none, does a module ``go.sum`` has count, at the highest version whose code it
+    holds.
     """
     code: dict[str, str] = {}
     for line in path.read_text().splitlines():
@@ -238,7 +249,14 @@ def _parse_go_sum(path: Path) -> list[PackageInfo]:
         if old is None or (_go_vkey(version) or ()) > (_go_vkey(old) or ()):
             code[module] = version
     go_mod = path.with_name("go.mod")
-    selected, named = _go_mod_selected(go_mod.read_text()) if go_mod.is_file() else ({}, set())
+    if go_mod.is_file():
+        text = go_mod.read_text()
+        selected, named = _go_mod_selected(text)
+        if (_go_mod_version(text) or (1, 0)) >= (1, 17):
+            # Pruned module graph: go.mod lists every module the build uses.
+            return sorted((m, v.lstrip("v"), _ECOSYSTEM_GO) for m, v in selected.items())
+    else:
+        selected, named = {}, set()
     merged = {m: v for m, v in code.items() if m not in named} | selected
     return sorted((m, v.lstrip("v"), _ECOSYSTEM_GO) for m, v in merged.items())
 

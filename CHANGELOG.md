@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.105.1] - 2026-12-15
+
+### Fixed
+- 0.105.0 still counted a module that `go.sum` lists and `go.mod` does not require, at its
+  `go.sum` version. Since Go 1.17 a `go.mod` lists every module the build uses, so such a
+  module is not built: Tencent/WeKnora's `go.sum` keeps hashes for nats-server 2.5.0, which no
+  `go.mod` there requires, and depquiet reported a critical advisory for it. A `go.mod` with
+  `go 1.17` or later now decides alone; only an older one, or none, lets `go.sum` add modules.
+  Argo CD now reads 313 modules (390 in 0.105.0, 1,002 before).
+
 ## [0.105.0] - 2026-12-15
 
 ### Fixed
