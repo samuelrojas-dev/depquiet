@@ -177,23 +177,76 @@ def _parse_pipfile_lock(path: Path) -> list[PackageInfo]:
     return results
 
 
-def _parse_go_sum(path: Path) -> list[PackageInfo]:
-    """Parse go.sum."""
-    results: list[PackageInfo] = []
-    seen: set[str] = set()
+def _go_mod_selected(text: str) -> tuple[dict[str, str], set[str]]:
+    """Module -> version that ``go.mod`` builds with: its ``require`` lines, after its
+    ``replace`` lines (a replacement by a local directory drops the module), and every module
+    its ``require`` lines name, kept or dropped."""
+    require: dict[str, str] = {}
+    replace: dict[str, tuple[str, str] | None] = {}
+    block = ""
+    for raw in text.splitlines():
+        line = raw.split("//", 1)[0].strip()
+        if not line:
+            continue
+        if line == ")":
+            block = ""
+            continue
+        words = line.split()
+        if words[0] in ("require", "replace", "exclude", "retract", "module", "go", "toolchain",
+                        "godebug", "tool", "ignore"):  # fmt: skip
+            if len(words) > 1 and words[1] == "(":
+                block = words[0]
+                continue
+            block_now, words = words[0], words[1:]
+        else:
+            block_now = block
+        if block_now == "require" and len(words) >= 2:
+            require[words[0]] = words[1]
+        elif block_now == "replace" and "=>" in words:
+            left, right = words[: words.index("=>")], words[words.index("=>") + 1 :]
+            local = not right or right[0].startswith((".", "/"))
+            replace[left[0]] = None if local else (right[0], right[1] if len(right) > 1 else "")
+    out: dict[str, str] = {}
+    for module, version in require.items():
+        if module in replace:
+            new = replace[module]
+            if new is None:
+                continue  # built from a local directory: no released version
+            module, version = new[0], new[1] or version
+        out[module] = version
+    return out, set(require)
 
+
+def _parse_go_sum(path: Path) -> list[PackageInfo]:
+    """The Go modules a project builds with.
+
+    ``go.sum`` is no lockfile: it keeps hashes for every module version the build looked at,
+    and its ``/go.mod`` lines are versions whose ``go.mod`` alone was read to resolve the
+    graph, never compiled. Reporting them calls a project vulnerable for versions it does
+    not use. So the versions come from the ``go.mod`` beside it, which since Go 1.17 lists
+    every module the build needs, at the version it selects. A module ``go.sum`` has and
+    ``go.mod`` does not name (an older ``go.mod``) counts at the highest version whose code
+    ``go.sum`` holds; with no ``go.mod``, every module does.
+    """
+    code: dict[str, str] = {}
     for line in path.read_text().splitlines():
         parts = line.split()
-        if len(parts) < 2:
-            continue
-        module = parts[0]
-        version = parts[1].split("/")[0].lstrip("v")
-        k = f"{module}@{version}"
-        if k not in seen:
-            seen.add(k)
-            results.append((module, version, _ECOSYSTEM_GO))
+        if len(parts) < 3 or parts[1].endswith("/go.mod"):
+            continue  # a /go.mod line: only the module's go.mod was read
+        module, version = parts[0], parts[1]
+        old = code.get(module)
+        if old is None or (_go_vkey(version) or ()) > (_go_vkey(old) or ()):
+            code[module] = version
+    go_mod = path.with_name("go.mod")
+    selected, named = _go_mod_selected(go_mod.read_text()) if go_mod.is_file() else ({}, set())
+    merged = {m: v for m, v in code.items() if m not in named} | selected
+    return sorted((m, v.lstrip("v"), _ECOSYSTEM_GO) for m, v in merged.items())
 
-    return results
+
+def _go_vkey(version: str) -> tuple[Any, ...] | None:
+    from depquiet.rangecheck_locks import vkey
+
+    return vkey(version.lstrip("v").removesuffix("+incompatible"))
 
 
 def _parse_gradle_lockfile(path: Path) -> list[PackageInfo]:
