@@ -158,6 +158,39 @@ module that `go.sum` lists and `go.mod` does not require, which is not built. 0.
 and the run above replaced it; the 30 repositories with a high Go match were all among the 34
 read before.
 
+### Nested lockfiles, December 16, 2026
+
+The run above read root lockfiles only. A third run added `--deep`, which reads every lockfile
+in a repository and not just the one at the root, over 64 large organizations (the 32 above and
+32 more): `depquiet org <organization> --deep --days 90 --json`.
+
+| | |
+|:--|--:|
+| Organizations | 64 |
+| Active repositories (pushed in the last 90 days) | 4,880 |
+| Repositories with at least one lockfile | 3,239 (13,348 lockfiles, 3 unreadable) |
+| Advisory matches | 1,193, in 449 repositories of 52 organizations |
+| of which Go advisories that name a package instead of its module | 924, in 344 repositories |
+| of which advisory ranges depquiet found wrong | 269, in 111 repositories (17 advisories) |
+
+Reading nested lockfiles multiplies the Go package-path matches: 924 here against 267 at the
+root, because a Go service's `go.mod` usually sits in a sub-folder. The widest is still the
+moderate OpenTelemetry `baggage` advisory, now 252 repositories in 42 organizations. As at the
+root, each names a package (`go.opentelemetry.io/otel`, `golang.org/x/net/html`, chi's
+`middleware`, goldmark's `renderer/html`) that a tool matching the advisory by module path would
+raise for every repository requiring the module, whether or not its code imports that package;
+depquiet reports, for a project it scans locally, whether the code imports it.
+
+The 269 range matches span 17 advisories, all of them ones the sections above and the
+[range study](../range_check/README.md) already cover. Each range was checked against OSV.dev on
+the day of the run and was still wrong. Every high and critical range match was read in the
+repositories' code. Ray (20 repositories, the most common critical) came out as at the root:
+its dashboards sit behind an authenticating proxy, or are not exposed. The lmdb, sglang and
+boltz matches each need a crafted input file or a non-default flag; they were reviewed one
+repository at a time, and transformers and nltk against the reachability recorded above.
+
+Counts only; repositories and organizations are not named.
+
 ## Limits
 
 - At most 100 repositories per organization, pushed in the last 60 days; the 60-day window and
