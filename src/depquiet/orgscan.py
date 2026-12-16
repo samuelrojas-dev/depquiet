@@ -6,17 +6,14 @@ non-archived repository's root lockfiles and Dependabot config, fetched read-onl
 - **corrections**: a locked release an advisory's range leaves out, from the corrections
   depquiet ships (``corrections.py``). pip-audit, Dependabot and every scanner that reads the
   advisory report these releases clean. Offline once the files are fetched.
-- **uv.lock skipped by grouped updates**: a ``uv.lock`` that only a grouped ``pip`` block of
-  the Dependabot config covers; grouped ``pip`` updates edit ``pyproject.toml`` and leave
-  ``uv.lock`` as it was (``dependabot_check.grouped_pip_skips_uv_lock``). Before 0.106.7
-  this flagged every ``pip``-only config and said the lockfile was never refreshed, which
-  was wrong: ungrouped ``pip`` updates do change ``uv.lock``.
+- **uv.lock not covered**: a ``uv.lock`` whose Dependabot config lists ``pip`` and not ``uv``,
+  so the version updates never refresh it; only security updates, a separate repository
+  setting, do, for packages with an alert (``dependabot_check``).
 
 Found by hand first (December 12, 2026): across 534 active Python repositories of 54 large
 organizations, 6 locked a transformers or nltk release whose advisory range leaves it out, and
 9 had a ``uv.lock`` that only "pip" was configured for (a tenth set version updates off
-on purpose with ``open-pull-requests-limit: 0``); how many of those 9 group their updates
-was not recorded. This command does that run.
+on purpose with ``open-pull-requests-limit: 0``). This command does that run.
 
 By default it reads root files only; ``--deep`` lists each repository's files with a
 tree-only shallow clone (no file contents) and reads every lockfile outside test fixtures
@@ -42,7 +39,7 @@ from typing import Any
 
 from depquiet.corrections import Correction
 from depquiet.corrections import check as check_corrections
-from depquiet.dependabot_check import grouped_pip_skips_uv_lock
+from depquiet.dependabot_check import config as dependabot_config
 from depquiet.fixevidence import HTTP_STATUS, _get_json
 from depquiet.open_ranges import OpenRange
 from depquiet.open_ranges import check as check_open_ranges
@@ -423,8 +420,9 @@ def check_repository(
             if text:
                 (config_dir / ".github").mkdir(parents=True, exist_ok=True)
                 (config_dir / name).write_text(text, encoding="utf-8")
-        result.uv_lock_uncovered = grouped_pip_skips_uv_lock(
-            config_dir, "uv.lock" in result.lockfiles
+        configured = dependabot_config(config_dir)
+        result.uv_lock_uncovered = (
+            "uv.lock" in result.lockfiles and "pip" in configured and "uv" not in configured
         )
     return result
 
@@ -511,7 +509,10 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
             out.append(f"  ... and {len(past) - ORG_OPEN_SHOWN} more (--json lists them all).")
         out.append("")
     if uncovered:
-        out.append('uv.lock that grouped Dependabot updates skip (a grouped "pip" block, no "uv"):')
+        out.append(
+            "uv.lock that Dependabot version updates never refresh "
+            '(dependabot.yml: "pip", not "uv"):'
+        )
         out += [f"  {r.repository}" for r in uncovered]
         out.append("")
     partly = [r for r in results if r.unreadable]

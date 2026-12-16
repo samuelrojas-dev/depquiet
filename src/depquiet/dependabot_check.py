@@ -105,43 +105,6 @@ def config(path: Path) -> dict[str, str]:
     return {e: i for e, i in out.items() if e not in disabled}
 
 
-def grouped(path: Path) -> set[str]:
-    """The package-ecosystems whose update block in ``.github/dependabot.yml`` has ``groups:``."""
-    for name in ("dependabot.yml", "dependabot.yaml"):
-        file = path / ".github" / name
-        if file.is_file():
-            text = file.read_text(encoding="utf-8", errors="replace")
-            break
-    else:
-        return set()
-    out: set[str] = set()
-    current = None
-    for line in text.splitlines():
-        line = line.split("#", 1)[0]
-        eco = re.match(r"\s*-?\s*package-ecosystem:\s*[\"']?([\w-]+)", line)
-        if eco:
-            current = eco.group(1)
-            continue
-        if current and re.match(r"\s*groups:\s*$", line):
-            out.add(current)
-    return out
-
-
-def grouped_pip_skips_uv_lock(path: Path, has_uv_lock: bool) -> bool:
-    """A ``uv.lock`` that only a grouped ``pip`` block covers, whose grouped updates skip it.
-
-    Observed, not documented: with ``package-ecosystem: "pip"``, Dependabot's grouped
-    updates edited ``pyproject.toml`` and left ``uv.lock`` as it was (EverOS before
-    December 16, 2026; Azure-Samples' chat-with-your-data accelerator), while ungrouped
-    ones did change ``uv.lock`` (superdesigndev/treg, microsoft/magentic-ui, and a single
-    update in that accelerator). After EverOS switched the block to ``"uv"``, its grouped
-    updates changed ``uv.lock``. So only the grouped case is reported: "pip never
-    refreshes uv.lock", which depquiet said before 0.106.7, was wrong.
-    """
-    configured = config(path)
-    return has_uv_lock and "pip" in configured and "uv" not in configured and "pip" in grouped(path)
-
-
 @dataclass
 class DependabotStatus:
     repository: str
@@ -152,8 +115,10 @@ class DependabotStatus:
     stalled: bool = False
     oldest_open: str = ""  # date of the oldest open Dependabot pull request
     paused: bool = False  # stalled, with a pull request open past GitHub's 90-day pause rule
-    # uv.lock is there, and only a grouped "pip" block covers it: grouped "pip" updates edit
-    # pyproject.toml and leave uv.lock as it was (``grouped_pip_skips_uv_lock``).
+    # uv.lock is there, but dependabot.yml names "pip" and not "uv": GitHub's "pip" ecosystem
+    # covers pip, pip-compile, pipenv and Poetry, never uv.lock (dependabot-core's python
+    # package manager has no uv.lock support). The uv.lock pull requests such a repository
+    # still gets are security updates, on dependabot/uv/ branches.
     uv_lock_uncovered: bool = False
     problem: str = ""  # why the API part could not be read, if it could not
     notes: list[str] = field(default_factory=list)
@@ -193,9 +158,10 @@ class DependabotStatus:
             out.append(f"   No open Dependabot pull request: {', '.join(self.uncovered)}.")
         if self.uv_lock_uncovered:
             out.append(
-                '   ⚠️  dependabot.yml groups the "pip" updates for this uv.lock. Grouped '
-                '"pip" updates have edited pyproject.toml and left uv.lock as it was, while '
-                'grouped "uv" updates change uv.lock. Use package-ecosystem "uv" for it.'
+                '   ⚠️  dependabot.yml uses package-ecosystem "pip", which does not cover '
+                "uv.lock: Dependabot's version updates edit pyproject.toml and never refresh "
+                "uv.lock (only security updates, a separate repository setting, change it, "
+                'for packages with an alert). Add an update block with package-ecosystem "uv".'
             )
         if self.stalled:
             schedule = ", ".join(f"{e} {i}" for e, i in self.configured.items() if i)
@@ -229,7 +195,9 @@ def check(
     configured = {e: i for e, i in config(path).items() if e in wanted}
     fixable = sorted(dict.fromkeys(fixable), key=str.lower)
     status = DependabotStatus(slug, configured, {}, fixable)
-    status.uv_lock_uncovered = grouped_pip_skips_uv_lock(path, (path / "uv.lock").is_file())
+    status.uv_lock_uncovered = (
+        (path / "uv.lock").is_file() and "pip" in configured and "uv" not in configured
+    )
     if not slug:
         status.problem = "no GitHub repository found: set GITHUB_REPOSITORY or a github.com origin"
         return status

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.8] - 2026-12-16
+
+### Fixed
+- 0.106.7's correction was itself wrong, and is undone. It read pull requests that changed
+  only `uv.lock` in repositories configured with `package-ecosystem: "pip"` as `pip` version
+  updates. They are security updates: they sit on `dependabot/uv/` branches, and security
+  updates are a repository setting, separate from `dependabot.yml`. Every `dependabot/pip/`
+  version-update pull request checked (microsoft/magentic-ui, superdesigndev/treg, an
+  Azure-Samples accelerator) changed `pyproject.toml` only, grouped or not, and
+  dependabot-core's python package manager has no `uv.lock` support. So `--dependabot-check`
+  and `depquiet org` again flag every `uv.lock` covered only by `pip`, and the message now says
+  version updates never refresh it while security updates can, for packages with an alert.
+  README and the org-scan study corrected the same way, with a note.
+
 ## [0.106.7] - 2026-12-16
 
 ### Fixed

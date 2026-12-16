@@ -220,35 +220,27 @@ def test_the_job_summary_gets_a_dependabot_section(tmp_path):
 
 
 WEEKLY_PIP = WEEKLY_UV.replace("package-ecosystem: uv", 'package-ecosystem: "pip"')
-GROUPED_PIP = WEEKLY_PIP.replace(
-    "      day: monday\n",
-    '      day: monday\n    groups:\n      python-deps:\n        patterns: ["*"]\n',
-    1,
-)
 
 
 @pytest.mark.parametrize(
     ("config", "lockfile", "flagged"),
     [
-        (GROUPED_PIP, "uv.lock", True),
-        # Ungrouped "pip" updates do change uv.lock (superdesigndev/treg, microsoft/magentic-ui).
-        (WEEKLY_PIP, "uv.lock", False),
+        (WEEKLY_PIP, "uv.lock", True),
         (WEEKLY_UV, "uv.lock", False),
-        (GROUPED_PIP + WEEKLY_UV.split("updates:\n", 1)[1], "uv.lock", False),
-        (GROUPED_PIP, "poetry.lock", False),
+        (WEEKLY_PIP + WEEKLY_UV.split("updates:\n", 1)[1], "uv.lock", False),
+        (WEEKLY_PIP, "poetry.lock", False),
     ],
 )
-def test_grouped_pip_updates_skip_a_uv_lock(tmp_path, config, lockfile, flagged):
-    # Real cases (December 2026): with "pip" and groups, EverOS's and an Azure-Samples
-    # accelerator's grouped pull requests edited pyproject.toml only and left uv.lock as it
-    # was; after EverOS switched to "uv" its grouped pull requests changed uv.lock. Without
-    # groups, "pip" pull requests do change uv.lock, so those are not flagged.
+def test_pip_ecosystem_never_refreshes_a_uv_lock(tmp_path, config, lockfile, flagged):
+    # A real case (December 2026): "pip" weekly, grouped minor and patch updates, and the only
+    # Python pull requests in months widened ranges in pyproject.toml while uv.lock kept 71
+    # advisories with fixes. GitHub's docs: "pip" covers pip, pip-compile, pipenv and Poetry.
     project = _project(tmp_path, config)
     (project / lockfile).write_text("")
     fetch, _ = _api([])
     status = dc.check(project, "uv", ["pyjwt"], fetch=fetch, token="", now=NOW)
     assert status.uv_lock_uncovered is flagged
-    # Never also called "stalled": the grouped "pip" block already explains the silence.
+    # Never also called "stalled": the wrong ecosystem already explains the silence.
     assert status.stalled is not flagged
     assert status.to_dict()["uv_lock_not_covered"] is flagged
     assert any('package-ecosystem "uv"' in line for line in status.lines()) is flagged
@@ -257,7 +249,7 @@ def test_grouped_pip_updates_skip_a_uv_lock(tmp_path, config, lockfile, flagged)
 def test_security_updates_only_blocks_are_not_version_updates(tmp_path):
     # dbt-databricks (December 2026): "Python dependencies - security updates only", with
     # open-pull-requests-limit: 0. Neither stalled nor an uncovered uv.lock.
-    config = GROUPED_PIP.replace(
+    config = WEEKLY_PIP.replace(
         "interval: weekly", "interval: weekly\n    open-pull-requests-limit: 0", 1
     )
     project = _project(tmp_path, config)
@@ -266,16 +258,3 @@ def test_security_updates_only_blocks_are_not_version_updates(tmp_path):
     fetch, _ = _api([])
     status = dc.check(project, "uv", ["pyjwt"], fetch=fetch, token="", now=NOW)
     assert (status.configured, status.stalled, status.uv_lock_uncovered) == ({}, False, False)
-
-
-def test_grouped_reads_the_groups_key_per_block(tmp_path):
-    config = (
-        GROUPED_PIP
-        + """  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-"""
-    )
-    project = _project(tmp_path, config)
-    assert dc.grouped(project) == {"pip"}
