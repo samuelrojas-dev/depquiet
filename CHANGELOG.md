@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.105.0] - 2026-12-15
+
+### Fixed
+- Go projects were scanned at every version in `go.sum`, which is no lockfile: it keeps hashes
+  for every module version the build looked at, and its `/go.mod` lines are versions whose
+  `go.mod` alone was read, never compiled. Argo CD's `go.sum` gave 1,002 module versions; the
+  build uses 390. Alerts for versions a project does not build were reported as findings.
+  depquiet now takes each module at the version the `go.mod` beside it requires (after its
+  `replace` lines; a replacement by a local directory drops the module), and a module `go.mod`
+  does not name at the highest version whose code `go.sum` holds. `depquiet org` reads the
+  `go.mod` beside each `go.sum`.
+
 ## [0.104.7] - 2026-12-15
 
 ### Added

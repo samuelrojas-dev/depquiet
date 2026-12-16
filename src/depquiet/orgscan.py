@@ -221,6 +221,11 @@ _SEVERITY = {"CRITICAL": 0, "HIGH": 1, "MODERATE": 2, "MEDIUM": 2, "LOW": 3}
 ReadTree = Callable[[str], "dict[str, str] | None"]
 
 
+def _sibling(path: str, name: str) -> str:
+    """``name`` in the directory of ``path`` ("a/go.sum" -> "a/go.mod")."""
+    return f"{path.rsplit('/', 1)[0]}/{name}" if "/" in path else name
+
+
 def _git_lockfiles(repo: str) -> dict[str, str] | None:
     """``repo``'s lockfiles and Dependabot config, path -> text, from one shallow clone.
 
@@ -256,7 +261,11 @@ def _git_lockfiles(repo: str) -> dict[str, str] | None:
                 meta, tab, path = line.partition("\t")
                 if tab and not meta.startswith("120000 "):
                     oids[path] = meta.split()[2]
-            wanted = [*lockfile_paths(list(oids)), *(p for p in DEPENDABOT_FILES if p in oids)]
+            locks = lockfile_paths(list(oids))
+            # A go.sum is read with the go.mod beside it, which says the versions in use.
+            mods = [m for p in locks if p.rsplit("/", 1)[-1] == "go.sum"
+                    for m in [_sibling(p, "go.mod")] if m in oids]  # fmt: skip
+            wanted = [*locks, *mods, *(p for p in DEPENDABOT_FILES if p in oids)]
             if not wanted:
                 return {}
             # Fetch every wanted file's contents in one request first: cat-file fetches a
@@ -384,6 +393,10 @@ def check_repository(
             # A requirement variant is read alone, as the folder's requirements.txt.
             base = "requirements.txt" if is_requirement_variant(name) else name.rsplit("/", 1)[-1]
             (folder / base).write_text(text, encoding="utf-8")
+            if base == "go.sum":
+                go_mod = get(_sibling(name, "go.mod"))
+                if go_mod:
+                    (folder / "go.mod").write_text(go_mod, encoding="utf-8")
             unreadable: list[str] = []
             packages = parse_lockfiles(folder, unreadable)
             if unreadable:
