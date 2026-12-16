@@ -190,10 +190,17 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None
         parts.append(_c(_GREEN, f"{len(filtered)} filtered"))
 
     print(f"Total: {_count(total, 'alert')} — {' | '.join(parts)}")
-    print(
-        "Verdicts come from how each package is used (imports, dependency type, lockfile), "
-        "not from whether your code calls the vulnerable function."
-    )
+    called = [r for r in result.results if r.evidence and r.evidence.analysis == "govulncheck"]
+    if called and len(called) == len(result.results):
+        print(
+            "Verdicts come from govulncheck's analysis of your Go build: a call it found, "
+            "an import with no call, or a module nothing imports."
+        )
+    else:
+        print(
+            "Verdicts come from how each package is used (imports, dependency type, lockfile), "
+            "not from whether your code calls the vulnerable function."
+        )
     print()
 
 

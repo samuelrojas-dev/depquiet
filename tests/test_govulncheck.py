@@ -133,3 +133,14 @@ def test_a_required_module_nothing_imports_is_filtered_even_when_declared(
     found = _triage(_report("source_call"), tmp_path)
     assert found["GO-2020-0015"].dependency_type == "direct"
     assert found["GO-2020-0015"].reasons == [FilterReason.UNREACHABLE]
+
+
+def test_the_report_footer_says_govulncheck_decided(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from depquiet.output import print_scan_result
+
+    print_scan_result(scan(tmp_path, audit_json=_report("source_call"), skip_epss=True))
+    out = capsys.readouterr().out
+    assert "govulncheck's analysis of your Go build" in out
+    assert "not from whether your code calls" not in out
