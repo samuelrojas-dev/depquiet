@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.1] - 2026-12-16
+
+### Fixed
+- The text report's last line said verdicts never come from whether your code calls the
+  vulnerable function. For a govulncheck report they do: it now says govulncheck's analysis
+  decided them.
+
 ## [0.106.0] - 2026-12-16
 
 ### Added
