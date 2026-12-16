@@ -15,6 +15,15 @@
   "GHSA-q5pp-gvjg-h7v4 apm other_project": "Same as above.",
   "GHSA-7j59-v9qr-6fq9 kiota-typescript every_release": "npm kiota-typescript is npm's security holding package; the TypeScript fix is @microsoft/kiota-http-fetchlibrary 1.0.0-preview.102 (preview.100 deletes PascalCase keys from lower-cased headers, so it scrubs nothing). Someone else's correction: github/advisory-database#9779.",
   "GHSA-grmc-r8vw-226r enclave-vm every_release": "Renamed package: enclave-vm stopped at 2.7.0; the fix is @enclave-vm/core 2.15.0. Sent: github/advisory-database#12767.",
-  "GHSA-6mpw-63xj-mghh enclave-vm every_release": "Renamed package: enclave-vm stopped at 2.7.0; the fix is @enclave-vm/core 2.15.0. Sent: github/advisory-database#12768."
+  "GHSA-6mpw-63xj-mghh enclave-vm every_release": "Renamed package: enclave-vm stopped at 2.7.0; the fix is @enclave-vm/core 2.15.0. Sent: github/advisory-database#12768.",
+  "GHSA-wvh5-6vjm-23qh oneuptime every_release": "Wrong package: npm oneuptime is the old JS SDK; the code ships in @oneuptime/common. Sent: github/advisory-database#12770.",
+  "GHSA-wvh5-6vjm-23qh oneuptime other_project": "Wrong package: npm oneuptime is the old JS SDK; the code ships in @oneuptime/common. Sent: github/advisory-database#12770.",
+  "GHSA-gcg3-c5p2-cqgg oneuptime every_release": "Wrong package: npm oneuptime is the old JS SDK; the code ships in @oneuptime/common. Sent: github/advisory-database#12771.",
+  "GHSA-gcg3-c5p2-cqgg oneuptime other_project": "Wrong package: npm oneuptime is the old JS SDK; the code ships in @oneuptime/common. Sent: github/advisory-database#12771.",
+  "GHSA-4524-cj9j-g4fj oneuptime every_release": "Wrong package: npm oneuptime is the old JS SDK; the code is in App/, which OneUptime does not publish to npm. Not sent yet: the fix would remove the package.",
+  "GHSA-4524-cj9j-g4fj oneuptime other_project": "Wrong package: npm oneuptime is the old JS SDK; the code is in App/, which OneUptime does not publish to npm. Not sent yet: the fix would remove the package.",
+  "GHSA-g5ph-f57v-mwjc oneuptime every_release": "Wrong package: npm oneuptime is the old JS SDK; the code is in App/, which OneUptime does not publish to npm. Not sent yet: the fix would remove the package.",
+  "GHSA-g5ph-f57v-mwjc oneuptime other_project": "Wrong package: npm oneuptime is the old JS SDK; the code is in App/, which OneUptime does not publish to npm. Not sent yet: the fix would remove the package.",
+  "GHSA-38h4-fx85-qcx7 Exiv2 no_release": "libexiv2's versions; the PyPI wheels bundling libexiv2 0.28.1 to 0.28.4 are 0.16.0, 0.16.3 and 0.17.0 to 0.17.2. Someone else's correction: github/advisory-database#12323."
  }
 }

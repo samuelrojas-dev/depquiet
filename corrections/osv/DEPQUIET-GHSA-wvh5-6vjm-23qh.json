@@ -1,0 +1,70 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-wvh5-6vjm-23qh",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-wvh5-6vjm-23qh"
+ ],
+ "summary": "Corrected affected versions for GHSA-wvh5-6vjm-23qh",
+ "details": "OneUptime: Stored XSS via Mermaid Diagram Rendering (securityLevel: \"loose\")\n\nNames npm oneuptime, OneUptime's old JS SDK (OneUptime/js-sdk, last release 2022), which does not have this code; the code ships in @oneuptime/common, whose 10.0.23 sets Mermaid securityLevel to strict.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12770.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@oneuptime/common"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "10.0.23"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-wvh5-6vjm-23qh"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12770"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "oneuptime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "10.0.23"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-16T17:06:49Z"
+ }
+}

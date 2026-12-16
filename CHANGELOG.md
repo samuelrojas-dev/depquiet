@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.4] - 2026-12-16
+
+### Added
+- Corrections for two OneUptime advisories that name npm `oneuptime`, the project's old JS
+  SDK, instead of `@oneuptime/common`, where the code ships (github/advisory-database #12770
+  and #12771): depquiet now reports `@oneuptime/common` below 10.0.23 (GHSA-wvh5-6vjm-23qh)
+  and below 10.0.34 (GHSA-gcg3-c5p2-cqgg).
+- Exiv2's GHSA-38h4-fx85-qcx7 uses libexiv2's versions for the PyPI `exiv2` package; depquiet
+  now reports the wheels that bundle libexiv2 0.28.1 to 0.28.4 (0.16.0, 0.16.3, 0.17.0 to
+  0.17.2), matching github/advisory-database #12323.
+
 ## [0.106.3] - 2026-12-16
 
 ### Added

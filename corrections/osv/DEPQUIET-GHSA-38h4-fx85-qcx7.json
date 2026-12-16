@@ -1,0 +1,85 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-38h4-fx85-qcx7",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-38h4-fx85-qcx7"
+ ],
+ "summary": "Corrected affected versions for GHSA-38h4-fx85-qcx7",
+ "details": "Exiv2 allows Use After Free\n\nUses libexiv2's versions (0.28.0 to 0.28.5), which no exiv2 release on PyPI has; the wheels of 0.16.0, 0.16.3 and 0.17.0 to 0.17.2 bundle libexiv2 0.28.1 to 0.28.4, and 0.17.3 bundles 0.28.5. Someone else's pull request; the bundled versions were checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12323.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "Exiv2"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.16.0"
+      },
+      {
+       "fixed": "0.16.1"
+      }
+     ]
+    },
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.16.3"
+      },
+      {
+       "fixed": "0.17.3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-38h4-fx85-qcx7"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12323"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/jim-easterbrook/python-exiv2/blob/main/CHANGELOG.txt"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "Exiv2"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.28.0"
+       },
+       {
+        "fixed": "0.28.5"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-02-21T23:53:03Z"
+ }
+}
