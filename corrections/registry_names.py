@@ -44,7 +44,7 @@ sys.path.insert(0, str(HERE))
 from installable import _fetch  # noqa: E402
 
 from depquiet.corrections import github_covers  # noqa: E402
-from depquiet.rangecheck_locks import vkey  # noqa: E402
+from depquiet.rangecheck_locks import version_key  # noqa: E402
 
 CHECKED = HERE / "registry_names_checked.json"
 ECOSYSTEMS = ("PyPI", "npm", "crates.io", "RubyGems")
@@ -114,14 +114,14 @@ def _has_fix(entry: dict[str, Any]) -> bool:
     return any("fixed" in e for r in entry.get("ranges", []) for e in r.get("events", []))
 
 
-def _lowest_introduced(entry: dict[str, Any]) -> str | None:
+def _lowest_introduced(entry: dict[str, Any], ecosystem: str) -> str | None:
     found = [
         e["introduced"]
         for r in entry.get("ranges", [])
         for e in r.get("events", [])
         if "introduced" in e
     ]
-    keys = [(vkey(v), v) for v in found if vkey(v) is not None]
+    keys = [(k, v) for v in found if (k := version_key(v, ecosystem)) is not None]
     return min(keys)[1] if keys else None
 
 
@@ -132,15 +132,18 @@ def judge(
     kinds: list[str] = []
     bound = (entry.get("database_specific") or {}).get("last_known_affected_version_range")
     gh = [{**entry, "last_known_affected_version_range": bound} if bound else entry]
-    readable = [v for v in versions if vkey(v) is not None]
+    eco = (entry.get("package") or {}).get("ecosystem", "")
+    readable = [v for v in versions if version_key(v, eco) is not None]
     if not readable:
         return kinds
     flagged = [v for v in readable if github_covers(gh, v)]
     if _has_fix(entry) and len(flagged) == len(readable):
         kinds.append("every_release")
-    low = _lowest_introduced(entry)
-    low_key = vkey(low) if low else None
-    if not flagged and low_key is not None and all(vkey(v) < low_key for v in readable):  # type: ignore[operator]
+    low = _lowest_introduced(entry, eco)
+    low_key = version_key(low, eco) if low else None
+    if (
+        not flagged and low_key is not None and all(version_key(v, eco) < low_key for v in readable)  # type: ignore[operator]
+    ):
         kinds.append("no_release")
     named = repos(r.get("url", "") for r in advisory.get("references", []))
     if linked and named and not (linked & named):

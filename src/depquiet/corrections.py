@@ -33,7 +33,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
-from depquiet.rangecheck_locks import covered, vkey
+from depquiet.rangecheck_locks import covered, version_key, vkey
 
 _CONSTRAINT = re.compile(r"^\s*(<=|>=|<|>|=)?\s*v?(\S+)\s*$")
 
@@ -134,16 +134,16 @@ def normalize(ecosystem: str, name: str) -> str:
     return name
 
 
-def _satisfies(bound: str, version: str) -> bool:
+def _satisfies(bound: str, version: str, ecosystem: str = "") -> bool:
     """Whether ``version`` meets a GitHub range like ``< 1.2.3`` or ``>= 1.0, <= 1.4``."""
-    key = vkey(version)
+    key = version_key(version, ecosystem)
     if key is None:
         return True
     for part in bound.split(","):
         match = _CONSTRAINT.match(part)
         if not match:
             return True  # unknown syntax: do not claim it leaves anything out
-        op, other = match.group(1) or "=", vkey(match.group(2))
+        op, other = match.group(1) or "=", version_key(match.group(2), ecosystem)
         if other is None:
             return True
         ok = {
@@ -164,22 +164,24 @@ def github_covers(entries: list[dict[str, Any]], version: str) -> bool:
         if not covered([entry], version):
             continue
         bound = entry.get("last_known_affected_version_range")
-        if not bound or _satisfies(bound, version):
+        eco = (entry.get("package") or {}).get("ecosystem", "")
+        if not bound or _satisfies(bound, version, eco):
             return True
     return False
 
 
 def _upgrade_to(entries: list[dict[str, Any]], version: str) -> str:
     """The patched release of the corrected range that covers ``version``, if it names one."""
-    key = vkey(version)
     for entry in entries:
+        eco = (entry.get("package") or {}).get("ecosystem", "")
+        key = version_key(version, eco)
         for rng in entry.get("ranges", []):
             low = None
             for event in rng.get("events", []):
                 if "introduced" in event:
-                    low = vkey(event["introduced"])
+                    low = version_key(event["introduced"], eco)
                 elif "fixed" in event and low is not None:
-                    high = vkey(event["fixed"])
+                    high = version_key(event["fixed"], eco)
                     if key is not None and high is not None and low <= key < high:
                         return str(event["fixed"])
                     low = None

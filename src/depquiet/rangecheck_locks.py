@@ -98,30 +98,75 @@ def vkey(version: str) -> tuple[Any, ...] | None:
     return (nums, 2 if after else 0, parts)
 
 
+_PEP440 = re.compile(
+    r"v?(?:(?P<epoch>\d+)!)?(?P<release>\d+(?:\.\d+)*)"
+    r"(?:[-_.]?(?P<pre_l>a|b|c|rc|alpha|beta|pre|preview)[-_.]?(?P<pre_n>\d+)?)?"
+    r"(?:-(?P<post_n1>\d+)|[-_.]?(?P<post_l>post|rev|r)[-_.]?(?P<post_n2>\d+)?)?"
+    r"(?:[-_.]?(?P<dev_l>dev)[-_.]?(?P<dev_n>\d+)?)?"
+    r"(?:\+[a-z0-9]+(?:[-_.][a-z0-9]+)*)?",
+    re.IGNORECASE,
+)
+_PRE_RANK = {"a": 0, "alpha": 0, "b": 1, "beta": 1, "c": 2, "rc": 2, "pre": 2, "preview": 2}
+
+
+def pep440_key(version: str) -> tuple[Any, ...] | None:
+    """PEP 440's order, as pip compares PyPI versions; None for what does not parse.
+
+    ``2.0.0-beta.23`` and ``2.0.0b23`` are one version, ``1.0`` equals ``1.0.0``,
+    ``1.0.dev5`` sorts before ``1.0a1``, and a post-release after its release. A local
+    label (``+cpu``) is ignored. ``vkey``'s semver order gets the first and third wrong.
+    """
+    version = version.strip()
+    if version in ("", "0"):
+        return (-1,)
+    m = _PEP440.fullmatch(version)
+    if not m:
+        return None
+    nums = [int(x) for x in m["release"].split(".")]
+    while len(nums) > 1 and nums[-1] == 0:
+        nums.pop()
+    has_post = m["post_n1"] is not None or m["post_l"] is not None
+    post = int(m["post_n1"] or m["post_n2"] or 0) if has_post else -1
+    if m["pre_l"]:
+        pre: tuple[int, int] = (_PRE_RANK[m["pre_l"].lower()], int(m["pre_n"] or 0))
+    elif m["dev_l"] and not has_post:
+        pre = (-1, 0)  # a dev release of the release itself comes before its alphas
+    else:
+        pre = (3, 0)
+    dev = (0, int(m["dev_n"] or 0)) if m["dev_l"] else (1, 0)
+    return (int(m["epoch"] or 0), tuple(nums), pre, post, dev)
+
+
+def version_key(version: str, ecosystem: str = "") -> tuple[Any, ...] | None:
+    """The sort key for ``version`` in ``ecosystem``: PEP 440 for PyPI, ``vkey`` otherwise."""
+    return pep440_key(version) if ecosystem == "PyPI" else vkey(version)
+
+
 def is_regular(version: str) -> bool:
     key = vkey(version)
     return key is not None and key[1] == 1
 
 
 def covered(affected: list[dict[str, Any]], version: str) -> bool:
-    key = vkey(version)
-    if key is None:
-        return True  # unknown: never reported
     for entry in affected:
+        eco = (entry.get("package") or {}).get("ecosystem", "")
+        key = version_key(version, eco)
+        if key is None:
+            return True  # unknown: never reported
         if version in (entry.get("versions") or []):
             return True
         for rng in entry.get("ranges", []):
             low = None
             for event in rng.get("events", []):
                 if "introduced" in event:
-                    low = vkey(event["introduced"])
+                    low = version_key(event["introduced"], eco)
                 elif low is not None and "fixed" in event:
-                    high = vkey(event["fixed"])
+                    high = version_key(event["fixed"], eco)
                     if high and low <= key < high:
                         return True
                     low = None
                 elif low is not None and "last_affected" in event:
-                    high = vkey(event["last_affected"])
+                    high = version_key(event["last_affected"], eco)
                     if high and low <= key <= high:
                         return True
                     low = None

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.6] - 2026-12-16
+
+### Fixed
+- PyPI versions in advisory ranges are now compared in PEP 440 order, as pip compares them.
+  depquiet used semver order for every ecosystem, which told `2.0.0-beta.23` from
+  `2.0.0b23` and put `1.0.dev5` after `1.0a1`. That changed which pre-releases the
+  corrections check and the lockfile range check reported, and made the weekly registry
+  check report khoj's GHSA-62mm-xwmv-crhg as covering no release (it covers 2.0.0b23 to
+  2.0.0b25). The new comparator matches the order of pip's `packaging` on 4,235 real
+  release versions of 15 packages; a local label (`+cpu`) still counts as its release.
+  Other ecosystems keep their order.
+
 ## [0.106.5] - 2026-12-16
 
 ### Added
