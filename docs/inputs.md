@@ -49,7 +49,7 @@ When no scanner output is piped in and no native package manager is detected, de
 |---|---|
 | `package-lock.json` / `yarn.lock` (Yarn 1 and Berry) / `pnpm-lock.yaml` (v5 to v9) | npm |
 | `uv.lock` / `poetry.lock` / `requirements.txt` / `Pipfile.lock` | PyPI |
-| `go.sum` | Go (each module at the version the `go.mod` beside it requires) |
+| `go.sum` | Go (the modules the `go.mod` beside it requires, at those versions) |
 | `Cargo.lock` | crates.io |
 | `pubspec.lock` | Pub (Dart/Flutter) |
 | `Gemfile.lock` | RubyGems |
