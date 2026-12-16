@@ -1,0 +1,70 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-p5g2-jm85-8g35",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-p5g2-jm85-8g35"
+ ],
+ "summary": "Corrected affected versions for GHSA-p5g2-jm85-8g35",
+ "details": "OneUptime ClickHouse SQL Injection via Aggregate Query Parameters\n\nNames npm oneuptime, OneUptime's old JS SDK (OneUptime/js-sdk, last release 2022), which does not have this code; the code ships in @oneuptime/common, whose 10.0.23 adds the aggregate checks.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12769.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@oneuptime/common"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "10.0.23"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-p5g2-jm85-8g35"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12769"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "oneuptime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "10.0.23"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-16T17:06:56Z"
+ }
+}

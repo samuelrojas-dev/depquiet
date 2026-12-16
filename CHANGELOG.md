@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.5] - 2026-12-16
+
+### Added
+- A third OneUptime correction, the critical GHSA-p5g2-jm85-8g35 (github/advisory-database
+  #12769): depquiet now reports `@oneuptime/common` below 10.0.23 for it.
+
 ## [0.106.4] - 2026-12-16
 
 ### Added

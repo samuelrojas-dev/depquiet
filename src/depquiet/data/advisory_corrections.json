@@ -6250,6 +6250,56 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-p5g2-jm85-8g35",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Names npm oneuptime, OneUptime's old JS SDK (OneUptime/js-sdk, last release 2022), which does not have this code; the code ships in @oneuptime/common, whose 10.0.23 adds the aggregate checks.",
+   "correction": "https://github.com/github/advisory-database/pull/12769",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@oneuptime/common"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "10.0.23"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "oneuptime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "10.0.23"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

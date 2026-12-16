@@ -7092,6 +7092,64 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-p5g2-jm85-8g35",
+   "path": "2026/03/GHSA-p5g2-jm85-8g35/GHSA-p5g2-jm85-8g35.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12769",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "OneUptime ClickHouse SQL Injection via Aggregate Query Parameters",
+   "note": "Names npm oneuptime, OneUptime's old JS SDK (OneUptime/js-sdk, last release 2022), which does not have this code; the code ships in @oneuptime/common, whose 10.0.23 adds the aggregate checks.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@oneuptime/common"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "10.0.23"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-03-16T17:06:56Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "oneuptime"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "10.0.23"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

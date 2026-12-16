@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 16, 2026)
 
-82 corrections: 8 merged, 6 closed, 68 open. The 9 added on December 16 do not match the
+83 corrections: 8 merged, 6 closed, 69 open. The 10 added on December 16 do not match the
 package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
@@ -21,8 +21,8 @@ range; praisonaiagents' GHSA-ffp3-3562-8cv3 and pyload-ng's GHSA-8w3f-4r8f-pf53 
 version the package never had (a praisonai version, and the version of a userscript), so
 every release, fixed ones included, stays flagged; and two critical Enclave sandbox escapes,
 GHSA-grmc-r8vw-226r and GHSA-6mpw-63xj-mghh, name only `enclave-vm`, which stopped at 2.7.0
-when the package was renamed to `@enclave-vm/core`; two OneUptime advisories,
-GHSA-wvh5-6vjm-23qh and GHSA-gcg3-c5p2-cqgg, name npm `oneuptime`, the project's old JS SDK,
+when the package was renamed to `@enclave-vm/core`; three OneUptime advisories,
+GHSA-p5g2-jm85-8g35, GHSA-wvh5-6vjm-23qh and GHSA-gcg3-c5p2-cqgg, name npm `oneuptime`, the project's old JS SDK,
 instead of `@oneuptime/common`, where the code ships; and Exiv2's GHSA-38h4-fx85-qcx7 uses
 libexiv2's version numbers for the PyPI `exiv2` package. depquiet reports MLflow, duckdb,
 `@enclave-vm/core` below 2.15.0, `@oneuptime/common` and the `exiv2` wheels that bundle
@@ -44,7 +44,7 @@ nltk (#10796) and Exiv2 (#12323, whose ranges match the libexiv2 each wheel bund
 | Packagist (PHP) | 16 |
 | Go | 18 |
 | PyPI | 31 |
-| npm | 9 |
+| npm | 10 |
 | crates.io | 2 |
 | Maven | 3 |
 | RubyGems | 1 |
