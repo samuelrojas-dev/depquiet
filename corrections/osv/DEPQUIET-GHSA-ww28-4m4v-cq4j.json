@@ -7,46 +7,8 @@
   "GHSA-ww28-4m4v-cq4j"
  ],
  "summary": "Corrected affected versions for GHSA-ww28-4m4v-cq4j",
- "details": "BackendAI Missing Authentication for Critical Function\n\nNames only the backend.ai meta-package (last release 22.3.0); the fix is in backend.ai-manager (src/ai/backend/manager/services/auth/service.py), first released in 25.15.6 and 25.19.0 (25.19.0rc1 was never published). Someone else's pull request; the tags were checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12697.",
+ "details": "BackendAI Missing Authentication for Critical Function\n\nNames only the backend.ai meta-package (last release 22.3.0), whose wheel holds one file, ai/backend/meta/__init__.py, and installs backend.ai-manager only through its \"manager\" extra; the fix is in backend.ai-manager (src/ai/backend/manager/services/auth/service.py), first released in 25.15.6 and 25.19.0 (25.19.0rc1 was never published). Someone else's pull request, whose author asked to drop the backend.ai entries; the tags and the wheel were checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12697.",
  "affected": [
-  {
-   "package": {
-    "ecosystem": "PyPI",
-    "name": "backend.ai"
-   },
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0"
-      },
-      {
-       "fixed": "25.15.6"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "package": {
-    "ecosystem": "PyPI",
-    "name": "backend.ai"
-   },
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "25.16.0rc1"
-      },
-      {
-       "fixed": "25.19.0rc1"
-      }
-     ]
-    }
-   ]
-  },
   {
    "package": {
     "ecosystem": "PyPI",
