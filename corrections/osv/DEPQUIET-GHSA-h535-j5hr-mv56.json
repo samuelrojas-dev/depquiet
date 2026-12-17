@@ -1,0 +1,95 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-h535-j5hr-mv56",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-h535-j5hr-mv56"
+ ],
+ "summary": "Corrected affected versions for GHSA-h535-j5hr-mv56",
+ "details": "DbGate: Zip Slip in archive/unzip allows arbitrary file write leading to RCE\n\nNames only npm dbgate, which stopped at 5.5.7-alpha.33 in 2024. The vulnerable packages/api/src/shell/unzipDirectory.js ships in dbgate-api: 7.1.8 has the unchecked path.join, 7.1.9 adds the check. dbgate-serve pins dbgate-api exactly; the other DbGate advisories of the same day use dbgate-api.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12827.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "dbgate"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.1.9"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 7.1.8"
+   }
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "dbgate-api"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "7.1.9"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-h535-j5hr-mv56"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12827"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "dbgate"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "7.1.9"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 7.1.8"
+    }
+   }
+  ],
+  "upstream_modified": "2026-06-05T16:26:01Z"
+ }
+}

@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 16, 2026)
 
-107 corrections: 8 merged, 6 closed, 93 open. The 34 added on December 16 do not match the
+109 corrections: 8 merged, 6 closed, 95 open. The 36 added on December 16 do not match the
 package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
@@ -30,10 +30,14 @@ GHSA-ww28-4m4v-cq4j names only the `backend.ai` meta-package, last released in 2
 the fix is in `backend.ai-manager`; and OpenStack Ironic's GHSA-54w4-233h-x86g names
 `ironic-python-agent`, which never had the advisory's versions, instead of `ironic`; and 21 FUXA advisories (8 critical) name npm `fuxa-server`, which had one release in 2023,
 instead of `@frangoteam/fuxa` and `@frangoteam/fuxa-min`, the packages FUXA is installed from;
-three of them also stop at that release although the fix is in 1.3.2. depquiet reports MLflow, duckdb,
+three of them also stop at that release although the fix is in 1.3.2; DbGate's GHSA-h535-j5hr-mv56
+names npm `dbgate`, which stopped at a 2024 alpha, instead of `dbgate-api`, where the code ships;
+and Microsoft APM's GHSA-q5pp-gvjg-h7v4 names PyPI `apm`, an unrelated Ansible tool, instead of
+`apm-cli`. depquiet reports MLflow, duckdb,
 `@enclave-vm/core` below 2.15.0, `@oneuptime/common` and the `exiv2` wheels that bundle
 libexiv2 0.28.1 to 0.28.4, `apache-airflow` below 2.10.3 and `backend.ai-manager` below
-25.15.6 or from 25.16.0rc1 below 25.19.0, `ironic` in the four ranges of OSSA-2026-010 and both FUXA packages in each advisory's range; the praisonaiagents and pyload-ng corrections only fix the
+25.15.6 or from 25.16.0rc1 below 25.19.0, `ironic` in the four ranges of OSSA-2026-010 both FUXA packages in each advisory's range, `dbgate-api` below 7.1.9 and `apm-cli` from
+0.5.4 below 0.13.0; the praisonaiagents and pyload-ng corrections only fix the
 fixed version, so it adds no alert for them. The 26 added on December 12 and 13 are
 advisories that name no fixed release (see *Advisories that name no fixed release* in the
 [study](../benchmarks/range_check/README.md)). The 6 closed ones add releases no
@@ -43,17 +47,17 @@ December 10 and I withdrew the other two), and gogs' GHSA-vgjm-2cpf-4g7c,
 GHSA-vgvf-m4fw-938j and GHSA-x9p5-w45c-7ffc (proxy.golang.org returns 404 for v0.13.4 to
 v0.14.2; withdrawn December 11). `installable.py` now checks every open correction against
 its registry each week (see the [study](../benchmarks/range_check/README.md)). 9 were confirmed on the pull request by a
-maintainer of the package. Four are someone else's pull requests that the study confirmed:
+maintainer of the package. Five are someone else's pull requests that the study confirmed:
 nltk (#10796), Exiv2 (#12323, whose ranges match the libexiv2 each wheel bundles), Apache
 Airflow (#10136) and Backend.AI (#12697, whose fixed versions match the release tags that
-contain the fix); the others were sent by the study.
+contain the fix) and Microsoft APM (#9338); the others were sent by the study.
 
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 18 |
-| PyPI | 34 |
-| npm | 31 |
+| PyPI | 35 |
+| npm | 32 |
 | crates.io | 2 |
 | Maven | 5 |
 | RubyGems | 1 |

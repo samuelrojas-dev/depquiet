@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.14] - 2026-12-16
+
+### Added
+- DbGate's GHSA-h535-j5hr-mv56 (zip slip in archive unzip) names npm `dbgate`, which stopped
+  at 5.5.7-alpha.33 in 2024; the vulnerable `unzipDirectory.js` ships in `dbgate-api` (7.1.8
+  has it, 7.1.9 fixes it), which `dbgate-serve` pins. depquiet now reports `dbgate-api` below
+  7.1.9, matching github/advisory-database #12827.
+- Microsoft APM's GHSA-q5pp-gvjg-h7v4 names PyPI `apm`, an unrelated Ansible tool; the package
+  is `apm-cli`. depquiet now reports `apm-cli` from 0.5.4 below 0.13.0, matching someone
+  else's github/advisory-database #9338.
+
 ## [0.106.13] - 2026-12-16
 
 ### Added
