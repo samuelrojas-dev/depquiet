@@ -1,0 +1,37 @@
+# Weekly: for the advisories GitHub published in the last 30 days that cite one fix commit,
+# check that the release they call fixed contains that fix: by the commit's date, and by the
+# lines it adds against the published PyPI or npm package (corrections/fixed_in_release.py).
+# Fails on a candidate not yet checked by hand. Reads the advisory database, two commits per
+# advisory (git fetch --depth 2) and the published packages as archives; runs none of them.
+name: fixed in release
+
+on:
+  schedule:
+    - cron: "17 16 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixed-in-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Clone the reviewed advisories
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/github/advisory-database "$RUNNER_TEMP/adb"
+          git -C "$RUNNER_TEMP/adb" sparse-checkout set advisories/github-reviewed
+      - name: Check the last 30 days
+        run: |
+          since=$(date -u -d '30 days ago' +%F)
+          python corrections/fixed_in_release.py "$RUNNER_TEMP/adb" --since "$since" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"

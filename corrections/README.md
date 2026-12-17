@@ -85,6 +85,14 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
   package the registry links to another repository. These are candidates to check by hand;
   `registry_names_checked.json` records what each checked one turned out to be. The weekly
   *registry names* workflow runs it over the last 30 days of advisories.
+- `fixed_in_release.py`: for each recent GitHub advisory on PyPI or npm that cites one fix
+  commit, reads the commit's diff and the published package of the version the advisory
+  calls fixed. It lists the ones whose fix was committed after that release came out, and
+  the ones whose fixed release lacks the lines the fix adds while a later release has them
+  (with the first release that does). It finds again the Signal K Server, ExecuTorch,
+  MLflow, Streamlit and scim-patch corrections that were made by hand before it was written. A fix in compiled code, or of one or two lines,
+  can only be judged by its date. `fixed_in_release_checked.json` records the checked ones;
+  the weekly *fixed in release* workflow runs it over the last 30 days of advisories.
 - `build.py`: writes the files above and the copy depquiet ships
   (`src/depquiet/data/advisory_corrections.json`). `--refresh` first re-reads each advisory
   and pull request from GitHub; the weekly advisory watch reports what changed.

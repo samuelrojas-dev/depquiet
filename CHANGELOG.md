@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `corrections/fixed_in_release.py` and a weekly *fixed in release* workflow. For recent
+  GitHub advisories on PyPI and npm that cite one fix commit, it reads the commit and the
+  published package of the version the advisory calls fixed, and lists the ones whose fix
+  came after that release, or whose fixed release lacks the lines the fix adds. It finds again
+  the Signal K, ExecuTorch, MLflow, Streamlit and scim-patch corrections made by hand.
+
 ## [0.106.16] - 2026-12-17
 
 ### Added
