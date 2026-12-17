@@ -1,0 +1,108 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-c869-jx4c-q5fc",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-c869-jx4c-q5fc"
+ ],
+ "summary": "Corrected affected versions for GHSA-c869-jx4c-q5fc",
+ "details": "FUXA Unauthenticated Remote Arbitrary Scheduler Write\n\nNames only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12781.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "fuxa-server"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.2.8"
+      },
+      {
+       "fixed": "1.2.11"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.2.8"
+      },
+      {
+       "fixed": "1.2.11"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa-min"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.2.8"
+      },
+      {
+       "fixed": "1.2.11"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-c869-jx4c-q5fc"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12781"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "fuxa-server"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.2.8"
+       },
+       {
+        "fixed": "1.2.11"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-02-10T02:56:59Z"
+ }
+}

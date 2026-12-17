@@ -7587,6 +7587,1980 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-88qh-cphv-996c",
+   "path": "2026/02/GHSA-88qh-cphv-996c/GHSA-88qh-cphv-996c.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12777",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "FUXA Unauthenticated Remote Code Execution via Arbitrary File Write in Upload API",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.2.9"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-10T02:57:44Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "1.2.10"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 1.2.9"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-c5gq-4h56-4mmx",
+   "path": "2026/02/GHSA-c5gq-4h56-4mmx/GHSA-c5gq-4h56-4mmx.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12778",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "FUXA Unauthenticated Exposure of Plaintext Database Credentials",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.2.9"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-06T21:42:42Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "1.2.10"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 1.2.9"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-ggxw-g3cp-mgf8",
+   "path": "2026/02/GHSA-ggxw-g3cp-mgf8/GHSA-ggxw-g3cp-mgf8.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12779",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "FUXA Unauthenticated Remote Arbitrary Device Tag Write",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.2.9"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-06T21:42:45Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "1.2.10"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 1.2.9"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-vwcg-c828-9822",
+   "path": "2026/02/GHSA-vwcg-c828-9822/GHSA-vwcg-c828-9822.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12780",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "FUXA Unauthenticated Remote Code Execution via Admin JWT Minting",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.2.9"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-10T02:56:42Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "1.2.10"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 1.2.9"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-c869-jx4c-q5fc",
+   "path": "2026/02/GHSA-c869-jx4c-q5fc/GHSA-c869-jx4c-q5fc.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12781",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "FUXA Unauthenticated Remote Arbitrary Scheduler Write",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.2.8"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.2.8"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.2.8"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-10T02:56:59Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.2.8"
+         },
+         {
+          "fixed": "1.2.11"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-v4p5-w6r3-2x4f",
+   "path": "2026/02/GHSA-v4p5-w6r3-2x4f/GHSA-v4p5-w6r3-2x4f.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12782",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "FUXA Unauthenticated Remote Code Execution in Node-RED Integration",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.2.8"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.2.8"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.2.8"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-10T02:57:49Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.2.8"
+         },
+         {
+          "fixed": "1.2.11"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-p46g-8c3q-89p2",
+   "path": "2023/09/GHSA-p46g-8c3q-89p2/GHSA-p46g-8c3q-89p2.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12783",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "FUXA SQL Injection vulnerability",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2023-09-25T21:42:11Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.1.12"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-v9q5-9crp-92f9",
+   "path": "2023/09/GHSA-v9q5-9crp-92f9/GHSA-v9q5-9crp-92f9.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12784",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA SQL Injection vulnerability",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2023-09-25T21:41:49Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.1.12"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-wwfj-h843-3hrq",
+   "path": "2023/09/GHSA-wwfj-h843-3hrq/GHSA-wwfj-h843-3hrq.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12785",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA local file inclusion vulnerability",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.12"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2023-09-25T21:42:01Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.1.12"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-5r63-q8hg-p8qx",
+   "path": "2026/02/GHSA-5r63-q8hg-p8qx/GHSA-5r63-q8hg-p8qx.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12786",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA allows Remote Code Execution (RCE) via the project import functionality.",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The pull request's CVSS change is a side effect of the suggestion form, not part of this correction.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-11T18:40:08Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.2.7"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-7g56-fwxj-cm23",
+   "path": "2026/02/GHSA-7g56-fwxj-cm23/GHSA-7g56-fwxj-cm23.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12787",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA contains an Unrestricted File Upload vulnerability",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The pull request's CVSS change is a side effect of the suggestion form, not part of this correction.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-04T19:11:45Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.2.7"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-r5m2-fqcf-qrf7",
+   "path": "2026/02/GHSA-r5m2-fqcf-qrf7/GHSA-r5m2-fqcf-qrf7.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12788",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA contains an insecure default configuration vulnerability",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The pull request's CVSS change is a side effect of the suggestion form, not part of this correction.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.2.7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-04T19:34:41Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.2.7"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-68m5-5w2h-h837",
+   "path": "2026/02/GHSA-68m5-5w2h-h837/GHSA-68m5-5w2h-h837.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12789",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA Affected by a Path Traversal Sanitization Bypass",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.2.10"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.11"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-10T14:18:49Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "1.2.11"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 1.2.10"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-fwcm-rqvw-j3p7",
+   "path": "2026/05/GHSA-fwcm-rqvw-j3p7/GHSA-fwcm-rqvw-j3p7.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12790",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA has an unauthenticated arbitrary tag value disclosure via /api/getTagValue",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The pull request's CVSS change is a side effect of the suggestion form, not part of this correction.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "1.3.0"
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-26T23:41:45Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.3.0"
+         },
+         {
+          "fixed": "1.3.1"
+         }
+        ]
+       }
+      ],
+      "versions": [
+       "1.3.0"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-q3w6-q3hc-c5x6",
+   "path": "2026/05/GHSA-q3w6-q3hc-c5x6/GHSA-q3w6-q3hc-c5x6.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12791",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA's Unauthenticated Project Data Disclosure Exposes Server-Side Scripts and Device Configurations",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "1.3.0"
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-27T22:51:18Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.3.0"
+         },
+         {
+          "fixed": "1.3.1"
+         }
+        ]
+       }
+      ],
+      "versions": [
+       "1.3.0"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-rg3m-cfq7-g6h6",
+   "path": "2026/05/GHSA-rg3m-cfq7-g6h6/GHSA-rg3m-cfq7-g6h6.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12792",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA Vulnerable to Unauthenticated Remote Code Execution via Script Test Mode Authorization Bypass",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The pull request's CVSS change is a side effect of the suggestion form, not part of this correction.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "1.3.0"
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-26T23:44:52Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.3.0"
+         },
+         {
+          "fixed": "1.3.1"
+         }
+        ]
+       }
+      ],
+      "versions": [
+       "1.3.0"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-r9g5-7q8j-958c",
+   "path": "2026/05/GHSA-r9g5-7q8j-958c/GHSA-r9g5-7q8j-958c.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12793",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "FUXA provides guest and invalid-token access to protected read APIs in secure mode",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The pull request's CVSS change is a side effect of the suggestion form, not part of this correction.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0-2773"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ],
+     "versions": [
+      "1.3.0-2773"
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0-2773"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.3.0-2773"
+        },
+        {
+         "fixed": "1.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-28T20:33:11Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.3.0-2773"
+         },
+         {
+          "fixed": "1.3.1"
+         }
+        ]
+       }
+      ],
+      "versions": [
+       "1.3.0-2773"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-w86f-rf9w-h3x6",
+   "path": "2026/06/GHSA-w86f-rf9w-h3x6/GHSA-w86f-rf9w-h3x6.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12794",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "FUXA: Unauthenticated SSRF via Socket.IO DEVICE_WEBAPI_REQUEST and DEVICE_PROPERTY with response reading",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The range was also wrong: last affected 1.1.14-1243 is fuxa-server's only version; the fix is in 1.3.2 (advisory text, and the npm code changes in 1.3.2). @frangoteam/fuxa-min has no 1.3.2, so it is affected up to its latest, 1.3.1.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.14-1243"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.3.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-06-08T23:06:40Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.1.14-1243"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-8ghr-w65f-j3qr",
+   "path": "2026/06/GHSA-8ghr-w65f-j3qr/GHSA-8ghr-w65f-j3qr.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12795",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "FUXA's scheduler API missing admin check enables operator-to-admin escalation via scheduled device actions",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The range was also wrong: last affected 1.1.14-1243 is fuxa-server's only version; the fix is in 1.3.2 (advisory text, and the npm code changes in 1.3.2). @frangoteam/fuxa-min has no 1.3.2, so it is affected up to its latest, 1.3.1.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.14-1243"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.3.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-06-08T23:07:02Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.1.14-1243"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-h9fj-c2qr-76g2",
+   "path": "2026/06/GHSA-h9fj-c2qr-76g2/GHSA-h9fj-c2qr-76g2.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12796",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "FUXA has SQL Injection in its TDengine DAQ connector via backslash bypass of escapeTdString",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The range was also wrong: last affected 1.1.14-1243 is fuxa-server's only version; the fix is in 1.3.2 (advisory text, and the npm code changes in 1.3.2). @frangoteam/fuxa-min has no 1.3.2, so it is affected up to its latest, 1.3.1.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.1.14-1243"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.3.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-06-08T23:06:43Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "last_affected": "1.1.14-1243"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
