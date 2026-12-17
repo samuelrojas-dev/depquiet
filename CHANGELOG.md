@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.17] - 2026-12-17
+
 ### Added
+- Three more advisories whose fixed version lacks the fix, found by `fixed_in_release.py`
+  and checked against the published wheels: pyLoad's GHSA-r44w-v6gf-x3p6 (high, API-key cache
+  authentication bypass) says 0.5.0b3.dev101, but the fix first ships in 0.5.0b3.dev102;
+  changedetection.io's GHSA-mw8m-398g-h89w (reflected XSS) says 0.53.7, but the fix first ships
+  in 0.54.1; MLflow's GHSA-46r5-x6jq-v8g6 says 3.11.0rc0, but the fix first ships in 3.11.0rc1
+  (github/advisory-database#12870 to #12872).
 - `corrections/fixed_in_release.py` and a weekly *fixed in release* workflow. For recent
   GitHub advisories on PyPI and npm that cite one fix commit, it reads the commit and the
   published package of the version the advisory calls fixed, and lists the ones whose fix

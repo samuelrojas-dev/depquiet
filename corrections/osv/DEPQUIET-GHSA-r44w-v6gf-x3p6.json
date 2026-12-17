@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-r44w-v6gf-x3p6",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-r44w-v6gf-x3p6"
+ ],
+ "summary": "Corrected affected versions for GHSA-r44w-v6gf-x3p6",
+ "details": "pyLoad has an authentication bypass in API key validation (check_apikey cache)\n\nSays fixed in 0.5.0b3.dev101, but the dev101 wheel still checks the API-key cache by key_id, so the secret is never verified on a cache hit. The fix (commit 00d1372, 2026-08-01) came after dev101 (2026-07-09); 0.5.0b3.dev102 (2026-10-28) is the first release with it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12870.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "pyload-ng"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.5.0b3.dev102"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-r44w-v6gf-x3p6"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12870"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/pyload/pyload/commit/00d1372510f915f843b1574a3f1b28fbb724a42e"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "pyload-ng"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.5.0b3.dev101"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-11-09T21:15:51Z"
+ }
+}
