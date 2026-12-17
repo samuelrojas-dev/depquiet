@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 16, 2026)
 
-85 corrections: 8 merged, 6 closed, 71 open. The 12 added on December 16 do not match the
+86 corrections: 8 merged, 6 closed, 72 open. The 13 added on December 16 do not match the
 package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
@@ -27,10 +27,11 @@ instead of `@oneuptime/common`, where the code ships; and Exiv2's GHSA-38h4-fx85
 libexiv2's version numbers for the PyPI `exiv2` package; Apache Airflow's GHSA-46c3-5xc5-wwhv
 names `airflow`, a 2018 placeholder, so no `apache-airflow` user is alerted; and Backend.AI's
 GHSA-ww28-4m4v-cq4j names only the `backend.ai` meta-package, last released in 2022, while
-the fix is in `backend.ai-manager`. depquiet reports MLflow, duckdb,
+the fix is in `backend.ai-manager`; and OpenStack Ironic's GHSA-54w4-233h-x86g names
+`ironic-python-agent`, which never had the advisory's versions, instead of `ironic`. depquiet reports MLflow, duckdb,
 `@enclave-vm/core` below 2.15.0, `@oneuptime/common` and the `exiv2` wheels that bundle
 libexiv2 0.28.1 to 0.28.4, `apache-airflow` below 2.10.3 and `backend.ai-manager` below
-25.15.6 or from 25.16.0rc1 below 25.19.0; the praisonaiagents and pyload-ng corrections only fix the
+25.15.6 or from 25.16.0rc1 below 25.19.0, and `ironic` in the four ranges of OSSA-2026-010; the praisonaiagents and pyload-ng corrections only fix the
 fixed version, so it adds no alert for them. The 26 added on December 12 and 13 are
 advisories that name no fixed release (see *Advisories that name no fixed release* in the
 [study](../benchmarks/range_check/README.md)). The 6 closed ones add releases no
@@ -49,7 +50,7 @@ contain the fix); the others were sent by the study.
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 18 |
-| PyPI | 33 |
+| PyPI | 34 |
 | npm | 10 |
 | crates.io | 2 |
 | Maven | 3 |

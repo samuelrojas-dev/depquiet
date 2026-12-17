@@ -7309,6 +7309,180 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-54w4-233h-x86g",
+   "path": "2026/05/GHSA-54w4-233h-x86g/GHSA-54w4-233h-x86g.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12775",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "OpenStack Ironic has an Incorrect Resource Transfer Between Spheres",
+   "note": "Names ironic-python-agent (latest 14.0.0), which never had these versions; the bug is in OpenStack Ironic's idrac driver, PyPI ironic. OSSA-2026-010: Ironic >=17.0.0 <26.1.6, >=27.0.0 <29.0.5, >=30.0.0 <32.0.1, >=33.0.0 <35.0.1; all four fixed releases are on PyPI.",
+   "fix_commits": [
+    "https://security.openstack.org/ossa/OSSA-2026-010.html"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "ironic"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "33.0.0"
+        },
+        {
+         "fixed": "35.0.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "ironic"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "30.0.0"
+        },
+        {
+         "fixed": "32.0.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "ironic"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "27.0.0"
+        },
+        {
+         "fixed": "29.0.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "ironic"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "17.0.0"
+        },
+        {
+         "fixed": "26.1.6"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-08T23:07:56Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "ironic-python-agent"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "33.0.0"
+         },
+         {
+          "fixed": "35.0.1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "ironic-python-agent"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "30.0.0"
+         },
+         {
+          "fixed": "32.0.1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "ironic-python-agent"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "27.0.0"
+         },
+         {
+          "fixed": "29.0.5"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "ironic-python-agent"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "26.1.6"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

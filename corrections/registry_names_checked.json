@@ -29,6 +29,7 @@
   "GHSA-p5g2-jm85-8g35 oneuptime other_project": "Wrong package: npm oneuptime is the old JS SDK; the code ships in @oneuptime/common. Sent: github/advisory-database#12769.",
   "GHSA-46c3-5xc5-wwhv airflow every_release": "Wrong package: PyPI airflow is a 2018 placeholder; the fix is apache-airflow 2.10.3 (PYSEC-2024-182). Someone else's correction: github/advisory-database#10136.",
   "GHSA-ww28-4m4v-cq4j backend.ai every_release": "Names the backend.ai meta-package (last release 22.3.0); the fix is in backend.ai-manager 25.15.6 and 25.19.0. Someone else's correction: github/advisory-database#12697.",
-  "GHSA-ww28-4m4v-cq4j backend.ai no_release": "Same as above."
+  "GHSA-ww28-4m4v-cq4j backend.ai no_release": "Same as above.",
+  "GHSA-54w4-233h-x86g ironic-python-agent every_release": "Wrong package: the bug is in OpenStack Ironic (PyPI ironic), per OSSA-2026-010. Sent: github/advisory-database#12775."
  }
 }
