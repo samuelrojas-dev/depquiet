@@ -7483,6 +7483,110 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-32cc-x95p-fxcg",
+   "path": "2026/02/GHSA-32cc-x95p-fxcg/GHSA-32cc-x95p-fxcg.json",
+   "found": "2026-12-16",
+   "correction": "https://github.com/github/advisory-database/pull/12776",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "FUXA Unauthenticated Remote Code Execution via Hardcoded JWT Secret in Default Configuration",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023). FUXA is installed as @frangoteam/fuxa (its README) or @frangoteam/fuxa-min; both ship the server code (api/jwt-helper.js), fuxa-min's server files are identical to fuxa's in 1.2.10, and both have 1.2.10. FUXA's own repository advisories name @frangoteam/fuxa; 20 more reviewed FUXA advisories name fuxa-server.",
+   "fix_commits": [
+    "https://github.com/frangoteam/FUXA/commit/ea7b3df066f9fdef8ecdce318398ae40546bc50d"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.2.9"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-10T02:56:48Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "fuxa-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "1.2.10"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 1.2.9"
+      }
+     }
+    ]
+   }
   }
  ]
 }
