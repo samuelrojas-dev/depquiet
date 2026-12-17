@@ -5,7 +5,8 @@ fix landed, everyone who upgraded to it is told they are safe and is not: GHSA-9
 said signalk-server was fixed in 2.9.0, from 2024, for a commit from December 2025, and three
 critical ExecuTorch advisories said 0.7.0, whose wheels lack all three fixes.
 
-For each advisory that cites exactly one fix commit and gives one fixed version, this script
+Packages on PyPI, npm, Go (the module proxy), crates.io and RubyGems are read. For each
+advisory that cites exactly one fix commit and gives one fixed version, this script
 reads the commit's diff with git (``git fetch --depth 2``, never a full clone), then reads the
 published package itself, not a git tag, and asks two questions:
 
@@ -40,6 +41,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
+import urllib.request
 import zipfile
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
@@ -51,14 +54,14 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
 sys.path.insert(0, str(HERE))
 
-from installable import _fetch  # noqa: E402
+from installable import _fetch, _go_escape  # noqa: E402
 
 from depquiet.rangecheck_locks import version_key  # noqa: E402
 
 CHECKED = HERE / "fixed_in_release_checked.json"
-ECOSYSTEMS = ("PyPI", "npm")
+ECOSYSTEMS = ("PyPI", "npm", "Go", "crates.io", "RubyGems")
 STRONG = ("after_release", "missing_in_fixed")
-SOURCE = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".h", ".hpp")
+SOURCE = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".h", ".hpp", ".go", ".rs", ".rb")
 SKIP_PATH = re.compile(
     r"(^|/)(tests?|__tests__|spec|docs?|examples?)(/|$)|test_|_test\.|\.spec\.|\.test\.", re.I
 )
@@ -190,28 +193,163 @@ def releases(
                     dist["tarball"],
                 )
         return out
+    if ecosystem == "Go":
+        return _go_releases(name, fetch)
+    if ecosystem == "crates.io":
+        return _crate_releases(name, fetch)
+    if ecosystem == "RubyGems":
+        body = fetch(f"https://rubygems.org/api/v1/versions/{name}.json")
+        if not body:
+            return None
+        return {
+            e["number"]: (
+                datetime.fromisoformat(e["created_at"].replace("Z", "+00:00")),
+                f"https://rubygems.org/downloads/{name}-{e['number']}.gem",
+            )
+            for e in json.loads(body)
+            if e.get("platform", "ruby") == "ruby"
+        }
     return None
 
 
+def go_modules(path: str) -> list[str]:
+    """Module paths that could hold the Go package ``path``, longest first.
+
+    Advisories often name a package inside a module (``github.com/juju/utils/v4/cert``);
+    the proxy only knows the module.
+    """
+    parts = path.split("/")
+    floor = 3 if parts[0] in ("github.com", "gitlab.com", "bitbucket.org", "golang.org") else 2
+    return ["/".join(parts[:n]) for n in range(len(parts), floor - 1, -1)]
+
+
+class _LazyTimes(dict):  # type: ignore[type-arg]
+    """{version: (time, zip URL)} for a Go module, each time read from the proxy when asked.
+
+    A module can have hundreds of tags and the proxy answers one ``.info`` per tag, so only
+    the versions a check looks at are read.
+    """
+
+    def __init__(self, base: str, tags: list[str], fetch: Callable[[str], bytes | None]):
+        super().__init__()
+        self._base, self._fetch = base, fetch
+        self._tags = {t.removeprefix("v"): t for t in tags}
+        self._lock = threading.Lock()
+
+    def __contains__(self, version: object) -> bool:
+        return version in self._tags
+
+    def __iter__(self):  # type: ignore[no-untyped-def]
+        return iter(self._tags)
+
+    def __len__(self) -> int:
+        return len(self._tags)
+
+    def __bool__(self) -> bool:
+        return bool(self._tags)
+
+    def __getitem__(self, version: str) -> tuple[datetime, str]:
+        found = self.get(version)
+        if found is None:
+            raise KeyError(version)
+        return found
+
+    def get(self, version: str, default: Any = None) -> Any:  # type: ignore[override]
+        tag = self._tags.get(version)
+        if tag is None:
+            return default
+        with self._lock:
+            if dict.__contains__(self, version):
+                return dict.__getitem__(self, version)
+        raw = self._fetch(f"{self._base}/{tag}.info")
+        value = None
+        if raw:
+            when = json.loads(raw).get("Time", "").replace("Z", "+00:00")
+            value = (datetime.fromisoformat(when), f"{self._base}/{tag}.zip")
+        with self._lock:
+            dict.__setitem__(self, version, value)
+        return value if value is not None else default
+
+
+def _go_releases(
+    name: str, fetch: Callable[[str], bytes | None]
+) -> dict[str, tuple[datetime, str]] | None:
+    for module in go_modules(name):
+        base = f"https://proxy.golang.org/{_go_escape(module)}/@v"
+        body = fetch(f"{base}/list")
+        tags = body.decode().split() if body else []
+        if tags:
+            return _LazyTimes(base, tags, fetch)
+    return None
+
+
+def _crate_releases(
+    name: str, fetch: Callable[[str], bytes | None]
+) -> dict[str, tuple[datetime, str]] | None:
+    out: dict[str, tuple[datetime, str]] = {}
+    url: str | None = f"https://crates.io/api/v1/crates/{name}/versions?per_page=100"
+    while url:
+        body = fetch(url)
+        if not body:
+            return out or None
+        data = json.loads(body)
+        for v in data.get("versions", []):
+            if not v.get("yanked") and v.get("crate_size", 0) <= MAX_ARTIFACT:
+                out[v["num"]] = (
+                    datetime.fromisoformat(v["created_at"].replace("Z", "+00:00")),
+                    f"https://static.crates.io/crates/{name}/{name}-{v['num']}.crate",
+                )
+        nxt = (data.get("meta") or {}).get("next_page")
+        url = f"https://crates.io/api/v1/crates/{name}/versions{nxt}" if nxt else None
+    return out
+
+
+def _tar_sources(body: bytes) -> list[str]:
+    parts = []
+    with tarfile.open(fileobj=io.BytesIO(body)) as tf:
+        for member in tf.getmembers():
+            if not member.isfile():
+                continue
+            handle = tf.extractfile(member)
+            if handle is None:
+                continue
+            if member.name == "data.tar.gz":  # a .gem holds its files in a second archive
+                parts += _tar_sources(handle.read())
+            elif member.name.endswith(SOURCE):
+                parts.append(handle.read().decode("utf-8", "replace"))
+    return parts
+
+
+def _size(url: str) -> int | None:
+    """The size a server reports for ``url`` without sending it, or None."""
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "depquiet-corrections"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            length = r.headers.get("Content-Length")
+    except OSError:
+        return None
+    return int(length) if length and length.isdigit() else None
+
+
 def artifact_source(url: str, fetch: Callable[[str], bytes | None] = _fetch) -> str | None:
-    """The shipped source files of a wheel, sdist or npm tarball, joined."""
+    """The shipped source files of a wheel, sdist, npm tarball, crate, gem or Go module."""
+    if fetch is _fetch and url.endswith(".zip"):
+        # A Go module zip can be hundreds of megabytes (a monorepo); ask before downloading.
+        size = _size(url)
+        if size is None or size > MAX_ARTIFACT * 2:
+            return None
     body = fetch(url)
-    if not body:
+    if not body or len(body) > MAX_ARTIFACT * 2:
         return None
     parts = []
     try:
-        if url.endswith(".whl"):
+        if url.endswith((".whl", ".zip")):  # a wheel, or a Go module from the proxy
             with zipfile.ZipFile(io.BytesIO(body)) as zf:
                 for name in zf.namelist():
-                    if name.endswith(SOURCE):
+                    if name.endswith(SOURCE) and not name.endswith("_test.go"):
                         parts.append(zf.read(name).decode("utf-8", "replace"))
         else:
-            with tarfile.open(fileobj=io.BytesIO(body)) as tf:
-                for member in tf.getmembers():
-                    if member.isfile() and member.name.endswith(SOURCE):
-                        handle = tf.extractfile(member)
-                        if handle:
-                            parts.append(handle.read().decode("utf-8", "replace"))
+            parts = _tar_sources(body)
     except (zipfile.BadZipFile, tarfile.TarError, OSError):
         return None
     return "\n".join(parts)
@@ -295,12 +433,43 @@ def candidates(
             yield owner, repo, sha, pkg["ecosystem"], pkg["name"], {"fixed": fixed[0]}
 
 
+_RELEASES: dict[tuple[str, str], dict[str, tuple[datetime, str]] | None] = {}
+_RELEASES_LOCK = threading.Lock()
+
+
+def cached_releases(ecosystem: str, name: str) -> dict[str, tuple[datetime, str]] | None:
+    """``releases``, read once per package in a run (Go modules need one call per tag)."""
+    key = (ecosystem, name)
+    with _RELEASES_LOCK:
+        if key in _RELEASES:
+            return _RELEASES[key]
+    found = releases(ecosystem, name)
+    with _RELEASES_LOCK:
+        _RELEASES[key] = found
+    return found
+
+
+def newest_line(rel: dict[str, tuple[datetime, str]], ecosystem: str, fixed: str) -> bool:
+    """Whether no newer release line than ``fixed``'s was out when ``fixed`` came out.
+
+    A line is out once its first release is, so only each higher line's first release is
+    read (for a Go module, every read is one request to the proxy).
+    """
+    then = rel[fixed][0]  # read once by check_one, so known
+    fixed_key = version_key(fixed, ecosystem)
+    firsts: dict[tuple[str, ...], str] = {}
+    for v in _sorted(rel, ecosystem):
+        if version_key(v, ecosystem) > fixed_key and _line(v) != _line(fixed):  # type: ignore[operator]
+            firsts.setdefault(_line(v), v)
+    return not any((got := rel.get(v)) is not None and got[0] <= then for v in firsts.values())
+
+
 def check_one(
     advisory: dict[str, Any], owner: str, repo: str, sha: str, ecosystem: str, name: str, fixed: str
 ) -> list[dict[str, Any]]:
     got = commit_diff(owner, repo, sha)
-    rel = releases(ecosystem, name)
-    if got is None or not rel or fixed not in rel:
+    rel = cached_releases(ecosystem, name)
+    if got is None or not rel or rel.get(fixed) is None:
         return []
     diff, committed = got
     if not touches_source(diff):
@@ -313,7 +482,8 @@ def check_one(
     def share_in(version: str) -> float | None:
         # Keep the share, not the source: a release's source can be tens of megabytes.
         if version not in shares:
-            src = artifact_source(rel[version][1])
+            found = rel.get(version)
+            src = None if found is None else artifact_source(found[1])
             shares[version] = None if src is None else fraction(lines, src)
         return shares[version]
 
@@ -326,9 +496,7 @@ def check_one(
             later = [v for v in _sorted(rel, ecosystem) if version_key(v, ecosystem) > fixed_key]  # type: ignore[operator]
             first = first_with(later, share_in)
     then = rel[fixed][0]
-    earlier = [v for v, (when, _) in rel.items() if when <= then]
-    newest = _sorted(earlier, ecosystem)[-1:] or [fixed]
-    kinds = judge(fixed, committed, then, in_fixed, first, _line(newest[0]) == _line(fixed))
+    kinds = judge(fixed, committed, then, in_fixed, first, newest_line(rel, ecosystem, fixed))
     if kinds and _commit_is_another_ranges(advisory, ecosystem, name, fixed, committed, rel):
         return []
     return [
@@ -367,7 +535,7 @@ def _commit_is_another_ranges(
     no earlier than two days before the commit, the commit belongs to that release, and the
     earlier range was fixed by something else.
     """
-    get = fetch_releases or releases
+    get = fetch_releases or cached_releases
     for entry in advisory.get("affected", []):
         pkg = entry.get("package") or {}
         eco, other = pkg.get("ecosystem"), pkg.get("name")
@@ -395,13 +563,18 @@ def advisories(root: Path, since: str, until: str = "9999") -> Iterable[dict[str
 
 
 def find(
-    root: Path, since: str, workers: int = 3, until: str = "9999"
+    root: Path,
+    since: str,
+    workers: int = 3,
+    until: str = "9999",
+    ecosystems: tuple[str, ...] = ECOSYSTEMS,
 ) -> tuple[list[dict[str, Any]], int, int]:
     """(candidates, entries checked, entries that could not be read)."""
     jobs = [
         (adv, *c[:5], c[5]["fixed"])
         for adv in advisories(root, since, until)
         for c in candidates(adv)
+        if c[3] in ecosystems
     ]
     failed = 0
 
@@ -435,8 +608,13 @@ def main() -> int:
     parser.add_argument("--since", default="2026-01-01", help="advisories published since")
     parser.add_argument("--until", default="9999", help="and up to this day (YYYY-MM-DD)")
     parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--ecosystem", action="append", choices=ECOSYSTEMS, help="only these (repeatable)"
+    )
     args = parser.parse_args()
-    found, total, failed = find(args.database, args.since, until=args.until)
+    found, total, failed = find(
+        args.database, args.since, until=args.until, ecosystems=tuple(args.ecosystem or ECOSYSTEMS)
+    )
     checked = json.loads(CHECKED.read_text())["checked"]
     sent = already_sent()
     new = [
