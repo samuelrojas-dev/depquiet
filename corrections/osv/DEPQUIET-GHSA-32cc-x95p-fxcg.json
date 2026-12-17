@@ -1,0 +1,118 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-32cc-x95p-fxcg",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-32cc-x95p-fxcg"
+ ],
+ "summary": "Corrected affected versions for GHSA-32cc-x95p-fxcg",
+ "details": "FUXA Unauthenticated Remote Code Execution via Hardcoded JWT Secret in Default Configuration\n\nNames only npm fuxa-server, which had one release (1.1.14-1243, 2023). FUXA is installed as @frangoteam/fuxa (its README) or @frangoteam/fuxa-min; both ship the server code (api/jwt-helper.js), fuxa-min's server files are identical to fuxa's in 1.2.10, and both have 1.2.10. FUXA's own repository advisories name @frangoteam/fuxa; 20 more reviewed FUXA advisories name fuxa-server.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12776.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "fuxa-server"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.2.10"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 1.2.9"
+   }
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.2.10"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa-min"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.2.10"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-32cc-x95p-fxcg"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12776"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/frangoteam/FUXA/commit/ea7b3df066f9fdef8ecdce318398ae40546bc50d"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "fuxa-server"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.2.10"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 1.2.9"
+    }
+   }
+  ],
+  "upstream_modified": "2026-02-10T02:56:48Z"
+ }
+}

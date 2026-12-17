@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.12] - 2026-12-16
+
+### Added
+- FUXA's GHSA-32cc-x95p-fxcg (critical, unauthenticated RCE through the default JWT secret)
+  names only npm `fuxa-server`, which had a single release in 2023. FUXA is installed as
+  `@frangoteam/fuxa` or `@frangoteam/fuxa-min`, which ship the same server code (the
+  `fuxa-min` server files are identical to `fuxa`'s in 1.2.10), so GitHub alerts neither.
+  depquiet now reports both below 1.2.10, matching github/advisory-database #12776. FUXA's own
+  repository advisories name `@frangoteam/fuxa`; 20 more reviewed FUXA advisories name
+  `fuxa-server`.
+
+### Fixed
+- The corrections table in `corrections/README.md` said Maven 3; the data has 5.
+
 ## [0.106.11] - 2026-12-16
 
 ### Added

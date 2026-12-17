@@ -6602,6 +6602,100 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-32cc-x95p-fxcg",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Names only npm fuxa-server, which had one release (1.1.14-1243, 2023). FUXA is installed as @frangoteam/fuxa (its README) or @frangoteam/fuxa-min; both ship the server code (api/jwt-helper.js), fuxa-min's server files are identical to fuxa's in 1.2.10, and both have 1.2.10. FUXA's own repository advisories name @frangoteam/fuxa; 20 more reviewed FUXA advisories name fuxa-server.",
+   "correction": "https://github.com/github/advisory-database/pull/12776",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.2.9"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@frangoteam/fuxa-min"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "fuxa-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.2.10"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.2.9"
+     }
+    }
+   ]
   }
  ]
 }
