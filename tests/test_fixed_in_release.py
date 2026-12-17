@@ -277,3 +277,110 @@ def test_advisories_with_a_recorded_correction_are_not_reported_again(tmp_path):
 )
 def test_a_merge_of_the_main_branch_into_a_feature_branch_is_not_the_fix(subject, expected):
     assert fir.updates_from_mainline(subject) is expected
+
+
+def test_go_modules_are_tried_from_the_package_path_up():
+    assert fir.go_modules("github.com/juju/utils/v4/cert") == [
+        "github.com/juju/utils/v4/cert",
+        "github.com/juju/utils/v4",
+        "github.com/juju/utils",
+    ]
+    assert fir.go_modules("k8s.io/kubernetes/pkg/kubelet")[-1] == "k8s.io/kubernetes"
+
+
+def test_go_releases_come_from_the_module_the_proxy_knows():
+    base = "https://proxy.golang.org/github.com/!foo/bar/v2/@v"
+    pages = {
+        f"{base}/list": b"v2.0.0\nv2.1.0\n",
+        f"{base}/v2.1.0.info": b'{"Version":"v2.1.0","Time":"2025-03-04T00:00:00Z"}',
+    }
+    rel = fir.releases("Go", "github.com/Foo/bar/v2/pkg/x", pages.get)
+    assert rel is not None and sorted(rel) == ["2.0.0", "2.1.0"]
+    assert rel["2.1.0"] == (datetime(2025, 3, 4, tzinfo=UTC), f"{base}/v2.1.0.zip")
+
+
+def test_crate_and_gem_releases():
+    crates = {
+        "https://crates.io/api/v1/crates/foo/versions?per_page=100": json.dumps(
+            {
+                "versions": [
+                    {"num": "1.0.1", "created_at": "2025-05-01T00:00:00Z", "crate_size": 10},
+                    {"num": "1.0.0", "created_at": "2025-04-01T00:00:00Z", "yanked": True},
+                ],
+                "meta": {"next_page": None},
+            }
+        ).encode()
+    }
+    assert fir.releases("crates.io", "foo", crates.get) == {
+        "1.0.1": (
+            datetime(2025, 5, 1, tzinfo=UTC),
+            "https://static.crates.io/crates/foo/foo-1.0.1.crate",
+        )
+    }
+    gems = {
+        "https://rubygems.org/api/v1/versions/rack.json": json.dumps(
+            [
+                {"number": "3.1.0", "created_at": "2025-06-01T00:00:00.000Z", "platform": "ruby"},
+                {"number": "3.1.0", "created_at": "2025-06-01T00:00:00.000Z", "platform": "java"},
+            ]
+        ).encode()
+    }
+    assert fir.releases("RubyGems", "rack", gems.get) == {
+        "3.1.0": (
+            datetime(2025, 6, 1, tzinfo=UTC),
+            "https://rubygems.org/downloads/rack-3.1.0.gem",
+        )
+    }
+
+
+def _tar(files: dict[str, bytes], gz: bool = False) -> bytes:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz" if gz else "w") as tf:
+        for name, data in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
+
+
+def test_a_gem_is_read_through_its_inner_data_archive():
+    inner = _tar({"lib/rack/utils.rb": b"def escape_html(s) = s"}, gz=True)
+    gem = _tar({"metadata.gz": b"", "data.tar.gz": inner})
+    src = fir.artifact_source(
+        "https://rubygems.org/downloads/rack-3.1.0.gem",
+        {"https://rubygems.org/downloads/rack-3.1.0.gem": gem}.get,
+    )
+    assert src == "def escape_html(s) = s"
+
+
+def test_a_go_module_zip_leaves_out_test_files():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("m@v1.0.0/cert/cert.go", "func Load() {}")
+        zf.writestr("m@v1.0.0/cert/cert_test.go", "func TestLoad() {}")
+    url = "https://proxy.golang.org/m/@v/v1.0.0.zip"
+    assert fir.artifact_source(url, {url: buf.getvalue()}.get) == "func Load() {}"
+
+
+def test_newest_line_reads_only_the_first_release_of_each_higher_line():
+    t = lambda d: (datetime(2025, 1, d, tzinfo=UTC), "u")  # noqa: E731
+    rel = {"1.0.0": t(1), "1.0.1": t(10), "2.0.0": t(5), "2.0.1": t(6), "3.0.0": t(20)}
+    assert fir.newest_line(rel, "npm", "1.0.1") is False  # 2.0.0 was out before 1.0.1
+    assert fir.newest_line(rel, "npm", "2.0.1") is True  # 3.0.0 came later
+
+
+def test_go_release_times_are_read_only_when_asked():
+    base = "https://proxy.golang.org/example.com/m/@v"
+    asked: list[str] = []
+
+    def fetch(url: str) -> bytes | None:
+        asked.append(url)
+        if url == f"{base}/list":
+            return b"v1.0.0\nv1.1.0\n"
+        return b'{"Time":"2025-02-03T00:00:00Z"}' if url.endswith("v1.1.0.info") else None
+
+    rel = fir.releases("Go", "example.com/m", fetch)
+    assert rel is not None and "1.0.0" in rel and set(rel) == {"1.0.0", "1.1.0"}
+    assert asked == [f"{base}/list"]
+    assert rel["1.1.0"] == (datetime(2025, 2, 3, tzinfo=UTC), f"{base}/v1.1.0.zip")
+    assert rel.get("1.0.0") is None

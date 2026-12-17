@@ -1,5 +1,6 @@
 {
  "checked": {
+  "GHSA-2f9f-gq7v-9h6m thrift missing_in_fixed": "Not an error: the CVE is the size-limit fix 0.23.0 ships; the cited varint commit is later hardening.",
   "GHSA-2h44-8472-frjj @zereight/mcp-gitlab after_release": "Not an error: 2.1.27 added the host allowlist; the cited commit is later hardening.",
   "GHSA-2h44-8472-frjj @zereight/mcp-gitlab missing_in_fixed": "Not an error: 2.1.27 added the host allowlist; the cited commit is later hardening.",
   "GHSA-3j22-8qj3-26mx seroval after_release": "Not an error: same seroval commit, which releases 1.4.1 and 1.4.2 together.",
@@ -50,6 +51,8 @@
   "GHSA-vqwp-45wm-r9r5 streamlit after_release": "Real: already corrected (see corrections.json).",
   "GHSA-vqwp-45wm-r9r5 streamlit missing_in_fixed": "Real: already corrected (see corrections.json).",
   "GHSA-wf42-42fg-fg84 @nestjs/platform-fastify after_release": "Real: already corrected (see corrections.json).",
-  "GHSA-wp29-qmvj-frvp metagpt after_release": "Not an error to correct: no PyPI release ships Terminal.run_command; the cited commit is in a fork."
+  "GHSA-wgx6-g857-jjf7 openc3 backport_possible": "Backport: 6.10.5 has its own fix in auth_model.rb.",
+  "GHSA-wp29-qmvj-frvp metagpt after_release": "Not an error to correct: no PyPI release ships Terminal.run_command; the cited commit is in a fork.",
+  "GHSA-xcpm-76hf-c9cc borrowck_sacrifices after_release": "Not an error: the 0.2.0 crate already has the fix; it was published before the commit was pushed."
  }
 }

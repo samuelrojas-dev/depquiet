@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `fixed_in_release.py` also reads Go modules (from the module proxy, with the package path
+  resolved to its module), crates.io crates and RubyGems gems. It reads each package's
+  release list once per run, asks the Go proxy only for the release times it needs, and
+  skips a Go module zip over 80 MB before downloading it.
+
 ## [0.106.18] - 2026-12-17
 
 ### Added

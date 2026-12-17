@@ -93,8 +93,8 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
   package the registry links to another repository. These are candidates to check by hand;
   `registry_names_checked.json` records what each checked one turned out to be. The weekly
   *registry names* workflow runs it over the last 30 days of advisories.
-- `fixed_in_release.py`: for each recent GitHub advisory on PyPI or npm that cites one fix
-  commit, reads the commit's diff and the published package of the version the advisory
+- `fixed_in_release.py`: for each recent GitHub advisory on PyPI, npm, Go, crates.io or
+  RubyGems that cites one fix commit, reads the commit's diff and the published package of the version the advisory
   calls fixed. It lists the ones whose fix was committed after that release came out, and
   the ones whose fixed release lacks the lines the fix adds while a later release has them
   (with the first release that does). It finds again the Signal K Server, ExecuTorch,
