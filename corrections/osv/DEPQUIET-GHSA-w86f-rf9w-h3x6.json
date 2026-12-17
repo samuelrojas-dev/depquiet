@@ -1,0 +1,108 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-w86f-rf9w-h3x6",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-w86f-rf9w-h3x6"
+ ],
+ "summary": "Corrected affected versions for GHSA-w86f-rf9w-h3x6",
+ "details": "FUXA: Unauthenticated SSRF via Socket.IO DEVICE_WEBAPI_REQUEST and DEVICE_PROPERTY with response reading\n\nNames only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The range was also wrong: last affected 1.1.14-1243 is fuxa-server's only version; the fix is in 1.3.2 (advisory text, and the npm code changes in 1.3.2). @frangoteam/fuxa-min has no 1.3.2, so it is affected up to its latest, 1.3.1.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12794.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "fuxa-server"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.1.14-1243"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.3.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa-min"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.3.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-w86f-rf9w-h3x6"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12794"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "fuxa-server"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "1.1.14-1243"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-06-08T23:06:40Z"
+ }
+}

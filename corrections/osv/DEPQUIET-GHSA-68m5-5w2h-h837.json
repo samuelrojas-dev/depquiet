@@ -1,0 +1,114 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-68m5-5w2h-h837",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-68m5-5w2h-h837"
+ ],
+ "summary": "Corrected affected versions for GHSA-68m5-5w2h-h837",
+ "details": "FUXA Affected by a Path Traversal Sanitization Bypass\n\nNames only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776).\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12789.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "fuxa-server"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.2.11"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 1.2.10"
+   }
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.2.11"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa-min"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.2.11"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-68m5-5w2h-h837"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12789"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "fuxa-server"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.2.11"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 1.2.10"
+    }
+   }
+  ],
+  "upstream_modified": "2026-02-10T14:18:49Z"
+ }
+}

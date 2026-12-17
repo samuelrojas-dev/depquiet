@@ -1,0 +1,114 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-r9g5-7q8j-958c",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-r9g5-7q8j-958c"
+ ],
+ "summary": "Corrected affected versions for GHSA-r9g5-7q8j-958c",
+ "details": "FUXA provides guest and invalid-token access to protected read APIs in secure mode\n\nNames only npm fuxa-server, which had one release (1.1.14-1243, 2023); FUXA is installed as @frangoteam/fuxa or @frangoteam/fuxa-min, which ship the same server code. Same issue as GHSA-32cc-x95p-fxcg (#12776). The pull request's CVSS change is a side effect of the suggestion form, not part of this correction.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12793.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "fuxa-server"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.3.0-2773"
+      },
+      {
+       "fixed": "1.3.1"
+      }
+     ]
+    }
+   ],
+   "versions": [
+    "1.3.0-2773"
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.3.0-2773"
+      },
+      {
+       "fixed": "1.3.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@frangoteam/fuxa-min"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.3.0-2773"
+      },
+      {
+       "fixed": "1.3.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-r9g5-7q8j-958c"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12793"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "fuxa-server"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.3.0-2773"
+       },
+       {
+        "fixed": "1.3.1"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "1.3.0-2773"
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-28T20:33:11Z"
+ }
+}

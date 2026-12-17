@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.13] - 2026-12-16
+
+### Added
+- The other 20 reviewed FUXA advisories that name only npm `fuxa-server` (7 of them
+  critical), matching github/advisory-database #12777 to #12796: depquiet now reports
+  `@frangoteam/fuxa` and `@frangoteam/fuxa-min`, the packages FUXA is installed from, in each
+  advisory's range. Three of them (GHSA-w86f-rf9w-h3x6, GHSA-8ghr-w65f-j3qr,
+  GHSA-h9fj-c2qr-76g2) stopped at `fuxa-server`'s only release; the fix is in 1.3.2, and
+  `@frangoteam/fuxa-min`, whose latest release is 1.3.1, has none. In six of those pull
+  requests GitHub's suggestion form dropped a CVSS threat metric; depquiet keeps the
+  advisory's original severity.
+
 ## [0.106.12] - 2026-12-16
 
 ### Added

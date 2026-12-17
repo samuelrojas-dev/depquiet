@@ -31,6 +31,17 @@
   "GHSA-ww28-4m4v-cq4j backend.ai every_release": "Names the backend.ai meta-package (last release 22.3.0); the fix is in backend.ai-manager 25.15.6 and 25.19.0. Someone else's correction: github/advisory-database#12697.",
   "GHSA-ww28-4m4v-cq4j backend.ai no_release": "Same as above.",
   "GHSA-54w4-233h-x86g ironic-python-agent every_release": "Wrong package: the bug is in OpenStack Ironic (PyPI ironic), per OSSA-2026-010. Sent: github/advisory-database#12775.",
-  "GHSA-32cc-x95p-fxcg fuxa-server every_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12776."
+  "GHSA-32cc-x95p-fxcg fuxa-server every_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12776.",
+  "GHSA-88qh-cphv-996c fuxa-server every_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12777.",
+  "GHSA-c5gq-4h56-4mmx fuxa-server every_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12778.",
+  "GHSA-ggxw-g3cp-mgf8 fuxa-server every_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12779.",
+  "GHSA-vwcg-c828-9822 fuxa-server every_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12780.",
+  "GHSA-c869-jx4c-q5fc fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12781.",
+  "GHSA-v4p5-w6r3-2x4f fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12782.",
+  "GHSA-68m5-5w2h-h837 fuxa-server every_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12789.",
+  "GHSA-fwcm-rqvw-j3p7 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12790.",
+  "GHSA-q3w6-q3hc-c5x6 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12791.",
+  "GHSA-rg3m-cfq7-g6h6 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12792.",
+  "GHSA-r9g5-7q8j-958c fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12793."
  }
 }
