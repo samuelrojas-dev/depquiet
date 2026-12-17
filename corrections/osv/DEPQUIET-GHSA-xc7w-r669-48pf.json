@@ -1,0 +1,150 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-xc7w-r669-48pf",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-xc7w-r669-48pf"
+ ],
+ "summary": "Corrected affected versions for GHSA-xc7w-r669-48pf",
+ "details": "ExecuTorch vulnerable to Heap-based Buffer Overflow\n\nSays fixed in 0.7.0, but 0.7.0 does not have the fix. The kTensorDimensionLimit check from commit cea9b23 (runtime/executor/tensor_parser_portable.cpp) is absent from the v0.7.0 tag and present from v1.0.0-rc1; that file is compiled, so this one was checked in git, not in the wheel.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12869.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "executorch"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.0.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "org.pytorch:executorch-android"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.0.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "SwiftURL",
+    "name": "github.com/pytorch/executorch"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.0.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-xc7w-r669-48pf"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12869"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/pytorch/executorch/commit/cea9b23aa8ff78aff92829a466da97461cc7930c"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "executorch"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.7.0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.pytorch:executorch-android"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.7.0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "SwiftURL",
+     "name": "github.com/pytorch/executorch"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.7.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-10-27T16:33:27Z"
+ }
+}

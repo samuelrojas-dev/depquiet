@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.16] - 2026-12-17
+
+### Added
+- Three critical ExecuTorch (PyTorch) advisories say fixed in 0.7.0, but 0.7.0 has none of
+  the three fixes. GHSA-84m3-f99p-cqx5 (CVE-2025-30405): the `HierarchicalAllocator`
+  overflow check is missing from the 0.7.0, 1.0.0 and 1.0.1 wheels and first ships in 1.1.0.
+  GHSA-hj95-mhgf-jxc4 (CVE-2025-30404): the `allocate()` overflow check first ships in 1.0.0.
+  GHSA-xc7w-r669-48pf (CVE-2025-54951): the tensor dimension check is in v1.0.0-rc1, not
+  v0.7.0. depquiet now reports `executorch` below those releases, matching
+  github/advisory-database #12867, #12868 and #12869.
+
 ## [0.106.15] - 2026-12-17
 
 ### Added

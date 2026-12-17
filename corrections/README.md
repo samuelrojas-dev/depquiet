@@ -13,11 +13,13 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 16, 2026)
 
-112 corrections: 8 merged, 6 closed, 98 open. The 3 added on December 17 name a fixed
+115 corrections: 8 merged, 6 closed, 101 open. The 6 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
-11.1.17, and MLflow's GHSA-65h7-c7c4-mghx says 3.9.0 for a fix first shipped in 3.10.0. The 36 added on December 16 do not match the
+11.1.17, MLflow's GHSA-65h7-c7c4-mghx says 3.9.0 for a fix first shipped in 3.10.0, and three critical
+ExecuTorch advisories (PyTorch) say 0.7.0: GHSA-84m3-f99p-cqx5's fix first ships in 1.1.0,
+GHSA-hj95-mhgf-jxc4's and GHSA-xc7w-r669-48pf's in 1.0.0. The 36 added on December 16 do not match the
 package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
@@ -60,7 +62,7 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 18 |
-| PyPI | 36 |
+| PyPI | 39 |
 | npm | 34 |
 | crates.io | 2 |
 | Maven | 5 |
