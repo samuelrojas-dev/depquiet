@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.11] - 2026-12-16
+
+### Added
+- OpenStack Ironic's GHSA-54w4-233h-x86g (iDRAC driver) names `ironic-python-agent`, whose
+  releases never reached the advisory's versions, so every one of them is flagged while no
+  `ironic` user is alerted. depquiet now reports PyPI `ironic` in the four ranges of
+  OSSA-2026-010 (>=17.0.0 <26.1.6, >=27.0.0 <29.0.5, >=30.0.0 <32.0.1, >=33.0.0 <35.0.1),
+  matching github/advisory-database #12775.
+
 ## [0.106.10] - 2026-12-16
 
 ### Fixed

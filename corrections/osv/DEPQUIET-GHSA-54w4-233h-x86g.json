@@ -1,0 +1,188 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-54w4-233h-x86g",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-54w4-233h-x86g"
+ ],
+ "summary": "Corrected affected versions for GHSA-54w4-233h-x86g",
+ "details": "OpenStack Ironic has an Incorrect Resource Transfer Between Spheres\n\nNames ironic-python-agent (latest 14.0.0), which never had these versions; the bug is in OpenStack Ironic's idrac driver, PyPI ironic. OSSA-2026-010: Ironic >=17.0.0 <26.1.6, >=27.0.0 <29.0.5, >=30.0.0 <32.0.1, >=33.0.0 <35.0.1; all four fixed releases are on PyPI.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12775.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "ironic"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "33.0.0"
+      },
+      {
+       "fixed": "35.0.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "ironic"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "30.0.0"
+      },
+      {
+       "fixed": "32.0.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "ironic"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "27.0.0"
+      },
+      {
+       "fixed": "29.0.5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "ironic"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "17.0.0"
+      },
+      {
+       "fixed": "26.1.6"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-54w4-233h-x86g"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12775"
+  },
+  {
+   "type": "FIX",
+   "url": "https://security.openstack.org/ossa/OSSA-2026-010.html"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "ironic-python-agent"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "33.0.0"
+       },
+       {
+        "fixed": "35.0.1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "ironic-python-agent"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "30.0.0"
+       },
+       {
+        "fixed": "32.0.1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "ironic-python-agent"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "27.0.0"
+       },
+       {
+        "fixed": "29.0.5"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "ironic-python-agent"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "26.1.6"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-08T23:07:56Z"
+ }
+}
