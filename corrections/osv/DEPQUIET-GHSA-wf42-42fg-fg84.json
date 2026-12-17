@@ -1,0 +1,102 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-wf42-42fg-fg84",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-wf42-42fg-fg84"
+ ],
+ "summary": "Corrected affected versions for GHSA-wf42-42fg-fg84",
+ "details": "Nest Fastify HEAD Request Middleware Bypass\n\nNames @nestjs/platform-fastify fixed in 11.1.16, but the fix (HEAD requests matched to GET middleware) is in @nestjs/core: the npm tarballs show it missing from @nestjs/core 11.1.16 and present in 11.1.17, while platform-fastify 11.1.16 to 11.1.17 changes only its README. Someone else's pull request; checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12393.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@nestjs/core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "11.1.17"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 11.1.16"
+   }
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@nestjs/core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "12.0.0-alpha.0"
+      },
+      {
+       "fixed": "12.0.0-alpha.3"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 12.0.0-alpha.2"
+   }
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-wf42-42fg-fg84"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12393"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/nestjs/nest/commit/cbdf737cd6"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "@nestjs/platform-fastify"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "11.1.16"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 11.1.15"
+    }
+   }
+  ],
+  "upstream_modified": "2026-03-20T21:21:43Z"
+ }
+}

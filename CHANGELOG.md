@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.15] - 2026-12-17
+
+### Added
+- Three advisories whose fixed version does not contain the fix, checked against the
+  published packages. Signal K Server's GHSA-93jc-vqqc-vvvh (high, code execution through
+  the app store) says 2.9.0, from 2024; the fix commit is from December 2025 and first ships
+  in 2.19.0-beta.5, so depquiet now reports `signalk-server` below it
+  (github/advisory-database #12866). NestJS's GHSA-wf42-42fg-fg84 says
+  `@nestjs/platform-fastify` 11.1.16; the fix is in `@nestjs/core` 11.1.17, and depquiet now
+  reports `@nestjs/core` below it (someone else's #12393). MLflow's GHSA-65h7-c7c4-mghx says
+  3.9.0; the webhook SSRF check first ships in 3.10.0 (someone else's #10800).
+
+### Fixed
+- A missing comma in the corrections list of `corrections/README.md`.
+
 ## [0.106.14] - 2026-12-16
 
 ### Added

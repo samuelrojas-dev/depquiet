@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-93jc-vqqc-vvvh",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-93jc-vqqc-vvvh"
+ ],
+ "summary": "Corrected affected versions for GHSA-93jc-vqqc-vvvh",
+ "details": "Signal K Server Vulnerable to Remote Code Execution via Malicious npm Package\n\nSays fixed in 2.9.0 (August 2024), but the fix commit f06140b is from December 27, 2025 and the advisory links the v2.19.0 release. The npm tarballs show the version check (\"Invalid version\") missing from 2.9.0, 2.18.0 and 2.19.0-beta.4 and present from 2.19.0-beta.5, so 2.9.0 to 2.18.x are vulnerable but treated as fixed.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12866.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "signalk-server"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.19.0-beta.5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-93jc-vqqc-vvvh"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12866"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/SignalK/signalk-server/commit/f06140bed702de93a5dbb6b33dc2486960764d1d"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "signalk-server"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "2.9.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-01-06T18:41:41Z"
+ }
+}

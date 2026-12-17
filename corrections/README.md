@@ -13,7 +13,11 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 16, 2026)
 
-109 corrections: 8 merged, 6 closed, 95 open. The 36 added on December 16 do not match the
+112 corrections: 8 merged, 6 closed, 98 open. The 3 added on December 17 name a fixed
+version that does not contain the fix, checked against the published packages: Signal K Server's
+GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
+GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
+11.1.17, and MLflow's GHSA-65h7-c7c4-mghx says 3.9.0 for a fix first shipped in 3.10.0. The 36 added on December 16 do not match the
 package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
@@ -36,7 +40,7 @@ and Microsoft APM's GHSA-q5pp-gvjg-h7v4 names PyPI `apm`, an unrelated Ansible t
 `apm-cli`. depquiet reports MLflow, duckdb,
 `@enclave-vm/core` below 2.15.0, `@oneuptime/common` and the `exiv2` wheels that bundle
 libexiv2 0.28.1 to 0.28.4, `apache-airflow` below 2.10.3 and `backend.ai-manager` below
-25.15.6 or from 25.16.0rc1 below 25.19.0, `ironic` in the four ranges of OSSA-2026-010 both FUXA packages in each advisory's range, `dbgate-api` below 7.1.9 and `apm-cli` from
+25.15.6 or from 25.16.0rc1 below 25.19.0, `ironic` in the four ranges of OSSA-2026-010, both FUXA packages in each advisory's range, `dbgate-api` below 7.1.9 and `apm-cli` from
 0.5.4 below 0.13.0; the praisonaiagents and pyload-ng corrections only fix the
 fixed version, so it adds no alert for them. The 26 added on December 12 and 13 are
 advisories that name no fixed release (see *Advisories that name no fixed release* in the
@@ -47,17 +51,17 @@ December 10 and I withdrew the other two), and gogs' GHSA-vgjm-2cpf-4g7c,
 GHSA-vgvf-m4fw-938j and GHSA-x9p5-w45c-7ffc (proxy.golang.org returns 404 for v0.13.4 to
 v0.14.2; withdrawn December 11). `installable.py` now checks every open correction against
 its registry each week (see the [study](../benchmarks/range_check/README.md)). 9 were confirmed on the pull request by a
-maintainer of the package. Five are someone else's pull requests that the study confirmed:
+maintainer of the package. Seven are someone else's pull requests that the study confirmed:
 nltk (#10796), Exiv2 (#12323, whose ranges match the libexiv2 each wheel bundles), Apache
 Airflow (#10136) and Backend.AI (#12697, whose fixed versions match the release tags that
-contain the fix) and Microsoft APM (#9338); the others were sent by the study.
+contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the others were sent by the study.
 
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 18 |
-| PyPI | 35 |
-| npm | 32 |
+| PyPI | 36 |
+| npm | 34 |
 | crates.io | 2 |
 | Maven | 5 |
 | RubyGems | 1 |

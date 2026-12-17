@@ -9710,6 +9710,214 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-93jc-vqqc-vvvh",
+   "path": "2026/01/GHSA-93jc-vqqc-vvvh/GHSA-93jc-vqqc-vvvh.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12866",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Signal K Server Vulnerable to Remote Code Execution via Malicious npm Package",
+   "note": "Says fixed in 2.9.0 (August 2024), but the fix commit f06140b is from December 27, 2025 and the advisory links the v2.19.0 release. The npm tarballs show the version check (\"Invalid version\") missing from 2.9.0, 2.18.0 and 2.19.0-beta.4 and present from 2.19.0-beta.5, so 2.9.0 to 2.18.x are vulnerable but treated as fixed.",
+   "fix_commits": [
+    "https://github.com/SignalK/signalk-server/commit/f06140bed702de93a5dbb6b33dc2486960764d1d"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "signalk-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.19.0-beta.5"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-01-06T18:41:41Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "signalk-server"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "2.9.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-wf42-42fg-fg84",
+   "path": "2026/03/GHSA-wf42-42fg-fg84/GHSA-wf42-42fg-fg84.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12393",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Nest Fastify HEAD Request Middleware Bypass",
+   "note": "Names @nestjs/platform-fastify fixed in 11.1.16, but the fix (HEAD requests matched to GET middleware) is in @nestjs/core: the npm tarballs show it missing from @nestjs/core 11.1.16 and present in 11.1.17, while platform-fastify 11.1.16 to 11.1.17 changes only its README. Someone else's pull request; checked independently.",
+   "fix_commits": [
+    "https://github.com/nestjs/nest/commit/cbdf737cd6"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@nestjs/core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "11.1.17"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 11.1.16"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@nestjs/core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "12.0.0-alpha.0"
+        },
+        {
+         "fixed": "12.0.0-alpha.3"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 12.0.0-alpha.2"
+     }
+    }
+   ],
+   "upstream": {
+    "modified": "2026-03-20T21:21:43Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "@nestjs/platform-fastify"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "11.1.16"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 11.1.15"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-65h7-c7c4-mghx",
+   "path": "2026/05/GHSA-65h7-c7c4-mghx/GHSA-65h7-c7c4-mghx.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/10800",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "MLflow Has a Server-Side Request Forgery (SSRF) Vulnerability",
+   "note": "Says fixed in 3.9.0, but the fix commit 64aa0ab (February 13) is later than the 3.9.0 release (January 29); the PyPI wheels show the is_global check and MLFLOW_WEBHOOK_ALLOW_PRIVATE_IPS missing from 3.9.0 and 3.10.0rc0 and present in 3.10.0. Someone else's pull request; checked independently.",
+   "fix_commits": [
+    "https://github.com/mlflow/mlflow/commit/64aa0ab720"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mlflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.10.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-05-18T15:28:44Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mlflow"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "3.9.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-65h7-c7c4-mghx",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-65h7-c7c4-mghx"
+ ],
+ "summary": "Corrected affected versions for GHSA-65h7-c7c4-mghx",
+ "details": "MLflow Has a Server-Side Request Forgery (SSRF) Vulnerability\n\nSays fixed in 3.9.0, but the fix commit 64aa0ab (February 13) is later than the 3.9.0 release (January 29); the PyPI wheels show the is_global check and MLFLOW_WEBHOOK_ALLOW_PRIVATE_IPS missing from 3.9.0 and 3.10.0rc0 and present in 3.10.0. Someone else's pull request; checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/10800.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "mlflow"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.10.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-65h7-c7c4-mghx"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/10800"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/mlflow/mlflow/commit/64aa0ab720"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "mlflow"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.9.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-18T15:28:44Z"
+ }
+}
