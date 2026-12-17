@@ -8641,6 +8641,184 @@
      }
     }
    ]
+  },
+  {
+   "id": "GHSA-93jc-vqqc-vvvh",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 2.9.0 (August 2024), but the fix commit f06140b is from December 27, 2025 and the advisory links the v2.19.0 release. The npm tarballs show the version check (\"Invalid version\") missing from 2.9.0, 2.18.0 and 2.19.0-beta.4 and present from 2.19.0-beta.5, so 2.9.0 to 2.18.x are vulnerable but treated as fixed.",
+   "correction": "https://github.com/github/advisory-database/pull/12866",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "signalk-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.19.0-beta.5"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "signalk-server"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.9.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-wf42-42fg-fg84",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Names @nestjs/platform-fastify fixed in 11.1.16, but the fix (HEAD requests matched to GET middleware) is in @nestjs/core: the npm tarballs show it missing from @nestjs/core 11.1.16 and present in 11.1.17, while platform-fastify 11.1.16 to 11.1.17 changes only its README. Someone else's pull request; checked independently.",
+   "correction": "https://github.com/github/advisory-database/pull/12393",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@nestjs/core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "11.1.17"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 11.1.16"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@nestjs/core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "12.0.0-alpha.0"
+        },
+        {
+         "fixed": "12.0.0-alpha.3"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 12.0.0-alpha.2"
+     }
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@nestjs/platform-fastify"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "11.1.16"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 11.1.15"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GHSA-65h7-c7c4-mghx",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Says fixed in 3.9.0, but the fix commit 64aa0ab (February 13) is later than the 3.9.0 release (January 29); the PyPI wheels show the is_global check and MLFLOW_WEBHOOK_ALLOW_PRIVATE_IPS missing from 3.9.0 and 3.10.0rc0 and present in 3.10.0. Someone else's pull request; checked independently.",
+   "correction": "https://github.com/github/advisory-database/pull/10800",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mlflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.10.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mlflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.9.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
