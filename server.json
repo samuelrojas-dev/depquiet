@@ -7,13 +7,13 @@
     "url": "https://github.com/samuelrojas-dev/depquiet",
     "source": "github"
   },
-  "version": "0.106.17",
+  "version": "0.106.18",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "depquiet",
-      "version": "0.106.17",
+      "version": "0.106.18",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

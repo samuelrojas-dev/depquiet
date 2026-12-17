@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.18] - 2026-12-17
+
+### Added
+- Three 2025 advisories whose fixed version lacks the fix, checked against the published
+  wheels (github/advisory-database#12873 to #12875): OpenStack Ironic's GHSA-q3m2-crgq-5p3q
+  copies OSSA-2025-001's 24.1.3, 26.1.1 and 29.0.1, releases that came out before the fix,
+  which first ships in 24.1.4, 26.1.2 and 29.0.2; SGLang's GHSA-9w53-xr52-mwgj says 0.5.4, but
+  the fix first ships in 0.5.4.post1; pyLoad's GHSA-cjjf-27cc-pvmv (high) says 0.5.0b3.dev91,
+  but the fix first ships in 0.5.0b3.dev94.
+
+### Changed
+- `fixed_in_release.py` skips a cited commit that merges the main branch into a feature
+  branch: its diff is the main branch's work, not the fix.
+
 ## [0.106.17] - 2026-12-17
 
 ### Added

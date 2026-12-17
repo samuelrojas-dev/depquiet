@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-9w53-xr52-mwgj",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-9w53-xr52-mwgj"
+ ],
+ "summary": "Corrected affected versions for GHSA-9w53-xr52-mwgj",
+ "details": "SGLang Remote Code Execution Vulnerability via Unsafe Deserialization in update_weights_from_tensor\n\nSays fixed in 0.5.4, but the fix (commit 49afb3d) was committed about an hour after 0.5.4 was published, and the 0.5.4 wheel has no SafeUnpickler. 0.5.4.post1 is the first release with it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12874.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "sglang"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.5.4.post1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-9w53-xr52-mwgj"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12874"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/sgl-project/sglang/commit/49afb3d9d9deedf6dea3a6dd5c50e85e7d8bcb07"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "sglang"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.5.4"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 0.5.3"
+    }
+   }
+  ],
+  "upstream_modified": "2025-10-29T16:00:06Z"
+ }
+}

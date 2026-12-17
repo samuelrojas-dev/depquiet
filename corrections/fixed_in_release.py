@@ -217,6 +217,17 @@ def artifact_source(url: str, fetch: Callable[[str], bytes | None] = _fetch) -> 
     return "\n".join(parts)
 
 
+# "Merge branch 'master' into feature": its first parent is the feature branch, so its diff
+# is the main branch's work, not the fix (MLflow's GHSA-969w-gqqr-g6j3 cites one).
+UPDATE_FROM_MAINLINE = re.compile(
+    r"^Merge (remote-tracking )?branch '(origin/)?(master|main|develop)' into ", re.I
+)
+
+
+def updates_from_mainline(subject: str) -> bool:
+    return bool(UPDATE_FROM_MAINLINE.match(subject))
+
+
 def commit_diff(owner: str, repo: str, sha: str) -> tuple[str, datetime] | None:
     """The diff of one commit and its author date, fetched with ``--depth 2``."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -238,7 +249,8 @@ def commit_diff(owner: str, repo: str, sha: str) -> tuple[str, datetime] | None:
         # The author date: a rebase moves the committer date past the release it went into
         # (seroval's 1.6.2 commit was written on release day and rebased three weeks later).
         when = git("log", "-1", "--format=%aI", sha)
-        if diff.returncode or when.returncode:
+        subject = git("log", "-1", "--format=%s", sha)
+        if diff.returncode or when.returncode or updates_from_mainline(subject.stdout):
             return None
         return diff.stdout, datetime.fromisoformat(when.stdout.strip())
 
