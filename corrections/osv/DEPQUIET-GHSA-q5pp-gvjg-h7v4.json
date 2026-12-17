@@ -1,0 +1,80 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-q5pp-gvjg-h7v4",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-16T00:00:00Z",
+ "upstream": [
+  "GHSA-q5pp-gvjg-h7v4"
+ ],
+ "summary": "Corrected affected versions for GHSA-q5pp-gvjg-h7v4",
+ "details": "Microsoft APM: Symlinks under `.apm/prompts/` and `.apm/agents/` are dereferenced during `apm install`, copying host-local file contents into the project tree\n\nNames PyPI apm, an unrelated Ansible tool with one release (0.0.1); Microsoft APM is apm-cli (its pyproject.toml, its README and the advisory text), which has 0.5.4 to 0.13.0. Someone else's pull request; checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/9338.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apm-cli"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.5.4"
+      },
+      {
+       "fixed": "0.13.0"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 0.12.4"
+   }
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-q5pp-gvjg-h7v4"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/9338"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/microsoft/apm/commit/f85b9f54ad303159f9c448268eb7005c319fe02a"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "apm"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.5.4"
+       },
+       {
+        "fixed": "0.13.0"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 0.12.4"
+    }
+   }
+  ],
+  "upstream_modified": "2026-05-18T13:26:06Z"
+ }
+}

@@ -8510,6 +8510,137 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-h535-j5hr-mv56",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "Names only npm dbgate, which stopped at 5.5.7-alpha.33 in 2024. The vulnerable packages/api/src/shell/unzipDirectory.js ships in dbgate-api: 7.1.8 has the unchecked path.join, 7.1.9 adds the check. dbgate-serve pins dbgate-api exactly; the other DbGate advisories of the same day use dbgate-api.",
+   "correction": "https://github.com/github/advisory-database/pull/12827",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "dbgate"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "7.1.9"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 7.1.8"
+     }
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "dbgate-api"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "7.1.9"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "dbgate"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "7.1.9"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 7.1.8"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GHSA-q5pp-gvjg-h7v4",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Names PyPI apm, an unrelated Ansible tool with one release (0.0.1); Microsoft APM is apm-cli (its pyproject.toml, its README and the advisory text), which has 0.5.4 to 0.13.0. Someone else's pull request; checked independently.",
+   "correction": "https://github.com/github/advisory-database/pull/9338",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apm-cli"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.5.4"
+        },
+        {
+         "fixed": "0.13.0"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 0.12.4"
+     }
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apm"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.5.4"
+        },
+        {
+         "fixed": "0.13.0"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 0.12.4"
+     }
+    }
+   ]
   }
  ]
 }

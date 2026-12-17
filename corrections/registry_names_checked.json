@@ -11,8 +11,8 @@
   "GHSA-562r-8445-54r2 comfy-cli every_release": "Wrong package: the versions are comfyui-manager's. Someone else's correction: github/advisory-database#10798.",
   "GHSA-562r-8445-54r2 comfy-cli no_release": "Same as above.",
   "GHSA-562r-8445-54r2 comfy-cli other_project": "Same as above.",
-  "GHSA-q5pp-gvjg-h7v4 apm no_release": "Wrong package: Microsoft APM is apm-cli on PyPI. Someone else's correction: github/advisory-database#9338.",
-  "GHSA-q5pp-gvjg-h7v4 apm other_project": "Same as above.",
+  "GHSA-q5pp-gvjg-h7v4 apm no_release": "Wrong package; correction: github/advisory-database#9338.",
+  "GHSA-q5pp-gvjg-h7v4 apm other_project": "Wrong package; correction: github/advisory-database#9338.",
   "GHSA-7j59-v9qr-6fq9 kiota-typescript every_release": "npm kiota-typescript is npm's security holding package; the TypeScript fix is @microsoft/kiota-http-fetchlibrary 1.0.0-preview.102 (preview.100 deletes PascalCase keys from lower-cased headers, so it scrubs nothing). Someone else's correction: github/advisory-database#9779.",
   "GHSA-grmc-r8vw-226r enclave-vm every_release": "Renamed package: enclave-vm stopped at 2.7.0; the fix is @enclave-vm/core 2.15.0. Sent: github/advisory-database#12767.",
   "GHSA-6mpw-63xj-mghh enclave-vm every_release": "Renamed package: enclave-vm stopped at 2.7.0; the fix is @enclave-vm/core 2.15.0. Sent: github/advisory-database#12768.",
@@ -42,6 +42,7 @@
   "GHSA-fwcm-rqvw-j3p7 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12790.",
   "GHSA-q3w6-q3hc-c5x6 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12791.",
   "GHSA-rg3m-cfq7-g6h6 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12792.",
-  "GHSA-r9g5-7q8j-958c fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12793."
+  "GHSA-r9g5-7q8j-958c fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12793.",
+  "GHSA-h535-j5hr-mv56 dbgate every_release": "Wrong package; correction: github/advisory-database#12827."
  }
 }
