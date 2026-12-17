@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-mw8m-398g-h89w",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-mw8m-398g-h89w"
+ ],
+ "summary": "Corrected affected versions for GHSA-mw8m-398g-h89w",
+ "details": "changedetection.io Vulnerable to Reflected XSS in RSS Single Watch Error Response\n\nSays fixed in 0.53.7, but the 0.53.7 wheel still returns the UUID unescaped as text/html in blueprint/rss/single_watch.py. The fix (commit a385c89) was committed at 20:55 UTC on 2026-02-23, after 0.53.7 was published at 07:13 UTC; 0.54.1 is the first release with it (0.54.0 is not on PyPI).\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12871.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "changedetection.io"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.54.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-mw8m-398g-h89w"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12871"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/dgtlmoon/changedetection.io/commit/a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "changedetection.io"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.53.7"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 0.53.6"
+    }
+   }
+  ],
+  "upstream_modified": "2026-02-25T19:07:44Z"
+ }
+}

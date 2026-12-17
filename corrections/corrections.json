@@ -10326,6 +10326,192 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-r44w-v6gf-x3p6",
+   "path": "2026/10/GHSA-r44w-v6gf-x3p6/GHSA-r44w-v6gf-x3p6.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12870",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "pyLoad has an authentication bypass in API key validation (check_apikey cache)",
+   "note": "Says fixed in 0.5.0b3.dev101, but the dev101 wheel still checks the API-key cache by key_id, so the secret is never verified on a cache hit. The fix (commit 00d1372, 2026-08-01) came after dev101 (2026-07-09); 0.5.0b3.dev102 (2026-10-28) is the first release with it.",
+   "fix_commits": [
+    "https://github.com/pyload/pyload/commit/00d1372510f915f843b1574a3f1b28fbb724a42e"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "pyload-ng"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.0b3.dev102"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-11-09T21:15:51Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "pyload-ng"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.5.0b3.dev101"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-mw8m-398g-h89w",
+   "path": "2026/02/GHSA-mw8m-398g-h89w/GHSA-mw8m-398g-h89w.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12871",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "changedetection.io Vulnerable to Reflected XSS in RSS Single Watch Error Response",
+   "note": "Says fixed in 0.53.7, but the 0.53.7 wheel still returns the UUID unescaped as text/html in blueprint/rss/single_watch.py. The fix (commit a385c89) was committed at 20:55 UTC on 2026-02-23, after 0.53.7 was published at 07:13 UTC; 0.54.1 is the first release with it (0.54.0 is not on PyPI).",
+   "fix_commits": [
+    "https://github.com/dgtlmoon/changedetection.io/commit/a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "changedetection.io"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.54.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-02-25T19:07:44Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "changedetection.io"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.53.7"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 0.53.6"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-46r5-x6jq-v8g6",
+   "path": "2026/04/GHSA-46r5-x6jq-v8g6/GHSA-46r5-x6jq-v8g6.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12872",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "MLflow is vulnerable to an authorization bypass affecting the AJAX endpoint",
+   "note": "Says fixed in 3.11.0rc0, but the fix (commit 005b959, 2026-03-23) came a week after rc0 (2026-03-16). The 3.11.0rc0 wheel lacks the auth check on the logged-model artifact endpoint; 3.11.0rc1 is the first release with it.",
+   "fix_commits": [
+    "https://github.com/mlflow/mlflow/commit/005b959cacda05d1423356cfcbd9ebeda8ff96a7"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mlflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.11.0rc1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-06-06T00:57:58Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mlflow"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "3.11.0rc0"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 3.10.1"
+      }
+     }
+    ]
+   }
   }
  ]
 }

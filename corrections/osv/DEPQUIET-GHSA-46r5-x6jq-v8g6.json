@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-46r5-x6jq-v8g6",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-46r5-x6jq-v8g6"
+ ],
+ "summary": "Corrected affected versions for GHSA-46r5-x6jq-v8g6",
+ "details": "MLflow is vulnerable to an authorization bypass affecting the AJAX endpoint\n\nSays fixed in 3.11.0rc0, but the fix (commit 005b959, 2026-03-23) came a week after rc0 (2026-03-16). The 3.11.0rc0 wheel lacks the auth check on the logged-model artifact endpoint; 3.11.0rc1 is the first release with it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12872.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "mlflow"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.11.0rc1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-46r5-x6jq-v8g6"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12872"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/mlflow/mlflow/commit/005b959cacda05d1423356cfcbd9ebeda8ff96a7"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "mlflow"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.11.0rc0"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 3.10.1"
+    }
+   }
+  ],
+  "upstream_modified": "2026-06-06T00:57:58Z"
+ }
+}
