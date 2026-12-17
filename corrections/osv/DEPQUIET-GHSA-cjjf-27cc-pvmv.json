@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-cjjf-27cc-pvmv",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-cjjf-27cc-pvmv"
+ ],
+ "summary": "Corrected affected versions for GHSA-cjjf-27cc-pvmv",
+ "details": "pyLoad CNL and captcha handlers allow Code Injection via unsanitized parameters\n\nSays fixed in 0.5.0b3.dev91, but the fix (commit 5823327, 2025-10-03) came after dev91 (2025-08-09); the dev91 and dev93 wheels lack it. 0.5.0b3.dev94 is the first release with it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12875.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "pyload-ng"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.5.0b3.dev94"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-cjjf-27cc-pvmv"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12875"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/pyload/pyload/commit/5823327d0b797161c7195a1f660266d30a69f0ca"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "pyload-ng"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.5.0b3.dev91"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-04-24T21:09:37Z"
+ }
+}

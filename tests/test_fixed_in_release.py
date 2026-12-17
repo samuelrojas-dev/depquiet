@@ -14,6 +14,8 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "corrections"))
 
 import fixed_in_release as fir
@@ -261,3 +263,17 @@ def test_advisories_with_a_recorded_correction_are_not_reported_again(tmp_path):
     assert fir.already_sent(path) == {"GHSA-aaaa"}
     # the real file: scim-patch and Streamlit were corrected before this tool existed
     assert {"GHSA-9m6g-wc8r-q59c", "GHSA-vqwp-45wm-r9r5"} <= fir.already_sent()
+
+
+@pytest.mark.parametrize(
+    ("subject", "expected"),
+    [
+        ("Merge branch 'master' into daniellok-db/fix-huntr", True),
+        ("Merge remote-tracking branch 'origin/main' into fix", True),
+        ('Merge "OSSA-2025-001: Disallow unsafe image file:// paths"', False),
+        ("Merge pull request #18236 from Budibase/fix/ssrf-rest", False),
+        ("fix GHSA-r44w-v6gf-x3p6 security advisory", False),
+    ],
+)
+def test_a_merge_of_the_main_branch_into_a_feature_branch_is_not_the_fix(subject, expected):
+    assert fir.updates_from_mainline(subject) is expected
