@@ -9918,6 +9918,414 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-84m3-f99p-cqx5",
+   "path": "2025/08/GHSA-84m3-f99p-cqx5/GHSA-84m3-f99p-cqx5.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12867",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "ExecuTorch integer overflow vulnerability",
+   "note": "Says fixed in 0.7.0, but 0.7.0 does not have the fix. The HierarchicalAllocator::get_offset_address overflow check (\"size_bytes <= SIZE_MAX - offset_bytes\") is missing from runtime/core/hierarchical_allocator.h in the 0.7.0, 1.0.0 and 1.0.1 wheels on PyPI, which ship the headers, and first appears in 1.1.0; the referenced commit 0830af8 sits only on a cherry-pick branch.",
+   "fix_commits": [
+    "https://github.com/pytorch/executorch/commit/0830af8207240df8d7f35b984cdf8bc35d74fa73"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "executorch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.1.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.pytorch:executorch-android"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.1.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "SwiftURL",
+      "name": "github.com/pytorch/executorch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.1.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-10-27T16:28:00Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "executorch"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "org.pytorch:executorch-android"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "SwiftURL",
+       "name": "github.com/pytorch/executorch"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-hj95-mhgf-jxc4",
+   "path": "2025/08/GHSA-hj95-mhgf-jxc4/GHSA-hj95-mhgf-jxc4.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12868",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "ExecuTorch integer overflow vulnerability",
+   "note": "Says fixed in 0.7.0, but 0.7.0 does not have the fix. The overflow check commit d158236 adds to MemoryAllocator::allocate() (runtime/core/memory_allocator.h) is missing from the 0.7.0 wheel on PyPI and present from 1.0.0; git first contains the commit in v1.0.0-rc1, as the 0.7 release branch was cut before it.",
+   "fix_commits": [
+    "https://github.com/pytorch/executorch/commit/d158236b1dc84539c1b16843bc74054c9dcba006"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "executorch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.pytorch:executorch-android"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "SwiftURL",
+      "name": "github.com/pytorch/executorch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-10-27T16:30:07Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "executorch"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "org.pytorch:executorch-android"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "SwiftURL",
+       "name": "github.com/pytorch/executorch"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-xc7w-r669-48pf",
+   "path": "2025/08/GHSA-xc7w-r669-48pf/GHSA-xc7w-r669-48pf.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12869",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "ExecuTorch vulnerable to Heap-based Buffer Overflow",
+   "note": "Says fixed in 0.7.0, but 0.7.0 does not have the fix. The kTensorDimensionLimit check from commit cea9b23 (runtime/executor/tensor_parser_portable.cpp) is absent from the v0.7.0 tag and present from v1.0.0-rc1; that file is compiled, so this one was checked in git, not in the wheel.",
+   "fix_commits": [
+    "https://github.com/pytorch/executorch/commit/cea9b23aa8ff78aff92829a466da97461cc7930c"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "executorch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.pytorch:executorch-android"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "SwiftURL",
+      "name": "github.com/pytorch/executorch"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-10-27T16:33:27Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "executorch"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Maven",
+       "name": "org.pytorch:executorch-android"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "SwiftURL",
+       "name": "github.com/pytorch/executorch"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
