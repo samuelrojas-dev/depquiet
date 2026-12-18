@@ -384,3 +384,44 @@ def test_go_release_times_are_read_only_when_asked():
     assert asked == [f"{base}/list"]
     assert rel["1.1.0"] == (datetime(2025, 2, 3, tzinfo=UTC), f"{base}/v1.1.0.zip")
     assert rel.get("1.0.0") is None
+
+
+def _adv(commits: int) -> dict:
+    refs = [{"url": f"https://github.com/o/r/commit/{str(i) * 40}"} for i in range(commits)]
+    return {
+        "id": "GHSA-x",
+        "references": refs,
+        "affected": [
+            {
+                "package": {"ecosystem": "PyPI", "name": "p"},
+                "ranges": [{"events": [{"introduced": "0"}, {"fixed": "1.0"}]}],
+            }
+        ],
+    }
+
+
+def test_multi_candidates_take_two_to_six_commits():
+    assert list(fir.multi_candidates(_adv(1))) == []
+    assert list(fir.multi_candidates(_adv(7))) == []
+    ((commits, eco, name, fixed),) = fir.multi_candidates(_adv(3))
+    assert len(commits) == 3 and (eco, name, fixed) == ("PyPI", "p", "1.0")
+
+
+def test_check_many_reports_only_what_every_commit_reports(monkeypatch):
+    def row(kind):
+        return {"kind": kind, "fix_commit": "x", "fix_committed": "2026-01-02"}
+
+    answers = {
+        "0" * 40: [row("after_release"), row("missing_in_fixed")],
+        "1" * 40: [row("missing_in_fixed")],
+        "2" * 40: [],
+    }
+    monkeypatch.setattr(
+        fir, "check_one", lambda adv, o, r, sha, *a: [dict(x) for x in answers[sha]]
+    )
+    two = [("o", "r", "0" * 40), ("o", "r", "1" * 40)]
+    rows = fir.check_many({}, two, "PyPI", "p", "1.0")
+    assert [r["kind"] for r in rows] == ["missing_in_fixed"]
+    assert rows[0]["fix_commit"] == [f"https://github.com/o/r/commit/{c}" for _, _, c in two]
+    # one commit that is in the release (or cannot be judged) clears the entry
+    assert fir.check_many({}, [*two, ("o", "r", "2" * 40)], "PyPI", "p", "1.0") == []

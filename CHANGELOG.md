@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `fixed_in_release.py --many` checks advisories that cite 2 to 6 fix commits (often one per
+  release line). A fixed release is reported only when every cited commit says it lacks the
+  fix; a commit that is in it, or cannot be judged, clears the entry.
+
 ## [0.106.20] - 2026-12-17
 
 ### Added

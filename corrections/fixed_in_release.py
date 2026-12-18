@@ -456,6 +456,60 @@ def candidates(
             yield owner, repo, sha, pkg["ecosystem"], pkg["name"], {"fixed": fixed[0]}
 
 
+MAX_COMMITS = 6
+
+
+def multi_candidates(
+    advisory: dict[str, Any],
+) -> Iterable[tuple[list[tuple[str, str, str]], str, str, str]]:
+    """(commits, ecosystem, package, fixed) for entries of an advisory citing 2 to 6 commits.
+
+    Such an advisory often cites one commit per release line (the fix and its backports),
+    so a fixed release only counts as lacking the fix when it lacks every one of them.
+    """
+    commits = sorted(
+        {
+            m.groups()
+            for r in advisory.get("references", [])
+            if (m := COMMIT.match(r.get("url", "")))
+        }
+    )
+    if not 2 <= len(commits) <= MAX_COMMITS:
+        return
+    for entry in advisory.get("affected", []):
+        pkg = entry.get("package") or {}
+        events = [e for r in entry.get("ranges", []) for e in r.get("events", [])]
+        fixed = [e["fixed"] for e in events if "fixed" in e]
+        if pkg.get("ecosystem") in ECOSYSTEMS and len(fixed) == 1:
+            yield commits, pkg["ecosystem"], pkg["name"], fixed[0]
+
+
+def check_many(
+    advisory: dict[str, Any],
+    commits: list[tuple[str, str, str]],
+    ecosystem: str,
+    name: str,
+    fixed: str,
+) -> list[dict[str, Any]]:
+    """``check_one`` for each cited commit; a finding only when every commit gives it.
+
+    A commit that cannot be judged (unreadable, docs only, too small to match) counts as
+    possibly in the release, so it clears the entry: this misses errors rather than
+    reporting a fixed release that has one of the fixes.
+    """
+    per_commit = [check_one(advisory, *c, ecosystem, name, fixed) for c in commits]
+    if not all(per_commit):
+        return []
+    kinds = set.intersection(*({r["kind"] for r in rows} for rows in per_commit))
+    if not kinds:
+        return []
+    rows = [r for r in per_commit[-1] if r["kind"] in kinds]
+    for r in rows:
+        r["fix_commit"] = [f"https://github.com/{o}/{n}/commit/{h}" for o, n, h in commits]
+        r["fix_committed"] = min(x["fix_committed"] for rs in per_commit for x in rs)
+    return rows
+
+
 _RELEASES: dict[tuple[str, str], dict[str, tuple[datetime, str]] | None] = {}
 _RELEASES_LOCK = threading.Lock()
 
@@ -591,23 +645,27 @@ def find(
     workers: int = 3,
     until: str = "9999",
     ecosystems: tuple[str, ...] = ECOSYSTEMS,
+    many: bool = False,
 ) -> tuple[list[dict[str, Any]], int, int]:
-    """(candidates, entries checked, entries that could not be read)."""
-    jobs = [
-        (adv, *c[:5], c[5]["fixed"])
-        for adv in advisories(root, since, until)
-        for c in candidates(adv)
-        if c[3] in ecosystems
-    ]
+    """(candidates, entries checked, entries that could not be read).
+
+    With ``many``, the entries of advisories citing 2 to 6 commits are checked instead.
+    """
+    jobs: list[tuple[Any, ...]] = []
+    for adv in advisories(root, since, until):
+        if many:
+            jobs += [(adv, *c) for c in multi_candidates(adv) if c[1] in ecosystems]
+        else:
+            jobs += [(adv, *c[:5], c[5]["fixed"]) for c in candidates(adv) if c[3] in ecosystems]
     failed = 0
 
     def run(job: tuple[Any, ...]) -> list[dict[str, Any]]:
         nonlocal failed
         try:
-            return check_one(*job)
+            return check_many(*job) if many else check_one(*job)
         except (OSError, ValueError, subprocess.SubprocessError) as err:
             failed += 1
-            print(f"{job[0]['id']} {job[5]}: {err}", file=sys.stderr)
+            print(f"{job[0]['id']} {job[-2]}: {err}", file=sys.stderr)
             return []
 
     found: list[dict[str, Any]] = []
@@ -634,9 +692,16 @@ def main() -> int:
     parser.add_argument(
         "--ecosystem", action="append", choices=ECOSYSTEMS, help="only these (repeatable)"
     )
+    parser.add_argument(
+        "--many", action="store_true", help="check advisories citing 2 to 6 commits instead"
+    )
     args = parser.parse_args()
     found, total, failed = find(
-        args.database, args.since, until=args.until, ecosystems=tuple(args.ecosystem or ECOSYSTEMS)
+        args.database,
+        args.since,
+        until=args.until,
+        ecosystems=tuple(args.ecosystem or ECOSYSTEMS),
+        many=args.many,
     )
     checked = json.loads(CHECKED.read_text())["checked"]
     sent = already_sent()
