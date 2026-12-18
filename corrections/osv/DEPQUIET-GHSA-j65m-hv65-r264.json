@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-j65m-hv65-r264",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-j65m-hv65-r264"
+ ],
+ "summary": "Corrected affected versions for GHSA-j65m-hv65-r264",
+ "details": "PinchTab: Unapplied Rate Limiting Middleware Allows Unbounded Brute-Force of API Token\n\nSays fixed in 0.8.5, but the Go module proxy recorded v0.8.5 on 2026-03-20 at commit bb50224, before the fix (commit c619c43, 2026-03-21). The GitHub tag was later moved to a commit with the fix, but Go users get the proxy's version. v0.8.6 is the first with it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12879.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/pinchtab/pinchtab"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.7.7"
+      },
+      {
+       "fixed": "0.8.6"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-j65m-hv65-r264"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12879"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/pinchtab/pinchtab/commit/c619c43a4f29d1d1a481e859c193baf78e0d648b"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/pinchtab/pinchtab"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.7.7"
+       },
+       {
+        "fixed": "0.8.5"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-27T21:19:20Z"
+ }
+}

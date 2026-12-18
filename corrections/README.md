@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 17, 2026)
 
-121 corrections: 8 merged, 6 closed, 107 open. The 12 added on December 17 name a fixed
+125 corrections: 8 merged, 6 closed, 111 open. The 16 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
@@ -27,7 +27,12 @@ shipped in 0.54.1, and MLflow's GHSA-46r5-x6jq-v8g6 says 3.11.0rc0 for a fix fir
 OSSA-2025-001's 24.1.3, 26.1.1 and 29.0.1, releases that came out before the fix (first in 24.1.4,
 26.1.2 and 29.0.2); SGLang's GHSA-9w53-xr52-mwgj says 0.5.4 for a fix first shipped in
 0.5.4.post1; pyLoad's GHSA-cjjf-27cc-pvmv (high) says 0.5.0b3.dev91 for a fix first shipped in
-0.5.0b3.dev94. The 36 added on December 16 do not match the
+0.5.0b3.dev94. With Go, crates.io and RubyGems added to the script: LF Edge eKuiper's
+GHSA-rj4j-2jph-gg43 (critical) says 2.3.0 for a fix first shipped in 2.3.1; Mattermost Calls'
+GHSA-gmx5-frv9-9m9f says 1.10.0, which its CVE lists as affected, for a fix first in 1.11.0;
+PinchTab's GHSA-j65m-hv65-r264 says 0.8.5, but the module proxy's v0.8.5 predates the fix (the
+GitHub tag was moved later), first in 0.8.6; and GHSA-hfpq-x728-986j (high) names the
+`netavark` crate for a bug in `aardvark-dns`. The 36 added on December 16 do not match the
 package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
@@ -69,10 +74,10 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 16 |
-| Go | 18 |
+| Go | 21 |
 | PyPI | 45 |
 | npm | 34 |
-| crates.io | 2 |
+| crates.io | 3 |
 | Maven | 5 |
 | RubyGems | 1 |
 

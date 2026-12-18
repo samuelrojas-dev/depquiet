@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-gmx5-frv9-9m9f",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-gmx5-frv9-9m9f"
+ ],
+ "summary": "Corrected affected versions for GHSA-gmx5-frv9-9m9f",
+ "details": "Mattermost has CSRF vulnerability via Calls Widget page\n\nSays fixed in 1.10.0, but the CVE record says Calls <= 1.10.0 is affected, and the fix (commit 429cfaf, 2025-11-03) is not in v1.10.0 (2025-07-18). v1.11.0 is the first tag with it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12878.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/mattermost/mattermost-plugin-calls"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.11.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-gmx5-frv9-9m9f"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12878"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/mattermost/mattermost-plugin-calls/commit/429cfaf2a301a369414d1ca18a3364e85901c8d1"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/mattermost/mattermost-plugin-calls"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.10.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-12-20T17:10:29Z"
+ }
+}

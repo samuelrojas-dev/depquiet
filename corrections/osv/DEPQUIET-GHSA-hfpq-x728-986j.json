@@ -1,0 +1,80 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-hfpq-x728-986j",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-hfpq-x728-986j"
+ ],
+ "summary": "Corrected affected versions for GHSA-hfpq-x728-986j",
+ "details": "netavark has incorrect error handling for malformed tcp packets\n\nNames the netavark crate, but the bug and its fix (commit 3b49ea7) are in aardvark-dns (src/dns/coredns.rs); netavark has no DNS server code. aardvark-dns 1.16.0 and 1.17.0 lack the fix and 1.17.1 has it.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12880.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "aardvark-dns"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.16.0"
+      },
+      {
+       "fixed": "1.17.1"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 1.17.0"
+   }
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-hfpq-x728-986j"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12880"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/containers/aardvark-dns/commit/3b49ea7b38bdea134b7f03256f2e13f44ce73bb1"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "netavark"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.16.0"
+       },
+       {
+        "fixed": "1.17.1"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 1.17.0"
+    }
+   }
+  ],
+  "upstream_modified": "2026-04-24T13:44:30Z"
+ }
+}
