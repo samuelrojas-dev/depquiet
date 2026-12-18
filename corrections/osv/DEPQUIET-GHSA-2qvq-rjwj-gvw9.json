@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-2qvq-rjwj-gvw9",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-2qvq-rjwj-gvw9"
+ ],
+ "summary": "Corrected affected versions for GHSA-2qvq-rjwj-gvw9",
+ "details": "Handlebars.js has Prototype Pollution Leading to XSS through Partial Template Injection\n\nThe range starts at 4.0.0, but `resolvePartial` uses the plain lookup `options.partials[options.name]` in every 3.x release; the fix replaces it with `lookupOwnProperty`.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12913.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "handlebars"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.0.0"
+      },
+      {
+       "fixed": "4.7.9"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-2qvq-rjwj-gvw9"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12913"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "handlebars"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.7.9"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-27T21:52:02Z"
+ }
+}

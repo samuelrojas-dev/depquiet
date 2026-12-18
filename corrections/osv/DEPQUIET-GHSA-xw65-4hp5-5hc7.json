@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-xw65-4hp5-5hc7",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-xw65-4hp5-5hc7"
+ ],
+ "summary": "Corrected affected versions for GHSA-xw65-4hp5-5hc7",
+ "details": "Handlebars: JavaScript Injection via Unsafe Inline Embedding of Precompiled Templates\n\nThe range starts at 4.0.0, but `quotedString` has no escaping for `<` in 1.3.0, 2.0.0, 3.0.8 and 4.0.0 (the same replace chain); the fix adds `escapeScriptDelimiters`.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12915.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "handlebars"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "4.7.10"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-xw65-4hp5-5hc7"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12915"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "handlebars"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.7.10"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 4.7.9"
+    }
+   }
+  ],
+  "upstream_modified": "2026-10-08T17:52:37Z"
+ }
+}

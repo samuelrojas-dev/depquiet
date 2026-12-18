@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-2w6w-674q-4c4q",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-2w6w-674q-4c4q"
+ ],
+ "summary": "Corrected affected versions for GHSA-2w6w-674q-4c4q",
+ "details": "Handlebars.js has JavaScript Injection via AST Type Confusion\n\nThe range starts at 4.0.0, but 3.x has the same path: since 3.0.0 `parseWithoutProcessing` returns any object with `type === 'Program'` unchanged, `compile()` (identical in 3.0.8 and 4.0.0) accepts it, and `NumberLiteral` pushes `number.value` as a raw literal. 3.0.8 is still on npm under the `legacy` tag.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12911.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "handlebars"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.0.0"
+      },
+      {
+       "fixed": "4.7.9"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-2w6w-674q-4c4q"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12911"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "handlebars"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.7.9"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 4.7.8"
+    }
+   }
+  ],
+  "upstream_modified": "2026-03-27T21:52:17Z"
+ }
+}

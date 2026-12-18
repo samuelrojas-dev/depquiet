@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.25] - 2026-12-18
+
+### Added
+- Five Handlebars corrections whose range starts at 4.0.0 though 3.x has the same code:
+  GHSA-2w6w-674q-4c4q (critical), GHSA-xhpv-hc6g-r9c6 and GHSA-2qvq-rjwj-gvw9 (from 3.0.0), and
+  GHSA-xjpj-3mr7-gcpf and GHSA-xw65-4hp5-5hc7 (every release)
+  (github/advisory-database#12911-#12915).
+
 ## [0.106.24] - 2026-12-18
 
 ### Added
