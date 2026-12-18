@@ -102,16 +102,23 @@ Six patterns, each seen at least once:
 - **The advisory names the wrong package.** GHSA-hfpq-x728-986j names the `netavark` crate. The
   bug and its fix are in `aardvark-dns`, a separate crate from a separate repository.
 
-## The copies stay wrong
+## The copies
 
-Most scanners do not read GitHub's database directly, and a correction there does not reach their
-copies. `pip-audit` reads the Python Packaging Advisory Database (PYSEC records) through the PyPI
-JSON API. Of the open PyPI corrections sent to GitHub, 27 have a PYSEC copy with exactly the old,
-wrong range.
+> **Correction (18 December 2026).** The first version of this section said a correction at
+> GitHub does not reach pip-audit, because pip-audit reads the PYSEC records through the PyPI
+> JSON API. That was wrong. The PyPI JSON API also reports GitHub's ranges. On 18 December 2026
+> it listed the advisory for eight releases that only the GitHub advisory covers and the PYSEC
+> record does not: `gradio` 4.8.0, `virtualenv` 20.29.0, `vllm` 0.29.0, `mlflow` 3.10.0,
+> `transformers` 5.4.0, `keras` 3.10.0, `langchain` 0.0.300 and `django` 4.1.13. So once GitHub
+> merges a correction, pip-audit should see it too.
+
+Of the open PyPI corrections sent to GitHub, 27 have a PYSEC copy with exactly the old, wrong
+range. That only matters for tools that read the PYSEC records alone.
 
 On 18 December 2026 the PyPI JSON API did not list the advisory for any of these releases:
 `sglang` 0.5.4, `pyload-ng` 0.5.0b3.dev91, `mlflow` 3.11.0rc0 and 3.9.0, `ironic` 29.0.1,
-`executorch` 0.7.0 and `streamlit` 1.53.1. All of them lack the fix.
+`executorch` 0.7.0 and `streamlit` 1.53.1. All of them lack the fix. The PyPI JSON API misses
+them because both GitHub and PYSEC have the same wrong range.
 
 A pull request correcting 31 PYSEC records was opened ([pypa/advisory-database#447](https://github.com/pypa/advisory-database/pull/447)).
 A maintainer asked to wait until each GitHub correction is merged, so it will be resent in parts
