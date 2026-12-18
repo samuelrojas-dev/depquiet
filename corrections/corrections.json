@@ -12110,6 +12110,66 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-ww39-953v-wcq6",
+   "path": "2021/06/GHSA-ww39-953v-wcq6/GHSA-ww39-953v-wcq6.json",
+   "found": "2026-12-18",
+   "correction": "https://github.com/github/advisory-database/pull/12916",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "glob-parent vulnerable to Regular Expression Denial of Service in enclosure regex",
+   "note": "The range starts at 4.0.0 (set in 2024 because the `enclosure` variable first appears in commit 4a80667), but that commit only hoisted an existing regex (\"hoist regexps and strings for performance gains\"): 3.1.0 already runs the same regex inline, `if (/[\\{\\[].*[\\/]*.*[\\}\\]]$/.test(str)) str += '/';`. 3.0.0 and 3.0.1 have no regex. 3.1.0 is the version chokidar 2.x depends on.",
+   "fix_commits": [
+    "https://github.com/gulpjs/glob-parent/commit/c6db86422a9731d4f3d332ce4a81c27ea6b0ee46"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "glob-parent"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.1.0"
+        },
+        {
+         "fixed": "5.1.2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-06-27T14:00:23Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "glob-parent"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "4.0.0"
+         },
+         {
+          "fixed": "5.1.2"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

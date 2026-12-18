@@ -10732,6 +10732,56 @@
      }
     }
    ]
+  },
+  {
+   "id": "GHSA-ww39-953v-wcq6",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "The range starts at 4.0.0 (set in 2024 because the `enclosure` variable first appears in commit 4a80667), but that commit only hoisted an existing regex (\"hoist regexps and strings for performance gains\"): 3.1.0 already runs the same regex inline, `if (/[\\{\\[].*[\\/]*.*[\\}\\]]$/.test(str)) str += '/';`. 3.0.0 and 3.0.1 have no regex. 3.1.0 is the version chokidar 2.x depends on.",
+   "correction": "https://github.com/github/advisory-database/pull/12916",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "glob-parent"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.1.0"
+        },
+        {
+         "fixed": "5.1.2"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "glob-parent"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "5.1.2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

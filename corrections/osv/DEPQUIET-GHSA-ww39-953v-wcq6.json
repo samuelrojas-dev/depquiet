@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-ww39-953v-wcq6",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-ww39-953v-wcq6"
+ ],
+ "summary": "Corrected affected versions for GHSA-ww39-953v-wcq6",
+ "details": "glob-parent vulnerable to Regular Expression Denial of Service in enclosure regex\n\nThe range starts at 4.0.0 (set in 2024 because the `enclosure` variable first appears in commit 4a80667), but that commit only hoisted an existing regex (\"hoist regexps and strings for performance gains\"): 3.1.0 already runs the same regex inline, `if (/[\\{\\[].*[\\/]*.*[\\}\\]]$/.test(str)) str += '/';`. 3.0.0 and 3.0.1 have no regex. 3.1.0 is the version chokidar 2.x depends on.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12916.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "glob-parent"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.1.0"
+      },
+      {
+       "fixed": "5.1.2"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-ww39-953v-wcq6"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12916"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/gulpjs/glob-parent/commit/c6db86422a9731d4f3d332ce4a81c27ea6b0ee46"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "glob-parent"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "5.1.2"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-06-27T14:00:23Z"
+ }
+}
