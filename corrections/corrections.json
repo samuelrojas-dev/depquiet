@@ -10771,6 +10771,252 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-rj4j-2jph-gg43",
+   "path": "2025/11/GHSA-rj4j-2jph-gg43/GHSA-rj4j-2jph-gg43.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12877",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "LF Edge eKuiper is vulnerable to Arbitrary File Read/Write via unsanitized names and zip extraction",
+   "note": "Says fixed in 2.3.0, but 2.3.0 (2025-10-24) came out before the fix (commit 58362b0, 2025-11-06) and its source has none of it. 2.3.1 is the first release with VerifyFileName and IsSafeFileComponent and their checks (checked on the commits the Go module proxy serves).",
+   "fix_commits": [
+    "https://github.com/lf-edge/ekuiper/commit/58362b089c76f08c400fe0dbb3667e6e871eaffd"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/lf-edge/ekuiper/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.3.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2025-11-27T08:40:42Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/lf-edge/ekuiper/v2"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "2.3.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-gmx5-frv9-9m9f",
+   "path": "2025/12/GHSA-gmx5-frv9-9m9f/GHSA-gmx5-frv9-9m9f.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12878",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "Mattermost has CSRF vulnerability via Calls Widget page",
+   "note": "Says fixed in 1.10.0, but the CVE record says Calls <= 1.10.0 is affected, and the fix (commit 429cfaf, 2025-11-03) is not in v1.10.0 (2025-07-18). v1.11.0 is the first tag with it.",
+   "fix_commits": [
+    "https://github.com/mattermost/mattermost-plugin-calls/commit/429cfaf2a301a369414d1ca18a3364e85901c8d1"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/mattermost/mattermost-plugin-calls"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.11.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2025-12-20T17:10:29Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/mattermost/mattermost-plugin-calls"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "1.10.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-j65m-hv65-r264",
+   "path": "2026/03/GHSA-j65m-hv65-r264/GHSA-j65m-hv65-r264.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12879",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "PinchTab: Unapplied Rate Limiting Middleware Allows Unbounded Brute-Force of API Token",
+   "note": "Says fixed in 0.8.5, but the Go module proxy recorded v0.8.5 on 2026-03-20 at commit bb50224, before the fix (commit c619c43, 2026-03-21). The GitHub tag was later moved to a commit with the fix, but Go users get the proxy's version. v0.8.6 is the first with it.",
+   "fix_commits": [
+    "https://github.com/pinchtab/pinchtab/commit/c619c43a4f29d1d1a481e859c193baf78e0d648b"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/pinchtab/pinchtab"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.7.7"
+        },
+        {
+         "fixed": "0.8.6"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-03-27T21:19:20Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/pinchtab/pinchtab"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0.7.7"
+         },
+         {
+          "fixed": "0.8.5"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-hfpq-x728-986j",
+   "path": "2026/04/GHSA-hfpq-x728-986j/GHSA-hfpq-x728-986j.json",
+   "found": "2026-12-17",
+   "correction": "https://github.com/github/advisory-database/pull/12880",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "netavark has incorrect error handling for malformed tcp packets",
+   "note": "Names the netavark crate, but the bug and its fix (commit 3b49ea7) are in aardvark-dns (src/dns/coredns.rs); netavark has no DNS server code. aardvark-dns 1.16.0 and 1.17.0 lack the fix and 1.17.1 has it.",
+   "fix_commits": [
+    "https://github.com/containers/aardvark-dns/commit/3b49ea7b38bdea134b7f03256f2e13f44ce73bb1"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "aardvark-dns"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.16.0"
+        },
+        {
+         "fixed": "1.17.1"
+        }
+       ]
+      }
+     ],
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.17.0"
+     }
+    }
+   ],
+   "upstream": {
+    "modified": "2026-04-24T13:44:30Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "crates.io",
+       "name": "netavark"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.16.0"
+         },
+         {
+          "fixed": "1.17.1"
+         }
+        ]
+       }
+      ],
+      "database_specific": {
+       "last_known_affected_version_range": "<= 1.17.0"
+      }
+     }
+    ]
+   }
   }
  ]
 }

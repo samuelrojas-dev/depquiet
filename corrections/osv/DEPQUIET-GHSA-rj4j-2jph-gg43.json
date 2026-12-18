@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-rj4j-2jph-gg43",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-rj4j-2jph-gg43"
+ ],
+ "summary": "Corrected affected versions for GHSA-rj4j-2jph-gg43",
+ "details": "LF Edge eKuiper is vulnerable to Arbitrary File Read/Write via unsanitized names and zip extraction\n\nSays fixed in 2.3.0, but 2.3.0 (2025-10-24) came out before the fix (commit 58362b0, 2025-11-06) and its source has none of it. 2.3.1 is the first release with VerifyFileName and IsSafeFileComponent and their checks (checked on the commits the Go module proxy serves).\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12877.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/lf-edge/ekuiper/v2"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.3.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-rj4j-2jph-gg43"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12877"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/lf-edge/ekuiper/commit/58362b089c76f08c400fe0dbb3667e6e871eaffd"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/lf-edge/ekuiper/v2"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "2.3.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-11-27T08:40:42Z"
+ }
+}

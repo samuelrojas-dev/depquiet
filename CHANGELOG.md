@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.19] - 2026-12-17
+
+### Added
+- Four advisories found by `fixed_in_release.py` in Go and crates.io and checked by hand
+  (github/advisory-database#12877 to #12880): LF Edge eKuiper's GHSA-rj4j-2jph-gg43
+  (critical) says fixed in 2.3.0, but the fix first ships in 2.3.1; Mattermost Calls'
+  GHSA-gmx5-frv9-9m9f says 1.10.0, which its CVE lists as affected, fixed in 1.11.0; PinchTab's
+  GHSA-j65m-hv65-r264 says 0.8.5, but the module proxy's v0.8.5 predates the fix (the GitHub tag
+  was moved afterwards), fixed in 0.8.6; GHSA-hfpq-x728-986j (high) names the `netavark` crate
+  for a bug in `aardvark-dns`.
+
 ### Changed
 - `fixed_in_release.py` also reads Go modules (from the module proxy, with the package path
   resolved to its module), crates.io crates and RubyGems gems. It reads each package's
