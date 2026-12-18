@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.21] - 2026-12-18
+
+### Changed
+- The module path list drops five advisories that GitHub fixed after the corrections sent in
+  December: OpenList GHSA-h6cj-26g5-67fv, chi GHSA-rjr7-jggh-pgcp, Zarf GHSA-hcm4-6hpj-vghm,
+  juju/utils GHSA-h34r-jxqm-qgpr and Argo CD GHSA-87p9-x75h-p4j2 now name the module itself
+  (github/advisory-database#12721, #12736, #12740, #12741 and #12750). `docs/module-paths.md`
+  marks them as applied.
+
 ### Added
 - `fixed_in_release.py --many` checks advisories that cite 2 to 6 fix commits (often one per
   release line). A fixed release is reported only when every cited commit says it lacks the

@@ -109,7 +109,9 @@ build of the list drops it.
 ## Corrections sent to GitHub
 
 Each adds the major-version module with the advisory's own range, checked against the proxy and,
-where the advisory names no fixed release, the fix commit's first tag:
+where the advisory names no fixed release, the fix commit's first tag. GitHub has applied five of
+them so far (#12740 by editing the advisory directly, the
+others by merging):
 
 | Advisory | Module added | Pull request |
 |:--|:--|:--|
@@ -118,7 +120,7 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-fgwp-pwqq-g3w4 (high) | github.com/bits-and-blooms/bloom/v3 | [#12711](https://github.com/github/advisory-database/pull/12711) |
 | GHSA-xv59-gc3r-rf92 (high) | github.com/heroiclabs/nakama/v3, fixed in 3.13.0 (the fix commit, ce8d392, is not in 3.12.0) | [#12712](https://github.com/github/advisory-database/pull/12712) |
 | GHSA-j2hp-6m75-v4j4 (moderate) | github.com/imgproxy/imgproxy/v3 | [#12720](https://github.com/github/advisory-database/pull/12720) |
-| GHSA-h6cj-26g5-67fv (moderate) | github.com/OpenListTeam/OpenList/v4 | [#12721](https://github.com/github/advisory-database/pull/12721), approved by an OpenList maintainer |
+| GHSA-h6cj-26g5-67fv (moderate) | github.com/OpenListTeam/OpenList/v4 | [#12721](https://github.com/github/advisory-database/pull/12721), approved by an OpenList maintainer; applied by GitHub on 2026-12-18 |
 | GHSA-8c8w-f7wp-2jr2 (moderate) | github.com/schollz/croc/v9 | [#12722](https://github.com/github/advisory-database/pull/12722) |
 | GHSA-cf7g-cm7q-rq7f (moderate) | github.com/drakkan/sftpgo/v2 | [#12723](https://github.com/github/advisory-database/pull/12723) |
 | GHSA-3244-8mff-w398 (moderate) | github.com/gotify/server/v2 | [#12726](https://github.com/github/advisory-database/pull/12726) |
@@ -129,12 +131,12 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-w4gw-w5jq-g9jh (moderate) | golang.org/x/net, for the package golang.org/x/net/html | [#12732](https://github.com/github/advisory-database/pull/12732) |
 | GHSA-56w8-48fp-6mgv (high) | golang.org/x/crypto, for the package golang.org/x/crypto/ssh/agent | [#12733](https://github.com/github/advisory-database/pull/12733) |
 | GHSA-c97m-vxhj-p7j6 (moderate) | github.com/yuin/goldmark, for the package .../renderer/html | [#12734](https://github.com/github/advisory-database/pull/12734) |
-| GHSA-rjr7-jggh-pgcp (high) | github.com/go-chi/chi, /v2, /v3, /v4 and /v5, for their middleware packages | [#12736](https://github.com/github/advisory-database/pull/12736) |
+| GHSA-rjr7-jggh-pgcp (high) | github.com/go-chi/chi, /v2, /v3, /v4 and /v5, for their middleware packages | [#12736](https://github.com/github/advisory-database/pull/12736); applied by GitHub on 2026-12-17 |
 | GHSA-9g5q-2w5x-hmxf (high) | github.com/go-chi/chi, /v2, /v3, /v4 and /v5, for their middleware packages | [#12737](https://github.com/github/advisory-database/pull/12737) |
 | GHSA-p8mm-23gg-jc9r (high) | github.com/lxc/incus/v6, for the package .../client | [#12738](https://github.com/github/advisory-database/pull/12738) |
 | GHSA-m2w3-8f23-hxxf (moderate) | github.com/caddyserver/caddy/v2, for the package .../modules/caddyhttp | [#12739](https://github.com/github/advisory-database/pull/12739) |
-| GHSA-hcm4-6hpj-vghm (high) | github.com/zarf-dev/zarf, for the package .../src/pkg/archive | [#12740](https://github.com/github/advisory-database/pull/12740), approved by a Zarf maintainer |
-| GHSA-h34r-jxqm-qgpr (moderate) | github.com/juju/utils/v4, for the package .../cert | [#12741](https://github.com/github/advisory-database/pull/12741), approved by a Juju maintainer |
+| GHSA-hcm4-6hpj-vghm (high) | github.com/zarf-dev/zarf, for the package .../src/pkg/archive | [#12740](https://github.com/github/advisory-database/pull/12740), approved by a Zarf maintainer; applied by GitHub on 2026-12-17 |
+| GHSA-h34r-jxqm-qgpr (moderate) | github.com/juju/utils/v4, for the package .../cert | [#12741](https://github.com/github/advisory-database/pull/12741), approved by a Juju maintainer; applied by GitHub on 2026-12-17 |
 | GHSA-2f5v-8r3f-8pww (critical) | github.com/argoproj/argo-cd/v2, three ranges | [#12742](https://github.com/github/advisory-database/pull/12742) |
 | GHSA-3jfq-742w-xg8j (critical) | github.com/argoproj/argo-cd/v2, four ranges | [#12743](https://github.com/github/advisory-database/pull/12743) |
 | GHSA-q9hr-j4rf-8fjc (critical) | github.com/argoproj/argo-cd/v2, four ranges | [#12744](https://github.com/github/advisory-database/pull/12744) |
@@ -143,7 +145,7 @@ where the advisory names no fixed release, the fix commit's first tag:
 | GHSA-3cqf-953p-h5cp (moderate) | github.com/argoproj/argo-cd/v2, three ranges | [#12747](https://github.com/github/advisory-database/pull/12747) |
 | GHSA-h6h5-6fmq-rh28 (moderate) | github.com/argoproj/argo-cd/v2, three ranges | [#12748](https://github.com/github/advisory-database/pull/12748) |
 | GHSA-pmjg-52h9-72qv (low) | github.com/argoproj/argo-cd/v2, two ranges | [#12749](https://github.com/github/advisory-database/pull/12749) |
-| GHSA-87p9-x75h-p4j2 (moderate) | github.com/argoproj/argo-cd/v2, for the package .../server, three ranges | [#12750](https://github.com/github/advisory-database/pull/12750) |
+| GHSA-87p9-x75h-p4j2 (moderate) | github.com/argoproj/argo-cd/v2, for the package .../server, three ranges | [#12750](https://github.com/github/advisory-database/pull/12750); applied by GitHub on 2026-12-17 |
 | GHSA-55qj-gj3x-jq9r (moderate) | k8s.io/kubernetes, for the package .../pkg/kubelet, three ranges | [#12751](https://github.com/github/advisory-database/pull/12751) |
 | GHSA-4qg8-fj49-pxjh (high) | github.com/sigstore/timestamp-authority/v2 | [#12752](https://github.com/github/advisory-database/pull/12752) |
 | GHSA-5jgq-x857-p8xw (high) | github.com/tharsis/evmos/v2 | [#12753](https://github.com/github/advisory-database/pull/12753) |
