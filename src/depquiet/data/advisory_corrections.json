@@ -5754,7 +5754,7 @@
   },
   {
    "id": "GHSA-gqch-g4w5-7qcw",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
    "note": "Names npm mlflow, an unrelated Node.js client; the fix is in the PyPI package mlflow, first in 3.15.0, so PyPI users get no alert.",
    "correction": "https://github.com/github/advisory-database/pull/12756",
