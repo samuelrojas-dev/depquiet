@@ -1,0 +1,118 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-j2pc-v64r-mv4f",
+ "modified": "2026-12-16T00:00:00Z",
+ "published": "2026-12-17T00:00:00Z",
+ "upstream": [
+  "GHSA-j2pc-v64r-mv4f"
+ ],
+ "summary": "Corrected affected versions for GHSA-j2pc-v64r-mv4f",
+ "details": "Protobuf Maven Plugin protocDigest is ignored when using protoc from PATH\n\nThe 3.x row says fixed in 3.10.2, but 3.10.2 (2025-10-14) still skips the digest check for protoc from PATH; the fix (commit d3330e7, 2025-11-03) shipped in 3.10.3 and 4.0.2 the same day.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12882.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "io.github.ascopes:protobuf-maven-plugin"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "4.0.0"
+      },
+      {
+       "fixed": "4.0.2"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 4.0.1"
+   }
+  },
+  {
+   "package": {
+    "ecosystem": "Maven",
+    "name": "io.github.ascopes:protobuf-maven-plugin"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.10.3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-j2pc-v64r-mv4f"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12882"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/ascopes/protobuf-maven-plugin/commit/d3330e7038a296fe595c5470a22019eb70e35b07"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "LOW",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "io.github.ascopes:protobuf-maven-plugin"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.0.2"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 4.0.1"
+    }
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "io.github.ascopes:protobuf-maven-plugin"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.10.2"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-11-15T03:16:13Z"
+ }
+}

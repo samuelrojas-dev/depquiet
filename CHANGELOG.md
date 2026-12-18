@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.20] - 2026-12-17
+
+### Added
+- Two Maven corrections found by `fixed_in_tag.py` (github/advisory-database#12881 and
+  #12882): http4k's GHSA-p28p-j94q-pg32 (high) calls the public `http4k-security-digest`
+  5.42.0.0, from 2024, fixed, but no public 5.x release has the fix (5.42.0.0 to 5.47.0.0
+  are affected); protobuf-maven-plugin's GHSA-j2pc-v64r-mv4f says 3.10.2, but the fix first
+  ships in 3.10.3.
+
 ### Added
 - `corrections/fixed_in_tag.py`: checks Maven, Packagist and NuGet advisories against the
   release tag of the fixed version, in the fix commit's repository, and reports a tag that
