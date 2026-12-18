@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 17, 2026)
 
-127 corrections: 8 merged, 6 closed, 113 open. The 18 added on December 17 name a fixed
+127 corrections: 9 merged, 6 closed, 112 open. The 18 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`

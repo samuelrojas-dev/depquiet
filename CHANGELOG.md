@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.23] - 2026-12-18
+
+### Changed
+- MLflow's GHSA-gqch-g4w5-7qcw is marked merged: GitHub now lists it under PyPI `mlflow`
+  instead of npm (github/advisory-database#12756). depquiet stops adding its own warning
+  for it, since GitHub's data now covers it.
+
+
+
 ## [0.106.22] - 2026-12-18
 
 ### Changed
