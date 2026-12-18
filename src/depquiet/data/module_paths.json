@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15",
+ "built": "2026-12-18",
  "license": "CC-BY-4.0: includes data from the GitHub Advisory Database (CC-BY-4.0). See corrections/LICENSE.md.",
  "module_paths": [
   {
@@ -432,105 +432,6 @@
     "GO-2022-0518"
    ],
    "correction": "https://github.com/github/advisory-database/pull/12745",
-   "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-87p9-x75h-p4j2",
-   "aliases": [
-    "CVE-2024-37152"
-   ],
-   "severity": "MODERATE",
-   "summary": "Unauthenticated Access to sensitive settings in Argo CD",
-   "published": "2024-06-06",
-   "named": "github.com/argoproj/argo-cd/v2/server",
-   "kind": "package_path",
-   "module": "github.com/argoproj/argo-cd/v2",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "2.9.3"
-      },
-      {
-       "fixed": "2.9.17"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 14,
-   "newest_in_range": "v2.9.16",
-   "go_vulndb": [
-    "GO-2024-2902"
-   ],
-   "correction": "https://github.com/github/advisory-database/pull/12750",
-   "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-87p9-x75h-p4j2",
-   "aliases": [
-    "CVE-2024-37152"
-   ],
-   "severity": "MODERATE",
-   "summary": "Unauthenticated Access to sensitive settings in Argo CD",
-   "published": "2024-06-06",
-   "named": "github.com/argoproj/argo-cd/v2/server",
-   "kind": "package_path",
-   "module": "github.com/argoproj/argo-cd/v2",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "2.10.0"
-      },
-      {
-       "fixed": "2.10.12"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 12,
-   "newest_in_range": "v2.10.11",
-   "go_vulndb": [
-    "GO-2024-2902"
-   ],
-   "correction": "https://github.com/github/advisory-database/pull/12750",
-   "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-87p9-x75h-p4j2",
-   "aliases": [
-    "CVE-2024-37152"
-   ],
-   "severity": "MODERATE",
-   "summary": "Unauthenticated Access to sensitive settings in Argo CD",
-   "published": "2024-06-06",
-   "named": "github.com/argoproj/argo-cd/v2/server",
-   "kind": "package_path",
-   "module": "github.com/argoproj/argo-cd/v2",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "2.11.0"
-      },
-      {
-       "fixed": "2.11.3"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 3,
-   "newest_in_range": "v2.11.2",
-   "go_vulndb": [
-    "GO-2024-2902"
-   ],
-   "correction": "https://github.com/github/advisory-database/pull/12750",
    "confirmed_by_maintainer": false
   },
   {
@@ -1252,35 +1153,6 @@
    "confirmed_by_maintainer": false
   },
   {
-   "id": "GHSA-rjr7-jggh-pgcp",
-   "aliases": [],
-   "severity": "HIGH",
-   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
-   "published": "2026-06-25",
-   "named": "github.com/go-chi/chi/middleware",
-   "kind": "package_path",
-   "module": "github.com/go-chi/chi",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0"
-      },
-      {
-       "last_affected": "1.5.5"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 8,
-   "newest_in_range": "v1.5.5",
-   "go_vulndb": [],
-   "correction": "https://github.com/github/advisory-database/pull/12736",
-   "confirmed_by_maintainer": false
-  },
-  {
    "id": "GHSA-9g5q-2w5x-hmxf",
    "aliases": [],
    "severity": "HIGH",
@@ -1307,35 +1179,6 @@
    "newest_in_range": "v2.1.1",
    "go_vulndb": [],
    "correction": "https://github.com/github/advisory-database/pull/12737",
-   "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-rjr7-jggh-pgcp",
-   "aliases": [],
-   "severity": "HIGH",
-   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
-   "published": "2026-06-25",
-   "named": "github.com/go-chi/chi/v2/middleware",
-   "kind": "package_path",
-   "module": "github.com/go-chi/chi/v2",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0"
-      },
-      {
-       "last_affected": "2.1.1"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 3,
-   "newest_in_range": "v2.1.1",
-   "go_vulndb": [],
-   "correction": "https://github.com/github/advisory-database/pull/12736",
    "confirmed_by_maintainer": false
   },
   {
@@ -1368,35 +1211,6 @@
    "confirmed_by_maintainer": false
   },
   {
-   "id": "GHSA-rjr7-jggh-pgcp",
-   "aliases": [],
-   "severity": "HIGH",
-   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
-   "published": "2026-06-25",
-   "named": "github.com/go-chi/chi/v3/middleware",
-   "kind": "package_path",
-   "module": "github.com/go-chi/chi/v3",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0"
-      },
-      {
-       "last_affected": "3.3.5"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 15,
-   "newest_in_range": "v3.3.5",
-   "go_vulndb": [],
-   "correction": "https://github.com/github/advisory-database/pull/12736",
-   "confirmed_by_maintainer": false
-  },
-  {
    "id": "GHSA-9g5q-2w5x-hmxf",
    "aliases": [],
    "severity": "HIGH",
@@ -1423,35 +1237,6 @@
    "newest_in_range": "v4.1.3",
    "go_vulndb": [],
    "correction": "https://github.com/github/advisory-database/pull/12737",
-   "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-rjr7-jggh-pgcp",
-   "aliases": [],
-   "severity": "HIGH",
-   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
-   "published": "2026-06-25",
-   "named": "github.com/go-chi/chi/v4/middleware",
-   "kind": "package_path",
-   "module": "github.com/go-chi/chi/v4",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0"
-      },
-      {
-       "last_affected": "4.1.3"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 10,
-   "newest_in_range": "v4.1.3",
-   "go_vulndb": [],
-   "correction": "https://github.com/github/advisory-database/pull/12736",
    "confirmed_by_maintainer": false
   },
   {
@@ -1483,37 +1268,6 @@
     "GO-2026-5775"
    ],
    "correction": "https://github.com/github/advisory-database/pull/12737",
-   "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-rjr7-jggh-pgcp",
-   "aliases": [],
-   "severity": "HIGH",
-   "summary": "chi's RealIP Middleware allows IP spoofing via unvalidated X-Forwarded-For header",
-   "published": "2026-06-25",
-   "named": "github.com/go-chi/chi/v5/middleware",
-   "kind": "package_path",
-   "module": "github.com/go-chi/chi/v5",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0"
-      },
-      {
-       "fixed": "5.3.0"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 22,
-   "newest_in_range": "v5.2.5",
-   "go_vulndb": [
-    "GO-2026-5777"
-   ],
-   "correction": "https://github.com/github/advisory-database/pull/12736",
    "confirmed_by_maintainer": false
   },
   {
@@ -1676,39 +1430,6 @@
    ],
    "correction": "https://github.com/github/advisory-database/pull/12720",
    "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-h34r-jxqm-qgpr",
-   "aliases": [
-    "CVE-2025-6224"
-   ],
-   "severity": "MODERATE",
-   "summary": "juju/utils leaks private key in certs",
-   "published": "2025-07-01",
-   "named": "github.com/juju/utils/v4/cert",
-   "kind": "package_path",
-   "module": "github.com/juju/utils/v4",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0"
-      },
-      {
-       "fixed": "4.0.4"
-      }
-     ]
-    }
-   ],
-   "bound": "<= 4.0.3",
-   "releases_in_range": 4,
-   "newest_in_range": "v4.0.3",
-   "go_vulndb": [
-    "GO-2025-3798"
-   ],
-   "correction": "https://github.com/github/advisory-database/pull/12741",
-   "confirmed_by_maintainer": true
   },
   {
    "id": "GHSA-3vcp-chfh-f6r2",
@@ -2031,39 +1752,6 @@
    ],
    "correction": "https://github.com/github/advisory-database/pull/12709",
    "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-h6cj-26g5-67fv",
-   "aliases": [
-    "CVE-2026-75602"
-   ],
-   "severity": "MODERATE",
-   "summary": "OpenList: Authenticated arbitrary file write via Content-Disposition path traversal in SimpleHttp offline-download tool",
-   "published": "2026-09-03",
-   "named": "github.com/OpenListTeam/OpenList",
-   "module": "github.com/OpenListTeam/OpenList/v4",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0"
-      },
-      {
-       "fixed": "4.2.3"
-      }
-     ]
-    }
-   ],
-   "bound": "<= 4.2.2",
-   "releases_in_range": 24,
-   "newest_in_range": "v4.2.2",
-   "kind": "module_path",
-   "go_vulndb": [
-    "GO-2026-6368"
-   ],
-   "correction": "https://github.com/github/advisory-database/pull/12721",
-   "confirmed_by_maintainer": true
   },
   {
    "id": "GHSA-w88c-9vg8-cmq8",
@@ -2423,39 +2111,6 @@
    ],
    "correction": "https://github.com/github/advisory-database/pull/12734",
    "confirmed_by_maintainer": false
-  },
-  {
-   "id": "GHSA-hcm4-6hpj-vghm",
-   "aliases": [
-    "CVE-2026-29064"
-   ],
-   "severity": "HIGH",
-   "summary": "Zarf's symlink targets in archives are not validated against destination directory",
-   "published": "2026-03-06",
-   "named": "github.com/zarf-dev/zarf/src/pkg/archive",
-   "kind": "package_path",
-   "module": "github.com/zarf-dev/zarf",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0.54.0"
-      },
-      {
-       "fixed": "0.73.1"
-      }
-     ]
-    }
-   ],
-   "bound": "",
-   "releases_in_range": 42,
-   "newest_in_range": "v0.73.1-rc1",
-   "go_vulndb": [
-    "GO-2026-4636"
-   ],
-   "correction": "https://github.com/github/advisory-database/pull/12740",
-   "confirmed_by_maintainer": true
   },
   {
    "id": "GHSA-5wrp-cwcj-q835",
