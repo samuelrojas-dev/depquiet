@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 17, 2026)
 
-125 corrections: 8 merged, 6 closed, 111 open. The 16 added on December 17 name a fixed
+127 corrections: 8 merged, 6 closed, 113 open. The 18 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
@@ -32,7 +32,9 @@ GHSA-rj4j-2jph-gg43 (critical) says 2.3.0 for a fix first shipped in 2.3.1; Matt
 GHSA-gmx5-frv9-9m9f says 1.10.0, which its CVE lists as affected, for a fix first in 1.11.0;
 PinchTab's GHSA-j65m-hv65-r264 says 0.8.5, but the module proxy's v0.8.5 predates the fix (the
 GitHub tag was moved later), first in 0.8.6; and GHSA-hfpq-x728-986j (high) names the
-`netavark` crate for a bug in `aardvark-dns`. The 36 added on December 16 do not match the
+`netavark` crate for a bug in `aardvark-dns`. From the release-tag check: http4k's GHSA-p28p-j94q-pg32 (high) calls the public
+5.42.0.0 (2024) fixed, though no public 5.x has the fix, and protobuf-maven-plugin's
+GHSA-j2pc-v64r-mv4f says 3.10.2 for a fix first shipped in 3.10.3. The 36 added on December 16 do not match the
 package's registry: MLflow's GHSA-gqch-g4w5-7qcw lists npm `mlflow`, an
 unrelated Node.js client, instead of the PyPI package; llama-index-vector-stores-duckdb's
 GHSA-6mcc-q3mg-3qg6 uses llama-index's version numbers, so no release of the package is in
@@ -78,7 +80,7 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 | PyPI | 45 |
 | npm | 34 |
 | crates.io | 3 |
-| Maven | 5 |
+| Maven | 7 |
 | RubyGems | 1 |
 
 ## Files
