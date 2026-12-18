@@ -106,6 +106,14 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
   MLflow, Streamlit and scim-patch corrections that were made by hand before it was written. A fix in compiled code, or of one or two lines,
   can only be judged by its date. `fixed_in_release_checked.json` records the checked ones;
   the weekly *fixed in release* workflow runs it over the last 30 days of advisories.
+- `fixed_in_tag.py`: the same question for Maven, Packagist and NuGet, read from the release
+  tag in the fix commit's repository (Maven Central refuses this tool's requests, and
+  Packagist and NuGet are not reachable from every place it runs). The tag counts as fixed
+  when the commit is in it, or when most of the lines the fix adds are (a backport). A tag is
+  not the published package, so every finding is checked by hand; the 2025 and 2026 run
+  (1,030 Maven, 1,409 Packagist and 1,325 NuGet entries) found 64 candidate entries, two of them real
+  errors, and `fixed_in_tag_checked.json` records each outcome. The weekly workflow runs it
+  after `fixed_in_release.py`.
 - `build.py`: writes the files above and the copy depquiet ships
   (`src/depquiet/data/advisory_corrections.json`). `--refresh` first re-reads each advisory
   and pull request from GitHub; the weekly advisory watch reports what changed.

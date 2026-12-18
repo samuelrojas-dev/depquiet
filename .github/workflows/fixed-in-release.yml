@@ -35,3 +35,10 @@ jobs:
           python corrections/fixed_in_release.py "$RUNNER_TEMP/adb" --since "$since" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
+      - name: Check Maven, Packagist and NuGet against their release tags
+        if: always()
+        run: |
+          since=$(date -u -d '30 days ago' +%F)
+          python corrections/fixed_in_tag.py "$RUNNER_TEMP/adb" --since "$since" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
