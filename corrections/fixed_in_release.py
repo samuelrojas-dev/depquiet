@@ -61,9 +61,32 @@ from depquiet.rangecheck_locks import version_key  # noqa: E402
 CHECKED = HERE / "fixed_in_release_checked.json"
 ECOSYSTEMS = ("PyPI", "npm", "Go", "crates.io", "RubyGems")
 STRONG = ("after_release", "missing_in_fixed")
-SOURCE = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".h", ".hpp", ".go", ".rs", ".rb")
+SOURCE = (
+    ".py",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".h",
+    ".hpp",
+    ".go",
+    ".rs",
+    ".rb",
+    ".java",
+    ".kt",
+    ".scala",
+    ".groovy",
+    ".php",
+    ".cs",
+    ".vb",
+    ".fs",
+)
 SKIP_PATH = re.compile(
-    r"(^|/)(tests?|__tests__|spec|docs?|examples?)(/|$)|test_|_test\.|\.spec\.|\.test\.", re.I
+    r"(^|/)(tests?|__tests__|spec|docs?|examples?)(/|$)|test_|_test\.|\.spec\.|\.test\."
+    r"|\.Tests?/|Tests?\.(java|kt|php|cs)$",
+    re.I,
 )
 COMMIT = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)/commit/([0-9a-f]{40})$")
 MAX_ARTIFACT = 40_000_000

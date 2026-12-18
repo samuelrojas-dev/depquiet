@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `corrections/fixed_in_tag.py`: checks Maven, Packagist and NuGet advisories against the
+  release tag of the fixed version, in the fix commit's repository, and reports a tag that
+  has neither the fix commit nor most of its lines. Run weekly after `fixed_in_release.py`.
+  `fixed_in_release.py` now also compares Java, Kotlin, Scala, Groovy, PHP and C# files.
+
 ## [0.106.19] - 2026-12-17
 
 ### Added
