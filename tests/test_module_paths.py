@@ -154,7 +154,7 @@ def test_a_sent_correction_is_named_in_the_line() -> None:
     confirmed = corrections.Correction(**(found.to_dict() | {"confirmed_by_maintainer": True}))
     assert confirmed.line().endswith("/pull/1, confirmed by the package's maintainer.")
     sent = [r for r in corrections.load_module_paths() if r.get("correction")]
-    assert {r["id"] for r in sent} >= {"GHSA-vpjc-4jcv-jc29", "GHSA-6pvw-g552-53c5"}
+    assert {r["id"] for r in sent} >= {"GHSA-vpjc-4jcv-jc29", "GHSA-fgwp-pwqq-g3w4"}
 
 
 def test_without_a_go_vulndb_id_it_says_no_database_names_the_module() -> None:
