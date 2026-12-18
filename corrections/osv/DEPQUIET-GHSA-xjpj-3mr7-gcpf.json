@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-xjpj-3mr7-gcpf",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-xjpj-3mr7-gcpf"
+ ],
+ "summary": "Corrected affected versions for GHSA-xjpj-3mr7-gcpf",
+ "details": "Handlebars.js has JavaScript Injection in CLI Precompiler via Unescaped Names and Options\n\nThe range starts at 4.0.0, but the precompiler concatenates template names (bin/handlebars in 1.0.6) and `opts.commonjs`, `opts.handlebarPath` and `opts.map` (lib/precompiler.js in 2.0.0 and 3.0.8) without escaping in every release.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12914.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "handlebars"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "4.7.9"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-xjpj-3mr7-gcpf"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12914"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "handlebars"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.7.9"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 4.7.8"
+    }
+   }
+  ],
+  "upstream_modified": "2026-03-30T20:08:52Z"
+ }
+}
