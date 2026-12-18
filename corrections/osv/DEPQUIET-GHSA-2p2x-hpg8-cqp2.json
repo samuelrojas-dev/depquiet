@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-2p2x-hpg8-cqp2",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-2p2x-hpg8-cqp2"
+ ],
+ "summary": "Corrected affected versions for GHSA-2p2x-hpg8-cqp2",
+ "details": "Litestar's CORS origin allowlist has a bypass due to unescaped regex metacharacters in allowed origins\n\nThe range starts at 2.19.0, but the unescaped allowed-origins regex (`origin.replace(\"*.\", r\".*\\.\")`, used with `fullmatch`) is in every release from 1.0.0a0; litestar/config/cors.py is byte-identical in 2.0.0 and 2.19.0. 2.20.0 is the first release with `re.escape`.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12901.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "litestar"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.20.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-2p2x-hpg8-cqp2"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12901"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/litestar-org/litestar/commit/eb87703b309efcc0d1b087dcb12784e76b003d5a"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "litestar"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.19.0"
+       },
+       {
+        "fixed": "2.20.0"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "2.19.0"
+    ]
+   }
+  ],
+  "upstream_modified": "2026-02-09T22:38:05Z"
+ }
+}

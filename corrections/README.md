@@ -11,9 +11,17 @@ commit and the published releases, and sent to GitHub as a correction to its adv
 release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
 longer reported, since the scanners already alert on them.
 
-## Status (December 17, 2026)
+## Status (December 18, 2026)
 
-127 corrections: 9 merged, 6 closed, 112 open. The 18 added on December 17 name a fixed
+135 corrections: 9 merged, 6 closed, 120 open. The 8 added on December 18 start too late:
+the range leaves out older releases that have the same vulnerable code, checked in the published
+packages. Litestar's GHSA-2p2x-hpg8-cqp2 (high) and GHSA-vxqx-rh46-q2pg start at 2.19.0 and
+GHSA-hm36-ffrh-c77c (high) covers only 2.17.0, though the code is in every release from 1.0.0a0;
+flyto-core's GHSA-h9f9-h6gm-wc85 (high, unauthenticated command execution) starts at 2.26.2, though
+the unauthenticated `/mcp` route is there from 2.5.0; soroban-fixed-point-math's GHSA-x5m4-43jf-hh65
+(high) starts at 1.3.0, though the rounding code is in 1.0.0; mistune's GHSA-ccfx-mfmx-2fx9 and
+GHSA-6269-cqxg-mhhv start at 3.2.0, though the code is there from 3.0.0rc4 and 2.0.0a1; and Black's
+GHSA-3936-cmfr-pm3m (high) starts at 24.3.0, one release late. The 18 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
@@ -77,9 +85,9 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 21 |
-| PyPI | 45 |
+| PyPI | 52 |
 | npm | 34 |
-| crates.io | 3 |
+| crates.io | 4 |
 | Maven | 7 |
 | RubyGems | 1 |
 

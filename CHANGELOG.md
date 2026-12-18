@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.24] - 2026-12-18
+
+### Added
+- Eight corrections whose range starts too late, so older releases with the same vulnerable
+  code are left out: Litestar GHSA-2p2x-hpg8-cqp2, GHSA-hm36-ffrh-c77c and GHSA-vxqx-rh46-q2pg
+  (every release from 1.0.0a0), flyto-core GHSA-h9f9-h6gm-wc85 (from 2.5.0),
+  soroban-fixed-point-math GHSA-x5m4-43jf-hh65 (from 1.0.0), mistune GHSA-ccfx-mfmx-2fx9 (from
+  3.0.0rc4) and GHSA-6269-cqxg-mhhv (from 2.0.0a1), and Black GHSA-3936-cmfr-pm3m (24.2.0)
+  (github/advisory-database#12901-#12908).
+
 ## [0.106.23] - 2026-12-18
 
 ### Changed

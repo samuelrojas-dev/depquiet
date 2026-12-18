@@ -1,0 +1,121 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-x5m4-43jf-hh65",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-x5m4-43jf-hh65"
+ ],
+ "summary": "Corrected affected versions for GHSA-x5m4-43jf-hh65",
+ "details": "soroban-fixed-point-math has Incorrect Rounding and Overflow Handling in Signed Fixed-Point Math with Negatives\n\nThe 1.3.x row starts at 1.3.0, but the signed rounding check the fix removes (`if r < 0 || (r > 0 && z < 0)`) is in 1.0.0, and src/i128.rs is byte-identical in 1.1.0, 1.1.1, 1.2.0 and 1.3.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12905.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "soroban-fixed-point-math"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.4.0"
+      },
+      {
+       "fixed": "1.4.1"
+      }
+     ]
+    }
+   ],
+   "versions": [
+    "1.4.0"
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "soroban-fixed-point-math"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.3.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-x5m4-43jf-hh65"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12905"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/script3/soroban-fixed-point-math/commit/c9233f7094198a49ed66a4d75786a8a3755c936a"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "soroban-fixed-point-math"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.4.0"
+       },
+       {
+        "fixed": "1.4.1"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "1.4.0"
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "soroban-fixed-point-math"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.3.0"
+       },
+       {
+        "fixed": "1.3.1"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "1.3.0"
+    ]
+   }
+  ],
+  "upstream_modified": "2026-01-28T16:18:54Z"
+ }
+}

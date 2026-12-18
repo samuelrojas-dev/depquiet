@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-vxqx-rh46-q2pg",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-vxqx-rh46-q2pg"
+ ],
+ "summary": "Corrected affected versions for GHSA-vxqx-rh46-q2pg",
+ "details": "Litestar's FileStore key canonicalization collisions allow response cache mixup/poisoning (ASCII ord + Unicode NFKD)\n\nThe range starts at 2.19.0, but `_safe_file_name` (NFKD plus `str(ord(c))` with no separator) is the same in every release from 1.0.0a0; 2.20.0 is the first release that hashes the key.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12903.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "litestar"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.20.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-vxqx-rh46-q2pg"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12903"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/litestar-org/litestar/commit/85db6183a76f8a6b3fd6ee3c88d860b9f37a2cca"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "litestar"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.19.0"
+       },
+       {
+        "fixed": "2.20.0"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "2.19.0"
+    ]
+   }
+  ],
+  "upstream_modified": "2026-02-09T22:38:14Z"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-ccfx-mfmx-2fx9",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-ccfx-mfmx-2fx9"
+ ],
+ "summary": "Corrected affected versions for GHSA-ccfx-mfmx-2fx9",
+ "details": "Mistune Image Directive CSS Injection Vulnerability\n\nThe range starts at 3.2.0, but the unanchored `_num_re = re.compile(r'^\\d+(?:\\.\\d*)?')` used with `.match` in the image plugin is there since 3.0.0rc4; image.py is identical in 3.1.4 and 3.2.0. 3.2.1 is the first release with the anchored, units-only regex.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12906.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "mistune"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.0.0rc4"
+      },
+      {
+       "fixed": "3.2.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-ccfx-mfmx-2fx9"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12906"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "mistune"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "3.2.0"
+       },
+       {
+        "fixed": "3.2.1"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "3.2.0"
+    ]
+   }
+  ],
+  "upstream_modified": "2026-06-08T23:30:31Z"
+ }
+}
