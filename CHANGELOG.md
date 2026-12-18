@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.22] - 2026-12-18
+
+### Changed
+- The module path list drops Git LFS's GHSA-6pvw-g552-53c5: GitHub now lists
+  `github.com/git-lfs/git-lfs` up to 2.13.3 and `github.com/git-lfs/git-lfs/v3` from 3.0.0 to
+  3.7.1, as Git LFS's own advisory does (github/advisory-database#12710).
+
+
+
 ## [0.106.21] - 2026-12-18
 
 ### Changed
