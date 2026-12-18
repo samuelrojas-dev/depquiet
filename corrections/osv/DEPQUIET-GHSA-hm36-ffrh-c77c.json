@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-hm36-ffrh-c77c",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-hm36-ffrh-c77c"
+ ],
+ "summary": "Corrected affected versions for GHSA-hm36-ffrh-c77c",
+ "details": "Litestar X-Forwarded-For Header Spoofing Vulnerability Enables Rate Limit Evasion\n\nThe range covers only 2.17.0, but the rate limiter trusts X-Forwarded-For (`request.headers.get(\"X-Forwarded-For\") or ...`) in every release from 1.0.0a0; rate_limit.py is byte-identical in 2.16.0 and 2.17.0. The PYSEC copy has the same range.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12902.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "litestar"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.18.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-hm36-ffrh-c77c"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12902"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/litestar-org/litestar/commit/42a89e043e50b515f8548a93954fe143f63cf9fb"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "litestar"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.17.0"
+       },
+       {
+        "fixed": "2.18.0"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "2.17.0"
+    ]
+   }
+  ],
+  "upstream_modified": "2025-10-13T15:13:31Z"
+ }
+}

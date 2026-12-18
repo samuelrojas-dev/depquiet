@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-h9f9-h6gm-wc85",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-h9f9-h6gm-wc85"
+ ],
+ "summary": "Corrected affected versions for GHSA-h9f9-h6gm-wc85",
+ "details": "flyto-core has Unauthenticated Command Execution via HTTP MCP `execute_module`\n\nThe range starts at 2.26.2, but the unauthenticated `POST /mcp` route that runs any registered module was added in 2.5.0 (with `shell.exec`; `sandbox.execute_shell` from 2.9.0), and core/ is byte-identical in 2.26.1 and 2.26.2.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12904.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "flyto-core"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.5.0"
+      },
+      {
+       "fixed": "2.26.4"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-h9f9-h6gm-wc85"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12904"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/flytohub/flyto-core/commit/db7f116b1d3c5dcf94aded00d14118f81f3e225e"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "flyto-core"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.26.2"
+       },
+       {
+        "fixed": "2.26.4"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-10-14T18:15:45Z"
+ }
+}

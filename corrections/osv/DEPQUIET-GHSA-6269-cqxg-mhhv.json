@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-6269-cqxg-mhhv",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-6269-cqxg-mhhv"
+ ],
+ "summary": "Corrected affected versions for GHSA-6269-cqxg-mhhv",
+ "details": "Mistune TOC Anchor Injection XSS\n\nThe range starts at 3.2.0, but the unescaped `'<a href=\"#{}\">{}</a>'.format(k, text)` in the TOC renderer is in every release from 2.0.0a1 to 3.2.0, including 2.1.0; it is gone in 3.2.1.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12907.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "mistune"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0a1"
+      },
+      {
+       "fixed": "3.2.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-6269-cqxg-mhhv"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12907"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/lepture/mistune/commit/04880a0"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "mistune"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "3.2.0"
+       },
+       {
+        "fixed": "3.2.1"
+       }
+      ]
+     }
+    ],
+    "versions": [
+     "3.2.0"
+    ]
+   }
+  ],
+  "upstream_modified": "2026-06-08T23:30:27Z"
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-3936-cmfr-pm3m",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-3936-cmfr-pm3m"
+ ],
+ "summary": "Corrected affected versions for GHSA-3936-cmfr-pm3m",
+ "details": "Black: Arbitrary file writes from unsanitized user input in cache file name\n\nThe range starts at 24.3.0, but 24.2.0 already puts unhashed magics into the cache file name (it hashes them only past `_MAX_CACHE_KEY_PART_LENGTH`; 24.1.0 always hashed them), and cache.py and mode.py are identical in 24.2.0 and 24.3.0.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12908.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "black"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "24.2.0"
+      },
+      {
+       "fixed": "26.3.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-3936-cmfr-pm3m"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12908"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/psf/black/commit/4937fe6cf241139ddbfc16b0bdbb5b422798909d"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/psf/black/commit/ed770ba4dd50c419148a0fca2b43937a7447e1f9"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "black"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "24.3.0"
+       },
+       {
+        "fixed": "26.3.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-08-03T20:35:16Z"
+ }
+}
