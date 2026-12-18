@@ -1091,39 +1091,6 @@
    "confirmed_by_maintainer": false
   },
   {
-   "id": "GHSA-6pvw-g552-53c5",
-   "aliases": [
-    "CVE-2025-26625"
-   ],
-   "severity": "HIGH",
-   "summary": "Git LFS may write to arbitrary files via crafted symlinks",
-   "published": "2025-10-17",
-   "named": "github.com/git-lfs/git-lfs",
-   "module": "github.com/git-lfs/git-lfs/v3",
-   "ranges": [
-    {
-     "type": "ECOSYSTEM",
-     "events": [
-      {
-       "introduced": "0.5.2"
-      },
-      {
-       "fixed": "3.7.1"
-      }
-     ]
-    }
-   ],
-   "bound": "<= 3.7.0",
-   "releases_in_range": 18,
-   "newest_in_range": "v3.7.0",
-   "kind": "module_path",
-   "go_vulndb": [
-    "GO-2025-4038"
-   ],
-   "correction": "https://github.com/github/advisory-database/pull/12710",
-   "confirmed_by_maintainer": false
-  },
-  {
    "id": "GHSA-9g5q-2w5x-hmxf",
    "aliases": [],
    "severity": "HIGH",
