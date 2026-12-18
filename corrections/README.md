@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 18, 2026)
 
-140 corrections: 9 merged, 6 closed, 125 open. The 13 added on December 18 start too late:
+141 corrections: 9 merged, 6 closed, 126 open. The 14 added on December 18 start too late:
 the range leaves out older releases that have the same vulnerable code, checked in the published
 packages. Litestar's GHSA-2p2x-hpg8-cqp2 (high) and GHSA-vxqx-rh46-q2pg start at 2.19.0 and
 GHSA-hm36-ffrh-c77c (high) covers only 2.17.0, though the code is in every release from 1.0.0a0;
@@ -24,7 +24,9 @@ GHSA-6269-cqxg-mhhv start at 3.2.0, though the code is there from 3.0.0rc4 and 2
 GHSA-3936-cmfr-pm3m (high) starts at 24.3.0, one release late. Five Handlebars advisories start
 at 4.0.0, though 3.x (still on npm as `legacy`) has the same code: GHSA-2w6w-674q-4c4q (critical),
 GHSA-xhpv-hc6g-r9c6 (high) and GHSA-2qvq-rjwj-gvw9 from 3.0.0, and GHSA-xjpj-3mr7-gcpf (high) and
-GHSA-xw65-4hp5-5hc7 in every release. The 18 added on December 17 name a fixed
+GHSA-xw65-4hp5-5hc7 in every release. glob-parent's GHSA-ww39-953v-wcq6 (high) was moved to start at
+4.0.0 in 2024 because the `enclosure` variable first appears there, but that commit only hoisted the
+regex: 3.1.0, the version chokidar 2.x uses, runs the same regex inline. The 18 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
@@ -89,7 +91,7 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 | Packagist (PHP) | 16 |
 | Go | 21 |
 | PyPI | 52 |
-| npm | 39 |
+| npm | 40 |
 | crates.io | 4 |
 | Maven | 7 |
 | RubyGems | 1 |

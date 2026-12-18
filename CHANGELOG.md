@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.26] - 2026-12-18
+
+### Added
+- glob-parent GHSA-ww39-953v-wcq6 (high): the range starts at 4.0.0, but 3.1.0 already runs the
+  same ReDoS regex inline; commit 4a80667 only hoisted it into the `enclosure` variable
+  (github/advisory-database#12916).
+
 ## [0.106.25] - 2026-12-18
 
 ### Added
