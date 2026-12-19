@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 18, 2026)
 
-147 corrections: 9 merged, 6 closed, 132 open. The 20 added on December 18 start too late:
+149 corrections: 9 merged, 6 closed, 134 open. The 22 added on December 18 start too late:
 the range leaves out older releases that have the same vulnerable code, checked in the published
 packages. Litestar's GHSA-2p2x-hpg8-cqp2 (high) and GHSA-vxqx-rh46-q2pg start at 2.19.0 and
 GHSA-hm36-ffrh-c77c (high) covers only 2.17.0, though the code is in every release from 1.0.0a0;
@@ -34,7 +34,9 @@ unfiltered reads are there from 0.63.0. Two more were found by `introduced_late.
 GHSA-pcm8-fqjx-rvx8 starts at 3.6.7, though the same closure walk is in every release from 2.0.1,
 and Apollo Router's GHSA-m5q4-q9rr-m3vr (high) leaves out 1.53.0 to 1.61.13, which have the same
 cost code as 2.0.0. A run over the whole history added django-cms's GHSA-m7hp-ffpv-6jhv, whose
-site-less permission cache is also in 3.4.0 to 3.11.11. The 18 added on December 17 name a fixed
+site-less permission cache is also in 3.4.0 to 3.11.11, yamux's GHSA-3999-5ffv-wp2r (high), whose
+unbounded frame queue is also in 0.11.0 to 0.12.1, and Chainguard kaniko's GHSA-6rxq-q92g-4rmf
+(high), whose extraction code is the same from v1.25.0. The 18 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
@@ -97,10 +99,10 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 16 |
-| Go | 21 |
+| Go | 22 |
 | PyPI | 55 |
 | npm | 41 |
-| crates.io | 6 |
+| crates.io | 7 |
 | Maven | 7 |
 | RubyGems | 1 |
 

@@ -1,0 +1,97 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-3999-5ffv-wp2r",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-3999-5ffv-wp2r"
+ ],
+ "summary": "Corrected affected versions for GHSA-3999-5ffv-wp2r",
+ "details": "Yamux Memory Exhaustion Vulnerability via Active::pending_frames property \n\nyamux 0.11.0 to 0.12.1 have the same unbounded `pending_frames: VecDeque<Frame<()>>` and the same loop the fix (460baf2) replaces; no 0.11 or 0.12 release has the fix. 0.12.1 has over 12 million downloads on crates.io. Found by introduced_late.py.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12932.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "yamux"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.13.0"
+      },
+      {
+       "fixed": "0.13.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "yamux"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.11.0"
+      },
+      {
+       "last_affected": "0.12.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-3999-5ffv-wp2r"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12932"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/libp2p/rust-yamux/commit/460baf2ccb7d5982b266cb3cb9c0bdf75b4fb779"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/sigp/rust-yamux/commit/6689e227a48258a52347cd1d984adfc94afc6f7a"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "yamux"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.13.0"
+       },
+       {
+        "fixed": "0.13.2"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-05-01T16:40:49Z"
+ }
+}
