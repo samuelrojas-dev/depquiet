@@ -1,0 +1,73 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-q54r-jf2p-rfr2",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-q54r-jf2p-rfr2"
+ ],
+ "summary": "Corrected affected versions for GHSA-q54r-jf2p-rfr2",
+ "details": "gitoxide gix: untrusted .git/config disables filesystem .git-protection path checks via unfiltered protect_options()\n\nThe range starts at 0.88.0, but `Cache::protect_options()` has read protectWindows, protectHFS and protectNTFS through the unfiltered `boolean()` since it was added in 0.63.0 (checked 0.63.0, 0.70.0, 0.80.0, 0.87.1).\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12919.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "gix"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.63.0"
+      },
+      {
+       "fixed": "0.90.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-q54r-jf2p-rfr2"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12919"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "gix"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.88.0"
+       },
+       {
+        "fixed": "0.90.0"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 0.89.0"
+    }
+   }
+  ],
+  "upstream_modified": "2026-10-23T20:52:28Z"
+ }
+}

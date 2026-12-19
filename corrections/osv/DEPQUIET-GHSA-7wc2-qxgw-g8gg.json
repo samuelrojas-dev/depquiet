@@ -1,0 +1,77 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-7wc2-qxgw-g8gg",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-7wc2-qxgw-g8gg"
+ ],
+ "summary": "Corrected affected versions for GHSA-7wc2-qxgw-g8gg",
+ "details": "Authlib: Setting `alg: none` and a blank signature appears to bypass signature verification\n\nThe range starts at 1.6.5, but the advisory says the behavior appeared in 1.6.0 and points to commit a61c2ac; the published wheels have the none algorithm's `verify` as `return sig == b\"\"` with \"none\" in the default `jwt` instance in every release from 1.6.0 to 1.6.6. The PYSEC copy has the same range, so pip-audit misses 1.6.0-1.6.4 too.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12918.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "authlib"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.6.0"
+      },
+      {
+       "fixed": "1.6.7"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-7wc2-qxgw-g8gg"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12918"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/authlib/authlib/commit/b87c32ed07b8ae7f805873e1c9cafd1016761df7"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "authlib"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.6.5"
+       },
+       {
+        "fixed": "1.6.7"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 1.6.6"
+    }
+   }
+  ],
+  "upstream_modified": "2026-03-06T21:56:55Z"
+ }
+}

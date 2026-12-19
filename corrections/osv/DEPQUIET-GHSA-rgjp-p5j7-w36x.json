@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-rgjp-p5j7-w36x",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-rgjp-p5j7-w36x"
+ ],
+ "summary": "Corrected affected versions for GHSA-rgjp-p5j7-w36x",
+ "details": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection\n\nThe range starts at 7.5.0, but the naive pax parse the advisory quotes (`.split('\\n')`, the `n !== Buffer.byteLength(line) + 1` check and the `// XXX Values with \\n in them will fail this.` comment) is in every release since 3.0.0 (checked 3.0.0, 3.2.3, 4.4.19, 5.0.0, 6.2.1, 7.4.4); tar 2.x has a length-based parser. No 3.x-7.4.x release has a fix.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12917.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "tar"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.0.0"
+      },
+      {
+       "fixed": "8.0.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12917"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "tar"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "7.5.0"
+       },
+       {
+        "fixed": "8.0.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-02T01:38:49Z"
+ }
+}

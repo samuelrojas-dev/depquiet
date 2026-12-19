@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.27] - 2026-12-18
+
+### Added
+- Three corrections whose range starts too late: node-tar GHSA-rgjp-p5j7-w36x (from 3.0.0),
+  Authlib GHSA-7wc2-qxgw-g8gg (from 1.6.0) and gix GHSA-q54r-jf2p-rfr2 (from 0.63.0)
+  (github/advisory-database#12917-#12919).
+
 ## [0.106.26] - 2026-12-18
 
 ### Added
