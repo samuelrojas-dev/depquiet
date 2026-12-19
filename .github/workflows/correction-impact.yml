@@ -1,7 +1,8 @@
 # Weekly: how many downloads the releases our open corrections add had
 # (corrections/impact.py). npm and crates.io publish per-version counts; this runs in CI
 # because the npm count API is not reachable from every place the scripts run. Reads registry
-# metadata only; downloads no package.
+# metadata only; downloads no package. A second step ranks npm advisories that start at a new
+# major by use of the major before it (corrections/major_gap.py), to choose what to check next.
 name: correction impact
 
 on:
@@ -25,3 +26,10 @@ jobs:
           python-version: "3.13"
       - name: Count downloads of the releases the corrections add
         run: python corrections/impact.py --out impact.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Clone the reviewed advisories
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/github/advisory-database "$RUNNER_TEMP/adb"
+          git -C "$RUNNER_TEMP/adb" sparse-checkout set advisories/github-reviewed
+      - name: Rank npm ranges that start at a new major by use of the major before
+        run: python corrections/major_gap.py "$RUNNER_TEMP/adb" --top 80 | tee -a "$GITHUB_STEP_SUMMARY"
