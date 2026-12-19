@@ -28,6 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.106.33] - 2026-12-19
+
+### Added
+- Correction for lodash's GHSA-r5fr-rjxr-66jc (high, code injection through `_.template`
+  imports key names; github/advisory-database#12946): the range starts at 4.0.0, but the same
+  `Function(importsKeys, ...)` call is in lodash from 1.0.0 and in every release of lodash-es,
+  lodash-amd and lodash.template. Those older releases already get alerts from
+  GHSA-35jh-r3h4-6jhm. The late-ranges study now counts 24 corrections.
+
 ## [0.106.32] - 2026-12-19
 
 ### Added

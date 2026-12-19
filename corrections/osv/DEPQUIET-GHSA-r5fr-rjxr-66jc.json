@@ -1,0 +1,188 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-r5fr-rjxr-66jc",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-19T00:00:00Z",
+ "upstream": [
+  "GHSA-r5fr-rjxr-66jc"
+ ],
+ "summary": "Corrected affected versions for GHSA-r5fr-rjxr-66jc",
+ "details": "lodash vulnerable to Code Injection via `_.template` imports key names\n\nThe ranges start at 4.0.0, but `_.template` passes unvalidated `options.imports` key names to `Function(importsKeys, ...)` in lodash 1.0.0, 2.4.2 and 3.10.1, lodash-es 3.0.0, lodash-amd 2.0.0 and 3.10.1, and lodash.template 2.0.0, 2.4.1 and 3.6.2 (published npm packages). lodash 0.10.0 and the 1.0.0 release candidates lack it. These older releases already get alerts from GHSA-35jh-r3h4-6jhm, which covers every release before 4.17.21.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12946.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "lodash"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.0.0"
+      },
+      {
+       "fixed": "4.18.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "lodash-es"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.0.0"
+      },
+      {
+       "fixed": "4.18.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "lodash-amd"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "4.18.0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "lodash.template"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "4.18.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-r5fr-rjxr-66jc"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12946"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "lodash"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.18.0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "lodash-es"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.18.0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "lodash-amd"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.18.0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "lodash.template"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.18.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-04-01T23:51:12Z"
+ }
+}
