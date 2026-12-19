@@ -11283,6 +11283,56 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-ccf2-6mf6-j78j",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "The range covers only 4.6.00, but the 4.0.00, 4.3.00, 4.4.02 and 4.5.14 tags take the client IP from HTTP_X_FORWARDED_FOR the same way (`nv_get_clientip()` -> `nv_getip()` -> `NV_CLIENT_IP`). 4.5.14 was tagged in November 2026, after the fix, without it. Found by introduced_late_tag.py.",
+   "correction": "https://github.com/github/advisory-database/pull/12945",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "nukeviet/nukeviet"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.00"
+        },
+        {
+         "fixed": "4.6.01"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "nukeviet/nukeviet"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.6.00"
+        },
+        {
+         "fixed": "4.6.01"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
