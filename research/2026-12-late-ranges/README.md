@@ -5,9 +5,9 @@ where the range ends. This study looks at where it **starts**. If an older relea
 the vulnerable code but the range starts later, every scanner that reads the advisory reports
 that older release as safe. Dependabot and `npm audit` stay quiet about it.
 
-**Result: 23 advisories whose range leaves out older releases with the same vulnerable code,
+**Result: 24 advisories whose range leaves out older releases with the same vulnerable code,
 confirmed by reading the published packages or release tags and sent to GitHub as corrections on
-18 and 19 December 2026.** Fourteen are high severity and one is critical. As of 19 December 2026 none is
+18 and 19 December 2026.** Fifteen are high severity and one is critical. As of 19 December 2026 none is
 merged; one (gix) was approved on its pull request by the package's maintainer.
 
 The study [*Fixed versions that do not contain the fix*](../2026-12-fixed-versions/README.md)
@@ -43,7 +43,7 @@ The weekly *fixed in release* workflow now runs `introduced_late.py` over the la
 advisories. [`introduced_late_checked.json`](../../corrections/introduced_late_checked.json)
 records each candidate checked and why.
 
-## The 23 corrections
+## The 24 corrections
 
 | Advisory | Package | Severity | Range started at | Code already in | Correction |
 |---|---|---|---|---|---|
@@ -52,6 +52,7 @@ records each candidate checked and why.
 | [GHSA-xjpj-3mr7-gcpf](https://github.com/advisories/GHSA-xjpj-3mr7-gcpf) | npm `handlebars` | High | 4.0.0 | 1.0.6 or earlier | [#12914](https://github.com/github/advisory-database/pull/12914) |
 | [GHSA-ww39-953v-wcq6](https://github.com/advisories/GHSA-ww39-953v-wcq6) | npm `glob-parent` | High | 4.0.0 | 3.1.0 | [#12916](https://github.com/github/advisory-database/pull/12916) |
 | [GHSA-rgjp-p5j7-w36x](https://github.com/advisories/GHSA-rgjp-p5j7-w36x) | npm `tar` | High | 7.5.0 | 3.0.0 | [#12917](https://github.com/github/advisory-database/pull/12917) |
+| [GHSA-r5fr-rjxr-66jc](https://github.com/advisories/GHSA-r5fr-rjxr-66jc) | npm `lodash` (and `lodash-es`, `lodash-amd`, `lodash.template`) | High | 4.0.0 | 1.0.0 | [#12946](https://github.com/github/advisory-database/pull/12946) |
 | [GHSA-2p2x-hpg8-cqp2](https://github.com/advisories/GHSA-2p2x-hpg8-cqp2) | PyPI `litestar` | High | 2.19.0 | 1.0.0a0 | [#12901](https://github.com/github/advisory-database/pull/12901) |
 | [GHSA-hm36-ffrh-c77c](https://github.com/advisories/GHSA-hm36-ffrh-c77c) | PyPI `litestar` | High | 2.17.0 | 1.0.0a0 | [#12902](https://github.com/github/advisory-database/pull/12902) |
 | [GHSA-h9f9-h6gm-wc85](https://github.com/advisories/GHSA-h9f9-h6gm-wc85) | PyPI `flyto-core` | High | 2.26.2 | 2.5.0 | [#12904](https://github.com/github/advisory-database/pull/12904) |
@@ -95,7 +96,8 @@ days of releases that scanners reading these advisories call safe. A download is
 project: CI systems fetch the same release again and again, so these numbers say how much the
 releases are fetched, not how many people use them. PyPI, Go and Packagist publish no counts by
 release without an account, so the Litestar, Authlib, Black, mistune, NLTK, django-cms,
-flyto-core, kaniko and NukeViet corrections are not counted here.
+flyto-core, kaniko and NukeViet corrections are not counted here. The lodash correction is not
+counted either: the releases it adds already get alerts from an earlier advisory.
 
 ## How these errors happen
 
@@ -109,6 +111,11 @@ flyto-core, kaniko and NukeViet corrections are not counted here.
   after another correction, but 24.2.0 already builds the cache file name the same way.
 - **A release line kept getting releases without the fix.** NukeViet 4.5.14 was tagged in
   November 2026, after the fix and after 4.6.00, and still trusts `X-Forwarded-For`.
+- **The range starts at the current major.** lodash's `_.template` imports sink
+  (GHSA-r5fr-rjxr-66jc) is in lodash 1.0.0, 2.4.2 and 3.10.1 and in the first release of
+  lodash-es, lodash-amd and lodash.template; the range started at 4.0.0. Those older releases
+  already get alerts from an earlier `_.template` advisory (GHSA-35jh-r3h4-6jhm), so this one
+  adds a reason, not a first alert.
 - **Only the newest release line is listed.** Handlebars 3.x is still on npm under the `legacy`
   tag. Apollo Router 1.x had releases until March 2026, django-cms 3.11 until May 2026. yamux
   0.12.1 has over 12 million downloads on crates.io. None of these lines has a fix.
@@ -154,7 +161,7 @@ A matching line is a reason to look, not proof. Most candidates were not errors:
 - The tool reads the newest stable release below the range's start and, by binary search, the
   earliest one with the lines. It does not read every release in between.
 - Maven, Packagist and NuGet are read from git tags, which are not the published packages.
-- 23 corrections are counted here and none is merged yet. The count is what this study claims,
+- 24 corrections are counted here and none is merged yet. The count is what this study claims,
   not what GitHub has accepted. [`corrections/README.md`](../../corrections/README.md) records each
   one's status as it changes.
 
