@@ -1,0 +1,93 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-m7hp-ffpv-6jhv",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-m7hp-ffpv-6jhv"
+ ],
+ "summary": "Corrected affected versions for GHSA-m7hp-ffpv-6jhv",
+ "details": "django-cms permission cache exposes other sites' page-tree metadata\n\nThe range starts at 4.0.0, but 3.4.0, 3.7.0, 3.9.0 and 3.11.11 (May 2026) have the same site-less permission cache: `get_permission_cache(user, action)` and `get_cache_key(user, key)` store values computed per site. The fix (450c700) adds the site to the key; no 3.x release has it. Found by introduced_late.py.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12926.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "django-cms"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "4.0.0"
+      },
+      {
+       "last_affected": "5.1.3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "django-cms"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.4.0"
+      },
+      {
+       "last_affected": "3.11.11"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-m7hp-ffpv-6jhv"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12926"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/django-cms/django-cms/commit/450c700e3beafbe00fec53654beb97c60babc0cc"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "django-cms"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "last_affected": "5.1.3"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-08T23:33:24Z"
+ }
+}
