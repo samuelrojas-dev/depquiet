@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Study `research/2026-12-late-ranges`: 22 advisories whose range starts too late, how they were
+  found, the patterns behind them and the candidates that were not errors.
+
 ## [0.106.31] - 2026-12-19
 
 ### Added

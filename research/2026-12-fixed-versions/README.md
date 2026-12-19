@@ -150,3 +150,6 @@ python corrections/fixed_in_tag.py adb --since 2025-01-01
 ```
 
 The weekly *fixed in release* workflow runs the first and third over the last 30 days.
+
+A follow-up, [*Vulnerable ranges that start too late*](../2026-12-late-ranges/README.md), checks
+the other end of the range.
