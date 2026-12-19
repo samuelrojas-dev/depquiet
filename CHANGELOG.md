@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `corrections/introduced_late_tag.py`: the late-range check for Maven, Packagist and NuGet,
+  read from release tags. The weekly *fixed in release* workflow runs it over the last 30 days.
+
+### Added
 - Study `research/2026-12-late-ranges`: 22 advisories whose range starts too late, how they were
   found, the patterns behind them and the candidates that were not errors.
 
