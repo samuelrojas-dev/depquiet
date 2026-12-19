@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The late-ranges study counts how much the left-out releases are used: about 37.5 million npm
+  downloads a week (node-tar, glob-parent, Handlebars) and 12.8 million crates.io downloads in
+  90 days (gix, yamux, Apollo Router, soroban), from `corrections/impact.py`.
+
 ### Added
 - `corrections/impact.py` and a weekly *correction impact* workflow: for each open correction,
   the releases it adds and their downloads (npm last week, crates.io last 90 days, RubyGems
