@@ -12751,6 +12751,66 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-ccf2-6mf6-j78j",
+   "path": "2026/11/GHSA-ccf2-6mf6-j78j/GHSA-ccf2-6mf6-j78j.json",
+   "found": "2026-12-19",
+   "correction": "https://github.com/github/advisory-database/pull/12945",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "NukeViet: Login Lockout Bypass via Untrusted Forwarded-IP Headers",
+   "note": "The range covers only 4.6.00, but the 4.0.00, 4.3.00, 4.4.02 and 4.5.14 tags take the client IP from HTTP_X_FORWARDED_FOR the same way (`nv_get_clientip()` -> `nv_getip()` -> `NV_CLIENT_IP`). 4.5.14 was tagged in November 2026, after the fix, without it. Found by introduced_late_tag.py.",
+   "fix_commits": [
+    "https://github.com/nukeviet/nukeviet/commit/aee1a6d1ab6b0c41f9ae80fb3cc76c5b49562a22"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Packagist",
+      "name": "nukeviet/nukeviet"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.00"
+        },
+        {
+         "fixed": "4.6.01"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-11-30T20:31:31Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Packagist",
+       "name": "nukeviet/nukeviet"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "4.6.00"
+         },
+         {
+          "fixed": "4.6.01"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

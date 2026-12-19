@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- `corrections/introduced_late_tag.py`: the late-range check for Maven, Packagist and NuGet,
-  read from release tags. The weekly *fixed in release* workflow runs it over the last 30 days.
+## [0.106.32] - 2026-12-19
 
 ### Added
+- NukeViet GHSA-ccf2-6mf6-j78j also affects 4.0.00 to 4.5.14 (github/advisory-database#12945),
+  found by `introduced_late_tag.py`.
+- `corrections/introduced_late_tag.py`: the late-range check for Maven, Packagist and NuGet,
+  read from release tags. The weekly *fixed in release* workflow runs it over the last 30 days.
 - Study `research/2026-12-late-ranges`: 22 advisories whose range starts too late, how they were
   found, the patterns behind them and the candidates that were not errors.
 
