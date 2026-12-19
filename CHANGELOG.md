@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.30] - 2026-12-18
+
+### Added
+- django-cms GHSA-m7hp-ffpv-6jhv also affects 3.4.0 to 3.11.11 (github/advisory-database#12926),
+  found by running `introduced_late.py` over the whole advisory history.
+
 ### Fixed
 - `introduced_late.py` no longer reports a fixed release of an older line as left out: over the
   whole history it listed Mongoose 8.24.15, Kyverno 1.15.20 and net-imap 0.3.10, which their
