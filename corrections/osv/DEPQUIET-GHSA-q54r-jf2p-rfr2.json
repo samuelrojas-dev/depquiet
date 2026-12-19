@@ -7,7 +7,7 @@
   "GHSA-q54r-jf2p-rfr2"
  ],
  "summary": "Corrected affected versions for GHSA-q54r-jf2p-rfr2",
- "details": "gitoxide gix: untrusted .git/config disables filesystem .git-protection path checks via unfiltered protect_options()\n\nThe range starts at 0.88.0, but `Cache::protect_options()` has read protectWindows, protectHFS and protectNTFS through the unfiltered `boolean()` since it was added in 0.63.0 (checked 0.63.0, 0.70.0, 0.80.0, 0.87.1).\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12919.",
+ "details": "gitoxide gix: untrusted .git/config disables filesystem .git-protection path checks via unfiltered protect_options()\n\nThe range starts at 0.88.0, but `Cache::protect_options()` has read protectWindows, protectHFS and protectNTFS through the unfiltered `boolean()` since it was added in 0.63.0 (checked 0.63.0, 0.70.0, 0.80.0, 0.87.1). Confirmed on the pull request by Sebastian Thiel (Byron), gitoxide's maintainer, on December 18, 2026 (\"LGTM!\").\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12919.",
  "affected": [
   {
    "package": {
@@ -42,7 +42,7 @@
  "database_specific": {
   "status": "open",
   "merged": null,
-  "confirmed_by_maintainer": false,
+  "confirmed_by_maintainer": true,
   "severity": "HIGH",
   "upstream_affected": [
    {
