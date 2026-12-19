@@ -124,7 +124,9 @@ A pull request correcting 31 PYSEC records was opened ([pypa/advisory-database#4
 A maintainer asked to wait until each GitHub correction is merged, so it will be resent in parts
 as they are. The Go vulnerability database (`govulncheck`) has the same wrong fixed versions as
 GitHub for the eKuiper, Mattermost Calls and PinchTab advisories (GO-2025-4158, GO-2025-4254 and
-GO-2026-4821).
+GO-2026-4821). `govulncheck` reads that database, not GitHub's, so suggested edits were sent there
+too on 19 December 2026 ([golang/vulndb#7158](https://github.com/golang/vulndb/issues/7158),
+[#7159](https://github.com/golang/vulndb/issues/7159), [#7160](https://github.com/golang/vulndb/issues/7160)).
 
 ## Limits
 

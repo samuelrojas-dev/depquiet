@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Four corrections record their copy in the Go vulnerability database, which `govulncheck`
+  reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
+  now counts 23 corrections, with NukeViet and the tag-based check.
+
 ## [0.106.32] - 2026-12-19
 
 ### Added

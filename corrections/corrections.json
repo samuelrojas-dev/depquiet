@@ -10830,7 +10830,15 @@
       ]
      }
     ]
-   }
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2025-4158",
+     "report": "https://github.com/golang/vulndb/issues/7158",
+     "status": "open"
+    }
+   ]
   },
   {
    "id": "GHSA-gmx5-frv9-9m9f",
@@ -10890,7 +10898,15 @@
       ]
      }
     ]
-   }
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2025-4254",
+     "report": "https://github.com/golang/vulndb/issues/7159",
+     "status": "open"
+    }
+   ]
   },
   {
    "id": "GHSA-j65m-hv65-r264",
@@ -10950,7 +10966,15 @@
       ]
      }
     ]
-   }
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2026-4821",
+     "report": "https://github.com/golang/vulndb/issues/7160",
+     "status": "open"
+    }
+   ]
   },
   {
    "id": "GHSA-hfpq-x728-986j",
@@ -12750,7 +12774,15 @@
       ]
      }
     ]
-   }
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2026-4580",
+     "report": "https://github.com/golang/vulndb/issues/7157",
+     "status": "open"
+    }
+   ]
   },
   {
    "id": "GHSA-ccf2-6mf6-j78j",
