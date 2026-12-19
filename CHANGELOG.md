@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `introduced_late.py` no longer reports a fixed release of an older line as left out: over the
+  whole history it listed Mongoose 8.24.15, Kyverno 1.15.20 and net-imap 0.3.10, which their
+  advisories cover as fixed releases of 8.x, 1.15 and 0.3.
 - `introduced_late.py` reads every entry an advisory has for the same package before calling
   an older release left out: Vaadin's GHSA-25pm-c39m-65gr lists each release line as its own
   entry, and its first weekly run reported 25.0.13, which another entry covers.
