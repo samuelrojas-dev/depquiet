@@ -42,6 +42,7 @@ def test_only_the_releases_the_correction_adds_are_counted(monkeypatch) -> None:
     (row,) = impact.impact([RECORD])
     # 3.1.0 is added; 4.0.0 GitHub already covers; 3.0.1 and 5.1.2 are not affected.
     assert (row["releases_added"], row["downloads"], row["period"]) == (1, 1000, "last week")
+    assert row["added"] == {"3.1.0": 1000}
 
 
 def test_merged_corrections_are_skipped(monkeypatch) -> None:
