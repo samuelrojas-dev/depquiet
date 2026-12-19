@@ -1,6 +1,8 @@
 # Weekly: for the advisories GitHub published in the last 30 days that cite one fix commit,
 # check that the release they call fixed contains that fix: by the commit's date, and by the
 # lines it adds against the published PyPI or npm package (corrections/fixed_in_release.py).
+# A third step checks the other end: whether a release older than a range's start already has
+# the code the fix removes (corrections/introduced_late.py).
 # Fails on a candidate not yet checked by hand. Reads the advisory database, two commits per
 # advisory (git fetch --depth 2) and the published packages as archives; runs none of them.
 name: fixed in release
@@ -16,7 +18,7 @@ permissions:
 jobs:
   fixed-in-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,5 +42,12 @@ jobs:
         run: |
           since=$(date -u -d '30 days ago' +%F)
           python corrections/fixed_in_tag.py "$RUNNER_TEMP/adb" --since "$since" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+      - name: Check whether an older release already has the vulnerable code
+        if: always()
+        run: |
+          since=$(date -u -d '30 days ago' +%F)
+          python corrections/introduced_late.py "$RUNNER_TEMP/adb" --since "$since" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"

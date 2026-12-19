@@ -133,6 +133,15 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
   (1,030 Maven, 1,409 Packagist and 1,325 NuGet entries) found 64 candidate entries, two of them real
   errors, and `fixed_in_tag_checked.json` records each outcome. The weekly workflow runs it
   after `fixed_in_release.py`.
+- `introduced_late.py`: the other end of the range. For each GitHub advisory on PyPI, npm, Go,
+  crates.io or RubyGems that cites one to six fix commits, it reads the lines the fixes remove
+  (the vulnerable code) and the published package of the newest stable release below each
+  range's start. It lists the ranges whose older release already has most of those lines,
+  with the earliest release that has them. A match is a candidate, not a verdict: the bug
+  can need code added later (cross-spawn's GHSA-m6qr-m48x-3xhh came with new regexes in 7.0.4).
+  It finds again the Litestar, flyto-core, Handlebars, glob-parent, node-tar, Authlib and gix
+  corrections made by hand on December 18, 2026. `introduced_late_checked.json` records the
+  checked ones; the weekly *fixed in release* workflow runs it over the last 30 days.
 - `build.py`: writes the files above and the copy depquiet ships
   (`src/depquiet/data/advisory_corrections.json`). `--refresh` first re-reads each advisory
   and pull request from GitHub; the weekly advisory watch reports what changed.

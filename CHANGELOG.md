@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.28] - 2026-12-18
+
+### Added
+- `corrections/introduced_late.py` finds advisories whose range starts too late: it reads the
+  lines the fix removes and checks whether the newest stable release below the range's start
+  already has them, in the published package. It finds again the Litestar, flyto-core,
+  Handlebars, glob-parent, node-tar, Authlib and gix corrections made by hand; the weekly
+  *fixed in release* workflow now runs it over the last 30 days of advisories, and
+  `introduced_late_checked.json` records the candidates checked by hand.
+
 ## [0.106.27] - 2026-12-18
 
 ### Added

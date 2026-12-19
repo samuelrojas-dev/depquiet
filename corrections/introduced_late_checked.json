@@ -1,0 +1,15 @@
+{
+ "checked": {
+  "GHSA-2m57-xxmh-v696 @theia/core 1.26.0": "Not an error: the request service (backend-request-facade) first ships in 1.26.0; the matched lines are older socket-origin code the fix also touched.",
+  "GHSA-434x-w66g-qw3r bytes 1.2.1": "Not an error: the unchecked `new_cap + offset` comparison first appears in 1.2.1.",
+  "GHSA-79vf-xh44-8cpm django-cms 5.0.0a1": "Not pursued: 4.1.11 has the same unscoped get_object_or_404(CMSPlugin, pk=parent_id) in the paste branch, but its response renders no plugin content (5.0 added that), so the disclosure may not apply there.",
+  "GHSA-9jxq-5x44-gx23 keylime 7.12.0": "Not an error: the stricter type checking that breaks on stored data came in 7.12.0, as the advisory says.",
+  "GHSA-c7j3-jq7p-v3pr addressable 2.3.5": "Not an error: URI#hostname, which strips the brackets, was added in 2.3.5.",
+  "GHSA-fv38-chg5-6pg2 pdm 2.27.0": "Not an error: a bypass of the GHSA-qq6c-99pv-prvf fix; older releases are covered by that advisory.",
+  "GHSA-g58v-j9g9-5gfg nltk 3.9.4": "Not an error: a bypass of the pathsec sandbox, which 3.9.3 does not have.",
+  "GHSA-g5c8-w9fp-h5vm convex-helpers 0.1.64": "Not an error: the paginator with endCursor first ships in 0.1.64; 0.1.63 has no stream or pagination helper.",
+  "GHSA-m6qr-m48x-3xhh cross-spawn 7.0.4": "Not an error: the advisory explains the bug came with the ReDoS regexes of 7.0.4 and 6.0.6; 7.0.3 has the older escaping.",
+  "GHSA-wr3g-j6qj-xpgh nltk 3.9.4": "Not an error: nltk.pathsec.ZipFile, the wrapper the advisory is about, is not in 3.9.3.",
+  "GHSA-x9cq-qqfm-8972 filelock 4.2.12": "Not pursued: the advisory confirms only 4.2.12; 4.2.11's _read_write.py is identical but its async lock differs, not checked line by line."
+ }
+}
