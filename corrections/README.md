@@ -148,6 +148,11 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
   It finds again the Litestar, flyto-core, Handlebars, glob-parent, node-tar, Authlib and gix
   corrections made by hand on December 18, 2026. `introduced_late_checked.json` records the
   checked ones; the weekly *fixed in release* workflow runs it over the last 30 days.
+- `introduced_late_tag.py`: the same check for Maven, Packagist and NuGet, read from release tags
+  in the fix commit's repository (as `fixed_in_tag.py` does). Over every reviewed advisory since
+  2017 it gave 156 candidates; most are old release lines a project no longer supports (Symfony
+  2.6, TYPO3 8 and 9, Moodle 2 and 3). A cited commit can also be the one that brought the bug in
+  (hutool's GHSA-m5hf-m3r2-xq53), which makes the older tag look affected.
 - `build.py`: writes the files above and the copy depquiet ships
   (`src/depquiet/data/advisory_corrections.json`). `--refresh` first re-reads each advisory
   and pull request from GitHub; the weekly advisory watch reports what changed.
