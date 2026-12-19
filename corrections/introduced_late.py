@@ -127,15 +127,25 @@ def fix_commits(advisory: dict[str, Any]) -> list[tuple[str, str, str]]:
 def starts(
     advisory: dict[str, Any], ecosystems: tuple[str, ...]
 ) -> Iterable[tuple[str, str, str, dict[str, Any]]]:
-    """(ecosystem, package, range start, entry) for each range that starts above 0."""
+    """(ecosystem, package, range start, ranges) for each range that starts above 0.
+
+    ``ranges`` merges every entry of the advisory for the same package: an advisory can list
+    each release line as its own entry (Vaadin's GHSA-25pm-c39m-65gr has four for one npm
+    package), and a release covered by any of them is not left out.
+    """
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
     for entry in advisory.get("affected", []):
         pkg = entry.get("package") or {}
         if pkg.get("ecosystem") not in ecosystems:
             continue
-        for r in entry.get("ranges", []):
+        both = merged.setdefault((pkg["ecosystem"], pkg["name"]), {"ranges": [], "versions": []})
+        both["ranges"] += entry.get("ranges", [])
+        both["versions"] += entry.get("versions", [])
+    for (ecosystem, name), both in merged.items():
+        for r in both["ranges"]:
             for e in r.get("events", []):
                 if e.get("introduced") not in (None, "0"):
-                    yield pkg["ecosystem"], pkg["name"], e["introduced"], entry
+                    yield ecosystem, name, e["introduced"], both
 
 
 def check(
