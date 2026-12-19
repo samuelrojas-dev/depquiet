@@ -11164,6 +11164,125 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-3999-5ffv-wp2r",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "yamux 0.11.0 to 0.12.1 have the same unbounded `pending_frames: VecDeque<Frame<()>>` and the same loop the fix (460baf2) replaces; no 0.11 or 0.12 release has the fix. 0.12.1 has over 12 million downloads on crates.io. Found by introduced_late.py.",
+   "correction": "https://github.com/github/advisory-database/pull/12932",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "yamux"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.13.0"
+        },
+        {
+         "fixed": "0.13.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "yamux"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.11.0"
+        },
+        {
+         "last_affected": "0.12.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "yamux"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.13.0"
+        },
+        {
+         "fixed": "0.13.2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6rxq-q92g-4rmf",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "pkg/util/fs_util.go is byte-identical in v1.25.0 to v1.25.4; `ExtractFile` joins `dest` and the entry name with no containment check in all of them. v1.25.0 is the first release under the github.com/chainguard-dev/kaniko module path. Found by introduced_late.py.",
+   "correction": "https://github.com/github/advisory-database/pull/12933",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/chainguard-dev/kaniko"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.25.4"
+        },
+        {
+         "fixed": "1.25.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/chainguard-dev/kaniko"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.25.4"
+        },
+        {
+         "fixed": "1.25.10"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

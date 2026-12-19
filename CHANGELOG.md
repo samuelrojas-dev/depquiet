@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.31] - 2026-12-19
+
+### Added
+- yamux GHSA-3999-5ffv-wp2r also affects 0.11.0 to 0.12.1, and Chainguard kaniko
+  GHSA-6rxq-q92g-4rmf affects v1.25.0 to v1.25.3 too (github/advisory-database#12932, #12933).
+
 ### Changed
 - gix GHSA-q54r-jf2p-rfr2 is marked confirmed by the maintainer: gitoxide's maintainer approved
   the correction on the pull request (github/advisory-database#12919).

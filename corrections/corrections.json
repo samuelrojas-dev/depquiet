@@ -12611,6 +12611,146 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-3999-5ffv-wp2r",
+   "path": "2024/05/GHSA-3999-5ffv-wp2r/GHSA-3999-5ffv-wp2r.json",
+   "found": "2026-12-18",
+   "correction": "https://github.com/github/advisory-database/pull/12932",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Yamux Memory Exhaustion Vulnerability via Active::pending_frames property ",
+   "note": "yamux 0.11.0 to 0.12.1 have the same unbounded `pending_frames: VecDeque<Frame<()>>` and the same loop the fix (460baf2) replaces; no 0.11 or 0.12 release has the fix. 0.12.1 has over 12 million downloads on crates.io. Found by introduced_late.py.",
+   "fix_commits": [
+    "https://github.com/libp2p/rust-yamux/commit/460baf2ccb7d5982b266cb3cb9c0bdf75b4fb779",
+    "https://github.com/sigp/rust-yamux/commit/6689e227a48258a52347cd1d984adfc94afc6f7a"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "yamux"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.13.0"
+        },
+        {
+         "fixed": "0.13.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "yamux"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.11.0"
+        },
+        {
+         "last_affected": "0.12.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-05-01T16:40:49Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "crates.io",
+       "name": "yamux"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0.13.0"
+         },
+         {
+          "fixed": "0.13.2"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-6rxq-q92g-4rmf",
+   "path": "2026/03/GHSA-6rxq-q92g-4rmf/GHSA-6rxq-q92g-4rmf.json",
+   "found": "2026-12-18",
+   "correction": "https://github.com/github/advisory-database/pull/12933",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "kaniko has tar archive path traversal in its build context extraction, allowing file writes outside destination directories",
+   "note": "pkg/util/fs_util.go is byte-identical in v1.25.0 to v1.25.4; `ExtractFile` joins `dest` and the entry name with no containment check in all of them. v1.25.0 is the first release under the github.com/chainguard-dev/kaniko module path. Found by introduced_late.py.",
+   "fix_commits": [
+    "https://github.com/chainguard-forks/kaniko/commit/a370e4b1f66e6e842b685c8f70ed507964c4b221"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/chainguard-dev/kaniko"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.25.4"
+        },
+        {
+         "fixed": "1.25.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-03-01T01:28:02Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/chainguard-dev/kaniko"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.25.4"
+         },
+         {
+          "fixed": "1.25.10"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
