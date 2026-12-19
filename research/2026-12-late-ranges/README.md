@@ -5,9 +5,9 @@ where the range ends. This study looks at where it **starts**. If an older relea
 the vulnerable code but the range starts later, every scanner that reads the advisory reports
 that older release as safe. Dependabot and `npm audit` stay quiet about it.
 
-**Result: 22 advisories whose range leaves out older releases with the same vulnerable code,
-confirmed by reading the published packages and sent to GitHub as corrections on 18 and
-19 December 2026.** Fourteen are high severity and one is critical. As of 19 December 2026 none is
+**Result: 23 advisories whose range leaves out older releases with the same vulnerable code,
+confirmed by reading the published packages or release tags and sent to GitHub as corrections on
+18 and 19 December 2026.** Fourteen are high severity and one is critical. As of 19 December 2026 none is
 merged; one (gix) was approved on its pull request by the package's maintainer.
 
 The study [*Fixed versions that do not contain the fix*](../2026-12-fixed-versions/README.md)
@@ -31,6 +31,11 @@ npm tarballs, crates, gems and Go module zips) and the fix commits.
    Run over every reviewed advisory since 2017 with a range starting above 0 and 1 to 6 fix
    commits (4,636), it gave 296 candidates. It found again the corrections made by hand, and
    five new ones.
+4. **Maven, Packagist and NuGet** packages could not be downloaded here, so
+   [`introduced_late_tag.py`](../../corrections/introduced_late_tag.py) reads release tags in the
+   fix commit's repository instead. Over 4,700 ranges it gave 156 candidates. Most are release
+   lines their project no longer supports (Symfony 2.6, TYPO3 8 and 9, Moodle), which were not
+   sent; one was a real error (NukeViet).
 3. **Every candidate was checked by hand** before anything was sent. Most were not errors
    (see *What was not sent*).
 
@@ -38,7 +43,7 @@ The weekly *fixed in release* workflow now runs `introduced_late.py` over the la
 advisories. [`introduced_late_checked.json`](../../corrections/introduced_late_checked.json)
 records each candidate checked and why.
 
-## The 22 corrections
+## The 23 corrections
 
 | Advisory | Package | Severity | Range started at | Code already in | Correction |
 |---|---|---|---|---|---|
@@ -64,6 +69,7 @@ records each candidate checked and why.
 | [GHSA-6269-cqxg-mhhv](https://github.com/advisories/GHSA-6269-cqxg-mhhv) | PyPI `mistune` | Moderate | 3.2.0 | 2.0.0a1 | [#12907](https://github.com/github/advisory-database/pull/12907) |
 | [GHSA-pcm8-fqjx-rvx8](https://github.com/advisories/GHSA-pcm8-fqjx-rvx8) | PyPI `nltk` | Moderate | 3.6.7 | 2.0.1 | [#12921](https://github.com/github/advisory-database/pull/12921) |
 | [GHSA-m7hp-ffpv-6jhv](https://github.com/advisories/GHSA-m7hp-ffpv-6jhv) | PyPI `django-cms` | Moderate | 4.0.0 | 3.4.0 | [#12926](https://github.com/github/advisory-database/pull/12926) |
+| [GHSA-ccf2-6mf6-j78j](https://github.com/advisories/GHSA-ccf2-6mf6-j78j) | Packagist `nukeviet/nukeviet` | Moderate | 4.6.00 | 4.0.00 | [#12945](https://github.com/github/advisory-database/pull/12945) |
 
 "Or earlier" means the oldest release checked has the code and older ones were not read. Each
 pull request names the files and lines compared.
@@ -78,11 +84,15 @@ pull request names the files and lines compared.
   `enclosure` variable. The commit that added it is titled "hoist regexps and strings for
   performance gains": 3.1.0 already ran the same regex inline. Black's range was set to 24.3.0
   after another correction, but 24.2.0 already builds the cache file name the same way.
+- **A release line kept getting releases without the fix.** NukeViet 4.5.14 was tagged in
+  November 2026, after the fix and after 4.6.00, and still trusts `X-Forwarded-For`.
 - **Only the newest release line is listed.** Handlebars 3.x is still on npm under the `legacy`
   tag. Apollo Router 1.x had releases until March 2026, django-cms 3.11 until May 2026. yamux
   0.12.1 has over 12 million downloads on crates.io. None of these lines has a fix.
 - **A fork's earlier releases are left out.** Chainguard's kaniko has the same extraction code
   from v1.25.0, its first release under its own Go module path. The range started at v1.25.4.
+  The Go vulnerability database copies that range (GO-2026-4580), and `govulncheck` reads it, so
+  an edit was suggested there too ([golang/vulndb#7157](https://github.com/golang/vulndb/issues/7157)).
 - **The vulnerable code has been there from the start.** Litestar's CORS regex, its
   rate-limit key and its file store key are already in 1.0.0a0, the first Litestar release on
   PyPI, and unchanged in the 2.x releases checked. node-tar's pax parser, with the author's
@@ -120,8 +130,8 @@ A matching line is a reason to look, not proof. Most candidates were not errors:
   code (fewer than 3 removed source lines) gives nothing to compare.
 - The tool reads the newest stable release below the range's start and, by binary search, the
   earliest one with the lines. It does not read every release in between.
-- Maven, Packagist and NuGet are not covered by `introduced_late.py`.
-- 22 corrections are counted here and none is merged yet. The count is what this study claims,
+- Maven, Packagist and NuGet are read from git tags, which are not the published packages.
+- 23 corrections are counted here and none is merged yet. The count is what this study claims,
   not what GitHub has accepted. [`corrections/README.md`](../../corrections/README.md) records each
   one's status as it changes.
 
