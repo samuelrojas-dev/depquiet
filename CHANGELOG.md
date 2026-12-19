@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `corrections/impact.py` and a weekly *correction impact* workflow: for each open correction,
+  the releases it adds and their downloads (npm last week, crates.io last 90 days, RubyGems
+  and NuGet all time). On December 19, 2026 the releases added by the gix and yamux
+  corrections had 10.7 million and 2.2 million crates.io downloads in 90 days.
+
 ### Changed
 - Four corrections record their copy in the Go vulnerability database, which `govulncheck`
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study

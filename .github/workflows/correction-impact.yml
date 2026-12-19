@@ -1,0 +1,27 @@
+# Weekly: how many downloads the releases our open corrections add had
+# (corrections/impact.py). npm and crates.io publish per-version counts; this runs in CI
+# because the npm count API is not reachable from every place the scripts run. Reads registry
+# metadata only; downloads no package.
+name: correction impact
+
+on:
+  schedule:
+    - cron: "43 15 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Count downloads of the releases the corrections add
+        run: python corrections/impact.py --out impact.json | tee -a "$GITHUB_STEP_SUMMARY"
