@@ -114,6 +114,28 @@ def affected(version: str, entry: dict[str, Any], ecosystem: str) -> bool:
     return any(version == v for v in entry.get("versions", []))
 
 
+def patched(version: str, entry: dict[str, Any], ecosystem: str) -> bool:
+    """Whether ``version`` is a fixed release of another range: at or past its fix, below the
+    next range's start. Mongoose's GHSA-8332-j7wj-wjw4 fixes 8.x in 8.24.7 and starts a new
+    range at 9.0.0: 8.24.15 is below 9.0.0 and has much of the old code, rewritten, but it
+    is the fixed 8.x, not a release the range left out.
+    """
+    key = version_key(version, ecosystem)
+    if key is None:
+        return False
+    for r in entry.get("ranges", []):
+        start = None
+        for e in r.get("events", []):
+            if "introduced" in e:
+                start = () if e["introduced"] == "0" else version_key(e["introduced"], ecosystem)
+            elif "fixed" in e:
+                end = version_key(e["fixed"], ecosystem)
+                if start is not None and end is not None and start <= key and end <= key:
+                    return True
+                start = None
+    return False
+
+
 def fix_commits(advisory: dict[str, Any]) -> list[tuple[str, str, str]]:
     return sorted(
         {
@@ -221,8 +243,12 @@ def _older_has_it(
         return None
     older = [v for v in fir._sorted(rel, ecosystem) if version_key(v, ecosystem) < start_key]  # type: ignore[operator]
     stable = [v for v in older if not is_prerelease(v)]
-    if not stable or affected(stable[-1], entry, ecosystem):
-        return None  # nothing older, or covered by another range of the same entry
+    if (
+        not stable
+        or affected(stable[-1], entry, ecosystem)
+        or patched(stable[-1], entry, ecosystem)
+    ):
+        return None  # nothing older, or covered (or fixed) by another range of the same entry
     shares: dict[str, float | None] = {}
 
     def share_in(version: str) -> float | None:

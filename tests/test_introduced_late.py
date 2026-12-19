@@ -140,6 +140,15 @@ def test_an_older_release_covered_by_another_entry_of_the_same_package_is_skippe
     assert _run(advisory) == []
 
 
+def test_a_fixed_release_of_an_older_line_is_not_left_out() -> None:
+    # Mongoose's GHSA-8332-j7wj-wjw4: 8.x fixed in 8.24.7, a new range from 9.0.0.
+    advisory = _advisory("4.0.0", "5.1.2")
+    advisory["affected"][0]["ranges"].append(
+        {"events": [{"introduced": "3.0.0"}, {"fixed": "3.0.1"}]}
+    )
+    assert _run(advisory) == []
+
+
 def test_an_older_release_without_the_code_is_not_a_candidate() -> None:
     releases = {v: RELEASES[v] for v in ("3.0.1", "4.0.0", "5.1.1")}
     assert _run(_advisory("4.0.0", "5.1.2"), releases) == []

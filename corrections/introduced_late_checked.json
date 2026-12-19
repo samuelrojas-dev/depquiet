@@ -8,7 +8,9 @@
   "GHSA-fv38-chg5-6pg2 pdm 2.27.0": "Not an error: a bypass of the GHSA-qq6c-99pv-prvf fix; older releases are covered by that advisory.",
   "GHSA-g58v-j9g9-5gfg nltk 3.9.4": "Not an error: a bypass of the pathsec sandbox, which 3.9.3 does not have.",
   "GHSA-g5c8-w9fp-h5vm convex-helpers 0.1.64": "Not an error: the paginator with endCursor first ships in 0.1.64; 0.1.63 has no stream or pagination helper.",
+  "GHSA-h7x2-h6g9-p789 mlflow 3.13.0": "Not pursued: the matched lines are shared gateway provider code; not checked whether 3.12.2 has the gateway secret api_base path.",
   "GHSA-m6qr-m48x-3xhh cross-spawn 7.0.4": "Not an error: the advisory explains the bug came with the ReDoS regexes of 7.0.4 and 6.0.6; 7.0.3 has the older escaping.",
+  "GHSA-pr96-94w5-mx2h @fastify/static 8.0.0": "Not an error as far as checked: dirList.path() is the same since 5.0.0, but the branch that calls it on a 403 from send (where the traversal reaches it) first ships in 8.0.0; 7.x lists only directories send resolved itself.",
   "GHSA-wr3g-j6qj-xpgh nltk 3.9.4": "Not an error: nltk.pathsec.ZipFile, the wrapper the advisory is about, is not in 3.9.3.",
   "GHSA-x9cq-qqfm-8972 filelock 4.2.12": "Not pursued: the advisory confirms only 4.2.12; 4.2.11's _read_write.py is identical but its async lock differs, not checked line by line."
  }
