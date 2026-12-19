@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- gix GHSA-q54r-jf2p-rfr2 is marked confirmed by the maintainer: gitoxide's maintainer approved
+  the correction on the pull request (github/advisory-database#12919).
+
 ## [0.106.30] - 2026-12-18
 
 ### Added

@@ -88,7 +88,7 @@ and dolibarr's GHSA-7fg5-vc77-69fp (tags Packagist never listed; GitHub closed t
 December 10 and I withdrew the other two), and gogs' GHSA-vgjm-2cpf-4g7c,
 GHSA-vgvf-m4fw-938j and GHSA-x9p5-w45c-7ffc (proxy.golang.org returns 404 for v0.13.4 to
 v0.14.2; withdrawn December 11). `installable.py` now checks every open correction against
-its registry each week (see the [study](../benchmarks/range_check/README.md)). 9 were confirmed on the pull request by a
+its registry each week (see the [study](../benchmarks/range_check/README.md)). 10 were confirmed on the pull request by a
 maintainer of the package. Seven are someone else's pull requests that the study confirmed:
 nltk (#10796), Exiv2 (#12323, whose ranges match the libexiv2 each wheel bundles), Apache
 Airflow (#10136) and Backend.AI (#12697, whose fixed versions match the release tags that
