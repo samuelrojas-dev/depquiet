@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-pcm8-fqjx-rvx8",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-pcm8-fqjx-rvx8"
+ ],
+ "summary": "Corrected affected versions for GHSA-pcm8-fqjx-rvx8",
+ "details": "NLTK: Downloader cyclic collection indices cause an infinite closure walk\n\nThe range starts at 3.6.7, but the closure walk in `Downloader._update_index` (`for child in queue: queue.extend(child.children)`, no visited set) is the same in 2.0.1, 3.0.0, 3.5 and 3.6.6; `_update_index` in 3.6.6 is identical to 3.6.7. Found by introduced_late.py.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12921.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "nltk"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.10.4"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-pcm8-fqjx-rvx8"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12921"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/nltk/nltk/commit/b77d329db934711e053520588b22b4ac73539fa2"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "nltk"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "3.6.7"
+       },
+       {
+        "fixed": "3.10.4"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-11-19T23:54:33Z"
+ }
+}
