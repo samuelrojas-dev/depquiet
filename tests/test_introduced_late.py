@@ -128,6 +128,18 @@ def test_a_range_that_starts_at_zero_or_already_covers_the_older_release_is_skip
     assert _run(covered) == []
 
 
+def test_an_older_release_covered_by_another_entry_of_the_same_package_is_skipped() -> None:
+    # Vaadin's GHSA-25pm-c39m-65gr lists each release line as its own entry.
+    advisory = _advisory("4.0.0", "5.1.2")
+    advisory["affected"].append(
+        {
+            "package": {"ecosystem": "npm", "name": "glob-parent"},
+            "ranges": [{"events": [{"introduced": "3.1.0"}, {"last_affected": "3.1.0"}]}],
+        }
+    )
+    assert _run(advisory) == []
+
+
 def test_an_older_release_without_the_code_is_not_a_candidate() -> None:
     releases = {v: RELEASES[v] for v in ("3.0.1", "4.0.0", "5.1.1")}
     assert _run(_advisory("4.0.0", "5.1.2"), releases) == []

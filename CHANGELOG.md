@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `introduced_late.py` reads every entry an advisory has for the same package before calling
+  an older release left out: Vaadin's GHSA-25pm-c39m-65gr lists each release line as its own
+  entry, and its first weekly run reported 25.0.13, which another entry covers.
+
 ## [0.106.29] - 2026-12-18
 
 ### Added
