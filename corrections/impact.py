@@ -22,6 +22,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -41,9 +43,18 @@ PERIOD = {
 }
 
 
-def get(url: str) -> Any:
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return json.load(r)
+def get(url: str, tries: int = 6) -> Any:
+    """GET a JSON document, waiting out rate limits (HTTP 429) as the server asks."""
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as err:
+            if err.code != 429 or attempt == tries - 1:
+                raise
+            wait = err.headers.get("Retry-After", "")
+            time.sleep(int(wait) if wait.isdigit() else 2 ** (attempt + 2))
+    raise OSError(f"{url}: still rate limited")
 
 
 def versions(ecosystem: str, name: str) -> dict[str, int | None]:
@@ -99,13 +110,16 @@ def versions(ecosystem: str, name: str) -> dict[str, int | None]:
 
 def impact(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
+    cache: dict[tuple[str, str], dict[str, int | None]] = {}
     for rec in rows:
         if rec.get("status") != "open":
             continue
         packages = {(a["package"]["ecosystem"], a["package"]["name"]) for a in rec["affected"]}
         for ecosystem, name in sorted(packages):
             try:
-                known = versions(ecosystem, name)
+                if (ecosystem, name) not in cache:
+                    cache[ecosystem, name] = versions(ecosystem, name)
+                known = dict(cache[ecosystem, name])
             except (OSError, ValueError, KeyError) as err:
                 print(f"{rec['id']} {name}: {err}", file=sys.stderr)
                 continue
@@ -114,8 +128,12 @@ def impact(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             ]
             if ecosystem == "crates.io":
                 for v in added:
+                    if cache[ecosystem, name].get(v) is not None:
+                        known[v] = cache[ecosystem, name][v]
+                        continue
                     rows = get(f"https://crates.io/api/v1/crates/{name}/{v}/downloads")
                     known[v] = sum(d["downloads"] for d in rows["version_downloads"])
+                    cache[ecosystem, name][v] = known[v]
             counts = [known[v] for v in added if known[v] is not None]
             out.append(
                 {
@@ -125,6 +143,7 @@ def impact(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "ecosystem": ecosystem,
                     "package": name,
                     "releases_added": len(added),
+                    "added": {v: known[v] for v in added},
                     "downloads": sum(counts) if counts else None,
                     "period": PERIOD.get(ecosystem, ""),
                 }
@@ -140,13 +159,20 @@ def main() -> int:
     found = impact(rows)
     if args.out:
         args.out.write_text(json.dumps(found, indent=1) + "\n")
-    totals: dict[str, int] = defaultdict(int)
+    # A release left out by several advisories is counted once.
+    seen: dict[tuple[str, str, str], int] = {}
     for r in found:
-        if r["downloads"]:
-            totals[f"{r['ecosystem']} ({r['period']})"] += r["downloads"]
+        for v, n in r["added"].items():
+            if n:
+                seen[r["ecosystem"], r["package"], v] = n
+    totals: dict[str, int] = defaultdict(int)
+    for (ecosystem, _, _), n in seen.items():
+        totals[f"{ecosystem} ({PERIOD[ecosystem]})"] += n
     print(f"{len(found)} package entries of open corrections")
     for label, n in sorted(totals.items()):
-        print(f"- {label}: {n:,} downloads of releases GitHub's ranges leave out")
+        print(
+            f"- {label}: {n:,} downloads of releases GitHub's ranges leave out (each release once)"
+        )
     print()
     for r in sorted(found, key=lambda r: -(r["downloads"] or 0)):
         if r["releases_added"]:
