@@ -74,6 +74,29 @@ records each candidate checked and why.
 "Or earlier" means the oldest release checked has the code and older ones were not read. Each
 pull request names the files and lines compared.
 
+## How much these releases are used
+
+[`corrections/impact.py`](../../corrections/impact.py) lists the releases each correction adds
+and sums their downloads where the registry counts downloads by release. On 19 December 2026
+(CI run 50521184687):
+
+| Package | Releases left out | Downloads of those releases |
+|---|---|---|
+| npm `tar` | 98 (3.0.0 to 7.4.4) | 28,970,724 in the last week |
+| npm `glob-parent` | 1 (3.1.0) | 8,277,641 in the last week |
+| npm `handlebars` | 32 (every release before 4.0.0; 9 of them 3.x) | 240,324 in the last week |
+| crates.io `gix` | 29 (0.63.0 to 0.87.1) | 10,663,693 in the last 90 days |
+| crates.io `yamux` | 4 (0.11.0 to 0.12.1) | 2,179,369 in the last 90 days |
+| crates.io `apollo-router` | 60 (1.53.0 to 1.61.13, with release candidates) | 2,259 in the last 90 days |
+| crates.io `soroban-fixed-point-math` | 4 (1.0.0 to 1.2.0) | 1,082 in the last 90 days |
+
+That is about 37.5 million npm downloads a week and 12.8 million crates.io downloads in 90
+days of releases that scanners reading these advisories call safe. A download is not a
+project: CI systems fetch the same release again and again, so these numbers say how much the
+releases are fetched, not how many people use them. PyPI, Go and Packagist publish no counts by
+release without an account, so the Litestar, Authlib, Black, mistune, NLTK, django-cms,
+flyto-core, kaniko and NukeViet corrections are not counted here.
+
 ## How these errors happen
 
 - **The range follows the release the reporter tested.** NLTK's closure walk is the same in
