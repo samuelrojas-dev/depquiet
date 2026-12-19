@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.106.29] - 2026-12-18
+
+### Added
+- Two corrections found by `introduced_late.py`: NLTK GHSA-pcm8-fqjx-rvx8 (every release before
+  3.10.4) and Apollo Router GHSA-m5q4-q9rr-m3vr (1.53.0 to 1.61.13)
+  (github/advisory-database#12921, #12922).
+
 ## [0.106.28] - 2026-12-18
 
 ### Added

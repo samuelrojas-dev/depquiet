@@ -12354,6 +12354,184 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-pcm8-fqjx-rvx8",
+   "path": "2026/11/GHSA-pcm8-fqjx-rvx8/GHSA-pcm8-fqjx-rvx8.json",
+   "found": "2026-12-18",
+   "correction": "https://github.com/github/advisory-database/pull/12921",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "NLTK: Downloader cyclic collection indices cause an infinite closure walk",
+   "note": "The range starts at 3.6.7, but the closure walk in `Downloader._update_index` (`for child in queue: queue.extend(child.children)`, no visited set) is the same in 2.0.1, 3.0.0, 3.5 and 3.6.6; `_update_index` in 3.6.6 is identical to 3.6.7. Found by introduced_late.py.",
+   "fix_commits": [
+    "https://github.com/nltk/nltk/commit/b77d329db934711e053520588b22b4ac73539fa2"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "nltk"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.10.4"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-11-19T23:54:33Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "nltk"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "3.6.7"
+         },
+         {
+          "fixed": "3.10.4"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-m5q4-q9rr-m3vr",
+   "path": "2026/12/GHSA-m5q4-q9rr-m3vr/GHSA-m5q4-q9rr-m3vr.json",
+   "found": "2026-12-18",
+   "correction": "https://github.com/github/advisory-database/pull/12922",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "Apollo Router Demand Control Vulnerable to Cost-Limit Bypass via Negative and Oversized List Sizes",
+   "note": "The advisory covers only 2.x, but src/plugins/demand_control/cost_calculator/directives.rs in 1.61.13 (the last 1.x release, March 2026) is identical to 2.0.0 apart from import order; the unbounded `to_i32()` slicing arguments are there from 1.53.0, and no 1.x release has a fix. Found by introduced_late.py.",
+   "fix_commits": [
+    "https://github.com/apollographql/router/commit/16f4198fba1756a601ffba37842eb6ff7932e049",
+    "https://github.com/apollographql/router/commit/e022b488bb25b41591b11b2f0ea131919022fd2f"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "apollo-router"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.11.0"
+        },
+        {
+         "fixed": "2.16.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "apollo-router"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.10.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "apollo-router"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.53.0"
+        },
+        {
+         "last_affected": "1.61.13"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-12-09T19:36:26Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "crates.io",
+       "name": "apollo-router"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "2.11.0"
+         },
+         {
+          "fixed": "2.16.1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "crates.io",
+       "name": "apollo-router"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "2.0.0"
+         },
+         {
+          "fixed": "2.10.5"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

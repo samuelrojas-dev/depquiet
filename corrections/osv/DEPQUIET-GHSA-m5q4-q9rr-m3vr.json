@@ -1,0 +1,135 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-m5q4-q9rr-m3vr",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-18T00:00:00Z",
+ "upstream": [
+  "GHSA-m5q4-q9rr-m3vr"
+ ],
+ "summary": "Corrected affected versions for GHSA-m5q4-q9rr-m3vr",
+ "details": "Apollo Router Demand Control Vulnerable to Cost-Limit Bypass via Negative and Oversized List Sizes\n\nThe advisory covers only 2.x, but src/plugins/demand_control/cost_calculator/directives.rs in 1.61.13 (the last 1.x release, March 2026) is identical to 2.0.0 apart from import order; the unbounded `to_i32()` slicing arguments are there from 1.53.0, and no 1.x release has a fix. Found by introduced_late.py.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12922.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "apollo-router"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.11.0"
+      },
+      {
+       "fixed": "2.16.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "apollo-router"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "2.10.5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "apollo-router"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.53.0"
+      },
+      {
+       "last_affected": "1.61.13"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-m5q4-q9rr-m3vr"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12922"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apollographql/router/commit/16f4198fba1756a601ffba37842eb6ff7932e049"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apollographql/router/commit/e022b488bb25b41591b11b2f0ea131919022fd2f"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "apollo-router"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.11.0"
+       },
+       {
+        "fixed": "2.16.1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "apollo-router"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.10.5"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-09T19:36:26Z"
+ }
+}

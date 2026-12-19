@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 18, 2026)
 
-144 corrections: 9 merged, 6 closed, 129 open. The 17 added on December 18 start too late:
+146 corrections: 9 merged, 6 closed, 131 open. The 19 added on December 18 start too late:
 the range leaves out older releases that have the same vulnerable code, checked in the published
 packages. Litestar's GHSA-2p2x-hpg8-cqp2 (high) and GHSA-vxqx-rh46-q2pg start at 2.19.0 and
 GHSA-hm36-ffrh-c77c (high) covers only 2.17.0, though the code is in every release from 1.0.0a0;
@@ -30,7 +30,10 @@ regex: 3.1.0, the version chokidar 2.x uses, runs the same regex inline. node-ta
 (high) starts at 7.5.0, though its naive pax parse is in every release from 3.0.0; Authlib's
 GHSA-7wc2-qxgw-g8gg (high, `alg: none` accepted) starts at 1.6.5, though the advisory itself says
 1.6.0 (PYSEC has the same range); gix's GHSA-q54r-jf2p-rfr2 (high) starts at 0.88.0, though the
-unfiltered reads are there from 0.63.0. The 18 added on December 17 name a fixed
+unfiltered reads are there from 0.63.0. Two more were found by `introduced_late.py`: NLTK's
+GHSA-pcm8-fqjx-rvx8 starts at 3.6.7, though the same closure walk is in every release from 2.0.1,
+and Apollo Router's GHSA-m5q4-q9rr-m3vr (high) leaves out 1.53.0 to 1.61.13, which have the same
+cost code as 2.0.0. The 18 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
@@ -94,9 +97,9 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 |:--|--:|
 | Packagist (PHP) | 16 |
 | Go | 21 |
-| PyPI | 53 |
+| PyPI | 54 |
 | npm | 41 |
-| crates.io | 5 |
+| crates.io | 6 |
 | Maven | 7 |
 | RubyGems | 1 |
 
