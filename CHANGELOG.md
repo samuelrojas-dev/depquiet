@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `corrections/major_gap.py`: ranks npm advisories whose range starts at a new major with
+  nothing below it, by the last week's downloads of the previous major. The *correction
+  impact* workflow runs it, to choose which ranges to check by hand next.
+
 ### Changed
 - The late-ranges study counts how much the left-out releases are used: about 37.5 million npm
   downloads a week (node-tar, glob-parent, Handlebars) and 12.8 million crates.io downloads in
