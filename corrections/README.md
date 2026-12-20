@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 18, 2026)
 
-152 corrections: 9 merged, 6 closed, 137 open. The 22 added on December 18 start too late:
+155 corrections: 9 merged, 6 closed, 140 open. The 22 added on December 18 start too late:
 the range leaves out older releases that have the same vulnerable code, checked in the published
 packages. Litestar's GHSA-2p2x-hpg8-cqp2 (high) and GHSA-vxqx-rh46-q2pg start at 2.19.0 and
 GHSA-hm36-ffrh-c77c (high) covers only 2.17.0, though the code is in every release from 1.0.0a0;
@@ -43,7 +43,12 @@ at a new major added lodash's GHSA-r5fr-rjxr-66jc (high): the `_.template` impor
 lodash from 1.0.0, not 4.0.0, and in every release of lodash-es, lodash-amd and lodash.template;
 those older releases already get alerts from GHSA-35jh-r3h4-6jhm. On December 20 it added
 joi's GHSA-6w3j-5fw6-r9vr: npm `joi` 17.1.1 has the same `lib/messages.js` as 17.2.0, where the
-`joi` range starts. The 18 added on December 17 name a fixed
+`joi` range starts. The same day a pass of the late-range check over the Go vulnerability
+database found three more, each sent to both databases: chi's GHSA-vrw8-fxc6-2r93 leaves out
+`github.com/go-chi/chi` v1.5.1 to v1.5.5 (and GO-2025-3770 starts v5 at 5.2.1), rke's
+GHSA-6gr4-52w6-vmqx (critical) starts at 1.4.18 and 1.5.9 though every release from 0.2.0 stores
+the credentials the same way, and Coraza's GHSA-w253-m66g-rx24 starts at 3.0.4 instead of 3.0.0.
+The 18 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
 GHSA-wf42-42fg-fg84 says `@nestjs/platform-fastify` 11.1.16 for a fix in `@nestjs/core`
@@ -106,7 +111,7 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 17 |
-| Go | 22 |
+| Go | 25 |
 | PyPI | 55 |
 | npm | 43 |
 | crates.io | 7 |

@@ -1,0 +1,116 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-6gr4-52w6-vmqx",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-20T00:00:00Z",
+ "upstream": [
+  "GHSA-6gr4-52w6-vmqx"
+ ],
+ "summary": "Corrected affected versions for GHSA-6gr4-52w6-vmqx",
+ "details": "rke's credentials are stored in the RKE1 Cluster state ConfigMap\n\nThe ranges start at 1.4.18 and 1.5.9, but RKE has stored the cluster state, with the credentials the advisory lists, in the `full-cluster-state` ConfigMap since v0.2.0 (`SaveFullStateToKubernetes` calls `k8s.UpdateConfigMap(..., FullStateConfigMapName)` in cluster/state.go). Every module zip from v0.2.0 to v1.4.18 and from v1.5.0 to v1.5.9 stores it that way (v1.5.4's zip has no cluster code); v1.4.19 and v1.5.10 first move it to a secret.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12974.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/rancher/rke"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.2.0"
+      },
+      {
+       "fixed": "1.4.19"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/rancher/rke"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.5.0"
+      },
+      {
+       "fixed": "1.5.10"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-6gr4-52w6-vmqx"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12974"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/rancher/rke/commit/cf49199481a1891909acb1384eed73a5c987d5bd"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/rancher/rke/commit/f7485b8dce376db0fc15a7c3ceb3de7029c8d0cf"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/rancher/rke"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.4.18"
+       },
+       {
+        "fixed": "1.4.19"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/rancher/rke"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.5.9"
+       },
+       {
+        "fixed": "1.5.10"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-10-16T17:26:10Z"
+ }
+}

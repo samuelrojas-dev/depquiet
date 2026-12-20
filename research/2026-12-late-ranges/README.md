@@ -5,9 +5,9 @@ where the range ends. This study looks at where it **starts**. If an older relea
 the vulnerable code but the range starts later, every scanner that reads the advisory reports
 that older release as safe. Dependabot and `npm audit` stay quiet about it.
 
-**Result: 25 advisories whose range leaves out older releases with the same vulnerable code,
+**Result: 27 advisories whose range leaves out older releases with the same vulnerable code,
 confirmed by reading the published packages or release tags and sent to GitHub as corrections on
-18 to 20 December 2026.** Fifteen are high severity and one is critical. As of 20 December 2026 none is
+18 to 20 December 2026.** Fifteen are high severity and two are critical. As of 20 December 2026 none is
 merged; one (gix) was approved on its pull request by the package's maintainer.
 
 The study [*Fixed versions that do not contain the fix*](../2026-12-fixed-versions/README.md)
@@ -43,10 +43,11 @@ The weekly *fixed in release* workflow now runs `introduced_late.py` over the la
 advisories. [`introduced_late_checked.json`](../../corrections/introduced_late_checked.json)
 records each candidate checked and why.
 
-## The 25 corrections
+## The 27 corrections
 
 | Advisory | Package | Severity | Range started at | Code already in | Correction |
 |---|---|---|---|---|---|
+| [GHSA-6gr4-52w6-vmqx](https://github.com/advisories/GHSA-6gr4-52w6-vmqx) | Go `github.com/rancher/rke` | Critical | 1.4.18 and 1.5.9 | 0.2.0 | [#12974](https://github.com/github/advisory-database/pull/12974) |
 | [GHSA-2w6w-674q-4c4q](https://github.com/advisories/GHSA-2w6w-674q-4c4q) | npm `handlebars` | Critical | 4.0.0 | 3.0.0 | [#12911](https://github.com/github/advisory-database/pull/12911) |
 | [GHSA-xhpv-hc6g-r9c6](https://github.com/advisories/GHSA-xhpv-hc6g-r9c6) | npm `handlebars` | High | 4.0.0 | 3.0.0 | [#12912](https://github.com/github/advisory-database/pull/12912) |
 | [GHSA-xjpj-3mr7-gcpf](https://github.com/advisories/GHSA-xjpj-3mr7-gcpf) | npm `handlebars` | High | 4.0.0 | 1.0.6 or earlier | [#12914](https://github.com/github/advisory-database/pull/12914) |
@@ -70,6 +71,7 @@ records each candidate checked and why.
 | [GHSA-6269-cqxg-mhhv](https://github.com/advisories/GHSA-6269-cqxg-mhhv) | PyPI `mistune` | Moderate | 3.2.0 | 2.0.0a1 | [#12907](https://github.com/github/advisory-database/pull/12907) |
 | [GHSA-pcm8-fqjx-rvx8](https://github.com/advisories/GHSA-pcm8-fqjx-rvx8) | PyPI `nltk` | Moderate | 3.6.7 | 2.0.1 | [#12921](https://github.com/github/advisory-database/pull/12921) |
 | [GHSA-6w3j-5fw6-r9vr](https://github.com/advisories/GHSA-6w3j-5fw6-r9vr) | npm `joi` | Low | 17.2.0 | 17.1.1 | [#12965](https://github.com/github/advisory-database/pull/12965) |
+| [GHSA-w253-m66g-rx24](https://github.com/advisories/GHSA-w253-m66g-rx24) | Go `github.com/corazawaf/coraza/v3` | Moderate | 3.0.4 | 3.0.0 | [#12975](https://github.com/github/advisory-database/pull/12975) |
 | [GHSA-m7hp-ffpv-6jhv](https://github.com/advisories/GHSA-m7hp-ffpv-6jhv) | PyPI `django-cms` | Moderate | 4.0.0 | 3.4.0 | [#12926](https://github.com/github/advisory-database/pull/12926) |
 | [GHSA-ccf2-6mf6-j78j](https://github.com/advisories/GHSA-ccf2-6mf6-j78j) | Packagist `nukeviet/nukeviet` | Moderate | 4.6.00 | 4.0.00 | [#12945](https://github.com/github/advisory-database/pull/12945) |
 
@@ -134,6 +136,30 @@ correction was sent after this count.
   comment `// XXX Values with \n in them will fail this.`, is the same in 3.0.0, 3.2.3, 4.4.19,
   5.0.0, 6.2.1 and 7.4.4.
 
+## The Go and Rust databases
+
+The same check was run on 20 December 2026 over the two databases that keep their own records:
+
+- **RustSec** (read by `cargo audit`): 122 records with a late start and a fix commit gave two
+  candidates (`zip` and `vmm-sys-util`). Both were wrong: the vulnerable code arrives in the
+  release where the range starts. None of the crates.io corrections above is in RustSec.
+- **The Go vulnerability database** (read by `govulncheck`): 870 records with a late start and a
+  fix commit gave 16 strong candidates. Three are real and new: rke and Coraza (in the table above,
+  where GitHub has the same start), and chi. For chi, GitHub's GHSA-vrw8-fxc6-2r93 starts v5 at
+  the first release, but GO-2025-3770 starts it at 5.2.1, though v5.0.0 to v5.2.0 have the same
+  `fmt.Sprintf("//%s%s", r.Host, path)` redirect. Neither database lists the old module path
+  `github.com/go-chi/chi`, whose v1.5.1 to v1.5.5 have that code too
+  ([#12973](https://github.com/github/advisory-database/pull/12973),
+  [golang/vulndb#7161](https://github.com/golang/vulndb/issues/7161)). Kaniko was already known.
+  Five were wrong (OpenTelemetry Go, otelgrpc, Hugo, Nezha: the feature is new in the first
+  affected release; Nebula: the cited commit is a large refactor). Seven are not checked yet
+  (Mailpit, SpiceDB, Steve, gitops-engine, nebula-mesh and two ydb-go-sdk records).
+
+Edits were suggested to the Go database for chi, rke and Coraza
+([#7161](https://github.com/golang/vulndb/issues/7161),
+[#7162](https://github.com/golang/vulndb/issues/7162),
+[#7163](https://github.com/golang/vulndb/issues/7163)).
+
 ## The copies on PyPI
 
 The PyPI JSON API, which pip-audit reads, reports the union of GitHub's ranges and the PYSEC
@@ -166,7 +192,7 @@ A matching line is a reason to look, not proof. Most candidates were not errors:
 - The tool reads the newest stable release below the range's start and, by binary search, the
   earliest one with the lines. It does not read every release in between.
 - Maven, Packagist and NuGet are read from git tags, which are not the published packages.
-- 25 corrections are counted here and none is merged yet. The count is what this study claims,
+- 27 corrections are counted here and none is merged yet. The count is what this study claims,
   not what GitHub has accepted. [`corrections/README.md`](../../corrections/README.md) records each
   one's status as it changes.
 

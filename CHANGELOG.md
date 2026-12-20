@@ -33,6 +33,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.106.35] - 2026-12-20
+
+### Added
+- Corrections for three Go advisories found by running the late-range check over the Go
+  vulnerability database, each also suggested there: chi's GHSA-vrw8-fxc6-2r93 leaves out
+  `github.com/go-chi/chi` v1.5.1 to v1.5.5 (github/advisory-database#12973, golang/vulndb#7161);
+  rke's GHSA-6gr4-52w6-vmqx (critical) starts at 1.4.18 and 1.5.9 instead of 0.2.0 and 1.5.0
+  (#12974, golang/vulndb#7162); Coraza's GHSA-w253-m66g-rx24 starts at 3.0.4 instead of 3.0.0
+  (#12975, golang/vulndb#7163). The late-ranges study gains a section on the Go and Rust databases.
+
 ## [0.106.34] - 2026-12-20
 
 ### Added
