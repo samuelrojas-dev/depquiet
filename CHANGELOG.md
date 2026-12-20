@@ -28,6 +28,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.106.34] - 2026-12-20
+
+### Added
+- Correction for joi's GHSA-6w3j-5fw6-r9vr (github/advisory-database#12965): the `joi` range
+  starts at 17.2.0, but npm `joi` 17.1.1 has the same `lib/messages.js`. The late-ranges study
+  now counts 25 corrections.
+
 ## [0.106.33] - 2026-12-19
 
 ### Added

@@ -13017,6 +13017,143 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-6w3j-5fw6-r9vr",
+   "path": "2026/09/GHSA-6w3j-5fw6-r9vr/GHSA-6w3j-5fw6-r9vr.json",
+   "found": "2026-12-20",
+   "correction": "https://github.com/github/advisory-database/pull/12965",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "LOW",
+   "summary": "joi: Prototype pollution via a `__proto__` language key in custom messages",
+   "note": "The `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1.",
+   "fix_commits": [
+    "https://github.com/hapijs/joi/commit/8d0b808f3e874d28f9078f61b7742290989afb36",
+    "https://github.com/hapijs/joi/commit/90d07571923c90e3432a328fc041d1cda03d30fa"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "17.1.1"
+        },
+        {
+         "fixed": "17.13.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@hapi/joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "16.0.0"
+        },
+        {
+         "last_affected": "17.1.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "18.0.0"
+        },
+        {
+         "fixed": "18.2.5"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-09-08T20:55:58Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "joi"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "17.2.0"
+         },
+         {
+          "fixed": "17.13.6"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "@hapi/joi"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "16.0.0"
+         },
+         {
+          "last_affected": "17.1.1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "joi"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "18.0.0"
+         },
+         {
+          "fixed": "18.2.5"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
