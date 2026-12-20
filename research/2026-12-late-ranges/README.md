@@ -5,9 +5,9 @@ where the range ends. This study looks at where it **starts**. If an older relea
 the vulnerable code but the range starts later, every scanner that reads the advisory reports
 that older release as safe. Dependabot and `npm audit` stay quiet about it.
 
-**Result: 24 advisories whose range leaves out older releases with the same vulnerable code,
+**Result: 25 advisories whose range leaves out older releases with the same vulnerable code,
 confirmed by reading the published packages or release tags and sent to GitHub as corrections on
-18 and 19 December 2026.** Fifteen are high severity and one is critical. As of 19 December 2026 none is
+18 to 20 December 2026.** Fifteen are high severity and one is critical. As of 20 December 2026 none is
 merged; one (gix) was approved on its pull request by the package's maintainer.
 
 The study [*Fixed versions that do not contain the fix*](../2026-12-fixed-versions/README.md)
@@ -43,7 +43,7 @@ The weekly *fixed in release* workflow now runs `introduced_late.py` over the la
 advisories. [`introduced_late_checked.json`](../../corrections/introduced_late_checked.json)
 records each candidate checked and why.
 
-## The 24 corrections
+## The 25 corrections
 
 | Advisory | Package | Severity | Range started at | Code already in | Correction |
 |---|---|---|---|---|---|
@@ -69,6 +69,7 @@ records each candidate checked and why.
 | [GHSA-ccfx-mfmx-2fx9](https://github.com/advisories/GHSA-ccfx-mfmx-2fx9) | PyPI `mistune` | Moderate | 3.2.0 | 3.0.0rc4 | [#12906](https://github.com/github/advisory-database/pull/12906) |
 | [GHSA-6269-cqxg-mhhv](https://github.com/advisories/GHSA-6269-cqxg-mhhv) | PyPI `mistune` | Moderate | 3.2.0 | 2.0.0a1 | [#12907](https://github.com/github/advisory-database/pull/12907) |
 | [GHSA-pcm8-fqjx-rvx8](https://github.com/advisories/GHSA-pcm8-fqjx-rvx8) | PyPI `nltk` | Moderate | 3.6.7 | 2.0.1 | [#12921](https://github.com/github/advisory-database/pull/12921) |
+| [GHSA-6w3j-5fw6-r9vr](https://github.com/advisories/GHSA-6w3j-5fw6-r9vr) | npm `joi` | Low | 17.2.0 | 17.1.1 | [#12965](https://github.com/github/advisory-database/pull/12965) |
 | [GHSA-m7hp-ffpv-6jhv](https://github.com/advisories/GHSA-m7hp-ffpv-6jhv) | PyPI `django-cms` | Moderate | 4.0.0 | 3.4.0 | [#12926](https://github.com/github/advisory-database/pull/12926) |
 | [GHSA-ccf2-6mf6-j78j](https://github.com/advisories/GHSA-ccf2-6mf6-j78j) | Packagist `nukeviet/nukeviet` | Moderate | 4.6.00 | 4.0.00 | [#12945](https://github.com/github/advisory-database/pull/12945) |
 
@@ -97,7 +98,8 @@ project: CI systems fetch the same release again and again, so these numbers say
 releases are fetched, not how many people use them. PyPI, Go and Packagist publish no counts by
 release without an account, so the Litestar, Authlib, Black, mistune, NLTK, django-cms,
 flyto-core, kaniko and NukeViet corrections are not counted here. The lodash correction is not
-counted either: the releases it adds already get alerts from an earlier advisory.
+counted either: the releases it adds already get alerts from an earlier advisory. The joi
+correction was sent after this count.
 
 ## How these errors happen
 
@@ -111,6 +113,9 @@ counted either: the releases it adds already get alerts from an earlier advisory
   after another correction, but 24.2.0 already builds the cache file name the same way.
 - **A release line kept getting releases without the fix.** NukeViet 4.5.14 was tagged in
   November 2026, after the fix and after 4.6.00, and still trusts `X-Forwarded-For`.
+- **A package was renamed and one name was left out.** joi 17.1.1 was published as both
+  `@hapi/joi` and `joi`. GHSA-6w3j-5fw6-r9vr covers it under `@hapi/joi` but starts the `joi`
+  range at 17.2.0, though the two have the same code.
 - **The range starts at the current major.** lodash's `_.template` imports sink
   (GHSA-r5fr-rjxr-66jc) is in lodash 1.0.0, 2.4.2 and 3.10.1 and in the first release of
   lodash-es, lodash-amd and lodash.template; the range started at 4.0.0. Those older releases
@@ -161,7 +166,7 @@ A matching line is a reason to look, not proof. Most candidates were not errors:
 - The tool reads the newest stable release below the range's start and, by binary search, the
   earliest one with the lines. It does not read every release in between.
 - Maven, Packagist and NuGet are read from git tags, which are not the published packages.
-- 24 corrections are counted here and none is merged yet. The count is what this study claims,
+- 25 corrections are counted here and none is merged yet. The count is what this study claims,
   not what GitHub has accepted. [`corrections/README.md`](../../corrections/README.md) records each
   one's status as it changes.
 

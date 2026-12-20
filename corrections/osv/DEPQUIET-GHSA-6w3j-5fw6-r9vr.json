@@ -1,0 +1,154 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-6w3j-5fw6-r9vr",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-20T00:00:00Z",
+ "upstream": [
+  "GHSA-6w3j-5fw6-r9vr"
+ ],
+ "summary": "Corrected affected versions for GHSA-6w3j-5fw6-r9vr",
+ "details": "joi: Prototype pollution via a `__proto__` language key in custom messages\n\nThe `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12965.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "joi"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "17.1.1"
+      },
+      {
+       "fixed": "17.13.6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@hapi/joi"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "16.0.0"
+      },
+      {
+       "last_affected": "17.1.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "joi"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "18.0.0"
+      },
+      {
+       "fixed": "18.2.5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-6w3j-5fw6-r9vr"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12965"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/hapijs/joi/commit/8d0b808f3e874d28f9078f61b7742290989afb36"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/hapijs/joi/commit/90d07571923c90e3432a328fc041d1cda03d30fa"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "LOW",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "joi"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "17.2.0"
+       },
+       {
+        "fixed": "17.13.6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "@hapi/joi"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "16.0.0"
+       },
+       {
+        "last_affected": "17.1.1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "joi"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "18.0.0"
+       },
+       {
+        "fixed": "18.2.5"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-09-08T20:55:58Z"
+ }
+}

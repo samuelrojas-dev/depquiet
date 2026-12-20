@@ -11497,6 +11497,132 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-6w3j-5fw6-r9vr",
+   "status": "open",
+   "severity": "LOW",
+   "note": "The `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1.",
+   "correction": "https://github.com/github/advisory-database/pull/12965",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "17.1.1"
+        },
+        {
+         "fixed": "17.13.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@hapi/joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "16.0.0"
+        },
+        {
+         "last_affected": "17.1.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "18.0.0"
+        },
+        {
+         "fixed": "18.2.5"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "17.2.0"
+        },
+        {
+         "fixed": "17.13.6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "@hapi/joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "16.0.0"
+        },
+        {
+         "last_affected": "17.1.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "joi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "18.0.0"
+        },
+        {
+         "fixed": "18.2.5"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
