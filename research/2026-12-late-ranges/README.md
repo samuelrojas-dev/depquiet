@@ -5,7 +5,7 @@ where the range ends. This study looks at where it **starts**. If an older relea
 the vulnerable code but the range starts later, every scanner that reads the advisory reports
 that older release as safe. Dependabot and `npm audit` stay quiet about it.
 
-**Result: 27 advisories whose range leaves out older releases with the same vulnerable code,
+**Result: 29 advisories whose range leaves out older releases with the same vulnerable code,
 confirmed by reading the published packages or release tags and sent to GitHub as corrections on
 18 to 20 December 2026.** Fifteen are high severity and two are critical. As of 20 December 2026 none is
 merged; one (gix) was approved on its pull request by the package's maintainer.
@@ -43,7 +43,7 @@ The weekly *fixed in release* workflow now runs `introduced_late.py` over the la
 advisories. [`introduced_late_checked.json`](../../corrections/introduced_late_checked.json)
 records each candidate checked and why.
 
-## The 27 corrections
+## The 29 corrections
 
 | Advisory | Package | Severity | Range started at | Code already in | Correction |
 |---|---|---|---|---|---|
@@ -72,6 +72,8 @@ records each candidate checked and why.
 | [GHSA-pcm8-fqjx-rvx8](https://github.com/advisories/GHSA-pcm8-fqjx-rvx8) | PyPI `nltk` | Moderate | 3.6.7 | 2.0.1 | [#12921](https://github.com/github/advisory-database/pull/12921) |
 | [GHSA-6w3j-5fw6-r9vr](https://github.com/advisories/GHSA-6w3j-5fw6-r9vr) | npm `joi` | Low | 17.2.0 | 17.1.1 | [#12965](https://github.com/github/advisory-database/pull/12965) |
 | [GHSA-w253-m66g-rx24](https://github.com/advisories/GHSA-w253-m66g-rx24) | Go `github.com/corazawaf/coraza/v3` | Moderate | 3.0.4 | 3.0.0 | [#12975](https://github.com/github/advisory-database/pull/12975) |
+| [GHSA-274v-mgcv-cm8j](https://github.com/advisories/GHSA-274v-mgcv-cm8j) | Go `github.com/argoproj/gitops-engine` | Moderate | 0.7.2 (tags) | 0.7.1 | [#12978](https://github.com/github/advisory-database/pull/12978) |
+| [GHSA-q24m-6h38-5xj8](https://github.com/advisories/GHSA-q24m-6h38-5xj8) | Go `github.com/ydb-platform/ydb-go-sdk/v3` | Moderate | 3.48.6 | 3.48.5 | [#12979](https://github.com/github/advisory-database/pull/12979) |
 | [GHSA-m7hp-ffpv-6jhv](https://github.com/advisories/GHSA-m7hp-ffpv-6jhv) | PyPI `django-cms` | Moderate | 4.0.0 | 3.4.0 | [#12926](https://github.com/github/advisory-database/pull/12926) |
 | [GHSA-ccf2-6mf6-j78j](https://github.com/advisories/GHSA-ccf2-6mf6-j78j) | Packagist `nukeviet/nukeviet` | Moderate | 4.6.00 | 4.0.00 | [#12945](https://github.com/github/advisory-database/pull/12945) |
 
@@ -144,21 +146,29 @@ The same check was run on 20 December 2026 over the two databases that keep thei
   candidates (`zip` and `vmm-sys-util`). Both were wrong: the vulnerable code arrives in the
   release where the range starts. None of the crates.io corrections above is in RustSec.
 - **The Go vulnerability database** (read by `govulncheck`): 870 records with a late start and a
-  fix commit gave 16 strong candidates. Three are real and new: rke and Coraza (in the table above,
-  where GitHub has the same start), and chi. For chi, GitHub's GHSA-vrw8-fxc6-2r93 starts v5 at
-  the first release, but GO-2025-3770 starts it at 5.2.1, though v5.0.0 to v5.2.0 have the same
-  `fmt.Sprintf("//%s%s", r.Host, path)` redirect. Neither database lists the old module path
-  `github.com/go-chi/chi`, whose v1.5.1 to v1.5.5 have that code too
-  ([#12973](https://github.com/github/advisory-database/pull/12973),
-  [golang/vulndb#7161](https://github.com/golang/vulndb/issues/7161)). Kaniko was already known.
-  Five were wrong (OpenTelemetry Go, otelgrpc, Hugo, Nezha: the feature is new in the first
-  affected release; Nebula: the cited commit is a large refactor). Seven are not checked yet
-  (Mailpit, SpiceDB, Steve, gitops-engine, nebula-mesh and two ydb-go-sdk records).
+  fix commit gave 16 strong candidates. Six are real and new:
+  - rke, Coraza and ydb-go-sdk (in the table above), where GitHub has the same start.
+  - chi. GitHub's GHSA-vrw8-fxc6-2r93 starts v5 at the first release, but GO-2025-3770 starts it
+    at 5.2.1, though v5.0.0 to v5.2.0 have the same `fmt.Sprintf("//%s%s", r.Host, path)`
+    redirect. Neither database lists the old module path `github.com/go-chi/chi`, whose v1.5.1
+    to v1.5.5 have that code too
+    ([#12973](https://github.com/github/advisory-database/pull/12973)).
+  - Argo CD's gitops-engine. No tag has the fix, which is only in pseudo-versions. GitHub's range
+    left out the v0.7.1 tag, though the pull request that set it meant to include it. GO-2025-3437
+    has only `introduced: 0.7.2`, so `govulncheck` flags no pseudo-version from before the fix,
+    which is how Argo CD and other projects depend on it.
+  - nebula-mesh (Go only). Its module path changed in v0.3.6, and GO-2026-5987 starts the new
+    path at 0.4.0.
 
-Edits were suggested to the Go database for chi, rke and Coraza
-([#7161](https://github.com/golang/vulndb/issues/7161),
-[#7162](https://github.com/golang/vulndb/issues/7162),
-[#7163](https://github.com/golang/vulndb/issues/7163)).
+  Kaniko was already known. Eight were wrong: OpenTelemetry Go, otelgrpc, Hugo, Nezha and SpiceDB,
+  where the feature is new in the first affected release; Nebula, where the cited commit is a
+  large refactor; Mailpit, whose older releases are covered by an earlier advisory; and a second
+  ydb-go-sdk record, whose bug commit is in the first affected release. Rancher's Steve lists only
+  its supported release lines and was not sent.
+
+Edits were suggested to the Go database for chi, rke, Coraza, gitops-engine, ydb-go-sdk and
+nebula-mesh ([#7161](https://github.com/golang/vulndb/issues/7161) to
+[#7166](https://github.com/golang/vulndb/issues/7166)).
 
 ## The copies on PyPI
 
@@ -192,7 +202,7 @@ A matching line is a reason to look, not proof. Most candidates were not errors:
 - The tool reads the newest stable release below the range's start and, by binary search, the
   earliest one with the lines. It does not read every release in between.
 - Maven, Packagist and NuGet are read from git tags, which are not the published packages.
-- 27 corrections are counted here and none is merged yet. The count is what this study claims,
+- 29 corrections are counted here and none is merged yet. The count is what this study claims,
   not what GitHub has accepted. [`corrections/README.md`](../../corrections/README.md) records each
   one's status as it changes.
 

@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-q24m-6h38-5xj8",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-20T00:00:00Z",
+ "upstream": [
+  "GHSA-q24m-6h38-5xj8"
+ ],
+ "summary": "Corrected affected versions for GHSA-q24m-6h38-5xj8",
+ "details": "ydb-go-sdk token in custom credentials object can leak through logs\n\nThe range starts at 3.48.6, but v3.48.5 has the same internal/balancer/balancer.go, byte for byte, including the `fmt.Errorf(... credentials: %q ...)` call the advisory points to; v3.48.4 does not.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12979.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/ydb-platform/ydb-go-sdk/v3"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "3.48.5"
+      },
+      {
+       "fixed": "3.53.3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-q24m-6h38-5xj8"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12979"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/ydb-platform/ydb-go-sdk/commit/a0d92057c4e1bbdc5e85ae8d649edb0232b8fd4c"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/ydb-platform/ydb-go-sdk/v3"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "3.48.6"
+       },
+       {
+        "fixed": "3.53.3"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2023-10-24T22:48:40Z"
+ }
+}

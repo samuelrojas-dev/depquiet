@@ -13418,6 +13418,181 @@
      "status": "open"
     }
    ]
+  },
+  {
+   "id": "GHSA-274v-mgcv-cm8j",
+   "path": "2025/01/GHSA-274v-mgcv-cm8j/GHSA-274v-mgcv-cm8j.json",
+   "found": "2026-12-20",
+   "correction": "https://github.com/github/advisory-database/pull/12978",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "Argo CD GitOps Engine does not scrub secret values from patch errors",
+   "note": "PR #5723 meant to mark the v0.7.1, v0.7.2 and v0.7.3 tags as vulnerable, but the range for the tags starts at 0.7.2. v0.7.1 has the same `for k, v := range secret.StringData` code in pkg/diff/diff.go that the fix (7e21b91) replaces; no tag has the fix. The fixed pseudo-version also had a 13-character hash; the real one is v0.7.1-0.20250129155113-4c6e03c46314. GO-2025-3437 has only `introduced: 0.7.2`, so govulncheck flags no pseudo-version from before the fix.",
+   "fix_commits": [
+    "https://github.com/argoproj/argo-cd/commit/6f5537bdf15ddbaa0f27a1a678632ff0743e4107",
+    "https://github.com/argoproj/gitops-engine/commit/7e21b91e9d0f64104c8a661f3f390c5e6d73ddca"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/argoproj/gitops-engine"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.7.1"
+        },
+        {
+         "last_affected": "0.7.3"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/argoproj/gitops-engine"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.7.1-0.20250129155113-4c6e03c46314"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2025-12-20T03:10:36Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/argoproj/gitops-engine"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0.7.2"
+         },
+         {
+          "last_affected": "0.7.3"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/argoproj/gitops-engine"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "0.7.1-0.20250129155113-4c6e03c463141"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2025-3437",
+     "report": "https://github.com/golang/vulndb/issues/7164",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-q24m-6h38-5xj8",
+   "path": "2023/10/GHSA-q24m-6h38-5xj8/GHSA-q24m-6h38-5xj8.json",
+   "found": "2026-12-20",
+   "correction": "https://github.com/github/advisory-database/pull/12979",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "ydb-go-sdk token in custom credentials object can leak through logs",
+   "note": "The range starts at 3.48.6, but v3.48.5 has the same internal/balancer/balancer.go, byte for byte, including the `fmt.Errorf(... credentials: %q ...)` call the advisory points to; v3.48.4 does not.",
+   "fix_commits": [
+    "https://github.com/ydb-platform/ydb-go-sdk/commit/a0d92057c4e1bbdc5e85ae8d649edb0232b8fd4c"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/ydb-platform/ydb-go-sdk/v3"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.48.5"
+        },
+        {
+         "fixed": "3.53.3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2023-10-24T22:48:40Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/ydb-platform/ydb-go-sdk/v3"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "3.48.6"
+         },
+         {
+          "fixed": "3.53.3"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2023-2137",
+     "report": "https://github.com/golang/vulndb/issues/7165",
+     "status": "open"
+    }
+   ]
   }
  ]
 }

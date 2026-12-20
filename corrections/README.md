@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 18, 2026)
 
-155 corrections: 9 merged, 6 closed, 140 open. The 22 added on December 18 start too late:
+157 corrections: 9 merged, 6 closed, 142 open. The 22 added on December 18 start too late:
 the range leaves out older releases that have the same vulnerable code, checked in the published
 packages. Litestar's GHSA-2p2x-hpg8-cqp2 (high) and GHSA-vxqx-rh46-q2pg start at 2.19.0 and
 GHSA-hm36-ffrh-c77c (high) covers only 2.17.0, though the code is in every release from 1.0.0a0;
@@ -47,7 +47,10 @@ joi's GHSA-6w3j-5fw6-r9vr: npm `joi` 17.1.1 has the same `lib/messages.js` as 17
 database found three more, each sent to both databases: chi's GHSA-vrw8-fxc6-2r93 leaves out
 `github.com/go-chi/chi` v1.5.1 to v1.5.5 (and GO-2025-3770 starts v5 at 5.2.1), rke's
 GHSA-6gr4-52w6-vmqx (critical) starts at 1.4.18 and 1.5.9 though every release from 0.2.0 stores
-the credentials the same way, and Coraza's GHSA-w253-m66g-rx24 starts at 3.0.4 instead of 3.0.0.
+the credentials the same way, and Coraza's GHSA-w253-m66g-rx24 starts at 3.0.4 instead of 3.0.0. Two more followed: Argo CD's
+gitops-engine (GHSA-274v-mgcv-cm8j leaves out the v0.7.1 tag and had a malformed fixed version;
+GO-2025-3437 flags nothing before 0.7.2) and ydb-go-sdk (GHSA-q24m-6h38-5xj8 starts at 3.48.6;
+3.48.5 has the same code).
 The 18 added on December 17 name a fixed
 version that does not contain the fix, checked against the published packages: Signal K Server's
 GHSA-93jc-vqqc-vvvh says 2.9.0 (2024) for a fix first shipped in 2.19.0-beta.5, NestJS's
@@ -111,7 +114,7 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 17 |
-| Go | 25 |
+| Go | 27 |
 | PyPI | 55 |
 | npm | 43 |
 | crates.io | 7 |
