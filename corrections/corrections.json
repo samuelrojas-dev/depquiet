@@ -13154,6 +13154,270 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-vrw8-fxc6-2r93",
+   "path": "2025/06/GHSA-vrw8-fxc6-2r93/GHSA-vrw8-fxc6-2r93.json",
+   "found": "2026-12-20",
+   "correction": "https://github.com/github/advisory-database/pull/12973",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "chi Allows Host Header Injection which Leads to Open Redirect in RedirectSlashes",
+   "note": "The advisory lists only github.com/go-chi/chi/v5, but the same RedirectSlashes code (`redirectURL := fmt.Sprintf(\"//%s%s\", r.Host, path)` in middleware/strip.go) is in github.com/go-chi/chi v1.5.1 to v1.5.5, the v1.5.x tags of the old module path before the move to /v5 (v1.5.0 lacks it). They were never fixed under that path. The Go vulnerability database's GO-2025-3770 also leaves out the old path, and starts its v5 range at 5.2.1 though every v5 release from v5.0.0 has the code.",
+   "fix_commits": [
+    "https://github.com/go-chi/chi/commit/1be7ad938cc9c5b39a9dea01a5c518848928ab65"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/go-chi/chi/v5"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "5.2.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/go-chi/chi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.1"
+        },
+        {
+         "last_affected": "1.5.5"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-10-02T23:17:44Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/go-chi/chi/v5"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "5.2.2"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2025-3770",
+     "report": "https://github.com/golang/vulndb/issues/7161",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6gr4-52w6-vmqx",
+   "path": "2024/06/GHSA-6gr4-52w6-vmqx/GHSA-6gr4-52w6-vmqx.json",
+   "found": "2026-12-20",
+   "correction": "https://github.com/github/advisory-database/pull/12974",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "rke's credentials are stored in the RKE1 Cluster state ConfigMap",
+   "note": "The ranges start at 1.4.18 and 1.5.9, but RKE has stored the cluster state, with the credentials the advisory lists, in the `full-cluster-state` ConfigMap since v0.2.0 (`SaveFullStateToKubernetes` calls `k8s.UpdateConfigMap(..., FullStateConfigMapName)` in cluster/state.go). Every module zip from v0.2.0 to v1.4.18 and from v1.5.0 to v1.5.9 stores it that way (v1.5.4's zip has no cluster code); v1.4.19 and v1.5.10 first move it to a secret.",
+   "fix_commits": [
+    "https://github.com/rancher/rke/commit/cf49199481a1891909acb1384eed73a5c987d5bd",
+    "https://github.com/rancher/rke/commit/f7485b8dce376db0fc15a7c3ceb3de7029c8d0cf"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/rancher/rke"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.2.0"
+        },
+        {
+         "fixed": "1.4.19"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/rancher/rke"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.0"
+        },
+        {
+         "fixed": "1.5.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-10-16T17:26:10Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/rancher/rke"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.4.18"
+         },
+         {
+          "fixed": "1.4.19"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/rancher/rke"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "1.5.9"
+         },
+         {
+          "fixed": "1.5.10"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2024-2930",
+     "report": "https://github.com/golang/vulndb/issues/7162",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "GHSA-w253-m66g-rx24",
+   "path": "2026/10/GHSA-w253-m66g-rx24/GHSA-w253-m66g-rx24.json",
+   "found": "2026-12-20",
+   "correction": "https://github.com/github/advisory-database/pull/12975",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "MODERATE",
+   "summary": "Coraza: URL-encoded form Content-Type parameters bypass Coraza body inspection",
+   "note": "The range starts at 3.0.4, but the comparison the fix (a55950f) changes, `if val == \"application/x-www-form-urlencoded\"` in internal/corazawaf/transaction.go, is in every coraza/v3 release from v3.0.0 (checked v3.0.0 to v3.0.4).",
+   "fix_commits": [
+    "https://github.com/corazawaf/coraza/commit/3b6241ef895b089c66a59e51068a81cf40986e4d",
+    "https://github.com/corazawaf/coraza/commit/a55950ffa161f33a29e14f87d926d7df3b85cc74",
+    "https://github.com/corazawaf/coraza/commit/dd100261cf1d2e2b053803a50c9db28dcaaa4b7c"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/corazawaf/coraza/v3"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.8.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-10-08T17:51:53Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "Go",
+       "name": "github.com/corazawaf/coraza/v3"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "3.0.4"
+         },
+         {
+          "fixed": "3.8.1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2026-6698",
+     "report": "https://github.com/golang/vulndb/issues/7163",
+     "status": "open"
+    }
+   ]
   }
  ]
 }

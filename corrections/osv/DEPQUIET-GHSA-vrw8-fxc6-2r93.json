@@ -1,0 +1,93 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-vrw8-fxc6-2r93",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-20T00:00:00Z",
+ "upstream": [
+  "GHSA-vrw8-fxc6-2r93"
+ ],
+ "summary": "Corrected affected versions for GHSA-vrw8-fxc6-2r93",
+ "details": "chi Allows Host Header Injection which Leads to Open Redirect in RedirectSlashes\n\nThe advisory lists only github.com/go-chi/chi/v5, but the same RedirectSlashes code (`redirectURL := fmt.Sprintf(\"//%s%s\", r.Host, path)` in middleware/strip.go) is in github.com/go-chi/chi v1.5.1 to v1.5.5, the v1.5.x tags of the old module path before the move to /v5 (v1.5.0 lacks it). They were never fixed under that path. The Go vulnerability database's GO-2025-3770 also leaves out the old path, and starts its v5 range at 5.2.1 though every v5 release from v5.0.0 has the code.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12973.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/go-chi/chi/v5"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "5.2.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/go-chi/chi"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.5.1"
+      },
+      {
+       "last_affected": "1.5.5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-vrw8-fxc6-2r93"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12973"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/go-chi/chi/commit/1be7ad938cc9c5b39a9dea01a5c518848928ab65"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/go-chi/chi/v5"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "5.2.2"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-10-02T23:17:44Z"
+ }
+}

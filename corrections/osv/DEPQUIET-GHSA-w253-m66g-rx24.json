@@ -1,0 +1,82 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-w253-m66g-rx24",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-20T00:00:00Z",
+ "upstream": [
+  "GHSA-w253-m66g-rx24"
+ ],
+ "summary": "Corrected affected versions for GHSA-w253-m66g-rx24",
+ "details": "Coraza: URL-encoded form Content-Type parameters bypass Coraza body inspection\n\nThe range starts at 3.0.4, but the comparison the fix (a55950f) changes, `if val == \"application/x-www-form-urlencoded\"` in internal/corazawaf/transaction.go, is in every coraza/v3 release from v3.0.0 (checked v3.0.0 to v3.0.4).\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12975.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/corazawaf/coraza/v3"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.8.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-w253-m66g-rx24"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12975"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/corazawaf/coraza/commit/3b6241ef895b089c66a59e51068a81cf40986e4d"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/corazawaf/coraza/commit/a55950ffa161f33a29e14f87d926d7df3b85cc74"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/corazawaf/coraza/commit/dd100261cf1d2e2b053803a50c9db28dcaaa4b7c"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/corazawaf/coraza/v3"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "3.0.4"
+       },
+       {
+        "fixed": "3.8.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-10-08T17:51:53Z"
+ }
+}

@@ -11623,6 +11623,213 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-vrw8-fxc6-2r93",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "The advisory lists only github.com/go-chi/chi/v5, but the same RedirectSlashes code (`redirectURL := fmt.Sprintf(\"//%s%s\", r.Host, path)` in middleware/strip.go) is in github.com/go-chi/chi v1.5.1 to v1.5.5, the v1.5.x tags of the old module path before the move to /v5 (v1.5.0 lacks it). They were never fixed under that path. The Go vulnerability database's GO-2025-3770 also leaves out the old path, and starts its v5 range at 5.2.1 though every v5 release from v5.0.0 has the code.",
+   "correction": "https://github.com/github/advisory-database/pull/12973",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/go-chi/chi/v5"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "5.2.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/go-chi/chi"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.1"
+        },
+        {
+         "last_affected": "1.5.5"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/go-chi/chi/v5"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "5.2.2"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-6gr4-52w6-vmqx",
+   "status": "open",
+   "severity": "CRITICAL",
+   "note": "The ranges start at 1.4.18 and 1.5.9, but RKE has stored the cluster state, with the credentials the advisory lists, in the `full-cluster-state` ConfigMap since v0.2.0 (`SaveFullStateToKubernetes` calls `k8s.UpdateConfigMap(..., FullStateConfigMapName)` in cluster/state.go). Every module zip from v0.2.0 to v1.4.18 and from v1.5.0 to v1.5.9 stores it that way (v1.5.4's zip has no cluster code); v1.4.19 and v1.5.10 first move it to a secret.",
+   "correction": "https://github.com/github/advisory-database/pull/12974",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/rancher/rke"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.2.0"
+        },
+        {
+         "fixed": "1.4.19"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/rancher/rke"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.0"
+        },
+        {
+         "fixed": "1.5.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/rancher/rke"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.4.18"
+        },
+        {
+         "fixed": "1.4.19"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/rancher/rke"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.9"
+        },
+        {
+         "fixed": "1.5.10"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-w253-m66g-rx24",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "The range starts at 3.0.4, but the comparison the fix (a55950f) changes, `if val == \"application/x-www-form-urlencoded\"` in internal/corazawaf/transaction.go, is in every coraza/v3 release from v3.0.0 (checked v3.0.0 to v3.0.4).",
+   "correction": "https://github.com/github/advisory-database/pull/12975",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/corazawaf/coraza/v3"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.8.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/corazawaf/coraza/v3"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "3.0.4"
+        },
+        {
+         "fixed": "3.8.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
