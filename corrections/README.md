@@ -160,6 +160,13 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
   2017 it gave 156 candidates; most are old release lines a project no longer supports (Symfony
   2.6, TYPO3 8 and 9, Moodle 2 and 3). A cited commit can also be the one that brought the bug in
   (hutool's GHSA-m5hf-m3r2-xq53), which makes the older tag look affected.
+- `twin_names.py`: for each advisory that names two or more packages in one ecosystem, the
+  stable versions published under both names that one name's range covers and the other leaves
+  out, with the two published artifacts compared file by file (strong when at least 90% of the
+  files are identical). Over every reviewed advisory on December 20, 2026 it found 232 such
+  versions-in-common, almost all different packages that happen to share version numbers, and
+  one strong case: npm `joi` 17.1.1, sent as GHSA-6w3j-5fw6-r9vr's correction. The weekly
+  *fixed in release* workflow runs it over the last 30 days.
 - `build.py`: writes the files above and the copy depquiet ships
   (`src/depquiet/data/advisory_corrections.json`). `--refresh` first re-reads each advisory
   and pull request from GitHub; the weekly advisory watch reports what changed.

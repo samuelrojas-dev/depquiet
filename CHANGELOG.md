@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `corrections/twin_names.py`: finds releases an advisory covers under one package name and
+  leaves out under another (joi 17.1.1 is both `@hapi/joi` and `joi`), comparing the two
+  published artifacts file by file. The weekly *fixed in release* workflow runs it.
+
+### Added
 - `corrections/major_gap.py`: ranks npm advisories whose range starts at a new major with
   nothing below it, by the last week's downloads of the previous major. The *correction
   impact* workflow runs it, to choose which ranges to check by hand next.
