@@ -33,6 +33,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.106.36] - 2026-12-20
+
+### Added
+- Corrections for Argo CD's gitops-engine GHSA-274v-mgcv-cm8j (the v0.7.1 tag was left out and the
+  fixed pseudo-version was malformed; github/advisory-database#12978, golang/vulndb#7164) and
+  ydb-go-sdk's GHSA-q24m-6h38-5xj8 (3.48.5 has the same code as 3.48.6; #12979,
+  golang/vulndb#7165). The late-ranges study counts 29 and finishes the Go database candidates.
+
 ## [0.106.35] - 2026-12-20
 
 ### Added

@@ -1,0 +1,116 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-274v-mgcv-cm8j",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-20T00:00:00Z",
+ "upstream": [
+  "GHSA-274v-mgcv-cm8j"
+ ],
+ "summary": "Corrected affected versions for GHSA-274v-mgcv-cm8j",
+ "details": "Argo CD GitOps Engine does not scrub secret values from patch errors\n\nPR #5723 meant to mark the v0.7.1, v0.7.2 and v0.7.3 tags as vulnerable, but the range for the tags starts at 0.7.2. v0.7.1 has the same `for k, v := range secret.StringData` code in pkg/diff/diff.go that the fix (7e21b91) replaces; no tag has the fix. The fixed pseudo-version also had a 13-character hash; the real one is v0.7.1-0.20250129155113-4c6e03c46314. GO-2025-3437 has only `introduced: 0.7.2`, so govulncheck flags no pseudo-version from before the fix.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12978.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/argoproj/gitops-engine"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.7.1"
+      },
+      {
+       "last_affected": "0.7.3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/argoproj/gitops-engine"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.7.1-0.20250129155113-4c6e03c46314"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-274v-mgcv-cm8j"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/12978"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/argoproj/argo-cd/commit/6f5537bdf15ddbaa0f27a1a678632ff0743e4107"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/argoproj/gitops-engine/commit/7e21b91e9d0f64104c8a661f3f390c5e6d73ddca"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/argoproj/gitops-engine"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.7.2"
+       },
+       {
+        "last_affected": "0.7.3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/argoproj/gitops-engine"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.7.1-0.20250129155113-4c6e03c463141"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-12-20T03:10:36Z"
+ }
+}
