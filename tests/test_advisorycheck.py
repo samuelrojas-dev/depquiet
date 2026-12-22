@@ -293,3 +293,10 @@ def test_a_fix_another_range_still_flags():
     (problem,) = ac.check(nuxt(), versions).packages[0].problems
     assert problem.code == "fix-still-flagged"
     assert problem.message.startswith("4.6.4 is named as fixed")
+
+
+def test_a_limit_is_shown_and_ends_the_range():
+    record = osv("npm", "left", {"introduced": "3.0.0"}, {"limit": "4.0.0"})
+    (package,) = ac.check(record, registry(npm("3.21.11", "4.0.0"))).packages
+    assert package.ranges == [">= 3.0.0, < 4.0.0 (no fix named)"]
+    assert (package.problems, package.highest_flagged) == ([], "3.21.11")

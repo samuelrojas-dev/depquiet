@@ -44,7 +44,8 @@ OSV record says only `introduced: 3.0.0` and keeps `< 4.0.0` in a field that OSV
 On December 22, 2026, OSV.dev flagged the newest release of 40 packages for this reason, in 46
 reviewed advisories; 32 more packages with such a range could not be read. The Nuxt ones were
 [already reported](https://github.com/github/advisory-database/issues/11970) by someone else.
-Writing the end as the last affected version (`<= 3.21.11`) keeps it in the record.
+Writing the end as the last affected version (`<= 3.21.11`) keeps it in the record. OSV also has an
+event for this, `limit`, which ends a range without naming a fix; depquiet reads it.
 
 A depquiet scan that uses OSV.dev reads GitHub's end: the alert is filtered with that reason, and
 stays if any other record of the same CVE flags the version.

@@ -43,6 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.107.2] - 2026-12-22
+
+### Fixed
+- OSV's `limit` event ends a range: `introduced: 3.0.0, limit: 4.0.0` no longer covers 4.0.0 and later.
+  No reviewed GitHub advisory uses it for versions today; it is the event that could say "affected
+  below 4.0.0, no patched version" ([docs](docs/advisory.md#ranges-that-lost-their-end)).
+
 ## [0.107.1] - 2026-12-22
 
 ### Fixed

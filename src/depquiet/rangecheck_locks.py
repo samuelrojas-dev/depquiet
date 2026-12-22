@@ -209,6 +209,17 @@ def is_regular(version: str) -> bool:
     return key is not None and key[1] == 1
 
 
+def _past_limits(rng: dict[str, Any], key: tuple[Any, ...], ecosystem: str) -> bool:
+    """Whether a version is at or above every ``limit`` of a range, as OSV evaluates it.
+
+    ``limit: 4.0.0`` ends a range without saying that 4.0.0 is a fix. No limit, ``*`` or one
+    that cannot be read leaves nothing out.
+    """
+    limits = [str(e["limit"]) for e in rng.get("events", []) if "limit" in e]
+    keys = [None if limit == "*" else version_key(limit, ecosystem) for limit in limits]
+    return bool(keys) and all(k is not None and key >= k for k in keys)
+
+
 def covered(affected: list[dict[str, Any]], version: str) -> bool:
     for entry in affected:
         eco = (entry.get("package") or {}).get("ecosystem", "")
@@ -218,6 +229,8 @@ def covered(affected: list[dict[str, Any]], version: str) -> bool:
         if version in (entry.get("versions") or []):
             return True
         for rng in entry.get("ranges", []):
+            if _past_limits(rng, key, eco):
+                continue
             low = None
             for event in rng.get("events", []):
                 if "introduced" in event:
