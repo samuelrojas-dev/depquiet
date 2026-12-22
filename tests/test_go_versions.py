@@ -74,6 +74,17 @@ def test_the_effect_of_a_wrong_version(listed, real, effect):
     assert len(asked[0]) == 12  # an overlong hash is looked up by its real part
 
 
+@pytest.mark.parametrize("fixed", ["0.0.0-20230621", "0.0.0-202303200415"])
+def test_a_date_without_a_commit_covers_no_real_version(fixed):
+    def lookup(module, commit):
+        pytest.fail("nothing to look up")
+
+    adv = advisory(fixed, "github.com/minio/minio")
+    (row,) = go_versions.find([adv], lookup)[0]
+    assert (row["effect"], row["event"]) == ("missed", "fixed")
+    assert not covered(adv["affected"], "0.0.0-20220101000000-aaaaaaaaaaaa")
+
+
 def test_an_unreadable_module_is_counted_not_called_right():
     def lookup(module, commit):
         raise go_versions.Unreadable(module)
