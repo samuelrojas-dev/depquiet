@@ -1,0 +1,78 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-w23q-4hw3-2pp6",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-w23q-4hw3-2pp6"
+ ],
+ "summary": "Corrected affected versions for GHSA-w23q-4hw3-2pp6",
+ "details": "Minio vulnerable to Privilege Escalation on Windows via Path separator manipulation\n\nThe range ends at 0.0.0-202303200735. The fixed version has a date but no commit hash; a plain number sorts before every real pseudo-version of that prefix, so the range matches none of them. The advisory says two patches fix this together; proxy.golang.org gives the second, b3c54ec, the version 0.0.0-20230320201600-b3c54ec81e0a. This affects projects that import it as a Go module, not server installs.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13108.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/minio/minio"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.0.0-20230320201600-b3c54ec81e0a"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-w23q-4hw3-2pp6"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13108"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/minio/minio/commit/8d6558b23649f613414c8527b58973fbdfa4d1b8"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/minio/minio/commit/b3c54ec81e0a06392abfb3a1ffcdc80c6fbf6ebc"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/minio/minio"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.0.0-202303200735"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2023-09-06T18:43:13Z"
+ }
+}

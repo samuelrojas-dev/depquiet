@@ -12306,6 +12306,344 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-2pxw-r47w-4p8c",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "The range ends at 0.0.0-202303200415. The fixed version has a date but no commit hash; a plain number sorts before every real pseudo-version of that prefix, so the range matches none of them. proxy.golang.org gives the fix commit 67f4ba1 the version 0.0.0-20230320041520-67f4ba154a27. CISA lists this one as exploited. This affects projects that import it as a Go module, not server installs.",
+   "correction": "https://github.com/github/advisory-database/pull/13105",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/minio/minio"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-20230320041520-67f4ba154a27"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/minio/minio"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-202303200415"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-92hx-3mh6-hc49",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "The range ends at 0.0.0-20230621. The fixed version has a date but no commit hash; a plain number sorts before every real pseudo-version of that prefix, so the range matches none of them. proxy.golang.org gives the fix commit a994128 the version 0.0.0-20230621110634-a99412818848.",
+   "correction": "https://github.com/github/advisory-database/pull/13106",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/openshift/apiserver-library-go"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-20230621110634-a99412818848"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/openshift/apiserver-library-go"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-20230621"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-84xv-jfrm-h4gm",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "The range ends at 0.0.0-20240206. The fixed version has a date but no commit hash; a plain number sorts before every real pseudo-version of that prefix, so the range matches none of them. proxy.golang.org gives the fix commit 0e44b9c the version 0.0.0-20240206145750-0e44b9ca6d03.",
+   "correction": "https://github.com/github/advisory-database/pull/13107",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/devfile/registry-support/registry-library"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-20240206145750-0e44b9ca6d03"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/devfile/registry-support/registry-library"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-20240206"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-w23q-4hw3-2pp6",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "The range ends at 0.0.0-202303200735. The fixed version has a date but no commit hash; a plain number sorts before every real pseudo-version of that prefix, so the range matches none of them. The advisory says two patches fix this together; proxy.golang.org gives the second, b3c54ec, the version 0.0.0-20230320201600-b3c54ec81e0a. This affects projects that import it as a Go module, not server installs.",
+   "correction": "https://github.com/github/advisory-database/pull/13108",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/minio/minio"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-20230320201600-b3c54ec81e0a"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/minio/minio"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-202303200735"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-xh8f-g2qw-gcm7",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Both ends of the range have a date but no commit hash, so it matches no real pseudo-version. The fix is only in AIStor, so every version of this module from ce8548a on is affected; the latest public commit, 7aac2a2, still has the ReadMultiple handler. This affects projects that import it as a Go module, not server installs.",
+   "correction": "https://github.com/github/advisory-database/pull/13109",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/minio/minio"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.0.0-20220724015452-ce8548a1a203"
+        },
+        {
+         "last_affected": "0.0.0-20260212201848-7aac2a2c5b7c"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/minio/minio"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.0.0-20220724015452"
+        },
+        {
+         "fixed": "0.0.0-20260414213245"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-mwmh-7px9-4c23",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "One row gives a version of github.com/zitadel/zitadel under github.com/zitadel/zitadel/v2, a path proxy.golang.org rejects because Zitadel's go.mod has no /v2. GO-2025-4084 uses the path without /v2.",
+   "correction": "https://github.com/github/advisory-database/pull/13110",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/zitadel/zitadel/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.71.18"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/zitadel/zitadel"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.80.0-v2.20.0.20251029090537-72a5c33e6ac3"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/zitadel/zitadel/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.71.18"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/zitadel/zitadel/v2"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.80.0-v2.20.0.20251029090537-72a5c33e6ac3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

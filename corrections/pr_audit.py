@@ -5,6 +5,10 @@ it can leave the old range next to the new one, or keep the old fixed release. A
 that would be merged with the mistake it was sent to fix. This reads the advisory file in every
 open pull request and compares its packages and ranges with ``corrections.json``.
 
+The form also holds one CVSS vector and rejects threat metrics (``E:``), so a pull request that
+only meant to change a range can lose part of the severity. Those are listed too, and do not
+fail the check: the form gives no way to avoid it (github/advisory-database#9628 and #5357).
+
     python corrections/pr_audit.py CLONE_OF_ADVISORY_DATABASE [--json]
 
 Exits 1 when a difference is not listed in ``pr_audit_known.json``.
@@ -68,10 +72,41 @@ def fetch(clone: Path, numbers: list[str], batch: int = 25) -> None:
                 get([n], "head") or get([n], "merge")
 
 
-def pr_advisory(clone: Path, number: str, path: str) -> dict[str, Any] | None:
-    """The advisory file as pull request ``number`` leaves it, or None when it can't be read."""
-    shown = _git(clone, "show", f"refs/pr-audit/{number}:advisories/github-reviewed/{path}")
-    return None if shown.returncode else json.loads(shown.stdout)
+def read_all(clone: Path, wanted: list[tuple[str, str]]) -> dict[str, dict[str, Any]]:
+    """{number: the advisory as the pull request leaves it}, for each (number, path) readable.
+
+    One ``git cat-file`` for all: in a partial clone git takes about a second to open a blob.
+    """
+    blobs: dict[str, str] = {}
+    for n, path in wanted:
+        spec = f"refs/pr-audit/{n}:advisories/github-reviewed/{path}"
+        if blob := _git(clone, "rev-parse", "-q", "--verify", spec).stdout.strip():
+            blobs[n] = blob
+    if not blobs:
+        return {}
+    _git(clone, "fetch", "-q", "--no-write-fetch-head", REMOTE, *sorted(set(blobs.values())))
+    out = subprocess.run(
+        ["git", "-C", str(clone), "cat-file", "--batch"],
+        input="\n".join(blobs.values()).encode() + b"\n",
+        capture_output=True,
+    ).stdout
+    found, at = {}, 0
+    for n in blobs:
+        end = out.index(b"\n", at)
+        header = out[at:end].split()
+        at = end + 1
+        if header[-1:] == [b"missing"]:
+            continue
+        size = int(header[2])
+        found[n] = json.loads(out[at : at + size])
+        at += size + 1
+    return found
+
+
+def lost_severity(advisory: dict[str, Any], current: dict[str, Any]) -> list[str]:
+    """CVSS vectors the advisory has today that the pull request would drop or change."""
+    kept = {s["score"] for s in advisory.get("severity", [])}
+    return [s["score"] for s in current.get("severity", []) if s["score"] not in kept]
 
 
 def is_open(record: dict[str, Any]) -> bool:
@@ -104,10 +139,21 @@ def main() -> int:
     args = ap.parse_args()
     records = json.loads((HERE / "corrections.json").read_text())["corrections"]
     known = json.loads(KNOWN.read_text()) if KNOWN.exists() else {}
-    fetch(args.clone, [c["correction"].removeprefix(PULL) for c in records if is_open(c)])
-    found = audit(records, lambda n, p: pr_advisory(args.clone, n, p))
+    wanted = [(c["correction"].removeprefix(PULL), c["path"]) for c in records if is_open(c)]
+    fetch(args.clone, [n for n, _ in wanted])
+    proposals = read_all(args.clone, wanted)
+    found = audit(records, lambda n, p: proposals.get(n))
+    severity = []
+    for c in filter(is_open, records):
+        number = c["correction"].removeprefix(PULL)
+        proposed = proposals.get(number)
+        now = args.clone / "advisories" / "github-reviewed" / c["path"]
+        if not proposed or not now.exists():
+            continue
+        if lost := lost_severity(proposed, json.loads(now.read_text())):
+            severity.append({"id": c["id"], "pr": number, "lost": lost})
     if args.json:
-        print(json.dumps(found, indent=1))
+        print(json.dumps({"differ": found, "severity": severity}, indent=1))
     else:
         for f in found:
             note = f" (known: {known[f['pr']]})" if f["pr"] in known else ""
@@ -119,6 +165,9 @@ def main() -> int:
             for r in f.get("only_in_record", []):
                 print(f"  only in the record: {_show(r)}")
         print(f"{len(found)} open pull requests differ from their record")
+        for r in severity:
+            print(f"#{r['pr']} {r['id']} would drop {', '.join(r['lost'])}")
+        print(f"{len(severity)} open pull requests lost part of the advisory's CVSS")
     return 1 if any(f["pr"] not in known for f in found) else 0
 
 

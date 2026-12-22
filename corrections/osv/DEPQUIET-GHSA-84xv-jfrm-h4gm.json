@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-84xv-jfrm-h4gm",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-84xv-jfrm-h4gm"
+ ],
+ "summary": "Corrected affected versions for GHSA-84xv-jfrm-h4gm",
+ "details": "registry-support: decompress can delete files outside scope via relative paths\n\nThe range ends at 0.0.0-20240206. The fixed version has a date but no commit hash; a plain number sorts before every real pseudo-version of that prefix, so the range matches none of them. proxy.golang.org gives the fix commit 0e44b9c the version 0.0.0-20240206145750-0e44b9ca6d03.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13107.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/devfile/registry-support/registry-library"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.0.0-20240206145750-0e44b9ca6d03"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-84xv-jfrm-h4gm"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13107"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/devfile/registry-support/commit/0e44b9ca6d03fac4fc3f77d37656d56dc5defe0d"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/devfile/registry-support/registry-library"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.0.0-20240206"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-02-27T20:59:07Z"
+ }
+}

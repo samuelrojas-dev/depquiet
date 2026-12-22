@@ -1,0 +1,112 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-mwmh-7px9-4c23",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-mwmh-7px9-4c23"
+ ],
+ "summary": "Corrected affected versions for GHSA-mwmh-7px9-4c23",
+ "details": "ZITADEL Vulnerable to Account Takeover via Malicious Forwarded Header Injection\n\nOne row gives a version of github.com/zitadel/zitadel under github.com/zitadel/zitadel/v2, a path proxy.golang.org rejects because Zitadel's go.mod has no /v2. GO-2025-4084 uses the path without /v2.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13110.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/zitadel/zitadel/v2"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "2.71.18"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/zitadel/zitadel"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.80.0-v2.20.0.20251029090537-72a5c33e6ac3"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-mwmh-7px9-4c23"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13110"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/zitadel/zitadel/commit/72a5c33e6ac302b978d564bd049f9364f5a989b1"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/zitadel/zitadel/v2"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.71.18"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/zitadel/zitadel/v2"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.80.0-v2.20.0.20251029090537-72a5c33e6ac3"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-11-05T22:13:14Z"
+ }
+}

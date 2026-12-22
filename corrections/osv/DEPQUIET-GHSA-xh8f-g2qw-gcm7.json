@@ -1,0 +1,70 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-xh8f-g2qw-gcm7",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-xh8f-g2qw-gcm7"
+ ],
+ "summary": "Corrected affected versions for GHSA-xh8f-g2qw-gcm7",
+ "details": "MinIO vulnerable to Path Traversal via msgpack Body in `ReadMultiple` Storage-REST Endpoint\n\nBoth ends of the range have a date but no commit hash, so it matches no real pseudo-version. The fix is only in AIStor, so every version of this module from ce8548a on is affected; the latest public commit, 7aac2a2, still has the ReadMultiple handler. This affects projects that import it as a Go module, not server installs.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13109.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/minio/minio"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.0.0-20220724015452-ce8548a1a203"
+      },
+      {
+       "last_affected": "0.0.0-20260212201848-7aac2a2c5b7c"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-xh8f-g2qw-gcm7"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13109"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/minio/minio"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.0.0-20220724015452"
+       },
+       {
+        "fixed": "0.0.0-20260414213245"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-06-08T23:26:31Z"
+ }
+}
