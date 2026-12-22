@@ -13864,7 +13864,15 @@
       ]
      }
     ]
-   }
+   },
+   "copies": [
+    {
+     "database": "Go vulnerability database",
+     "id": "GO-2025-3766",
+     "report": "https://github.com/golang/vulndb/issues/7179",
+     "status": "open"
+    }
+   ]
   },
   {
    "id": "GHSA-3q28-qjrv-qr39",
