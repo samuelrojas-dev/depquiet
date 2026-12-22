@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `corrections/pr_audit.py`: checks that every open correction's pull request still says what its
+  record says. GitHub's form can leave an old range next to the new one; it found that in one
+  pull request and an outdated fixed release in another. The weekly *correction impact* workflow
+  runs it.
+
 ### Changed
 - Six more corrections are recorded as confirmed by a maintainer of the package: the five Handlebars
   ones and joi's GHSA-6w3j-5fw6-r9vr. That makes 16.
