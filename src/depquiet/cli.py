@@ -494,6 +494,46 @@ def stats_main(argv: list[str]) -> int:
     return 0
 
 
+def advisory_main(argv: list[str]) -> int:
+    """Run the `depquiet advisory` subcommand. Returns exit code."""
+    from depquiet.advisorycheck import check, format_report, load
+
+    parser = argparse.ArgumentParser(
+        prog="depquiet advisory",
+        description=(
+            "Say which published versions a security advisory really flags, and what is wrong "
+            "with its range: a fixed version that was never published, a range no version is "
+            "in, a Go version no commit has. For maintainers, before or after publishing."
+        ),
+        epilog=(
+            "Exit code: 0 nothing wrong, 1 a problem was found, 2 something could not be "
+            "checked. It looks at versions, not at whether the code is vulnerable."
+        ),
+    )
+    parser.add_argument(
+        "advisory", nargs="+", help="advisory ID (GHSA-..., GO-..., PYSEC-...) or OSV JSON file"
+    )
+    parser.add_argument(
+        "--json", action="store_true", dest="json_output", help="Print machine-readable JSON"
+    )
+    args = parser.parse_args(argv)
+
+    reports, failed = [], False
+    for source in args.advisory:
+        try:
+            reports.append(check(load(source)))
+        except ValueError as err:
+            print(f"Error: {err}", file=sys.stderr)
+            failed = True
+    if args.json_output:
+        print(json.dumps([r.to_dict() for r in reports], indent=2))
+    else:
+        print("\n\n".join(format_report(r) for r in reports))
+    if any(r.problems for r in reports):
+        return 1
+    return 2 if failed or any(r.unread for r in reports) else 0
+
+
 def init_main(argv: list[str]) -> int:
     """Run the `depquiet init` subcommand. Returns exit code."""
     from depquiet.init import init_command
@@ -603,6 +643,8 @@ def _main(argv: list[str] | None = None) -> int:
         return explain_main(effective[1:])
     if effective and effective[0] == "stats":
         return stats_main(effective[1:])
+    if effective and effective[0] == "advisory":
+        return advisory_main(effective[1:])
     if effective and effective[0] == "org":
         return org_main(effective[1:])
     if effective and effective[0] == "mcp":
@@ -635,6 +677,7 @@ other commands:
   depquiet baseline ...             record accepted findings (see depquiet baseline -h)
   depquiet stats --from-json F      counts by verdict, reason and severity
   depquiet org OWNER                what scanners miss across a GitHub organization's repos
+  depquiet advisory <ID|FILE>       which published versions an advisory really flags
   depquiet init                     write a .depquiet.yaml for this project
   depquiet init --github            write the GitHub workflow that opens the fix PR
 

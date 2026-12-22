@@ -43,6 +43,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.107.0] - 2026-12-22
+
+### Added
+- `depquiet advisory <ID|FILE>`: which published versions a security advisory really flags, for
+  maintainers before or after publishing. It reports a package the registry does not have, a
+  range no version is in, a fix that was never published, and Go versions no commit has. Reads
+  npm, PyPI, crates.io, RubyGems, Go, Packagist and Maven Central
+  ([docs](docs/advisory.md)).
+
+### Fixed
+- Versions are ordered as each ecosystem's own tools do. Maven puts unknown qualifiers after the
+  release (`2.9.0.pr1`, `32.0.0-jre`), RubyGems reads `7.0.0-rc3` as `7.0.0.pre.rc3`, npm, Cargo and
+  Go put `2.2.7-patch.1` before `2.2.7` and `rc10` before `rc9`, and Cargo's build metadata
+  (`111.28.2+1.1.1w`) no longer makes a version unreadable. The corrected ranges shown in a
+  scan and the checks behind them use the same order.
+
 ## [0.106.39] - 2026-12-22
 
 ### Added

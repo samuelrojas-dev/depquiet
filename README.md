@@ -280,6 +280,7 @@ depquiet --fix-evidence                  # Python: does your code even load what
 depquiet --range-check                   # vulnerable releases the advisory calls clean (Python, Rust, Go, PHP, Ruby, npm)
 depquiet --open-ranges                   # leads: releases past an advisory range that never named a fix
 depquiet --fix-plan plan.diff --fix-plan-report plan.md   # uv, Poetry, npm: the diff, and a pull request description
+depquiet advisory GHSA-2pxw-r47w-4p8c    # maintainers: which published versions does an advisory really flag?
 depquiet org microsoft                   # every active repo of an org: what scanners miss (read-only)
 ```
 
@@ -457,6 +458,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Fix plans](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-plans.md) | `--check-fixes`, `--fix-plan`, `--test`, `--raise-python-floor`, `--fix-filtered`, Poetry, `fix-pr`, `exclude-newer`, `--fix` |
 | [How triage works](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/triage.md) | signals, workspaces, reachability per language, direct vs. transitive |
 | [Fix evidence](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md) | `--fix-evidence`: is the code an advisory's fix changed loaded by your imports (Python) |
+| [Check an advisory](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/advisory.md) | `depquiet advisory ID`: which published versions an advisory flags, and ranges that match nothing, fixes never published, Go versions no commit has |
 | [Range check](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/range-check.md) | `--range-check`: installed releases an advisory's range leaves out that still have the code its fix removes (Python, Cargo.lock, go.mod, composer.lock, Gemfile.lock, package-lock.json) |
 | [Open ranges](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/open-ranges.md) | `--open-ranges`: locked releases from the year after an advisory range that names no fix ended, offline, in seven ecosystems; leads to check, off by default |
 | [Advisory corrections](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md) | advisory ranges found wrong and checked by hand: checked on every scan (`--no-corrections` to skip), and published as OSV records |
