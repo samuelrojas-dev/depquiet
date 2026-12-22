@@ -43,6 +43,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.107.1] - 2026-12-22
+
+### Fixed
+- Scans that use OSV.dev (Go, Rust, PHP, Ruby and others) raised alerts for releases GitHub's own
+  advisory leaves out. backpack/crud 7.1.29 was "action required" for an advisory fixed in 7.0.35:
+  GitHub's OSV record had lost the end of an older range. These alerts are now filtered, with the
+  reason shown, unless another record of the same CVE flags the version.
+
+### Added
+- `depquiet advisory` reports a range whose end the OSV record lost (`end-lost`) and a fixed version
+  another range of the advisory still flags (`fix-still-flagged`). A reader of the
+  article about the command suggested checking that the fixed version is outside the range.
+
 ## [0.107.0] - 2026-12-22
 
 ### Added

@@ -29,11 +29,25 @@ GHSA-2pxw-r47w-4p8c Privilege Escalation on Linux/MacOS
 | `fix-not-published` | The version named as fixed is not in the registry, so nobody can update to it from there |
 | `date-without-commit` | A Go bound such as `0.0.0-20230621`, which Go orders before every real commit version |
 | `wrong-go-version` | A Go bound whose commit has another version: after tag `v1.9.1` a commit is `v1.9.2-0.DATE-COMMIT`, never `v0.0.0-DATE-COMMIT` |
+| `end-lost` | GitHub ends the range ("below 4.0.0, no patched version") but its OSV record has no end, so OSV.dev flags every later release, the fixed ones included |
+| `fix-still-flagged` | The version named as fixed is inside another range of the same advisory |
 
 It also prints how many published versions are flagged, from which to which, the newest one the
 range leaves out below it, and whether the newest version of all is flagged.
 
 Exit code: `0` nothing wrong, `1` a problem was found, `2` something could not be checked.
+
+### Ranges that lost their end
+
+When a GitHub advisory has a range with no patched version, such as Nuxt's `>= 3.0.0, < 4.0.0`, its
+OSV record says only `introduced: 3.0.0` and keeps `< 4.0.0` in a field that OSV tools do not read.
+On December 22, 2026, OSV.dev flagged the newest release of 40 packages for this reason, in 46
+reviewed advisories; 32 more packages with such a range could not be read. The Nuxt ones were
+[already reported](https://github.com/github/advisory-database/issues/11970) by someone else.
+Writing the end as the last affected version (`<= 3.21.11`) keeps it in the record.
+
+A depquiet scan that uses OSV.dev reads GitHub's end: the alert is filtered with that reason, and
+stays if any other record of the same CVE flags the version.
 
 ## What it does not tell you
 
