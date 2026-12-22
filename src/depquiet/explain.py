@@ -338,6 +338,16 @@ def explain_triage(tr: TriageResult, kev_checked: bool | None = True) -> Explana
             )
         )
 
+    if tr.vuln.outside_range:
+        signals.append(
+            Signal(
+                name="GitHub's range",
+                value=tr.vuln.outside_range,
+                effect="filtered",
+                detail=f"It leaves out {tr.vuln.version}; the advisory's OSV record lost that end",
+            )
+        )
+
     # 6. Ignore rule
     if FilterReason.IGNORED in tr.reasons:
         signals.append(
@@ -454,6 +464,7 @@ def find_cve_in_json(data: dict[str, Any], cve_id: str) -> TriageResult | None:
         component_notes=list(raw_notes),
         component_resolution_complete=resolution_complete,
         is_dev=entry.get("is_dev", "dev_dependency" in entry.get("reasons", [])),
+        outside_range=str(entry.get("outside_range") or ""),
         is_direct=entry.get("is_direct") is not False,
     )
     reasons = [

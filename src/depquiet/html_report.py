@@ -196,6 +196,7 @@ def _build_reason_rows(result: ScanResult) -> str:
         FilterReason.LOW_EPSS: "Low EPSS score",
         FilterReason.COMMUNITY_TEMPLATE: "Community template match",
         FilterReason.IGNORED: "Suppressed (.depquiet-ignore)",
+        FilterReason.OUTSIDE_RANGE: "Outside GitHub's own range",
     }
 
     rows = []

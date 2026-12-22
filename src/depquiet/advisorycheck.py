@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from depquiet.corrections import github_end
 from depquiet.rangecheck_locks import covered, version_key
 
 OSV_VULN = "https://api.osv.dev/v1/vulns/"
@@ -314,6 +315,36 @@ def _go_problems(
     ]
 
 
+def _overlaps(
+    entries: list[dict[str, Any]], name: str, ecosystem: str, flagged: list[str]
+) -> list[Problem]:
+    """Versions the advisory flags although it says elsewhere that they are not affected."""
+    record = {"affected": entries}
+    past_end = [(v, end) for v in flagged if (end := github_end(record, name, v))]
+    out = []
+    for end in dict.fromkeys(e for _, e in past_end):
+        versions = [v for v, e in past_end if e == end]
+        out.append(
+            Problem(
+                "end-lost",
+                f"GitHub ends a range at {end}, but its OSV record has no end there, so tools "
+                f"that read OSV also flag {len(versions)} later versions, {versions[0]} to "
+                f"{versions[-1]}. Naming the last affected version, or a fixed one, closes it.",
+            )
+        )
+    for kind, bound in dict.fromkeys(bounds(entries)):
+        if kind != "fixed" or version_key(bound, ecosystem) is None or not covered(entries, bound):
+            continue
+        if not github_end(record, name, bound):
+            out.append(
+                Problem(
+                    "fix-still-flagged",
+                    f"{bound} is named as fixed, but another range of this advisory flags it.",
+                )
+            )
+    return out
+
+
 def check_package(
     ecosystem: str, name: str, entries: list[dict[str, Any]], get: Fetch = fetch
 ) -> PackageReport:
@@ -386,6 +417,7 @@ def check_package(
                     ),
                 )
             )
+        report.problems += _overlaps(entries, name, ecosystem, flagged)
         if keyed:
             report.newest = keyed[-1][1]
             report.newest_flagged = report.newest in flagged

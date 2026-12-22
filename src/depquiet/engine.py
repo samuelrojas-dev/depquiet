@@ -502,6 +502,15 @@ def scan(
             if note not in evidence.observations:
                 evidence.observations.insert(0, note)
 
+        if vuln.outside_range:
+            reasons.append(FilterReason.OUTSIDE_RANGE)
+            evidence.observations.insert(
+                0,
+                f"GitHub's advisory ends its range at {vuln.outside_range}, which leaves out "
+                f"{vuln.version}. Its OSV record lost that end, so OSV.dev flags every later "
+                "release too.",
+            )
+
         # Filter 3: Low EPSS score
         epss_data = epss_filter.get_score(vuln.cve_id)
         if epss_data:

@@ -114,6 +114,7 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None
             FilterReason.DEV_DEPENDENCY: "development-only paths in available dependency metadata",
             FilterReason.LOW_EPSS: "EPSS below configured threshold — lower remediation priority",
             FilterReason.COMMUNITY_TEMPLATE: "community template — dismissal conditions matched",
+            FilterReason.OUTSIDE_RANGE: "outside GitHub's own range, which its OSV record lost",
         }
 
         ordered = sorted(by_reason.items(), key=lambda x: (-x[1], x[0].value))

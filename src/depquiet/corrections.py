@@ -158,6 +158,29 @@ def _satisfies(bound: str, version: str, ecosystem: str = "") -> bool:
     return True
 
 
+def github_end(record: dict[str, Any], name: str, version: str) -> str:
+    """The bound (``< 6.0.0``) by which GitHub leaves out a version its OSV record flags.
+
+    GitHub's OSV export has no event for "affected below 6.0.0, no patched release": it writes
+    an open range and keeps the bound in ``database_specific``, which OSV tools do not read.
+    So OSV.dev flags every later release, the fixed ones included. Empty when GitHub flags
+    the version too, or when nothing says otherwise.
+    """
+    ends = []
+    for entry in record.get("affected") or []:
+        package = entry.get("package") or {}
+        eco = str(package.get("ecosystem", "")).split(":")[0]
+        if normalize(eco, str(package.get("name", ""))) != normalize(eco, name):
+            continue
+        if not covered([entry], version):
+            continue
+        bound = (entry.get("database_specific") or {}).get("last_known_affected_version_range")
+        if not bound or _satisfies(bound, version, eco):
+            return ""
+        ends.append(str(bound))
+    return ends[0] if ends else ""
+
+
 def github_covers(entries: list[dict[str, Any]], version: str) -> bool:
     """Whether GitHub's advisory, as Dependabot reads it, flags ``version``."""
     for entry in entries:

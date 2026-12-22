@@ -1779,6 +1779,7 @@ def _print_json(
             "severity": tr.vuln.severity_label,
             **({} if tr.vuln.severity_known else {"severity_known": False}),
             **({"aliases": tr.vuln.aliases} if tr.vuln.aliases else {}),
+            **({"outside_range": tr.vuln.outside_range} if tr.vuln.outside_range else {}),
             "title": tr.vuln.title,
             "url": tr.vuln.url,
             "verdict": tr.verdict.value,
