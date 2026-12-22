@@ -9,7 +9,9 @@ date), and version order then puts it in the wrong place:
 - after it: the fixed version is still reported (*false alarm*).
 
 For each pseudo-version in the ranges, this asks proxy.golang.org which version its commit
-really has and compares the two.
+really has and compares the two. A date with no commit (``0.0.0-20230621``) needs no lookup: a
+plain number sorts before every real pseudo-version of that prefix, so as a fixed version it
+covers none of them, and as the start of a range it covers them all.
 
     python corrections/go_versions.py ADVISORY_DATABASE_ROOT [--since 2020] [--json]
 
@@ -39,6 +41,7 @@ from depquiet.rangecheck_locks import go_key
 CHECKED = Path(__file__).with_name("go_versions_checked.json")
 PROXY = "https://proxy.golang.org"
 DATED = re.compile(r"\d{12,14}-([0-9a-f]{7,})$")
+DATE_ONLY = re.compile(r"-(?:0\.)?\d{8,14}$")
 
 
 class Unreadable(Exception):
@@ -53,7 +56,11 @@ def dated(advisory: dict[str, Any]) -> list[tuple[str, str, str]]:
             continue
         for r in a.get("ranges", []):
             for event in r.get("events", []):
-                out += [(a["package"]["name"], k, v) for k, v in event.items() if DATED.search(v)]
+                out += [
+                    (a["package"]["name"], k, v)
+                    for k, v in event.items()
+                    if DATED.search(v) or DATE_ONLY.search(v)
+                ]
     return out
 
 
@@ -104,7 +111,8 @@ def find(
 
     def one(item: tuple[str, str]) -> str | Unreadable | None:
         match = DATED.search(item[1])
-        assert match
+        if match is None:
+            return None  # a date with no commit: judged below without a lookup
         try:
             return lookup(item[0], match.group(1)[:12])
         except Unreadable as e:
@@ -116,6 +124,17 @@ def find(
     for ((module, version), where), real in zip(uses.items(), reals, strict=True):
         if isinstance(real, Unreadable):
             unread += 1
+        elif not DATED.search(version):
+            found += [
+                {
+                    **w,
+                    "module": module,
+                    "listed": version,
+                    "real": "no commit named",
+                    "effect": "false alarm" if w["event"] == "introduced" else "missed",
+                }
+                for w in where
+            ]
         elif real and (effect := judge(version, real)):
             found += [
                 {**w, "module": module, "listed": version, "real": real, "effect": effect}
