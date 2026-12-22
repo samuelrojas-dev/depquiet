@@ -33,6 +33,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.106.37] - 2026-12-22
+
+### Changed
+- GitHub applied seven corrections on December 21: Handlebars' GHSA-2w6w-674q-4c4q (critical),
+  GHSA-xhpv-hc6g-r9c6, GHSA-xjpj-3mr7-gcpf, GHSA-2qvq-rjwj-gvw9 and GHSA-xw65-4hp5-5hc7, gix's
+  GHSA-q54r-jf2p-rfr2 and LiquidJS's GHSA-9r5m-9576-7f6x. `depquiet scan` no longer reports them
+  as open corrections, since scanners that read GitHub's data now cover those releases.
+
 ## [0.106.36] - 2026-12-20
 
 ### Added

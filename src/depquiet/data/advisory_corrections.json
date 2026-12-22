@@ -4678,7 +4678,7 @@
   },
   {
    "id": "GHSA-9r5m-9576-7f6x",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
    "note": "Ends at 10.24.0; 10.25.0 still ships the vulnerable limiter, fixed in 10.25.1.",
    "correction": "https://github.com/github/advisory-database/pull/12608",
@@ -10473,7 +10473,7 @@
   },
   {
    "id": "GHSA-2w6w-674q-4c4q",
-   "status": "open",
+   "status": "merged",
    "severity": "CRITICAL",
    "note": "The range starts at 4.0.0, but 3.x has the same path: since 3.0.0 `parseWithoutProcessing` returns any object with `type === 'Program'` unchanged, `compile()` (identical in 3.0.8 and 4.0.0) accepts it, and `NumberLiteral` pushes `number.value` as a raw literal. 3.0.8 is still on npm under the `legacy` tag.",
    "correction": "https://github.com/github/advisory-database/pull/12911",
@@ -10526,7 +10526,7 @@
   },
   {
    "id": "GHSA-xhpv-hc6g-r9c6",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
    "note": "The range starts at 4.0.0, but `resolvePartial`, `invokePartial` and `invokePartialWrapper` (which passes an unresolved partial to `env.compile`) are in 3.0.0; between 3.0.8 and 4.0.0 they differ only by the new partial-block code.",
    "correction": "https://github.com/github/advisory-database/pull/12912",
@@ -10579,7 +10579,7 @@
   },
   {
    "id": "GHSA-2qvq-rjwj-gvw9",
-   "status": "open",
+   "status": "merged",
    "severity": "MODERATE",
    "note": "The range starts at 4.0.0, but `resolvePartial` uses the plain lookup `options.partials[options.name]` in every 3.x release; the fix replaces it with `lookupOwnProperty`.",
    "correction": "https://github.com/github/advisory-database/pull/12913",
@@ -10629,7 +10629,7 @@
   },
   {
    "id": "GHSA-xjpj-3mr7-gcpf",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
    "note": "The range starts at 4.0.0, but the precompiler concatenates template names (bin/handlebars in 1.0.6) and `opts.commonjs`, `opts.handlebarPath` and `opts.map` (lib/precompiler.js in 2.0.0 and 3.0.8) without escaping in every release.",
    "correction": "https://github.com/github/advisory-database/pull/12914",
@@ -10682,9 +10682,9 @@
   },
   {
    "id": "GHSA-xw65-4hp5-5hc7",
-   "status": "open",
+   "status": "merged",
    "severity": "MODERATE",
-   "note": "The range starts at 4.0.0, but `quotedString` has no escaping for `<` in 1.3.0, 2.0.0, 3.0.8 and 4.0.0 (the same replace chain); the fix adds `escapeScriptDelimiters`.",
+   "note": "The range starts at 4.0.0, but `quotedString` has no escaping for `<` in 1.3.0, 2.0.0, 3.0.8 and 4.0.0 (the same replace chain); the fix adds `escapeScriptDelimiters`. GitHub closed the pull request by mistake and applied the change directly on December 21, 2026; the live advisory has the corrected range.",
    "correction": "https://github.com/github/advisory-database/pull/12915",
    "confirmed_by_maintainer": false,
    "affected": [
@@ -10888,7 +10888,7 @@
   },
   {
    "id": "GHSA-q54r-jf2p-rfr2",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
    "note": "The range starts at 0.88.0, but `Cache::protect_options()` has read protectWindows, protectHFS and protectNTFS through the unfiltered `boolean()` since it was added in 0.63.0 (checked 0.63.0, 0.70.0, 0.80.0, 0.87.1). Confirmed on the pull request by Sebastian Thiel (Byron), gitoxide's maintainer, on December 18, 2026 (\"LGTM!\").",
    "correction": "https://github.com/github/advisory-database/pull/12919",
