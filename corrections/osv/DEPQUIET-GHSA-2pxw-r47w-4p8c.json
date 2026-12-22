@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-2pxw-r47w-4p8c",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-2pxw-r47w-4p8c"
+ ],
+ "summary": "Corrected affected versions for GHSA-2pxw-r47w-4p8c",
+ "details": "Privilege Escalation on Linux/MacOS\n\nThe range ends at 0.0.0-202303200415. The fixed version has a date but no commit hash; a plain number sorts before every real pseudo-version of that prefix, so the range matches none of them. proxy.golang.org gives the fix commit 67f4ba1 the version 0.0.0-20230320041520-67f4ba154a27. CISA lists this one as exploited. This affects projects that import it as a Go module, not server installs.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13105.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/minio/minio"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.0.0-20230320041520-67f4ba154a27"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-2pxw-r47w-4p8c"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13105"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/minio/minio/commit/67f4ba154a27a1b06e48bfabda38355a010dfca5"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/minio/minio"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.0.0-202303200415"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-10-22T19:20:02Z"
+ }
+}

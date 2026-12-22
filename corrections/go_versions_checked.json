@@ -1,13 +1,16 @@
 {
  "GHSA-274v-mgcv-cm8j github.com/argoproj/gitops-engine fixed": "sent: github/advisory-database#12978",
+ "GHSA-2pxw-r47w-4p8c github.com/minio/minio fixed": "sent: github/advisory-database#13105",
  "GHSA-3px7-c4j3-576r github.com/grafana/grafana fixed": "sent: github/advisory-database#13097",
  "GHSA-3px7-c4j3-576r github.com/grafana/grafana introduced": "sent: github/advisory-database#13097",
  "GHSA-3q28-qjrv-qr39 github.com/steveiliop56/tinyauth fixed": "sent: github/advisory-database#13100",
  "GHSA-4vc8-wvhw-m5gv github.com/juju/juju fixed": "missed; not sent yet",
  "GHSA-524m-q5m7-79mm github.com/axllent/mailpit fixed": "harmless: another row covers 1.2.6 to 1.28.2",
+ "GHSA-84xv-jfrm-h4gm github.com/devfile/registry-support/registry-library fixed": "sent: github/advisory-database#13107",
  "GHSA-85jx-fm8m-x8c6 zotregistry.dev/zot last_affected": "false alarm; not sent yet",
  "GHSA-8j63-96wh-wh3j github.com/1Panel-dev/1Panel/core fixed": "false alarm; not sent yet",
  "GHSA-8r27-mm5g-38ww github.com/blakesmith/ar last_affected": "false alarm; not sent yet",
+ "GHSA-92hx-3mh6-hc49 github.com/openshift/apiserver-library-go fixed": "sent: github/advisory-database#13106",
  "GHSA-9h23-53f4-q947 github.com/0xJacky/Nginx-UI introduced": "missed; not sent yet",
  "GHSA-9hh7-6558-qfp2 github.com/mattermost/mattermost/server/v8 fixed": "false alarm; not sent yet",
  "GHSA-9j65-rv5x-4vrf github.com/grafana/grafana fixed": "sent: github/advisory-database#13098",
@@ -26,7 +29,10 @@
  "GHSA-r864-28pw-8682 github.com/goharbor/harbor/src fixed": "missed; not sent yet",
  "GHSA-vv6c-69r6-chg9 github.com/landlock-lsm/go-landlock introduced": "false alarm; not sent yet",
  "GHSA-vw86-c94w-v3x4 github.com/siyuan-note/siyuan/kernel fixed": "someone else's pull request: github/advisory-database#12328",
+ "GHSA-w23q-4hw3-2pp6 github.com/minio/minio fixed": "sent: github/advisory-database#13108",
  "GHSA-w6m9-39cv-2fwp github.com/enchant97/note-mark/backend fixed": "false alarm; not sent yet",
  "GHSA-xg2q-62g2-cvcm github.com/steveiliop56/tinyauth fixed": "sent: github/advisory-database#13101",
+ "GHSA-xh8f-g2qw-gcm7 github.com/minio/minio fixed": "sent: github/advisory-database#13109",
+ "GHSA-xh8f-g2qw-gcm7 github.com/minio/minio introduced": "sent: github/advisory-database#13109",
  "GHSA-xwgj-vpm9-q2rq github.com/juju/juju fixed": "missed; not sent yet"
 }

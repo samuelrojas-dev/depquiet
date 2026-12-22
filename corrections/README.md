@@ -13,11 +13,13 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 22, 2026)
 
-163 corrections: 19 merged, 6 closed, 138 open. GitHub applied three on December 22 (Scrapy's
+169 corrections: 19 merged, 6 closed, 144 open. GitHub applied three on December 22 (Scrapy's
 GHSA-h7wm-ph43-c39p, Coraza's GHSA-w253-m66g-rx24 and http4k's GHSA-p28p-j94q-pg32, after http4k
-corrected its own advisory). Six sent that day name a Go version that does not exist: four Grafana
-advisories use the prefix `0.0.0-` where Go uses `1.9.2-0.`, so their ranges match no real version,
-and two Tinyauth ones still flag the fixed version. GitHub applied seven on December 21: the five
+corrected its own advisory). Twelve sent that day name a Go version or path that does not exist: four Grafana
+advisories use the prefix `0.0.0-` where Go uses `1.9.2-0.`, and five (three MinIO, one of them
+exploited according to CISA, OpenShift's apiserver-library-go and devfile's registry-library) give
+a date with no commit, so their ranges match no real version; two Tinyauth ones still flag the
+fixed version; and Zitadel's GHSA-mwmh-7px9-4c23 puts a version under a `/v2` path Go rejects. GitHub applied seven on December 21: the five
 Handlebars ones, gix's GHSA-q54r-jf2p-rfr2 and LiquidJS's GHSA-9r5m-9576-7f6x. (One of them,
 #12915, shows as closed: GitHub closed it by mistake and applied the change directly.) The 22 added on December 18 start too late:
 the range leaves out older releases that have the same vulnerable code, checked in the published
@@ -120,7 +122,7 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 17 |
-| Go | 33 |
+| Go | 39 |
 | PyPI | 55 |
 | npm | 43 |
 | crates.io | 7 |

@@ -43,6 +43,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.106.39] - 2026-12-22
+
+### Added
+- Six corrections for Go advisories whose range or path matches nothing Go can install. MinIO's
+  GHSA-2pxw-r47w-4p8c (high, exploited according to CISA), GHSA-w23q-4hw3-2pp6 (high) and
+  GHSA-xh8f-g2qw-gcm7, OpenShift's GHSA-92hx-3mh6-hc49 (high) and devfile's GHSA-84xv-jfrm-h4gm
+  give a date with no commit; Zitadel's GHSA-mwmh-7px9-4c23 (high) uses a `/v2` path that does not
+  exist (github/advisory-database#13105 to #13110).
+- `corrections/go_versions.py` reports dates with no commit, and `corrections/pr_audit.py` lists
+  the open pull requests in which GitHub's form dropped part of the advisory's CVSS.
+
 ## [0.106.38] - 2026-12-22
 
 ### Fixed
