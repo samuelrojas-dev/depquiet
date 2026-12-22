@@ -209,7 +209,7 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
         if record["status"] != "open":
             continue
         for name, version, ecosystem in pins:
-            if vkey(version) is None:
+            if vkey(version) is None and version_key(version, ecosystem) is None:
                 continue  # covered() treats an unknown version as covered
             mine = _for_package(record["affected"], ecosystem, name)
             if not mine or not covered(mine, version):

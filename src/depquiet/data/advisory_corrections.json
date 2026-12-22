@@ -4190,7 +4190,7 @@
   },
   {
    "id": "GHSA-h7wm-ph43-c39p",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
    "note": "Ends at 2.15.2; the memory limit that fixes it first shipped in 2.20.0.",
    "correction": "https://github.com/github/advisory-database/pull/12587",
@@ -9791,9 +9791,9 @@
   },
   {
    "id": "GHSA-p28p-j94q-pg32",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
-   "note": "The 5.x row says fixed in 5.42.0.0, but the public 5.42.0.0 on Maven Central is from 2024-12-27, before the fix (commit 725f1b9, 2026-05-31); its sources jar, like 5.47.0.0's (the last public 5.x), has verify() without the request-URI check. The 5.x fix is an Enterprise build not on Maven Central, so every public 5.x release is affected.",
+   "note": "The 5.x row says fixed in 5.42.0.0, but the public 5.42.0.0 on Maven Central is from 2024-12-27, before the fix (commit 725f1b9, 2026-05-31); its sources jar, like 5.47.0.0's (the last public 5.x), has verify() without the request-URI check. The 5.x fix is an Enterprise build not on Maven Central, so every public 5.x release is affected. http4k corrected its own advisory (5.x fixed in 5.51.0.0), and GitHub, which only names versions on Maven Central, set 5.x to end at 5.47.0.0 and 4.x at 4.48.2.0, the last public release of each.",
    "correction": "https://github.com/github/advisory-database/pull/12881",
    "confirmed_by_maintainer": false,
    "affected": [
@@ -9845,10 +9845,10 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "4.0.0.0"
+         "introduced": "0"
         },
         {
-         "fixed": "4.51.0.0"
+         "last_affected": "4.48.2.0"
         }
        ]
       }
@@ -11783,7 +11783,7 @@
   },
   {
    "id": "GHSA-w253-m66g-rx24",
-   "status": "open",
+   "status": "merged",
    "severity": "MODERATE",
    "note": "The range starts at 3.0.4, but the comparison the fix (a55950f) changes, `if val == \"application/x-www-form-urlencoded\"` in internal/corazawaf/transaction.go, is in every coraza/v3 release from v3.0.0 (checked v3.0.0 to v3.0.4).",
    "correction": "https://github.com/github/advisory-database/pull/12975",
@@ -11962,6 +11962,344 @@
         },
         {
          "fixed": "3.53.3"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-q53q-gxq9-mgrj",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Go gives grafana/grafana commits the prefix v1.9.2-0., so every real version sorts after the 0.0.0- versions listed and the range matches none of them. The commits and timestamps are unchanged. GHSA-wxcc-2f3q-4h58 and GHSA-hh8p-374f-qgr5 already use the 1.9.2-0. prefix. This affects projects that import Grafana as a Go module, not Grafana server installs. The Go vulnerability database does list it, without a fixed version.",
+   "correction": "https://github.com/github/advisory-database/pull/13096",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.9.2-0.20250521183405-c7a690348df7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-20250521183405-c7a690348df7"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-3px7-c4j3-576r",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Go gives grafana/grafana commits the prefix v1.9.2-0., so every real version sorts after the 0.0.0- versions listed and the range matches none of them. The commits and timestamps are unchanged. GHSA-wxcc-2f3q-4h58 and GHSA-hh8p-374f-qgr5 already use the 1.9.2-0. prefix. This affects projects that import Grafana as a Go module, not Grafana server installs. The Go vulnerability database does list it, without a fixed version.",
+   "correction": "https://github.com/github/advisory-database/pull/13097",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.9.2-0.20250114093457-36d6fad421fb"
+        },
+        {
+         "fixed": "1.9.2-0.20250521183405-c7a690348df7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.0.0-20250114093457-36d6fad421fb"
+        },
+        {
+         "fixed": "0.0.0-20250521183405-c7a690348df7"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-9j65-rv5x-4vrf",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "Go gives grafana/grafana commits the prefix v1.9.2-0., so every real version sorts after the 0.0.0- versions listed and the range matches none of them. The commits and timestamps are unchanged. GHSA-wxcc-2f3q-4h58 and GHSA-hh8p-374f-qgr5 already use the 1.9.2-0. prefix. This affects projects that import Grafana as a Go module, not Grafana server installs. The Go vulnerability database does list it, without a fixed version.",
+   "correction": "https://github.com/github/advisory-database/pull/13098",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.9.2-0.20210414170620-dadccdda06e6"
+        },
+        {
+         "fixed": "1.9.2-0.20250424191517-1f707d16ed5d"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.0.0-20210414170620-dadccdda06e6"
+        },
+        {
+         "fixed": "0.0.0-20250424191517-1f707d16ed5d"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-crvv-6w6h-cv34",
+   "status": "open",
+   "severity": "LOW",
+   "note": "Go gives grafana/grafana commits the prefix v1.9.2-0., so every real version sorts after the 0.0.0- versions listed and the range matches none of them. The commits and timestamps are unchanged. GHSA-wxcc-2f3q-4h58 and GHSA-hh8p-374f-qgr5 already use the 1.9.2-0. prefix. This affects projects that import Grafana as a Go module, not Grafana server installs. The Go vulnerability database's GO-2025-3766 has the same 0.0.0- version.",
+   "correction": "https://github.com/github/advisory-database/pull/13099",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.0.1-test"
+        },
+        {
+         "fixed": "11.6.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.9.2-0.20250521211231-e0ba4b480954"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.0.1-test"
+        },
+        {
+         "fixed": "11.6.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/grafana/grafana"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.0.0-20250521211231-e0ba4b480954"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-3q28-qjrv-qr39",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "The fixed version lacks the 0. Go puts in this pseudo-version: proxy.golang.org resolves 9eb2d33064b7 to v1.0.1-0.20260311144920-9eb2d33064b7, which sorts before the listed 1.0.1-20260311144920-9eb2d33064b7, so the fixed version itself is still reported as vulnerable.",
+   "correction": "https://github.com/github/advisory-database/pull/13100",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/steveiliop56/tinyauth"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.1-0.20260311144920-9eb2d33064b7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/steveiliop56/tinyauth"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.1-20260311144920-9eb2d33064b7"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-xg2q-62g2-cvcm",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "The fixed version lacks the 0. Go puts in this pseudo-version: proxy.golang.org resolves 9eb2d33064b7 to v1.0.1-0.20260311144920-9eb2d33064b7, which sorts before the listed 1.0.1-20260311144920-9eb2d33064b7, so the fixed version itself is still reported as vulnerable.",
+   "correction": "https://github.com/github/advisory-database/pull/13101",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/steveiliop56/tinyauth"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.1-0.20260311144920-9eb2d33064b7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Go",
+      "name": "github.com/steveiliop56/tinyauth"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.0.1-20260311144920-9eb2d33064b7"
         }
        ]
       }

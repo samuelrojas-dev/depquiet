@@ -1,6 +1,5 @@
 {
  "12697": "someone else's pull request; it keeps the backend.ai rows and adds the backend.ai-manager ones the record carries",
  "12866": "the form left the old 2.9.0 row next to the new one",
- "12881": "the 5.x row still says fixed in 5.42.0.0; http4k's own advisory now says 5.51.0.0",
  "12933": "the pull request writes the 2026/02 copy of the file; the database keeps it under 2026/03"
 }

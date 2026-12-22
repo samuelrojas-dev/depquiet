@@ -64,6 +64,7 @@ IsMerge = Callable[[Commit], bool | None]
 
 _SEMVER = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?(?:[-.]?([0-9A-Za-z.-]+))?$")
 
+_PSEUDO = re.compile(r"[-.]\d{14}-[0-9a-f]{12}$")
 
 # ------------------------------------------------------------------- versions
 
@@ -71,6 +72,23 @@ _SEMVER = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?(?:[-.]?([0-9
 def vkey(version: str) -> tuple[Any, ...] | None:
     """A semver-like sort key (``v1.2.3``, ``1.2.3-rc.1``); None for Go pseudo-versions
     and what does not parse. A pre-release sorts before its release, as semver says."""
+    if _PSEUDO.search(version.strip()):
+        return None
+    return _semver_key(version)
+
+
+def go_key(version: str) -> tuple[Any, ...] | None:
+    """Go's order: ``vkey`` plus pseudo-versions, with ``+incompatible`` ignored.
+
+    ``v1.9.2-0.20240724181030-49c756d77483`` is a commit after v1.9.1, so it sorts before
+    v1.9.2 and after every ``v0.0.0-`` pseudo-version, whatever their dates.
+    """
+    if version.strip() in ("", "0"):
+        return ((0, 0, 0, 0), -1, ())  # OSV's "from the start", before v0.0.0-DATE-COMMIT
+    return _semver_key(version.strip().partition("+")[0])
+
+
+def _semver_key(version: str) -> tuple[Any, ...] | None:
     if version in ("", "0"):
         return ((0, 0, 0, 0), 1, ())
     match = _SEMVER.match(version.strip())
@@ -78,8 +96,6 @@ def vkey(version: str) -> tuple[Any, ...] | None:
         return None
     nums = tuple(int(x or 0) for x in match.group(1, 2, 3, 4))
     pre = match.group(5)
-    if pre and re.fullmatch(r"\d{14}-[0-9a-f]{12}", pre.split(".")[-1]):
-        return None
     # Maven: "3.0.0.Final", "1.0.GA" and "2.0.RELEASE" are the release itself.
     if not pre or pre.lower() in ("final", "ga", "release"):
         return (nums, 1, ())
@@ -138,8 +154,11 @@ def pep440_key(version: str) -> tuple[Any, ...] | None:
 
 
 def version_key(version: str, ecosystem: str = "") -> tuple[Any, ...] | None:
-    """The sort key for ``version`` in ``ecosystem``: PEP 440 for PyPI, ``vkey`` otherwise."""
-    return pep440_key(version) if ecosystem == "PyPI" else vkey(version)
+    """The sort key for ``version`` in ``ecosystem``: PEP 440 for PyPI, Go's order for Go,
+    ``vkey`` otherwise."""
+    if ecosystem == "PyPI":
+        return pep440_key(version)
+    return go_key(version) if ecosystem == "Go" else vkey(version)
 
 
 def is_regular(version: str) -> bool:

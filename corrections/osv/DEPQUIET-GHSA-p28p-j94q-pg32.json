@@ -7,7 +7,7 @@
   "GHSA-p28p-j94q-pg32"
  ],
  "summary": "Corrected affected versions for GHSA-p28p-j94q-pg32",
- "details": "http4k: `DigestAuthProvider.verify` did not bind to request URI\n\nThe 5.x row says fixed in 5.42.0.0, but the public 5.42.0.0 on Maven Central is from 2024-12-27, before the fix (commit 725f1b9, 2026-05-31); its sources jar, like 5.47.0.0's (the last public 5.x), has verify() without the request-URI check. The 5.x fix is an Enterprise build not on Maven Central, so every public 5.x release is affected.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12881.",
+ "details": "http4k: `DigestAuthProvider.verify` did not bind to request URI\n\nThe 5.x row says fixed in 5.42.0.0, but the public 5.42.0.0 on Maven Central is from 2024-12-27, before the fix (commit 725f1b9, 2026-05-31); its sources jar, like 5.47.0.0's (the last public 5.x), has verify() without the request-URI check. The 5.x fix is an Enterprise build not on Maven Central, so every public 5.x release is affected. http4k corrected its own advisory (5.x fixed in 5.51.0.0), and GitHub, which only names versions on Maven Central, set 5.x to end at 5.47.0.0 and 4.x at 4.48.2.0, the last public release of each.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12881.",
  "affected": [
   {
    "package": {
@@ -57,10 +57,10 @@
      "type": "ECOSYSTEM",
      "events": [
       {
-       "introduced": "4.0.0.0"
+       "introduced": "0"
       },
       {
-       "fixed": "4.51.0.0"
+       "last_affected": "4.48.2.0"
       }
      ]
     }
@@ -82,8 +82,8 @@
   }
  ],
  "database_specific": {
-  "status": "open",
-  "merged": null,
+  "status": "merged",
+  "merged": "2026-12-22",
   "confirmed_by_maintainer": false,
   "severity": "HIGH",
   "upstream_affected": [
@@ -145,6 +145,8 @@
     ]
    }
   ],
-  "upstream_modified": "2026-09-24T14:47:12Z"
- }
+  "upstream_modified": "2026-09-24T14:47:12Z",
+  "closed": null
+ },
+ "withdrawn": "2026-12-22T00:00:00Z"
 }

@@ -67,3 +67,10 @@ jobs:
           python corrections/twin_names.py "$RUNNER_TEMP/adb" --since "$since" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
+      - name: Check that the Go versions advisories name exist
+        if: always()
+        run: |
+          since=$(date -u -d '30 days ago' +%F)
+          python corrections/go_versions.py "$RUNNER_TEMP/adb" --since "$since" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
