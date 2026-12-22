@@ -269,3 +269,27 @@ def test_each_ecosystem_orders_its_versions_its_own_way(ecosystem, ordered):
 def test_two_spellings_of_one_version(ecosystem, same):
     a, b = (version_key(v, ecosystem) for v in same.split())
     assert a == b
+
+
+def nuxt(end: str = "") -> dict[str, object]:
+    record = osv("npm", "left", {"introduced": "4.0.0"}, {"fixed": "4.6.4"})
+    old = osv("npm", "left", {"introduced": "3.0.0"})["affected"][0]
+    if end:
+        old["database_specific"] = {"last_known_affected_version_range": end}
+    record["affected"].append(old)
+    return record
+
+
+def test_a_range_whose_end_the_osv_record_lost():
+    """Nuxt's: "3.0.0 to 4.0.0, no patched version" also flags the fixed 4.6.4 on OSV.dev."""
+    versions = registry(npm("3.21.11", "4.6.3", "4.6.4", "4.7.1"))
+    (problem,) = ac.check(nuxt("< 4.0.0"), versions).packages[0].problems
+    assert problem.code == "end-lost"
+    assert "2 later versions, 4.6.4 to 4.7.1" in problem.message
+
+
+def test_a_fix_another_range_still_flags():
+    versions = registry(npm("3.21.11", "4.6.3", "4.6.4", "4.7.1"))
+    (problem,) = ac.check(nuxt(), versions).packages[0].problems
+    assert problem.code == "fix-still-flagged"
+    assert problem.message.startswith("4.6.4 is named as fixed")

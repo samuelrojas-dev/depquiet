@@ -696,8 +696,9 @@ def parse_osv_response(
     packages: list[PackageInfo],
 ) -> list[Vulnerability]:
     """Convert OSV batch response into Vulnerability objects."""
-    vulns: list[Vulnerability] = []
-    seen: set[str] = set()
+    from depquiet.corrections import github_end  # it imports this module
+
+    found: dict[str, Vulnerability] = {}
 
     results_list = response.get("results", [])
     for i, result in enumerate(results_list):
@@ -706,6 +707,7 @@ def parse_osv_response(
         pkg_name, pkg_version, _ecosystem = packages[i]
 
         for osv_vuln in result.get("vulns", []):
+            outside = github_end(osv_vuln, pkg_name, pkg_version)
             vuln_id = osv_vuln.get("id", "")
 
             # Prefer CVE alias over OSV ID
@@ -716,9 +718,10 @@ def parse_osv_response(
                     break
 
             key = f"{cve}:{pkg_name}"
-            if key in seen:
+            # One alert per CVE and package. A record or a locked version that GitHub's own
+            # range does cover replaces one that it leaves out, never the other way round.
+            if key in found and (outside or not found[key].outside_range):
                 continue
-            seen.add(key)
 
             summary = osv_vuln.get("summary", "")
             details = osv_vuln.get("details", "")
@@ -738,21 +741,20 @@ def parse_osv_response(
                 refs = osv_vuln.get("references", [])
                 url = refs[0].get("url", "") if refs else ""
 
-            vulns.append(
-                Vulnerability(
-                    cve=cve,
-                    package=pkg_name,
-                    version=pkg_version,
-                    severity=measured or Severity.MODERATE,
-                    title=short_title(title, 200),
-                    url=url,
-                    fix_version=fix_version,
-                    is_direct=True,
-                    severity_known=measured is not None,
-                )
+            found[key] = Vulnerability(
+                cve=cve,
+                package=pkg_name,
+                version=pkg_version,
+                severity=measured or Severity.MODERATE,
+                title=short_title(title, 200),
+                url=url,
+                fix_version=fix_version,
+                is_direct=True,
+                severity_known=measured is not None,
+                outside_range=outside,
             )
 
-    return vulns
+    return list(found.values())
 
 
 class OsvScanner:

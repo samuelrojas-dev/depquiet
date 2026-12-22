@@ -42,6 +42,7 @@ _FILTER_TEXT = {
     FilterReason.LOW_EPSS: "low exploit probability (EPSS)",
     FilterReason.COMMUNITY_TEMPLATE: "matched a community template",
     FilterReason.IGNORED: "ignored in your depquiet configuration",
+    FilterReason.OUTSIDE_RANGE: "outside the range GitHub's advisory gives",
 }
 
 

@@ -61,6 +61,8 @@ class FilterReason(Enum):
     LOW_EPSS = "low_epss"
     COMMUNITY_TEMPLATE = "community_template"
     IGNORED = "ignored"
+    # GitHub's own range leaves the version out; its OSV export lost that end.
+    OUTSIDE_RANGE = "outside_range"
 
 
 @dataclass
@@ -198,6 +200,8 @@ class Vulnerability:
     # ranges and resolved lockfile candidates. Never infer an installed version.
     version_kind: str = "reported"
     advisory_range: str = ""
+    # OSV.dev flags this version, but GitHub's advisory ends its range below it ("< 6.0.0").
+    outside_range: str = ""
     components: list[ComponentEvidence] = field(default_factory=list)
     component_notes: list[str] = field(default_factory=list)
     component_resolution_complete: bool = False
