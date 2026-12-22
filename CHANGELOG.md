@@ -43,6 +43,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.106.38] - 2026-12-22
+
+### Fixed
+- `depquiet scan` checks Go pseudo-versions (`v1.9.2-0.20240724181030-49c756d77483`) and
+  `+incompatible` versions against the advisory range corrections. It used to skip them without
+  saying so, because it could not order them.
+
+### Added
+- Six corrections for Go advisories that name a version that does not exist: Grafana's
+  GHSA-q53q-gxq9-mgrj and GHSA-3px7-c4j3-576r (high), GHSA-9j65-rv5x-4vrf and GHSA-crvv-6w6h-cv34,
+  whose ranges match no real version, and Tinyauth's GHSA-3q28-qjrv-qr39 (high) and
+  GHSA-xg2q-62g2-cvcm, which still flag the fixed one (github/advisory-database#13096 to #13101).
+- `corrections/go_versions.py` finds them, weekly.
+
+### Changed
+- GitHub applied the Scrapy (GHSA-h7wm-ph43-c39p), Coraza (GHSA-w253-m66g-rx24) and http4k
+  (GHSA-p28p-j94q-pg32) corrections.
+
 ## [0.106.37] - 2026-12-22
 
 ### Changed

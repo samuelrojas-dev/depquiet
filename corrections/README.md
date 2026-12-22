@@ -13,7 +13,11 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 22, 2026)
 
-157 corrections: 16 merged, 6 closed, 135 open. GitHub applied seven on December 21: the five
+163 corrections: 19 merged, 6 closed, 138 open. GitHub applied three on December 22 (Scrapy's
+GHSA-h7wm-ph43-c39p, Coraza's GHSA-w253-m66g-rx24 and http4k's GHSA-p28p-j94q-pg32, after http4k
+corrected its own advisory). Six sent that day name a Go version that does not exist: four Grafana
+advisories use the prefix `0.0.0-` where Go uses `1.9.2-0.`, so their ranges match no real version,
+and two Tinyauth ones still flag the fixed version. GitHub applied seven on December 21: the five
 Handlebars ones, gix's GHSA-q54r-jf2p-rfr2 and LiquidJS's GHSA-9r5m-9576-7f6x. (One of them,
 #12915, shows as closed: GitHub closed it by mistake and applied the change directly.) The 22 added on December 18 start too late:
 the range leaves out older releases that have the same vulnerable code, checked in the published
@@ -116,7 +120,7 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 17 |
-| Go | 27 |
+| Go | 33 |
 | PyPI | 55 |
 | npm | 43 |
 | crates.io | 7 |
@@ -171,10 +175,12 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
   2.6, TYPO3 8 and 9, Moodle 2 and 3). A cited commit can also be the one that brought the bug in
   (hutool's GHSA-m5hf-m3r2-xq53), which makes the older tag look affected.
 - `pr_audit.py`: reads the advisory file in every open pull request and compares its packages and
-  ranges with the record. On December 22, 2026, 131 of the 135 open pull requests matched and four
-  did not; `pr_audit_known.json` says why. Two of those need a change before GitHub merges them:
-  signalk-server's (#12866) still has the old 2.9.0 row next to the new one, and http4k's (#12881)
-  still names 5.42.0.0 as the 5.x fix. The weekly *correction impact* workflow runs it.
+  ranges with the record. `pr_audit_known.json` explains the ones that differ; signalk-server's (#12866)
+  still has the old 2.9.0 row next to the new one. The weekly *correction impact* workflow runs it.
+- `go_versions.py`: asks proxy.golang.org which version each commit named in a Go range really
+  has, and says whether the listed one makes scanners miss vulnerable versions or keep flagging the
+  fixed one. `go_versions_checked.json` lists what was found on December 22, 2026 and what was
+  sent. The weekly *fixed in release* workflow runs it over the last 30 days.
 - `twin_names.py`: for each advisory that names two or more packages in one ecosystem, the
   stable versions published under both names that one name's range covers and the other leaves
   out, with the two published artifacts compared file by file (strong when at least 90% of the

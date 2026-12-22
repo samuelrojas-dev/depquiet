@@ -1,0 +1,74 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-xg2q-62g2-cvcm",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-xg2q-62g2-cvcm"
+ ],
+ "summary": "Corrected affected versions for GHSA-xg2q-62g2-cvcm",
+ "details": "Tinyauth's OIDC authorization codes are not bound to client on token exchange\n\nThe fixed version lacks the 0. Go puts in this pseudo-version: proxy.golang.org resolves 9eb2d33064b7 to v1.0.1-0.20260311144920-9eb2d33064b7, which sorts before the listed 1.0.1-20260311144920-9eb2d33064b7, so the fixed version itself is still reported as vulnerable.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13101.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/steveiliop56/tinyauth"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.0.1-0.20260311144920-9eb2d33064b7"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-xg2q-62g2-cvcm"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13101"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/steveiliop56/tinyauth/commit/b2a1bfb1f532e87f205fa3afa3fc9f148c53ab89"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/steveiliop56/tinyauth"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "1.0.1-20260311144920-9eb2d33064b7"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-24T21:11:30Z"
+ }
+}

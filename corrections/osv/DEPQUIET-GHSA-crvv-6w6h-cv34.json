@@ -1,0 +1,108 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-crvv-6w6h-cv34",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-crvv-6w6h-cv34"
+ ],
+ "summary": "Corrected affected versions for GHSA-crvv-6w6h-cv34",
+ "details": "Grafana long dashboard title or panel name causes unresponsives\n\nGo gives grafana/grafana commits the prefix v1.9.2-0., so every real version sorts after the 0.0.0- versions listed and the range matches none of them. The commits and timestamps are unchanged. GHSA-wxcc-2f3q-4h58 and GHSA-hh8p-374f-qgr5 already use the 1.9.2-0. prefix. This affects projects that import Grafana as a Go module, not Grafana server installs. The Go vulnerability database's GO-2025-3766 has the same 0.0.0- version.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13099.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/grafana/grafana"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.0.1-test"
+      },
+      {
+       "fixed": "11.6.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "Go",
+    "name": "github.com/grafana/grafana"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.9.2-0.20250521211231-e0ba4b480954"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-crvv-6w6h-cv34"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13099"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "LOW",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/grafana/grafana"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.0.1-test"
+       },
+       {
+        "fixed": "11.6.2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Go",
+     "name": "github.com/grafana/grafana"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.0.0-20250521211231-e0ba4b480954"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-06-18T18:20:27Z"
+ }
+}

@@ -8,8 +8,8 @@ that older release as safe. Dependabot and `npm audit` stay quiet about it.
 **Result: 29 advisories whose range leaves out older releases with the same vulnerable code,
 confirmed by reading the published packages or release tags and sent to GitHub as corrections on
 18 to 20 December 2026.** Fifteen are high severity and two are critical. As of 22 December 2026 GitHub has
-applied six: the five Handlebars corrections and gix. A maintainer of the package had approved each
-of the six on its pull request. joi's was also approved by its maintainer and is still open.
+applied seven: the five Handlebars corrections, gix and Coraza. A maintainer of the package had
+approved each of the first six on its pull request. joi's was also approved by its maintainer and is still open.
 
 The study [*Fixed versions that do not contain the fix*](../2026-12-fixed-versions/README.md)
 looked at the other end of the range.
@@ -203,7 +203,7 @@ A matching line is a reason to look, not proof. Most candidates were not errors:
 - The tool reads the newest stable release below the range's start and, by binary search, the
   earliest one with the lines. It does not read every release in between.
 - Maven, Packagist and NuGet are read from git tags, which are not the published packages.
-- 29 corrections are counted here and six are merged (22 December 2026). The count is what this study claims,
+- 29 corrections are counted here and seven are merged (22 December 2026). The count is what this study claims,
   not what GitHub has accepted. [`corrections/README.md`](../../corrections/README.md) records each
   one's status as it changes.
 
