@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Six more corrections are recorded as confirmed by a maintainer of the package: the five Handlebars
+  ones and joi's GHSA-6w3j-5fw6-r9vr. That makes 16.
+
 ### Added
 - `corrections/twin_names.py`: finds releases an advisory covers under one package name and
   leaves out under another (joi 17.1.1 is both `@hapi/joi` and `joi`), comparing the two

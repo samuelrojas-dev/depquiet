@@ -7,7 +7,7 @@
   "GHSA-2qvq-rjwj-gvw9"
  ],
  "summary": "Corrected affected versions for GHSA-2qvq-rjwj-gvw9",
- "details": "Handlebars.js has Prototype Pollution Leading to XSS through Partial Template Injection\n\nThe range starts at 4.0.0, but `resolvePartial` uses the plain lookup `options.partials[options.name]` in every 3.x release; the fix replaces it with `lookupOwnProperty`.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12913.",
+ "details": "Handlebars.js has Prototype Pollution Leading to XSS through Partial Template Injection\n\nThe range starts at 4.0.0, but `resolvePartial` uses the plain lookup `options.partials[options.name]` in every 3.x release; the fix replaces it with `lookupOwnProperty`. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12913.",
  "affected": [
   {
    "package": {
@@ -46,7 +46,7 @@
  "database_specific": {
   "status": "merged",
   "merged": "2026-12-21",
-  "confirmed_by_maintainer": false,
+  "confirmed_by_maintainer": true,
   "severity": "MODERATE",
   "upstream_affected": [
    {

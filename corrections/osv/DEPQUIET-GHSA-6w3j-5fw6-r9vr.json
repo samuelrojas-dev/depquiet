@@ -7,7 +7,7 @@
   "GHSA-6w3j-5fw6-r9vr"
  ],
  "summary": "Corrected affected versions for GHSA-6w3j-5fw6-r9vr",
- "details": "joi: Prototype pollution via a `__proto__` language key in custom messages\n\nThe `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12965.",
+ "details": "joi: Prototype pollution via a `__proto__` language key in custom messages\n\nThe `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1. Approved on the pull request by Marsup, a maintainer of joi, who confirmed that 17.1.1 is affected.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12965.",
  "affected": [
   {
    "package": {
@@ -88,7 +88,7 @@
  "database_specific": {
   "status": "open",
   "merged": null,
-  "confirmed_by_maintainer": false,
+  "confirmed_by_maintainer": true,
   "severity": "LOW",
   "upstream_affected": [
    {
