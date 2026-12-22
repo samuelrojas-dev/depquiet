@@ -137,8 +137,8 @@ def main() -> int:
     ap.add_argument("clone", type=Path)
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    records = json.loads((HERE / "corrections.json").read_text())["corrections"]
-    known = json.loads(KNOWN.read_text()) if KNOWN.exists() else {}
+    records = json.loads((HERE / "corrections.json").read_text(encoding="utf-8"))["corrections"]
+    known = json.loads(KNOWN.read_text(encoding="utf-8")) if KNOWN.exists() else {}
     wanted = [(c["correction"].removeprefix(PULL), c["path"]) for c in records if is_open(c)]
     fetch(args.clone, [n for n, _ in wanted])
     proposals = read_all(args.clone, wanted)
@@ -150,7 +150,7 @@ def main() -> int:
         now = args.clone / "advisories" / "github-reviewed" / c["path"]
         if not proposed or not now.exists():
             continue
-        if lost := lost_severity(proposed, json.loads(now.read_text())):
+        if lost := lost_severity(proposed, json.loads(now.read_text(encoding="utf-8"))):
             severity.append({"id": c["id"], "pr": number, "lost": lost})
     if args.json:
         print(json.dumps({"differ": found, "severity": severity}, indent=1))

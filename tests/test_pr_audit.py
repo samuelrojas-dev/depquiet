@@ -67,7 +67,7 @@ def test_reading_all_files_leaves_out_the_ones_that_do_not_exist(tmp_path):
     git("init", "-q")
     where = tmp_path / "advisories" / "github-reviewed"
     where.mkdir(parents=True)
-    (where / "a.json").write_text('{"id": "A", "note": "ñ"}')
+    (where / "a.json").write_text('{"id": "A", "note": "ñ"}', encoding="utf-8")
     (where / "b.json").write_text('{"id": "B"}\n')
     git("add", ".")
     git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x")

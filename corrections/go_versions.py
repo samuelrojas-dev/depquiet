@@ -154,7 +154,7 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     found, unread = find(fir.advisories(args.root, args.since))
-    checked = json.loads(CHECKED.read_text()) if CHECKED.exists() else {}
+    checked = json.loads(CHECKED.read_text(encoding="utf-8")) if CHECKED.exists() else {}
     new = [r for r in found if key(r) not in checked]
     if args.json:
         print(json.dumps(found, indent=1))
