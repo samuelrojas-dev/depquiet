@@ -11830,10 +11830,10 @@
    "correction": "https://github.com/github/advisory-database/pull/12911",
    "status": "merged",
    "merged": "2026-12-21",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "severity": "CRITICAL",
    "summary": "Handlebars.js has JavaScript Injection via AST Type Confusion",
-   "note": "The range starts at 4.0.0, but 3.x has the same path: since 3.0.0 `parseWithoutProcessing` returns any object with `type === 'Program'` unchanged, `compile()` (identical in 3.0.8 and 4.0.0) accepts it, and `NumberLiteral` pushes `number.value` as a raw literal. 3.0.8 is still on npm under the `legacy` tag.",
+   "note": "The range starts at 4.0.0, but 3.x has the same path: since 3.0.0 `parseWithoutProcessing` returns any object with `type === 'Program'` unchanged, `compile()` (identical in 3.0.8 and 4.0.0) accepts it, and `NumberLiteral` pushes `number.value` as a raw literal. 3.0.8 is still on npm under the `legacy` tag. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "fix_commits": [
     "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2"
    ],
@@ -11893,10 +11893,10 @@
    "correction": "https://github.com/github/advisory-database/pull/12912",
    "status": "merged",
    "merged": "2026-12-21",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "severity": "HIGH",
    "summary": "Handlebars.js has JavaScript Injection via AST Type Confusion when passing an object as dynamic partial",
-   "note": "The range starts at 4.0.0, but `resolvePartial`, `invokePartial` and `invokePartialWrapper` (which passes an unresolved partial to `env.compile`) are in 3.0.0; between 3.0.8 and 4.0.0 they differ only by the new partial-block code.",
+   "note": "The range starts at 4.0.0, but `resolvePartial`, `invokePartial` and `invokePartialWrapper` (which passes an unresolved partial to `env.compile`) are in 3.0.0; between 3.0.8 and 4.0.0 they differ only by the new partial-block code. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "fix_commits": [
     "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2"
    ],
@@ -11956,10 +11956,10 @@
    "correction": "https://github.com/github/advisory-database/pull/12913",
    "status": "merged",
    "merged": "2026-12-21",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "severity": "MODERATE",
    "summary": "Handlebars.js has Prototype Pollution Leading to XSS through Partial Template Injection",
-   "note": "The range starts at 4.0.0, but `resolvePartial` uses the plain lookup `options.partials[options.name]` in every 3.x release; the fix replaces it with `lookupOwnProperty`.",
+   "note": "The range starts at 4.0.0, but `resolvePartial` uses the plain lookup `options.partials[options.name]` in every 3.x release; the fix replaces it with `lookupOwnProperty`. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "fix_commits": [
     "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2"
    ],
@@ -12016,10 +12016,10 @@
    "correction": "https://github.com/github/advisory-database/pull/12914",
    "status": "merged",
    "merged": "2026-12-21",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "severity": "HIGH",
    "summary": "Handlebars.js has JavaScript Injection in CLI Precompiler via Unescaped Names and Options",
-   "note": "The range starts at 4.0.0, but the precompiler concatenates template names (bin/handlebars in 1.0.6) and `opts.commonjs`, `opts.handlebarPath` and `opts.map` (lib/precompiler.js in 2.0.0 and 3.0.8) without escaping in every release.",
+   "note": "The range starts at 4.0.0, but the precompiler concatenates template names (bin/handlebars in 1.0.6) and `opts.commonjs`, `opts.handlebarPath` and `opts.map` (lib/precompiler.js in 2.0.0 and 3.0.8) without escaping in every release. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "fix_commits": [
     "https://github.com/handlebars-lang/handlebars.js/commit/68d8df5a88e0a26fe9e6084c5c6aaebe67b07da2"
    ],
@@ -12079,10 +12079,10 @@
    "correction": "https://github.com/github/advisory-database/pull/12915",
    "status": "merged",
    "merged": "2026-12-21",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "severity": "MODERATE",
    "summary": "Handlebars: JavaScript Injection via Unsafe Inline Embedding of Precompiled Templates",
-   "note": "The range starts at 4.0.0, but `quotedString` has no escaping for `<` in 1.3.0, 2.0.0, 3.0.8 and 4.0.0 (the same replace chain); the fix adds `escapeScriptDelimiters`. GitHub closed the pull request by mistake and applied the change directly on December 21, 2026; the live advisory has the corrected range.",
+   "note": "The range starts at 4.0.0, but `quotedString` has no escaping for `<` in 1.3.0, 2.0.0, 3.0.8 and 4.0.0 (the same replace chain); the fix adds `escapeScriptDelimiters`. GitHub closed the pull request by mistake and applied the change directly on December 21, 2026; the live advisory has the corrected range. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "fix_commits": [
     "https://github.com/handlebars-lang/handlebars.js/commit/609d1b11c833c9a3e00f56f2f34d22f425446725"
    ],
@@ -13025,10 +13025,10 @@
    "correction": "https://github.com/github/advisory-database/pull/12965",
    "status": "open",
    "merged": null,
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "severity": "LOW",
    "summary": "joi: Prototype pollution via a `__proto__` language key in custom messages",
-   "note": "The `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1.",
+   "note": "The `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1. Approved on the pull request by Marsup, a maintainer of joi, who confirmed that 17.1.1 is affected.",
    "fix_commits": [
     "https://github.com/hapijs/joi/commit/8d0b808f3e874d28f9078f61b7742290989afb36",
     "https://github.com/hapijs/joi/commit/90d07571923c90e3432a328fc041d1cda03d30fa"

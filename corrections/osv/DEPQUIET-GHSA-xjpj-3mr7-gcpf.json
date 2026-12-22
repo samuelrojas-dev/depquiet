@@ -7,7 +7,7 @@
   "GHSA-xjpj-3mr7-gcpf"
  ],
  "summary": "Corrected affected versions for GHSA-xjpj-3mr7-gcpf",
- "details": "Handlebars.js has JavaScript Injection in CLI Precompiler via Unescaped Names and Options\n\nThe range starts at 4.0.0, but the precompiler concatenates template names (bin/handlebars in 1.0.6) and `opts.commonjs`, `opts.handlebarPath` and `opts.map` (lib/precompiler.js in 2.0.0 and 3.0.8) without escaping in every release.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12914.",
+ "details": "Handlebars.js has JavaScript Injection in CLI Precompiler via Unescaped Names and Options\n\nThe range starts at 4.0.0, but the precompiler concatenates template names (bin/handlebars in 1.0.6) and `opts.commonjs`, `opts.handlebarPath` and `opts.map` (lib/precompiler.js in 2.0.0 and 3.0.8) without escaping in every release. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/12914.",
  "affected": [
   {
    "package": {
@@ -46,7 +46,7 @@
  "database_specific": {
   "status": "merged",
   "merged": "2026-12-21",
-  "confirmed_by_maintainer": false,
+  "confirmed_by_maintainer": true,
   "severity": "HIGH",
   "upstream_affected": [
    {

@@ -10475,9 +10475,9 @@
    "id": "GHSA-2w6w-674q-4c4q",
    "status": "merged",
    "severity": "CRITICAL",
-   "note": "The range starts at 4.0.0, but 3.x has the same path: since 3.0.0 `parseWithoutProcessing` returns any object with `type === 'Program'` unchanged, `compile()` (identical in 3.0.8 and 4.0.0) accepts it, and `NumberLiteral` pushes `number.value` as a raw literal. 3.0.8 is still on npm under the `legacy` tag.",
+   "note": "The range starts at 4.0.0, but 3.x has the same path: since 3.0.0 `parseWithoutProcessing` returns any object with `type === 'Program'` unchanged, `compile()` (identical in 3.0.8 and 4.0.0) accepts it, and `NumberLiteral` pushes `number.value` as a raw literal. 3.0.8 is still on npm under the `legacy` tag. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "correction": "https://github.com/github/advisory-database/pull/12911",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "affected": [
     {
      "package": {
@@ -10528,9 +10528,9 @@
    "id": "GHSA-xhpv-hc6g-r9c6",
    "status": "merged",
    "severity": "HIGH",
-   "note": "The range starts at 4.0.0, but `resolvePartial`, `invokePartial` and `invokePartialWrapper` (which passes an unresolved partial to `env.compile`) are in 3.0.0; between 3.0.8 and 4.0.0 they differ only by the new partial-block code.",
+   "note": "The range starts at 4.0.0, but `resolvePartial`, `invokePartial` and `invokePartialWrapper` (which passes an unresolved partial to `env.compile`) are in 3.0.0; between 3.0.8 and 4.0.0 they differ only by the new partial-block code. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "correction": "https://github.com/github/advisory-database/pull/12912",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "affected": [
     {
      "package": {
@@ -10581,9 +10581,9 @@
    "id": "GHSA-2qvq-rjwj-gvw9",
    "status": "merged",
    "severity": "MODERATE",
-   "note": "The range starts at 4.0.0, but `resolvePartial` uses the plain lookup `options.partials[options.name]` in every 3.x release; the fix replaces it with `lookupOwnProperty`.",
+   "note": "The range starts at 4.0.0, but `resolvePartial` uses the plain lookup `options.partials[options.name]` in every 3.x release; the fix replaces it with `lookupOwnProperty`. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "correction": "https://github.com/github/advisory-database/pull/12913",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "affected": [
     {
      "package": {
@@ -10631,9 +10631,9 @@
    "id": "GHSA-xjpj-3mr7-gcpf",
    "status": "merged",
    "severity": "HIGH",
-   "note": "The range starts at 4.0.0, but the precompiler concatenates template names (bin/handlebars in 1.0.6) and `opts.commonjs`, `opts.handlebarPath` and `opts.map` (lib/precompiler.js in 2.0.0 and 3.0.8) without escaping in every release.",
+   "note": "The range starts at 4.0.0, but the precompiler concatenates template names (bin/handlebars in 1.0.6) and `opts.commonjs`, `opts.handlebarPath` and `opts.map` (lib/precompiler.js in 2.0.0 and 3.0.8) without escaping in every release. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "correction": "https://github.com/github/advisory-database/pull/12914",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "affected": [
     {
      "package": {
@@ -10684,9 +10684,9 @@
    "id": "GHSA-xw65-4hp5-5hc7",
    "status": "merged",
    "severity": "MODERATE",
-   "note": "The range starts at 4.0.0, but `quotedString` has no escaping for `<` in 1.3.0, 2.0.0, 3.0.8 and 4.0.0 (the same replace chain); the fix adds `escapeScriptDelimiters`. GitHub closed the pull request by mistake and applied the change directly on December 21, 2026; the live advisory has the corrected range.",
+   "note": "The range starts at 4.0.0, but `quotedString` has no escaping for `<` in 1.3.0, 2.0.0, 3.0.8 and 4.0.0 (the same replace chain); the fix adds `escapeScriptDelimiters`. GitHub closed the pull request by mistake and applied the change directly on December 21, 2026; the live advisory has the corrected range. Approved on the pull request by jaylinski, a maintainer of the handlebars npm package, on December 20, 2026.",
    "correction": "https://github.com/github/advisory-database/pull/12915",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "affected": [
     {
      "package": {
@@ -11502,9 +11502,9 @@
    "id": "GHSA-6w3j-5fw6-r9vr",
    "status": "open",
    "severity": "LOW",
-   "note": "The `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1.",
+   "note": "The `joi` range starts at 17.2.0, but npm `joi` 17.1.1 (July 2020) has the same `lib/messages.js` as 17.2.0, with `target[language] = target[language] || {}` in `compile()` and `merge()`. The `@hapi/joi` range already covers 17.1.1, and the sibling advisory GHSA-4528-x5fx-h6hg starts the `joi` range at 17.1.1. Approved on the pull request by Marsup, a maintainer of joi, who confirmed that 17.1.1 is affected.",
    "correction": "https://github.com/github/advisory-database/pull/12965",
-   "confirmed_by_maintainer": false,
+   "confirmed_by_maintainer": true,
    "affected": [
     {
      "package": {
