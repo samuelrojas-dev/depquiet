@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import Any
 
 from depquiet.fixevidence import Commit, Dist, fix_commits
+from depquiet.mavenversion import MavenVersion
 from depquiet.rangecheck import Missed, Sources, compare, ghsa_alias_rule, has_fix, still_has
 
 ECOSYSTEMS = {
@@ -85,7 +86,38 @@ def go_key(version: str) -> tuple[Any, ...] | None:
     """
     if version.strip() in ("", "0"):
         return ((0, 0, 0, 0), -1, ())  # OSV's "from the start", before v0.0.0-DATE-COMMIT
-    return _semver_key(version.strip().partition("+")[0])
+    return semver_key(version)
+
+
+_STRICT = re.compile(r"v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?")
+
+
+def semver_key(version: str) -> tuple[Any, ...] | None:
+    """Semver's own order, as npm, Cargo and Go have it: ``rc10`` sorts before ``rc9``,
+    ``2.2.7-patch.1`` before ``2.2.7``, and build metadata is ignored. What is not strictly
+    semver (``2.0``) falls back to ``vkey``'s looser reading."""
+    match = _STRICT.fullmatch(version.strip())
+    if not match:
+        return _semver_key(version.strip().partition("+")[0])
+    nums = (*(int(x) for x in match.group(1, 2, 3)), 0)
+    if not match.group(4):
+        return (nums, 1, ())
+    parts = ((0, int(p), 0) if p.isdigit() else (1, p, 0) for p in match.group(4).split("."))
+    return (nums, 0, tuple(parts))
+
+
+def gem_key(version: str) -> tuple[Any, ...]:
+    """``Gem::Version``'s order: ``7.0.0-rc3`` is ``7.0.0.pre.rc3``, letters sort before
+    numbers, and a missing part counts as zero."""
+    out: list[tuple[int, int, str]] = []
+    for part in re.findall(r"\d+|[A-Za-z]+", version.replace("-", ".pre.")):
+        if not part.isdigit():
+            while out and out[-1] == (1, 0, ""):
+                out.pop()  # "7.0.0.pre" is "7.pre"
+        out.append((1, int(part), "") if part.isdigit() else (0, 0, part))
+    while out and out[-1] == (1, 0, ""):
+        out.pop()
+    return (*out, (1, 0, ""))
 
 
 def _semver_key(version: str) -> tuple[Any, ...] | None:
@@ -154,11 +186,22 @@ def pep440_key(version: str) -> tuple[Any, ...] | None:
 
 
 def version_key(version: str, ecosystem: str = "") -> tuple[Any, ...] | None:
-    """The sort key for ``version`` in ``ecosystem``: PEP 440 for PyPI, Go's order for Go,
-    ``vkey`` otherwise."""
+    """The sort key for ``version`` in ``ecosystem``, in the order its own tools use;
+    ``vkey`` where no ecosystem is given. ``0`` is OSV's "from the start", before every
+    version."""
     if ecosystem == "PyPI":
         return pep440_key(version)
-    return go_key(version) if ecosystem == "Go" else vkey(version)
+    if ecosystem == "Go":
+        return go_key(version)
+    if ecosystem and version.strip() in ("", "0"):
+        return ()
+    if ecosystem == "Maven":
+        return (MavenVersion(version),)
+    if ecosystem == "RubyGems":
+        return gem_key(version)
+    if ecosystem in ("crates.io", "npm"):
+        return semver_key(version)
+    return vkey(version)
 
 
 def is_regular(version: str) -> bool:
