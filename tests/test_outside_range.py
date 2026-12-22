@@ -10,6 +10,7 @@ from depquiet.corrections import github_end
 from depquiet.engine import scan
 from depquiet.models import FilterReason, Verdict
 from depquiet.parsers import osv
+from depquiet.rangecheck_locks import covered
 
 
 def row(*events: dict[str, str], end: str = "", eco: str = "Packagist") -> dict[str, object]:
@@ -88,3 +89,20 @@ def test_the_scan_filters_it_and_says_why(tmp_path, monkeypatch):
     (tmp_path / "composer.lock").write_text(lock % "5.4.0", encoding="utf-8")
     (found,) = scan(tmp_path).results
     assert FilterReason.OUTSIDE_RANGE not in found.reasons
+
+
+def test_a_limit_ends_a_range_without_naming_a_fix():
+    """OSV's own event for "affected below 4.0.0, no patched version"."""
+    rows = [row({"introduced": "3.0.0"}, {"limit": "4.0.0"}, eco="npm")]
+    assert [v for v in ("2.9.9", "3.0.0", "3.21.11", "4.0.0", "4.7.1") if covered(rows, v)] == [
+        "3.0.0",
+        "3.21.11",
+    ]
+
+
+def test_several_limits_no_limit_and_an_unreadable_one():
+    start = {"introduced": "1.0.0"}
+    assert covered([row(start, {"limit": "2.0.0"}, {"limit": "4.0.0"}, eco="npm")], "3.0.0")
+    assert not covered([row(start, {"limit": "2.0.0"}, {"limit": "4.0.0"}, eco="npm")], "4.0.0")
+    assert covered([row(start, {"limit": "*"}, eco="npm")], "99.0.0")
+    assert covered([row(start, {"limit": "what"}, eco="npm")], "99.0.0")  # never hides

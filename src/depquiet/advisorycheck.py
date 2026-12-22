@@ -250,6 +250,9 @@ def describe(entry: dict[str, Any]) -> list[str]:
             elif "last_affected" in event:
                 out.append(", ".join(filter(None, (low, f"<= {event['last_affected']}"))))
                 low = "done"
+            elif event.get("limit", "*") != "*" and low != "done":
+                out.append(", ".join(filter(None, (low, f"< {event['limit']} (no fix named)"))))
+                low = "done"
         if low != "done":
             out.append(low or "every version")
     return out
