@@ -11,9 +11,11 @@ commit and the published releases, and sent to GitHub as a correction to its adv
 release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
 longer reported, since the scanners already alert on them.
 
-## Status (December 18, 2026)
+## Status (December 22, 2026)
 
-157 corrections: 9 merged, 6 closed, 142 open. The 22 added on December 18 start too late:
+157 corrections: 16 merged, 6 closed, 135 open. GitHub applied seven on December 21: the five
+Handlebars ones, gix's GHSA-q54r-jf2p-rfr2 and LiquidJS's GHSA-9r5m-9576-7f6x. (One of them,
+#12915, shows as closed: GitHub closed it by mistake and applied the change directly.) The 22 added on December 18 start too late:
 the range leaves out older releases that have the same vulnerable code, checked in the published
 packages. Litestar's GHSA-2p2x-hpg8-cqp2 (high) and GHSA-vxqx-rh46-q2pg start at 2.19.0 and
 GHSA-hm36-ffrh-c77c (high) covers only 2.17.0, though the code is in every release from 1.0.0a0;

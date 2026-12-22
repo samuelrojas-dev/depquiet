@@ -36,7 +36,7 @@ such a release, 2,138 of them on transformers 5.9 to 5.16
 [the write-up](https://dev.to/samuelrojasdev/your-vulnerability-scanner-says-clean-sometimes-its-wrong-and-heres-why-2n9c)).
 Every scan also checks your lockfiles, offline, against the
 [advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
-150 corrections sent to GitHub (9 merged so far, 6 withdrawn), 10 confirmed by the package's
+150 corrections sent to GitHub (16 merged so far, 6 withdrawn), 10 confirmed by the package's
 maintainer, plus 7 of other people's that it checked and confirmed. For the ones still open, it names the release to upgrade to while GitHub reviews them. They are also published as OSV records. A [study of 12,943 advisory entries](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-fixed-versions) found 12 more whose fixed release does not contain the fix. [Another](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-late-ranges) found 29 whose range starts too late, leaving out older releases with the same vulnerable code; the releases left out of the node-tar and glob-parent advisories alone had about 37 million npm downloads in one week.
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
 30 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
@@ -230,6 +230,7 @@ the maintainers of another uv project whose Dependabot pytest update had failed 
 | [kev](https://github.com/jaredpalmer/kev/pull/308) | Five locked dependencies with security fixes, minor and patch updates only (December 2026) | pip-audit went from 111 advisories to 50 in `uv.lock`. torch and pillow were left out on purpose. |
 | [mlx-audio](https://github.com/Neywa-Labs/mlx-audio/pull/1297) | `filelock` and `opentelemetry-api` in `uv.lock` (December 2026) | pip-audit went from 31 advisories to 0. The maintainer approved it and added a commit that also requires the patched versions for pip installs. |
 | [gemini-notebook-mcp-cli](https://github.com/jacob-bd/gemini-notebook-mcp-cli/pull/445) | Eight locked dependencies with security fixes, minor and patch updates only (December 2026) | PyPI's advisory data, each advisory counted once: 76 before, 5 after, none new. The PR also pointed out that `package-ecosystem: "pip"` version updates never refresh `uv.lock`. |
+| [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens/pull/2143) | 22 locked dependencies with security fixes, minor and patch updates only (December 2026) | PyPI's advisory data, each advisory counted once: 412 before, 216 after, none new. Merged into `dev`. Updates that need a major version or touch the model stack were left for the maintainers. |
 | [EverOS](https://github.com/EverMind-AI/EverOS/pull/719) | Dependabot config: `package-ecosystem: "uv"` instead of `"pip"`, whose version updates never refresh `uv.lock` (December 2026) | Approved by a maintainer, who noted the weekly grouping and exclusions were kept, and merged. The next grouped updates (#746, #752) changed `uv.lock`. |
 
 Fixed after a depquiet report: in [h2o-llmstudio #1163](https://github.com/h2oai/h2o-llmstudio/issues/1163)
