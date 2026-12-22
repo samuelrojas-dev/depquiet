@@ -3,6 +3,7 @@
 # because the npm count API is not reachable from every place the scripts run. Reads registry
 # metadata only; downloads no package. A second step ranks npm advisories that start at a new
 # major by use of the major before it (corrections/major_gap.py), to choose what to check next.
+# The last step compares every open pull request with its record (corrections/pr_audit.py).
 name: correction impact
 
 on:
@@ -33,3 +34,8 @@ jobs:
           git -C "$RUNNER_TEMP/adb" sparse-checkout set advisories/github-reviewed
       - name: Rank npm ranges that start at a new major by use of the major before
         run: python corrections/major_gap.py "$RUNNER_TEMP/adb" --top 80 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check that every open pull request still says what its record says
+        if: always()
+        run: |
+          python corrections/pr_audit.py "$RUNNER_TEMP/adb" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"

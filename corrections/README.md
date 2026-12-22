@@ -170,6 +170,11 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
   2017 it gave 156 candidates; most are old release lines a project no longer supports (Symfony
   2.6, TYPO3 8 and 9, Moodle 2 and 3). A cited commit can also be the one that brought the bug in
   (hutool's GHSA-m5hf-m3r2-xq53), which makes the older tag look affected.
+- `pr_audit.py`: reads the advisory file in every open pull request and compares its packages and
+  ranges with the record. On December 22, 2026, 131 of the 135 open pull requests matched and four
+  did not; `pr_audit_known.json` says why. Two of those need a change before GitHub merges them:
+  signalk-server's (#12866) still has the old 2.9.0 row next to the new one, and http4k's (#12881)
+  still names 5.42.0.0 as the 5.x fix. The weekly *correction impact* workflow runs it.
 - `twin_names.py`: for each advisory that names two or more packages in one ecosystem, the
   stable versions published under both names that one name's range covers and the other leaves
   out, with the two published artifacts compared file by file (strong when at least 90% of the
