@@ -43,6 +43,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.111.0] - 2026-12-23
+
+### Added
+- Every scan reports six more packages that carry the Brotli decoder with CVE-2026-111497
+  (Node2Shell), which is used in real attacks: `pyarrow`, `pymupdf`, `curl-cffi` and `pycurl` on
+  PyPI, the `brotli` gem, and Maven's `brotli4j`. GitHub's advisory names only PyPI's `brotli` and
+  `brotlicffi`, and updating those does not change these copies. All six have a fixed release. Each
+  release was read to see which code it has ([docs](docs/unnamed-packages.md)).
+
+### Fixed
+- `corrections/unnamed_packages.py` stopped reading a release line at the first release without the
+  vulnerable file, or at the first one with the code when an older one did not have it. No package
+  listed before was missing a release because of it.
+
 ## [0.110.1] - 2026-12-23
 
 ### Changed

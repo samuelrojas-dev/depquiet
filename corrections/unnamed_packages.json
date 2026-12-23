@@ -1,5 +1,5 @@
 {
- "about": "Packages that hold the code a reviewed GitHub advisory describes, and that the advisory does not name (or names for other releases). Each was read by hand first. A release is reported when a file whose path matches `file` has `code` and none has `fix`; one without the file is skipped, unless `removed` says that was the fix. Checked by unnamed_packages.py.",
+ "about": "Packages that hold the code a reviewed GitHub advisory describes, and that the advisory does not name (or names for other releases). Each was read by hand first. A release is reported when a file whose path matches `file` has `code` and none has `fix`; one without the file is skipped, unless `removed` says that was the fix. `wheel` chooses the PyPI file to read, `holds` names the packages that carry the code when this one installs it from them, and `since` is the first release with an affected copy. Checked by unnamed_packages.py.",
  "packages": [
   {
    "id": "GHSA-3gx9-37ww-9qw6",
@@ -146,6 +146,62 @@
    "code": "session\\.get\\(Flow, flow_id\\)",
    "fix": "flow\\.user_id != uuid_user_id",
    "note": "The server is in langflow-base, which can be installed without langflow."
+  },
+  {
+   "id": "GHSA-9v8h-qqgm-4m35",
+   "package": "PyPI:pyarrow",
+   "file": "/libarrow\\.so\\.\\d+$",
+   "wheel": "manylinux.*x86_64",
+   "since": "0.14.0",
+   "code": "EXUBERANT_NIBBLE",
+   "fix": "BLOCK_SWITCH",
+   "note": "Its wheels carry their own copy of the Brotli decoder, used for Parquet and Arrow files compressed with Brotli. Updating brotli does not change it."
+  },
+  {
+   "id": "GHSA-9v8h-qqgm-4m35",
+   "package": "PyPI:pymupdf",
+   "file": "/libmupdf\\.so[.\\d]*$",
+   "wheel": "manylinux.*x86_64",
+   "since": "1.26.0",
+   "code": "EXUBERANT_NIBBLE",
+   "fix": "BLOCK_SWITCH",
+   "note": "Its wheels carry MuPDF with its own copy of the Brotli decoder, used for PDF streams compressed with Brotli. Updating brotli does not change it."
+  },
+  {
+   "id": "GHSA-9v8h-qqgm-4m35",
+   "package": "PyPI:curl-cffi",
+   "file": "/(_wrapper|libcurl)[^/]*\\.so[.\\d]*$",
+   "wheel": "manylinux.*x86_64",
+   "code": "EXUBERANT_NIBBLE",
+   "fix": "BLOCK_SWITCH",
+   "note": "Its wheels carry libcurl with its own copy of the Brotli decoder, used for the responses of the servers it calls. Updating brotli does not change it."
+  },
+  {
+   "id": "GHSA-9v8h-qqgm-4m35",
+   "package": "PyPI:pycurl",
+   "file": "/pycurl\\.libs/libbrotlidec[^/]*$",
+   "wheel": "manylinux.*x86_64",
+   "since": "7.45.3",
+   "code": "EXUBERANT_NIBBLE",
+   "fix": "BLOCK_SWITCH",
+   "note": "Its wheels carry libcurl with its own copy of the Brotli decoder, used for responses when the program asks for compressed ones. Updating brotli does not change it."
+  },
+  {
+   "id": "GHSA-9v8h-qqgm-4m35",
+   "package": "RubyGems:brotli",
+   "file": "/dec/decode\\.c$",
+   "code": "max_block_type <= 1\\)\\s*\\{\\s*return BROTLI_FALSE",
+   "fix": "FORMAT_BLOCK_SWITCH",
+   "note": "The gem compiles its own copy of the Brotli decoder, unless it finds the system's when it is installed."
+  },
+  {
+   "id": "GHSA-9v8h-qqgm-4m35",
+   "package": "Maven:com.aayushatharva.brotli4j:brotli4j",
+   "file": "/libbrotli\\.so$",
+   "holds": "com.aayushatharva.brotli4j:native-linux_x86-64 com.aayushatharva.brotli4j:native-linux-x86_64",
+   "code": "EXUBERANT_NIBBLE",
+   "fix": "BLOCK_SWITCH",
+   "note": "It installs the native-* packages, which have the Brotli decoder. Netty uses it for Brotli when it is present."
   }
  ]
 }

@@ -49,7 +49,7 @@ The biggest of those programs is [Node.js itself](https://github.com/samuelrojas
 attacks, and `npm audit` answers "found 0 vulnerabilities". PyPI's `nodejs-wheel-binaries` and
 `playwright` carry it too. Scans also find [62 Chromium bugs used in real attacks](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md)
 in the Electron you lock, 59 of them in no advisory that names it, and
-[exploited code in 17 packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) whose advisory names another one, such as
+[exploited code in 23 packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) whose advisory names another one, such as
 `spring-cloud-gateway-server`.
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
 30 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
