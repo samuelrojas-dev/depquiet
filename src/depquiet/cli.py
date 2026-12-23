@@ -810,8 +810,9 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         "--no-corrections",
         action="store_true",
         help="Do not check the lockfiles against the advisory ranges depquiet found wrong "
-        "(corrections proposed to GitHub and checked by hand) and the Go advisories that name "
-        "a module path their major was never published under. The check is offline",
+        "(corrections proposed to GitHub and checked by hand), the Go advisories that name "
+        "a module path their major was never published under, and the npm and PyPI packages that "
+        "install a program whose advisories name another registry. The check is offline",
     )
     parser.add_argument(
         "--open-ranges",
@@ -1338,7 +1339,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             dependabot=dependabot,
         )
     else:
-        print_scan_result(result, plan_follows=fix_plan is not None)
+        print_scan_result(result, plan_follows=fix_plan is not None, missed=len(corrections or []))
         if fix_plan is None and not args.check_fixes and not (args.fix or args.dry_run):
             hint = _plan_hint(result, args.path)
             if hint:
@@ -1520,6 +1521,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             merged.summary,
             range_check,
             dependabot.lines() if dependabot is not None else None,
+            corrections,
         )
 
     if merged.html:

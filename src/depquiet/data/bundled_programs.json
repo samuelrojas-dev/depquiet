@@ -1,0 +1,4085 @@
+{
+ "built": "2026-12-23",
+ "license": "CC-BY-4.0: includes data from the GitHub Advisory Database (CC-BY-4.0). See corrections/LICENSE.md.",
+ "programs": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "deno"
+   },
+   "program": "Deno",
+   "releases": [
+    "1.46.0",
+    "1.46.1",
+    "1.46.2",
+    "1.46.3",
+    "2.0.0",
+    "2.0.1",
+    "2.0.2",
+    "2.0.3",
+    "2.0.4",
+    "2.0.5",
+    "2.0.6",
+    "2.1.0",
+    "2.1.1",
+    "2.1.2",
+    "2.1.3",
+    "2.1.4",
+    "2.1.5",
+    "2.1.6",
+    "2.1.7",
+    "2.1.8",
+    "2.1.9",
+    "2.1.10",
+    "2.2.0",
+    "2.2.1",
+    "2.2.2",
+    "2.2.3",
+    "2.2.4",
+    "2.2.5",
+    "2.2.6",
+    "2.2.7",
+    "2.2.8",
+    "2.1.11",
+    "2.2.9",
+    "2.1.12",
+    "2.2.10",
+    "2.2.11",
+    "2.2.12",
+    "2.3.0",
+    "2.3.1",
+    "2.1.13",
+    "2.2.13",
+    "2.3.2",
+    "2.3.3",
+    "2.3.4",
+    "2.3.5",
+    "2.3.6",
+    "2.3.7",
+    "2.4.0",
+    "2.4.1",
+    "2.2.14",
+    "2.4.2",
+    "2.4.3",
+    "2.4.4",
+    "2.5.0",
+    "2.5.1",
+    "2.5.2",
+    "2.1.14",
+    "2.2.15",
+    "2.5.3",
+    "2.5.4",
+    "2.5.5",
+    "2.5.6",
+    "2.6.0",
+    "2.6.1",
+    "2.6.2",
+    "2.6.3",
+    "2.6.4",
+    "2.6.5",
+    "2.6.6",
+    "2.5.7",
+    "2.6.7",
+    "2.6.8",
+    "2.7.1",
+    "2.7.3",
+    "2.7.4",
+    "2.7.5",
+    "2.7.6",
+    "2.7.7",
+    "2.7.8",
+    "2.7.9",
+    "2.7.10",
+    "2.7.11",
+    "2.7.12",
+    "2.7.13",
+    "2.7.14",
+    "2.8.0"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-2x3r-hwv5-p32x",
+     "aliases": [
+      "CVE-2025-24015"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno's AES GCM authentication tags are not verified",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.46.0"
+          },
+          {
+           "fixed": "2.1.7"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.1.7": "2.1.7"
+     }
+    },
+    {
+     "id": "GHSA-4c8g-jvcx-v4hv",
+     "aliases": [
+      "CVE-2026-49983"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: process.loadEnvFile() bypasses env permission checks and mutates process.env with only read access",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.8.0"
+      }
+     ],
+     "upgrade": {
+      "2.8.1": "2.8.1"
+     }
+    },
+    {
+     "id": "GHSA-4c96-w8v2-p28j",
+     "aliases": [
+      "CVE-2026-32260"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno vulnerable to command Injection via incomplete shell metacharacter blocklist in node:child_process",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.7.0"
+          },
+          {
+           "fixed": "2.7.2"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.7.2": "2.7.3"
+     }
+    },
+    {
+     "id": "GHSA-5379-f5hf-w38v",
+     "aliases": [
+      "CVE-2026-22863"
+     ],
+     "severity": "CRITICAL",
+     "summary": "Deno node:crypto doesn't finalize cipher",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.6.0"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.5.6"
+      }
+     ],
+     "upgrade": {
+      "2.6.0": "2.6.0"
+     }
+    },
+    {
+     "id": "GHSA-7w8p-chxq-2789",
+     "aliases": [
+      "CVE-2025-48934"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno.env.toObject() ignores the variables listed in --deny-env and returns all environment variables",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.1.13"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.2.0"
+          },
+          {
+           "fixed": "2.2.13"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.1.13": "2.1.13",
+      "2.2.13": "2.2.13"
+     }
+    },
+    {
+     "id": "GHSA-7xh3-mhg9-jcw8",
+     "aliases": [
+      "CVE-2026-49402"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno: Command Injection via spawnSync & spawn on Windows",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.7.10"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.7.10": "2.7.10"
+     }
+    },
+    {
+     "id": "GHSA-83pc-3rw9-qpwj",
+     "aliases": [
+      "CVE-2026-49860"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: WebSocket API sandbox bypass via missing post-DNS check",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.8.0"
+      }
+     ],
+     "upgrade": {
+      "2.8.1": "2.8.1"
+     }
+    },
+    {
+     "id": "GHSA-8vxj-4cph-c596",
+     "aliases": [
+      "CVE-2025-48935"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno has --allow-read / --allow-write permission bypass in `node:sqlite`",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.2.0"
+          },
+          {
+           "fixed": "2.2.5"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.2.5": "2.2.5"
+     }
+    },
+    {
+     "id": "GHSA-8xpq-cjcf-3wh9",
+     "aliases": [
+      "CVE-2026-49401"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno: Permission Bypass via Unicode Normalization Mismatch on macOS (APFS)",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.7.14"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.7.13"
+      }
+     ],
+     "upgrade": {
+      "2.7.14": "2.7.14"
+     }
+    },
+    {
+     "id": "GHSA-968w-xfqw-vp9q",
+     "aliases": [
+      "CVE-2026-49406"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: BYONM module resolution allows `package.json` main path traversal to bypass `--allow-read` restrictions",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.7.12"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.7.11"
+      }
+     ],
+     "upgrade": {
+      "2.7.12": "2.7.12"
+     }
+    },
+    {
+     "id": "GHSA-9xg4-qhm4-g43w",
+     "aliases": [
+      "CVE-2026-49440"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno: Miller-Rabin Primality Test Allows Zero Rounds",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.8.0"
+      }
+     ],
+     "upgrade": {
+      "2.8.1": "2.8.1"
+     }
+    },
+    {
+     "id": "GHSA-chqv-56wv-7564",
+     "aliases": [
+      "CVE-2026-44726"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno's TLS retry copies stale upgrade hook, risking plaintext traffic",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.0.0"
+          },
+          {
+           "fixed": "2.7.8"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.7.8": "2.7.8"
+     }
+    },
+    {
+     "id": "GHSA-cpgj-f7g3-2pp2",
+     "aliases": [
+      "CVE-2026-49859"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: `fetch()` API sandbox bypass via missing DNS resolution check",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.8.0"
+      }
+     ],
+     "upgrade": {
+      "2.8.1": "2.8.1"
+     }
+    },
+    {
+     "id": "GHSA-f27p-cmv8-xhm6",
+     "aliases": [
+      "CVE-2025-21620"
+     ],
+     "severity": "HIGH",
+     "summary": "fetch: Authorization headers not dropped when redirecting cross-origin",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "last_affected": "1.46.3"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.0.0"
+          },
+          {
+           "fixed": "2.1.2"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.1.2": "2.1.2"
+     }
+    },
+    {
+     "id": "GHSA-hmh4-3xvx-q5hr",
+     "aliases": [
+      "CVE-2026-27190"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno has a Command Injection via Incomplete shell metacharacter blocklist in node:child_process",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.6.8"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.6.8": "2.6.8"
+     }
+    },
+    {
+     "id": "GHSA-jv4x-jv3h-qff5",
+     "aliases": [
+      "CVE-2024-21486"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno vulnerable to Exposure of Sensitive Information to an Unauthorized Actor",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.0.0"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.0.0": "2.0.0"
+     }
+    },
+    {
+     "id": "GHSA-m2gf-x3f6-8hq3",
+     "aliases": [
+      "CVE-2025-61787"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno is Vulnerable to Command Injection on Windows During Batch File Execution",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.5.2"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.5.2": "2.5.2"
+     }
+    },
+    {
+     "id": "GHSA-m3c4-prhw-mrx6",
+     "aliases": [
+      "CVE-2026-22864"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno has an incomplete fix for command-injection prevention on Windows — case-insensitive extension bypass",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.5.6"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.5.6": "2.5.6"
+     }
+    },
+    {
+     "id": "GHSA-qq26-84mh-26j9",
+     "aliases": [
+      "CVE-2025-61786"
+     ],
+     "severity": "LOW",
+     "summary": "Deno's --deny-read check does not prevent permission bypass",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.5.3"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.5.3": "2.5.3"
+     }
+    },
+    {
+     "id": "GHSA-v8fw-85r8-5m23",
+     "aliases": [
+      "CVE-2026-49411"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: Node TCPWrap numeric hostname aliases bypass --deny-net resolved-IP deny checks",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.0"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.7.14"
+      }
+     ],
+     "upgrade": {
+      "2.8.0": "2.8.0"
+     }
+    },
+    {
+     "id": "GHSA-vg2r-rmgp-cgqj",
+     "aliases": [
+      "CVE-2025-61785"
+     ],
+     "severity": "LOW",
+     "summary": "Deno's --deny-write check does not prevent permission bypass",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.5.3"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.5.3": "2.5.3"
+     }
+    },
+    {
+     "id": "GHSA-x2qc-cmh9-f4hf",
+     "aliases": [
+      "CVE-2026-55517"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: Denial of service via non-ASCII bytes in WebSocket response headers",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.7.5"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.7.4"
+      }
+     ],
+     "upgrade": {
+      "2.7.5": "2.7.5"
+     }
+    },
+    {
+     "id": "GHSA-xqxc-x6p3-w683",
+     "aliases": [
+      "CVE-2025-48888"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno run with --allow-read and --deny-read flags results in allowed",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.41.3"
+          },
+          {
+           "fixed": "2.1.13"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.2.0"
+          },
+          {
+           "fixed": "2.2.13"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.3.0"
+          },
+          {
+           "fixed": "2.3.2"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.1.13": "2.1.13",
+      "2.2.13": "2.2.13",
+      "2.3.2": "2.3.2"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "deno"
+   },
+   "program": "Deno",
+   "releases": [
+    "2.4.5",
+    "2.5.0",
+    "2.5.1",
+    "2.5.2",
+    "2.5.3",
+    "2.5.4",
+    "2.5.6",
+    "2.6.0",
+    "2.6.1",
+    "2.6.10",
+    "2.6.2",
+    "2.6.3",
+    "2.6.4",
+    "2.6.5",
+    "2.6.6",
+    "2.6.7",
+    "2.6.8",
+    "2.6.9",
+    "2.7.0",
+    "2.7.1",
+    "2.7.10",
+    "2.7.11",
+    "2.7.12",
+    "2.7.14",
+    "2.7.2",
+    "2.7.3",
+    "2.7.4",
+    "2.7.5",
+    "2.7.6",
+    "2.7.7",
+    "2.7.8",
+    "2.7.9",
+    "2.8.0"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-4c8g-jvcx-v4hv",
+     "aliases": [
+      "CVE-2026-49983"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: process.loadEnvFile() bypasses env permission checks and mutates process.env with only read access",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.8.0"
+      }
+     ],
+     "upgrade": {
+      "2.8.1": "2.8.1"
+     }
+    },
+    {
+     "id": "GHSA-4c96-w8v2-p28j",
+     "aliases": [
+      "CVE-2026-32260"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno vulnerable to command Injection via incomplete shell metacharacter blocklist in node:child_process",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.7.0"
+          },
+          {
+           "fixed": "2.7.2"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.7.2": "2.7.2"
+     }
+    },
+    {
+     "id": "GHSA-5379-f5hf-w38v",
+     "aliases": [
+      "CVE-2026-22863"
+     ],
+     "severity": "CRITICAL",
+     "summary": "Deno node:crypto doesn't finalize cipher",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.6.0"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.5.6"
+      }
+     ],
+     "upgrade": {
+      "2.6.0": "2.6.0"
+     }
+    },
+    {
+     "id": "GHSA-7xh3-mhg9-jcw8",
+     "aliases": [
+      "CVE-2026-49402"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno: Command Injection via spawnSync & spawn on Windows",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.7.10"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.7.10": "2.7.10"
+     }
+    },
+    {
+     "id": "GHSA-83pc-3rw9-qpwj",
+     "aliases": [
+      "CVE-2026-49860"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: WebSocket API sandbox bypass via missing post-DNS check",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.8.0"
+      }
+     ],
+     "upgrade": {
+      "2.8.1": "2.8.1"
+     }
+    },
+    {
+     "id": "GHSA-8xpq-cjcf-3wh9",
+     "aliases": [
+      "CVE-2026-49401"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno: Permission Bypass via Unicode Normalization Mismatch on macOS (APFS)",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.7.14"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.7.13"
+      }
+     ],
+     "upgrade": {
+      "2.7.14": "2.7.14"
+     }
+    },
+    {
+     "id": "GHSA-968w-xfqw-vp9q",
+     "aliases": [
+      "CVE-2026-49406"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: BYONM module resolution allows `package.json` main path traversal to bypass `--allow-read` restrictions",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.7.12"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.7.11"
+      }
+     ],
+     "upgrade": {
+      "2.7.12": "2.7.12"
+     }
+    },
+    {
+     "id": "GHSA-9xg4-qhm4-g43w",
+     "aliases": [
+      "CVE-2026-49440"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno: Miller-Rabin Primality Test Allows Zero Rounds",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.8.0"
+      }
+     ],
+     "upgrade": {
+      "2.8.1": "2.8.1"
+     }
+    },
+    {
+     "id": "GHSA-chqv-56wv-7564",
+     "aliases": [
+      "CVE-2026-44726"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno's TLS retry copies stale upgrade hook, risking plaintext traffic",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2.0.0"
+          },
+          {
+           "fixed": "2.7.8"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.7.8": "2.7.8"
+     }
+    },
+    {
+     "id": "GHSA-cpgj-f7g3-2pp2",
+     "aliases": [
+      "CVE-2026-49859"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: `fetch()` API sandbox bypass via missing DNS resolution check",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.8.0"
+      }
+     ],
+     "upgrade": {
+      "2.8.1": "2.8.1"
+     }
+    },
+    {
+     "id": "GHSA-hmh4-3xvx-q5hr",
+     "aliases": [
+      "CVE-2026-27190"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno has a Command Injection via Incomplete shell metacharacter blocklist in node:child_process",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.6.8"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.6.8": "2.6.8"
+     }
+    },
+    {
+     "id": "GHSA-m2gf-x3f6-8hq3",
+     "aliases": [
+      "CVE-2025-61787"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno is Vulnerable to Command Injection on Windows During Batch File Execution",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.5.2"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.5.2": "2.5.2"
+     }
+    },
+    {
+     "id": "GHSA-m3c4-prhw-mrx6",
+     "aliases": [
+      "CVE-2026-22864"
+     ],
+     "severity": "HIGH",
+     "summary": "Deno has an incomplete fix for command-injection prevention on Windows — case-insensitive extension bypass",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.5.6"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.5.6": "2.5.6"
+     }
+    },
+    {
+     "id": "GHSA-qq26-84mh-26j9",
+     "aliases": [
+      "CVE-2025-61786"
+     ],
+     "severity": "LOW",
+     "summary": "Deno's --deny-read check does not prevent permission bypass",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.5.3"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.5.3": "2.5.3"
+     }
+    },
+    {
+     "id": "GHSA-v8fw-85r8-5m23",
+     "aliases": [
+      "CVE-2026-49411"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: Node TCPWrap numeric hostname aliases bypass --deny-net resolved-IP deny checks",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.8.0"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.7.14"
+      }
+     ],
+     "upgrade": {
+      "2.8.0": "2.8.0"
+     }
+    },
+    {
+     "id": "GHSA-vg2r-rmgp-cgqj",
+     "aliases": [
+      "CVE-2025-61785"
+     ],
+     "severity": "LOW",
+     "summary": "Deno's --deny-write check does not prevent permission bypass",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.5.3"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2.5.3": "2.5.3"
+     }
+    },
+    {
+     "id": "GHSA-x2qc-cmh9-f4hf",
+     "aliases": [
+      "CVE-2026-55517"
+     ],
+     "severity": "MODERATE",
+     "summary": "Deno: Denial of service via non-ASCII bytes in WebSocket response headers",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deno"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.7.5"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.7.4"
+      }
+     ],
+     "upgrade": {
+      "2.7.5": "2.7.5"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@microsoft/kiota"
+   },
+   "program": "Microsoft Kiota",
+   "releases": [
+    "1.25.0",
+    "1.25.1",
+    "1.25.1-preview.202504100001",
+    "1.25.1-preview.202504170001",
+    "1.25.1-preview.202504240001",
+    "1.25.1-preview.202505010001",
+    "1.26.0",
+    "1.26.1",
+    "1.27.0-preview.202505220001",
+    "1.27.0-preview.202505290001",
+    "1.27.0-preview.202506050001",
+    "1.27.0",
+    "1.28.0",
+    "1.29.0",
+    "1.30.0",
+    "1.31.0",
+    "1.31.1",
+    "1.32.3",
+    "1.32.4",
+    "1.32.5",
+    "1.33.0",
+    "1.34.0",
+    "1.34.1",
+    "1.35.0-preview.202609100001",
+    "1.29.2"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-2hx3-vp6r-mg3f",
+     "aliases": [
+      "CVE-2026-41134"
+     ],
+     "severity": "HIGH",
+     "summary": "Kiota: Code Generation Literal Injection",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.31.1"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.31.1": "1.31.1"
+     }
+    },
+    {
+     "id": "GHSA-3hrf-2gc2-mx32",
+     "aliases": [
+      "CVE-2026-59860"
+     ],
+     "severity": "HIGH",
+     "summary": "Microsoft Kiota: XML Doc-Comment Newline Breakout Code Injection",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.3"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.3": "1.32.3"
+     }
+    },
+    {
+     "id": "GHSA-4jwf-m4wg-8p66",
+     "aliases": [
+      "CVE-2026-59864"
+     ],
+     "severity": "CRITICAL",
+     "summary": "Microsoft Kiota: Path/URL injection into generated Copilot plugin manifest via x-ai-* extensions",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.5"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.5": "1.32.5"
+     }
+    },
+    {
+     "id": "GHSA-4rj6-vrwv-wr8m",
+     "aliases": [
+      "CVE-2026-59863"
+     ],
+     "severity": "HIGH",
+     "summary": "Microsoft Kiota Workspace-config poisoning: out-of-repo file write + generation-time SSRF",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.5"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.5": "1.32.5"
+     }
+    },
+    {
+     "id": "GHSA-4vv7-jj25-4gh6",
+     "aliases": [
+      "CVE-2026-59866"
+     ],
+     "severity": "HIGH",
+     "summary": "Microsoft Kiota: Arbitrary file write + code-injection via x-ms-kiota-info clientClassName and clientNamespaceName",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.5"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.5": "1.32.5"
+     }
+    },
+    {
+     "id": "GHSA-6gw6-rv2g-25mg",
+     "aliases": [
+      "CVE-2026-105795"
+     ],
+     "severity": "LOW",
+     "summary": "Kiota: Unsafe oauth_card_path references in Kiota-generated API plugin manifests",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.25.1"
+          },
+          {
+           "fixed": "1.35.0"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.35.0": "1.35.0"
+     }
+    },
+    {
+     "id": "GHSA-7f3j-j7jj-r3vr",
+     "aliases": [
+      "CVE-2026-59862"
+     ],
+     "severity": "HIGH",
+     "summary": "Microsoft Kiota: Code Generation Literal Injection in Kiota Python Generator",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenAPI.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.0"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.0": "1.32.3"
+     }
+    },
+    {
+     "id": "GHSA-hq9q-27g5-qwpj",
+     "aliases": [
+      "CVE-2026-59865"
+     ],
+     "severity": "CRITICAL",
+     "summary": "Microsoft Kiota: Command injection via x-ms-kiota-info dependencyInstallCommand surfaced by `kiota info`",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.5"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.5": "1.32.5"
+     }
+    },
+    {
+     "id": "GHSA-jqwh-526h-c92j",
+     "aliases": [
+      "CVE-2026-59859"
+     ],
+     "severity": "HIGH",
+     "summary": "Microsoft Kiota: Code Generation Literal Injection in Kiota PHP Generator",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.4"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.4": "1.32.4"
+     }
+    },
+    {
+     "id": "GHSA-p5rm-jg5c-8c77",
+     "aliases": [
+      "CVE-2026-73851"
+     ],
+     "severity": "MODERATE",
+     "summary": "Microsoft Kiota: Path traversal in generated plugin manifest static_template.file reference (percent-encoding bypass)",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.34.0"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.34.0": "1.34.0"
+     }
+    },
+    {
+     "id": "GHSA-rg4h-fpcp-2qm8",
+     "aliases": [
+      "CVE-2026-59867"
+     ],
+     "severity": "HIGH",
+     "summary": "Microsoft Kiota: Generation-time SSRF + remote/local file inclusion via unrestricted $ref",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.5"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.5": "1.32.5"
+     }
+    },
+    {
+     "id": "GHSA-rm89-rhwj-9j92",
+     "aliases": [
+      "CVE-2026-105796"
+     ],
+     "severity": "HIGH",
+     "summary": "Kiota: Code injection through doc-comment delimiter reformation in Kiota Java and PHP generators",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0.5.0"
+          },
+          {
+           "fixed": "1.35.0"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.35.0": "1.35.0"
+     }
+    },
+    {
+     "id": "GHSA-xg2h-5xr2-29jw",
+     "aliases": [
+      "CVE-2026-59861"
+     ],
+     "severity": "HIGH",
+     "summary": "Microsoft Kiota: Code Generation Literal Injection in Kiota Ruby Generator",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenAPI.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "1.30.0"
+          },
+          {
+           "fixed": "1.32.0"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "NuGet",
+        "name": "Microsoft.OpenApi.Kiota"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "1.29.1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "1.29.1": "1.29.2",
+      "1.32.0": "1.32.3"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@jdxcode/mise"
+   },
+   "program": "mise",
+   "releases": [
+    "2024.1.0",
+    "2024.1.2",
+    "2024.1.3",
+    "2024.1.4",
+    "2024.1.5",
+    "2024.1.6",
+    "2024.1.7",
+    "2024.1.9",
+    "2024.1.10",
+    "2024.1.11",
+    "2024.1.12",
+    "2024.1.13",
+    "2024.1.14",
+    "2024.1.15",
+    "2024.1.16",
+    "2024.1.17",
+    "2024.1.18",
+    "2024.1.19",
+    "2024.1.20",
+    "2024.1.21",
+    "2024.1.22",
+    "2024.1.23",
+    "2024.1.24",
+    "2024.1.25",
+    "2024.1.26",
+    "2024.1.27",
+    "2024.1.28",
+    "2024.1.30",
+    "2024.1.32",
+    "2024.1.33",
+    "2024.1.34",
+    "2024.1.35",
+    "2024.2.0",
+    "2024.2.1",
+    "2024.2.2",
+    "2024.2.3",
+    "2024.2.4",
+    "2024.2.5",
+    "2024.2.6",
+    "2024.2.7",
+    "2024.2.8",
+    "2024.2.9",
+    "2024.2.10",
+    "2024.2.11",
+    "2024.2.12",
+    "2024.2.13",
+    "2024.2.14",
+    "2024.2.15",
+    "2024.2.16",
+    "2024.2.17",
+    "2024.2.18",
+    "2024.2.19",
+    "2024.3.1",
+    "2024.3.2",
+    "2024.3.6",
+    "2024.3.7",
+    "2024.3.8",
+    "2024.3.9",
+    "2024.3.10",
+    "2024.3.11",
+    "2024.4.0",
+    "2024.4.1",
+    "2024.4.2",
+    "2024.4.3",
+    "2024.4.4",
+    "2024.4.5",
+    "2024.4.6",
+    "2024.4.7",
+    "2024.4.8",
+    "2024.4.10",
+    "2024.4.11",
+    "2024.4.12",
+    "2024.5.0",
+    "2024.5.1",
+    "2024.5.2",
+    "2024.5.3",
+    "2024.5.5",
+    "2024.5.7",
+    "2024.5.8",
+    "2024.5.9",
+    "2024.5.10",
+    "2024.5.11",
+    "2024.5.12",
+    "2024.5.13",
+    "2024.5.14",
+    "2024.5.15",
+    "2024.5.16",
+    "2024.5.17",
+    "2024.5.18",
+    "2024.5.19",
+    "2024.5.20",
+    "2024.5.21",
+    "2024.5.22",
+    "2024.5.23",
+    "2024.5.24",
+    "2024.5.26",
+    "2024.5.27",
+    "2024.5.28",
+    "2024.6.0",
+    "2024.6.1",
+    "2024.6.2",
+    "2024.6.3",
+    "2024.6.4",
+    "2024.6.5",
+    "2024.6.6",
+    "2024.7.0",
+    "2024.7.1",
+    "2024.7.2",
+    "2024.7.3",
+    "2024.7.4",
+    "2024.7.5",
+    "2024.8.0",
+    "2024.8.1",
+    "2024.8.2",
+    "2024.8.3",
+    "2024.8.4",
+    "2024.8.5",
+    "2024.8.6",
+    "2024.8.7",
+    "2024.8.8",
+    "2024.8.9",
+    "2024.8.10",
+    "2024.8.11",
+    "2024.8.12",
+    "2024.8.13",
+    "2024.8.14",
+    "2024.8.15",
+    "2024.9.0",
+    "2024.9.1",
+    "2024.9.2",
+    "2024.9.3",
+    "2024.9.4",
+    "2024.9.5",
+    "2024.9.6",
+    "2024.9.7",
+    "2024.9.8",
+    "2024.9.9",
+    "2024.9.10",
+    "2024.9.11",
+    "2024.9.12",
+    "2024.9.13",
+    "2024.10.0",
+    "2024.10.1",
+    "2024.10.2",
+    "2024.10.3",
+    "2024.10.4",
+    "2024.10.5",
+    "2024.10.6",
+    "2024.10.7",
+    "2024.10.8",
+    "2024.10.9",
+    "2024.10.10",
+    "2024.10.11",
+    "2024.10.12",
+    "2024.10.13",
+    "2024.11.0",
+    "2024.11.1",
+    "2024.11.2",
+    "2024.11.3",
+    "2024.11.4",
+    "2024.11.5",
+    "2024.11.6",
+    "2024.11.7",
+    "2024.11.8",
+    "2024.11.9",
+    "2024.11.10",
+    "2024.11.11",
+    "2024.11.12",
+    "2024.11.13",
+    "2024.11.14",
+    "2024.11.15",
+    "2024.11.16",
+    "2024.11.17",
+    "2024.11.18",
+    "2024.11.19",
+    "2024.11.20",
+    "2024.11.21",
+    "2024.11.22",
+    "2024.11.23",
+    "2024.11.24",
+    "2024.11.25",
+    "2024.11.26",
+    "2024.11.27",
+    "2024.11.28",
+    "2024.11.29",
+    "2024.11.30",
+    "2024.11.31",
+    "2024.11.32",
+    "2024.11.33",
+    "2024.11.34",
+    "2024.11.36",
+    "2024.11.37",
+    "2024.12.0",
+    "2024.12.1",
+    "2024.12.2",
+    "2024.12.3",
+    "2024.12.4",
+    "2024.12.5",
+    "2024.12.6",
+    "2024.12.7",
+    "2024.12.8",
+    "2024.12.9",
+    "2024.12.10",
+    "2024.12.11",
+    "2024.12.12",
+    "2024.12.13",
+    "2024.12.14",
+    "2024.12.15",
+    "2024.12.16",
+    "2024.12.17",
+    "2024.12.18",
+    "2024.12.19",
+    "2024.12.20",
+    "2024.12.21",
+    "2024.12.22",
+    "2024.12.23",
+    "2024.12.24",
+    "2025.1.0",
+    "2025.1.1",
+    "2025.1.2",
+    "2025.1.3",
+    "2025.1.4",
+    "2025.1.5",
+    "2025.1.6",
+    "2025.1.7",
+    "2025.1.8",
+    "2025.1.9",
+    "2025.1.10",
+    "2025.1.12",
+    "2025.1.13",
+    "2025.1.14",
+    "2025.1.15",
+    "2025.1.16",
+    "2025.1.17",
+    "2025.2.0",
+    "2025.2.1",
+    "2025.2.2",
+    "2025.2.3",
+    "2025.2.4",
+    "2025.2.5",
+    "2025.2.6",
+    "2025.2.7",
+    "2025.2.8",
+    "2025.2.9",
+    "2025.3.0",
+    "2025.3.1",
+    "2025.3.2",
+    "2025.3.3",
+    "2025.3.4",
+    "2025.3.6",
+    "2025.3.7",
+    "2025.3.8",
+    "2025.3.9",
+    "2025.3.10",
+    "2025.3.11",
+    "2025.4.0",
+    "2025.4.1",
+    "2025.4.2",
+    "2025.4.3",
+    "2025.4.4",
+    "2025.4.5",
+    "2025.4.6",
+    "2025.4.7",
+    "2025.4.8",
+    "2025.4.9",
+    "2025.4.10",
+    "2025.4.11",
+    "2025.4.12",
+    "2025.5.0",
+    "2025.5.1",
+    "2025.5.2",
+    "2025.5.3",
+    "2025.5.4",
+    "2025.5.5",
+    "2025.5.6",
+    "2025.5.8",
+    "2025.5.9",
+    "2025.5.10",
+    "2025.5.11",
+    "2025.5.12",
+    "2025.5.13",
+    "2025.5.14",
+    "2025.5.15",
+    "2025.5.16",
+    "2025.5.17",
+    "2025.6.0",
+    "2025.6.1",
+    "2025.6.2",
+    "2025.6.3",
+    "2025.6.4",
+    "2025.6.5",
+    "2025.6.6",
+    "2025.6.7",
+    "2025.6.8",
+    "2025.7.0",
+    "2025.7.1",
+    "2025.7.2",
+    "2025.7.3",
+    "2025.7.4",
+    "2025.7.7",
+    "2025.7.8",
+    "2025.7.9",
+    "2025.7.10",
+    "2025.7.11",
+    "2025.7.12",
+    "2025.7.13",
+    "2025.7.15",
+    "2025.7.16",
+    "2025.7.17",
+    "2025.7.18",
+    "2025.7.19",
+    "2025.7.20",
+    "2025.7.21",
+    "2025.7.22",
+    "2025.7.24",
+    "2025.7.25",
+    "2025.7.26",
+    "2025.7.27",
+    "2025.7.28",
+    "2025.7.29",
+    "2025.7.30",
+    "2025.7.31",
+    "2025.7.32",
+    "2025.8.0",
+    "2025.8.1",
+    "2025.8.2",
+    "2025.8.3",
+    "2025.8.4",
+    "2025.8.5",
+    "2025.8.6",
+    "2025.8.7",
+    "2025.8.8",
+    "2025.8.9",
+    "2025.8.10",
+    "2025.8.11",
+    "2025.8.12",
+    "2025.8.13",
+    "2025.8.14",
+    "2025.8.16",
+    "2025.8.17",
+    "2025.8.18",
+    "2025.8.19",
+    "2025.8.20",
+    "2025.8.21",
+    "2025.9.0",
+    "2025.9.5",
+    "2025.9.6",
+    "2025.9.7",
+    "2025.9.8",
+    "2025.9.9",
+    "2025.9.10",
+    "2025.9.12",
+    "2025.9.13",
+    "2025.9.14",
+    "2025.9.15",
+    "2025.9.16",
+    "2025.9.17",
+    "2025.9.18",
+    "2025.9.19",
+    "2025.9.20",
+    "2025.9.21",
+    "2025.9.22",
+    "2025.9.23",
+    "2025.9.24",
+    "2025.9.25",
+    "2025.10.0",
+    "2025.10.1",
+    "2025.10.2",
+    "2025.10.3",
+    "2025.10.4",
+    "2025.10.5",
+    "2025.10.6",
+    "2025.10.7",
+    "2025.10.8",
+    "2025.10.9",
+    "2025.10.10",
+    "2025.10.11",
+    "2025.10.12",
+    "2025.10.13",
+    "2025.10.14",
+    "2025.10.15",
+    "2025.10.16",
+    "2025.10.17",
+    "2025.10.18",
+    "2025.10.19",
+    "2025.10.20",
+    "2025.10.21",
+    "2025.11.0",
+    "2025.11.1",
+    "2025.11.2",
+    "2025.11.3",
+    "2025.11.4",
+    "2025.11.5",
+    "2025.11.6",
+    "2025.11.7",
+    "2025.11.8",
+    "2025.11.9",
+    "2025.11.10",
+    "2025.11.11",
+    "2025.12.0",
+    "2025.12.1",
+    "2026.1.1",
+    "2026.1.2",
+    "2026.1.3",
+    "2026.1.4",
+    "2026.1.5",
+    "2026.1.6",
+    "2026.1.7",
+    "2026.1.8",
+    "2026.1.9",
+    "2026.1.11",
+    "2026.1.12",
+    "2026.2.0",
+    "2026.2.1",
+    "2026.2.2",
+    "2026.2.3",
+    "2026.2.4",
+    "2026.2.5",
+    "2026.2.6",
+    "2026.2.7",
+    "2026.2.8",
+    "2026.2.9",
+    "2026.2.10",
+    "2026.2.11",
+    "2026.2.13",
+    "2026.2.15",
+    "2026.2.16",
+    "2026.2.17",
+    "2026.2.18",
+    "2026.2.19",
+    "2026.2.20",
+    "2026.2.21",
+    "2026.2.22",
+    "2026.2.23",
+    "2026.2.24",
+    "2026.3.0",
+    "2026.3.1",
+    "2026.3.2",
+    "2026.3.3",
+    "2026.3.4",
+    "2026.3.5",
+    "2026.3.6",
+    "2026.3.7",
+    "2026.3.8",
+    "2026.3.9",
+    "2026.3.10",
+    "2026.3.12",
+    "2026.3.13",
+    "2026.3.14",
+    "2026.3.15",
+    "2026.3.16",
+    "2026.3.17",
+    "2026.3.18",
+    "2026.4.0",
+    "2026.4.1",
+    "2026.4.3",
+    "2026.4.4",
+    "2026.4.5",
+    "2026.4.6",
+    "2026.4.7",
+    "2026.4.8",
+    "2026.4.9",
+    "2026.4.10",
+    "2026.4.11",
+    "2026.4.12",
+    "2026.4.14",
+    "2026.4.15",
+    "2026.4.16",
+    "2026.4.17",
+    "2026.4.18",
+    "2026.4.19",
+    "2026.4.20",
+    "2026.5.18",
+    "2026.6.0",
+    "2026.6.1",
+    "2026.6.3",
+    "2026.6.4",
+    "2026.6.5",
+    "2026.6.6",
+    "2026.6.9",
+    "2026.6.10",
+    "2026.6.11",
+    "2026.6.12",
+    "2026.6.13",
+    "2026.6.14",
+    "2026.7.0",
+    "2026.7.1",
+    "2026.7.2",
+    "2026.7.3",
+    "2026.7.4",
+    "2026.7.5",
+    "2026.7.6",
+    "2026.7.7",
+    "2026.7.11",
+    "2026.7.12",
+    "2026.7.13"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-29hf-rm4x-xxph",
+     "aliases": [
+      "CVE-2026-55448"
+     ],
+     "severity": "MODERATE",
+     "summary": "Mise's local credential_command executes untrusted config",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2026.3.15"
+          },
+          {
+           "fixed": "2026.6.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2026.6.4": "2026.6.4"
+     }
+    },
+    {
+     "id": "GHSA-436v-8fw5-4mj8",
+     "aliases": [
+      "CVE-2026-35533"
+     ],
+     "severity": "HIGH",
+     "summary": "Local settings bypass config trust checks",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2026.2.18"
+          },
+          {
+           "fixed": "2026.6.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2026.6.4": "2026.6.4"
+     }
+    },
+    {
+     "id": "GHSA-77g9-363w-rccq",
+     "aliases": [
+      "CVE-2026-55441"
+     ],
+     "severity": "HIGH",
+     "summary": "Mise vulnerable to arbitrary command execution via task-include files in an untrusted, config-less repository",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2026.6.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2026.6.4": "2026.6.4"
+     }
+    },
+    {
+     "id": "GHSA-f94h-j2qg-fxw3",
+     "aliases": [
+      "CVE-2026-54557"
+     ],
+     "severity": "MODERATE",
+     "summary": "mise HTTP backend uses raw version path for install symlink destination",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2026.6.1"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2026.5.16"
+      }
+     ],
+     "upgrade": {
+      "2026.6.1": "2026.6.1"
+     }
+    },
+    {
+     "id": "GHSA-fjj5-v948-whjj",
+     "aliases": [
+      "CVE-2026-33646"
+     ],
+     "severity": "CRITICAL",
+     "summary": "Mise Vulnerable to Arbitrary Code Execution via Tera Templates in .tool-versions Files (Trust Bypass)",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2026.3.10"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2026.3.10": "2026.3.10"
+     }
+    },
+    {
+     "id": "GHSA-g74g-rg72-j2p3",
+     "aliases": [
+      "CVE-2026-103929"
+     ],
+     "severity": "HIGH",
+     "summary": "mise permits untrusted local configuration to override default shell arguments",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2026.7.14"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2026.7.13"
+      }
+     ],
+     "upgrade": {
+      "2026.7.14": "2026.7.14"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "mise"
+   },
+   "program": "mise",
+   "releases": [
+    "2026.5.18",
+    "2026.6.0",
+    "2026.6.1",
+    "2026.6.3",
+    "2026.6.4",
+    "2026.6.5",
+    "2026.6.6",
+    "2026.6.9",
+    "2026.6.10",
+    "2026.6.11",
+    "2026.6.12",
+    "2026.6.13",
+    "2026.6.14",
+    "2026.7.0",
+    "2026.7.1",
+    "2026.7.2",
+    "2026.7.3",
+    "2026.7.4",
+    "2026.7.5",
+    "2026.7.6",
+    "2026.7.7",
+    "2026.7.11",
+    "2026.7.12",
+    "2026.7.13"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-29hf-rm4x-xxph",
+     "aliases": [
+      "CVE-2026-55448"
+     ],
+     "severity": "MODERATE",
+     "summary": "Mise's local credential_command executes untrusted config",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2026.3.15"
+          },
+          {
+           "fixed": "2026.6.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2026.6.4": "2026.6.4"
+     }
+    },
+    {
+     "id": "GHSA-436v-8fw5-4mj8",
+     "aliases": [
+      "CVE-2026-35533"
+     ],
+     "severity": "HIGH",
+     "summary": "Local settings bypass config trust checks",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "2026.2.18"
+          },
+          {
+           "fixed": "2026.6.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2026.6.4": "2026.6.4"
+     }
+    },
+    {
+     "id": "GHSA-77g9-363w-rccq",
+     "aliases": [
+      "CVE-2026-55441"
+     ],
+     "severity": "HIGH",
+     "summary": "Mise vulnerable to arbitrary command execution via task-include files in an untrusted, config-less repository",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2026.6.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "2026.6.4": "2026.6.4"
+     }
+    },
+    {
+     "id": "GHSA-g74g-rg72-j2p3",
+     "aliases": [
+      "CVE-2026-103929"
+     ],
+     "severity": "HIGH",
+     "summary": "mise permits untrusted local configuration to override default shell arguments",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "mise"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2026.7.14"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2026.7.13"
+      }
+     ],
+     "upgrade": {
+      "2026.7.14": "2026.7.14"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "pinchtab"
+   },
+   "program": "PinchTab",
+   "releases": [
+    "0.7.5",
+    "0.7.6",
+    "0.7.7",
+    "0.7.8",
+    "0.8.0",
+    "0.8.1",
+    "0.8.2",
+    "0.8.3",
+    "0.8.4",
+    "0.8.5"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-j65m-hv65-r264",
+     "aliases": [
+      "CVE-2026-33621"
+     ],
+     "severity": "MODERATE",
+     "summary": "PinchTab: Unapplied Rate Limiting Middleware Allows Unbounded Brute-Force of API Token",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0.7.7"
+          },
+          {
+           "fixed": "0.8.5"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.8.5": "0.8.5"
+     }
+    },
+    {
+     "id": "GHSA-mrqc-3276-74f8",
+     "aliases": [
+      "CVE-2026-33620"
+     ],
+     "severity": "MODERATE",
+     "summary": "PinchTab: API Bearer Token Exposed in URL Query Parameter via Server Logs and Intermediary Systems",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0.7.8"
+          },
+          {
+           "fixed": "0.8.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.8.4": "0.8.4"
+     }
+    },
+    {
+     "id": "GHSA-p8mm-644p-phmh",
+     "aliases": [
+      "CVE-2026-33623"
+     ],
+     "severity": "MODERATE",
+     "summary": "PinchTab: OS Command Injection via Profile Name in Windows Cleanup Routine Enables Arbitrary Command Execution",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab/cmd/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.8.5"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 0.8.4"
+      },
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.8.5"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.8.5": "0.8.5"
+     }
+    },
+    {
+     "id": "GHSA-qwxp-6qf9-wr4m",
+     "aliases": [
+      "CVE-2026-33081"
+     ],
+     "severity": "MODERATE",
+     "summary": "PinchTab has a Blind SSRF via browser-side redirect bypass in /download URL validation",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.8.3"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 0.8.2"
+      }
+     ],
+     "upgrade": {
+      "0.8.3": "0.8.3"
+     }
+    },
+    {
+     "id": "GHSA-rw8p-c6hf-q3pg",
+     "aliases": [
+      "CVE-2026-30834"
+     ],
+     "severity": "HIGH",
+     "summary": "PinchTab has SSRF with Full Response Exfiltration via Download Handler",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab/cmd/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.7.7"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 0.7.6"
+      }
+     ],
+     "upgrade": {
+      "0.7.7": "0.7.7"
+     }
+    },
+    {
+     "id": "GHSA-w5pc-m664-r62v",
+     "aliases": [
+      "CVE-2026-33622"
+     ],
+     "severity": "MODERATE",
+     "summary": "A PinchTab Security Policy Bypass in /wait Allows Arbitrary JavaScript Execution",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab/cmd/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0.8.3"
+          },
+          {
+           "last_affected": "0.8.5"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0.8.3"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {}
+    },
+    {
+     "id": "GHSA-xqq2-4j46-vwp7",
+     "aliases": [
+      "CVE-2026-33619"
+     ],
+     "severity": "MODERATE",
+     "summary": "PinchTab has Unauthenticated Blind SSRF in Task Scheduler via Unvalidated callbackUrl",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/pinchtab/pinchtab"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.8.4"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 0.8.3"
+      }
+     ],
+     "upgrade": {
+      "0.8.4": "0.8.4"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "dagu"
+   },
+   "program": "Dagu",
+   "releases": [
+    "1.17.4",
+    "1.18.0",
+    "1.18.1",
+    "1.18.2",
+    "1.18.3",
+    "1.18.5",
+    "1.18.6",
+    "1.19.0",
+    "1.19.1",
+    "1.20.0",
+    "1.21.0",
+    "1.22.0",
+    "1.22.1",
+    "1.22.2",
+    "1.22.4",
+    "1.22.5",
+    "1.22.7",
+    "1.22.8",
+    "1.22.9",
+    "1.22.10"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-6qr9-g2xw-cw92",
+     "aliases": [],
+     "severity": "CRITICAL",
+     "summary": "Dagu affected by unauthenticated RCE via inline DAG spec in default configuration",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/dagu-org/dagu"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "last_affected": "1.30.3"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {}
+    },
+    {
+     "id": "GHSA-m4q3-457p-hh2x",
+     "aliases": [
+      "CVE-2026-31886"
+     ],
+     "severity": "CRITICAL",
+     "summary": "Dagu: Path Traversal via `dagRunId` in Inline DAG Execution",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/dagu-org/dagu"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "last_affected": "2.2.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {}
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@dagu-org/dagu"
+   },
+   "program": "Dagu",
+   "releases": [
+    "1.17.4",
+    "1.22.10",
+    "1.23.0",
+    "1.23.2",
+    "1.23.3",
+    "1.24.0",
+    "1.24.2",
+    "1.24.5",
+    "1.24.6",
+    "1.24.7",
+    "1.24.8",
+    "1.24.11",
+    "1.25.0",
+    "1.25.1",
+    "1.26.6",
+    "1.26.7",
+    "1.27.0",
+    "1.28.0",
+    "1.29.0",
+    "1.29.1",
+    "1.29.2",
+    "1.30.2"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-6qr9-g2xw-cw92",
+     "aliases": [],
+     "severity": "CRITICAL",
+     "summary": "Dagu affected by unauthenticated RCE via inline DAG spec in default configuration",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/dagu-org/dagu"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "last_affected": "1.30.3"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {}
+    },
+    {
+     "id": "GHSA-m4q3-457p-hh2x",
+     "aliases": [
+      "CVE-2026-31886"
+     ],
+     "severity": "CRITICAL",
+     "summary": "Dagu: Path Traversal via `dagRunId` in Inline DAG Execution",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/dagu-org/dagu"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "last_affected": "2.2.4"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {}
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@dagucloud/dagu"
+   },
+   "program": "Dagu",
+   "releases": [
+    "2.6.4",
+    "2.6.5",
+    "2.6.6",
+    "2.6.7",
+    "2.6.8",
+    "2.6.9",
+    "2.6.10",
+    "2.7.2",
+    "2.7.3",
+    "2.7.4",
+    "2.7.5",
+    "2.7.6",
+    "2.7.7",
+    "2.7.8",
+    "2.7.9",
+    "2.7.10",
+    "2.7.11",
+    "2.7.12",
+    "2.7.13",
+    "2.7.14",
+    "2.7.15",
+    "2.7.16",
+    "2.7.17",
+    "2.8.0",
+    "2.8.2",
+    "2.8.3",
+    "2.9.0",
+    "2.9.1",
+    "2.10.0",
+    "2.10.1",
+    "2.10.4",
+    "2.10.5",
+    "2.10.6",
+    "2.10.7"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-5m6c-38r8-5w76",
+     "aliases": [
+      "CVE-2026-102943"
+     ],
+     "severity": "MODERATE",
+     "summary": "Dagu MCP DAG specification read bypasses path containment and workspace isolation",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/dagu-org/dagu/v2"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "2.11.0"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 2.10.7"
+      }
+     ],
+     "upgrade": {
+      "2.11.0": "2.11.0"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "devspace"
+   },
+   "program": "DevSpace",
+   "releases": [
+    "3.3.1",
+    "3.4.0",
+    "3.5.1",
+    "3.5.2",
+    "3.5.3",
+    "3.5.4-beta2",
+    "3.5.4-beta3",
+    "3.5.4-beta4",
+    "3.5.4-beta5",
+    "3.5.5",
+    "3.5.6",
+    "3.5.7",
+    "3.5.8",
+    "3.5.9",
+    "3.5.10",
+    "3.5.11",
+    "3.5.12",
+    "3.5.13-alpha",
+    "3.5.13-beta2",
+    "3.5.14",
+    "3.5.15",
+    "3.5.16",
+    "3.5.17",
+    "3.5.18",
+    "4.0.0-beta1",
+    "4.0.0-beta2",
+    "4.0.0-beta4",
+    "4.0.0-rc",
+    "4.0.0-rc.2",
+    "4.0.0-rc3",
+    "4.0.0-rc.5",
+    "4.0.0",
+    "4.0.1",
+    "4.0.2",
+    "4.0.3",
+    "4.0.4",
+    "4.1.0",
+    "4.1.1",
+    "4.1.2",
+    "4.1.3",
+    "4.2.0-beta.1",
+    "4.2.0-beta.3",
+    "4.2.0-beta.2",
+    "4.2.0-beta.4",
+    "4.2.0-beta.5",
+    "4.2.0",
+    "4.2.1",
+    "4.3.0",
+    "4.3.1",
+    "4.3.2",
+    "4.3.3",
+    "4.3.4",
+    "4.3.5",
+    "4.3.6",
+    "4.5.0",
+    "4.5.1",
+    "4.5.2",
+    "4.5.3",
+    "4.5.4",
+    "4.6.0-beta.2",
+    "4.6.1",
+    "4.6.2",
+    "4.7.0",
+    "4.8.0-beta.1",
+    "4.8.0-beta.2",
+    "4.8.0",
+    "4.9.0",
+    "4.9.1",
+    "4.9.3-beta.1",
+    "4.9.3",
+    "4.9.4",
+    "4.10.0",
+    "4.11.0-beta.1",
+    "4.11.0-beta.2",
+    "4.11.0",
+    "4.11.1",
+    "4.12.0-beta.1",
+    "4.12.0",
+    "4.12.1",
+    "4.12.2",
+    "4.12.3",
+    "4.12.4-beta.1",
+    "4.12.4",
+    "4.12.5-beta.1",
+    "4.12.5-beta.2",
+    "4.12.5-beta.3",
+    "4.12.5",
+    "4.13.0-beta.1",
+    "4.13.0"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-6h8c-gw33-cjm2",
+     "aliases": [
+      "CVE-2020-15391"
+     ],
+     "severity": "CRITICAL",
+     "summary": "DevSpace vulnerable to remote code execution",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/loft-sh/devspace"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "4.14.0"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 4.13.0"
+      }
+     ],
+     "upgrade": {
+      "4.14.0": "4.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "deepseek-tui"
+   },
+   "program": "DeepSeek TUI",
+   "releases": [
+    "0.3.28",
+    "0.3.32",
+    "0.4.4",
+    "0.4.8",
+    "0.5.2",
+    "0.6.1",
+    "0.6.3",
+    "0.6.5",
+    "0.6.6",
+    "0.6.7",
+    "0.7.0",
+    "0.7.1",
+    "0.7.2",
+    "0.7.4",
+    "0.7.5",
+    "0.7.6",
+    "0.7.7",
+    "0.7.8",
+    "0.8.0",
+    "0.8.1",
+    "0.8.2",
+    "0.8.3",
+    "0.8.4",
+    "0.8.7",
+    "0.8.8",
+    "0.8.9",
+    "0.8.10",
+    "0.8.11",
+    "0.8.12",
+    "0.8.13",
+    "0.8.14",
+    "0.8.15",
+    "0.8.16",
+    "0.8.17",
+    "0.8.18",
+    "0.8.20",
+    "0.8.21",
+    "0.8.22",
+    "0.8.23",
+    "0.8.24",
+    "0.8.25"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-72w5-pf8h-xfp4",
+     "aliases": [
+      "CVE-2026-45374"
+     ],
+     "severity": "CRITICAL",
+     "summary": "DeepSeek TUI: task_create Insecure Defaults Enable RCE via Prompt Injection in Project Files",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deepseek-tui"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.8.26"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.8.26": "0.8.26"
+     }
+    },
+    {
+     "id": "GHSA-88gh-2526-gfrr",
+     "aliases": [
+      "CVE-2026-45373"
+     ],
+     "severity": "HIGH",
+     "summary": "DeepSeek TUI has SSRF‌ IPV6 bypass",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "deepseek-tui"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.8.26"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.8.26": "0.8.26"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@eat-pray-ai/yutu"
+   },
+   "program": "yutu",
+   "releases": [
+    "0.10.7-dev",
+    "0.10.7-dev1",
+    "0.10.7",
+    "0.10.8-dev1",
+    "0.10.8"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-2c7f-fxww-6w6c",
+     "aliases": [
+      "CVE-2026-50158"
+     ],
+     "severity": "HIGH",
+     "summary": "yutu: Arbitrary File Write via MCP `caption-download` Tool",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/eat-pray-ai/yutu"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.10.9-dev1"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.10.9-dev1": "0.10.9-dev1"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "genieacs-mcp"
+   },
+   "program": "genieacs-mcp",
+   "releases": [
+    "0.0.9",
+    "0.0.10",
+    "0.0.11",
+    "0.1.0",
+    "0.2.0",
+    "0.3.0",
+    "0.3.1"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-cmwv-wf9p-p8wx",
+     "aliases": [
+      "CVE-2026-55637"
+     ],
+     "severity": "HIGH",
+     "summary": "genieacs-mcp: DNS rebinding reaches local GenieACS MCP Streamable HTTP transport",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/geiserx/genieacs-mcp"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.3.2"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 0.3.1"
+      }
+     ],
+     "upgrade": {
+      "0.3.2": "0.3.2"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "@safedep/gryph"
+   },
+   "program": "Gryph",
+   "releases": [
+    "0.2.0",
+    "0.2.1",
+    "0.2.2",
+    "0.2.3",
+    "0.2.4",
+    "0.2.5",
+    "0.2.6",
+    "0.2.7",
+    "0.2.8",
+    "0.2.9",
+    "0.3.0",
+    "0.3.1",
+    "0.3.2",
+    "0.3.3",
+    "0.3.4",
+    "0.3.5",
+    "0.3.6",
+    "0.3.7",
+    "0.3.8",
+    "0.4.0",
+    "0.5.0",
+    "0.5.1",
+    "0.6.0"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-f3jg-756w-gm35",
+     "aliases": [
+      "CVE-2026-45046"
+     ],
+     "severity": "MODERATE",
+     "summary": "Gryph Agents Payload Filter Fails to Strip Tool Payload for Sensitive Content",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "Go",
+        "name": "github.com/safedep/gryph"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.7.0"
+          }
+         ]
+        }
+       ],
+       "last_known_affected_version_range": "<= 0.6.0"
+      }
+     ],
+     "upgrade": {
+      "0.7.0": "0.7.0"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "microsandbox"
+   },
+   "program": "microsandbox",
+   "releases": [
+    "0.3.6",
+    "0.3.7",
+    "0.3.8",
+    "0.3.9",
+    "0.3.10",
+    "0.3.11",
+    "0.3.12",
+    "0.3.13",
+    "0.3.14",
+    "0.4.0",
+    "0.4.1",
+    "0.4.2",
+    "0.4.3",
+    "0.4.4",
+    "0.4.5",
+    "0.4.6",
+    "0.5.1",
+    "0.5.2",
+    "0.5.3",
+    "0.5.4",
+    "0.5.5",
+    "0.5.6",
+    "0.5.7"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-m8f5-rh7h-vgg3",
+     "aliases": [
+      "CVE-2026-61670"
+     ],
+     "severity": "MODERATE",
+     "summary": "microsandbox: Secret values exposed in world-readable process arguments",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "microsandbox"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.5.10"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.5.10": "0.5.10"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "microsandbox"
+   },
+   "program": "microsandbox",
+   "releases": [
+    "0.4.0",
+    "0.4.1",
+    "0.4.2",
+    "0.4.3",
+    "0.4.4",
+    "0.4.5",
+    "0.4.6",
+    "0.5.0",
+    "0.5.1",
+    "0.5.2",
+    "0.5.3",
+    "0.5.4",
+    "0.5.5",
+    "0.5.6",
+    "0.5.7",
+    "0.5.8"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-m8f5-rh7h-vgg3",
+     "aliases": [
+      "CVE-2026-61670"
+     ],
+     "severity": "MODERATE",
+     "summary": "microsandbox: Secret values exposed in world-readable process arguments",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "microsandbox"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.5.10"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.5.10": "0.5.10"
+     }
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "sccache"
+   },
+   "program": "sccache",
+   "releases": [
+    "0.3.1",
+    "0.3.3"
+   ],
+   "advisories": [
+    {
+     "id": "GHSA-x7fr-pg8f-93f5",
+     "aliases": [
+      "CVE-2023-1521"
+     ],
+     "severity": "HIGH",
+     "summary": "sccache vulnerable to privilege escalation if server is run as root",
+     "affected": [
+      {
+       "package": {
+        "ecosystem": "crates.io",
+        "name": "sccache"
+       },
+       "ranges": [
+        {
+         "events": [
+          {
+           "introduced": "0"
+          },
+          {
+           "fixed": "0.4.0"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "upgrade": {
+      "0.4.0": "0.4.0"
+     }
+    }
+   ]
+  }
+ ]
+}

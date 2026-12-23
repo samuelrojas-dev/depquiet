@@ -41,7 +41,7 @@ def test_only_the_wrong_package_and_its_versions_match(ids, name, version, row):
 
 def test_every_row_is_complete():
     rows = load_wrong_packages()
-    assert len({(r["id"], r["package"]["name"]) for r in rows}) == len(rows) == 14
+    assert len({(r["id"], r["package"]["name"]) for r in rows}) == len(rows) == 37
     for row in rows:
         assert row["id"].startswith("PYSEC-")
         assert row["package"]["name"] == normalize("PyPI", row["package"]["name"])
