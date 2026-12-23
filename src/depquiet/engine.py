@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Protocol
 
+from depquiet.corrections import wrong_package
 from depquiet.cve_aliases import resolve_cve_aliases
 from depquiet.depgraph import DependencyGraph
 from depquiet.filters.devdep import DevDepFilter
@@ -373,6 +374,7 @@ def scan(
     # Trivy, OSV) keep the merged graph.
     graph = DependencyGraph.from_project(project, ecosystem=_SCANNER_ECOSYSTEM.get(pm or ""))
     contexts = _project_contexts(project, graph)
+    maybe_python = _SCANNER_ECOSYSTEM.get(pm or "", "python") == "python"
     epss_filter = EpssFilter(threshold=epss_threshold)
     template_filter = TemplateFilter(template_dirs=template_dirs)
 
@@ -509,6 +511,19 @@ def scan(
                 f"GitHub's advisory ends its range at {vuln.outside_range}, which leaves out "
                 f"{vuln.version}. Its OSV record lost that end, so OSV.dev flags every later "
                 "release too.",
+            )
+
+        # The advisory is about another product. Python only: the rows are PyPI records.
+        row = wrong_package(vuln.ids, vuln.package, vuln.version) if maybe_python else None
+        if row:
+            vuln.wrong_package = row["about"]
+            reasons.append(FilterReason.WRONG_PACKAGE)
+            evidence.observations.insert(
+                0,
+                f"{row['id']} names {vuln.package}, but the bug is in {row['about']}. The right "
+                f"package is {row['right_package']}. None of that code was found in the "
+                f"{vuln.package} releases checked."
+                + (f" {row['note']}" if row.get("note") else ""),
             )
 
         # Filter 3: Low EPSS score

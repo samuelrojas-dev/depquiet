@@ -115,6 +115,7 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None
             FilterReason.LOW_EPSS: "EPSS below configured threshold — lower remediation priority",
             FilterReason.COMMUNITY_TEMPLATE: "community template — dismissal conditions matched",
             FilterReason.OUTSIDE_RANGE: "outside GitHub's own range, which its OSV record lost",
+            FilterReason.WRONG_PACKAGE: "the advisory is about another product, not this package",
         }
 
         ordered = sorted(by_reason.items(), key=lambda x: (-x[1], x[0].value))

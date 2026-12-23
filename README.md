@@ -38,6 +38,8 @@ Every scan also checks your lockfiles, offline, against the
 [advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
 166 corrections sent to GitHub (19 merged so far, 6 withdrawn), 16 confirmed by the package's
 maintainer, plus 7 of other people's that it checked and confirmed. For the ones still open, it names the release to upgrade to while GitHub reviews them. They are also published as OSV records. A [study of 12,943 advisory entries](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-fixed-versions) found 12 more whose fixed release does not contain the fix. [Another](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-late-ranges) found 29 whose range starts too late, leaving out older releases with the same vulnerable code; the releases left out of the node-tar and glob-parent advisories alone had about 37 million npm downloads in one week.
+It filters alerts [about another product](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md): pip-audit reports a bug in Selenium Server, a Java
+program, for the `selenium` Python package.
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
 30 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
 `github.com/foo/bar/v2`, so Dependabot reports those releases clean (argo-cd, nats-server,
@@ -463,6 +465,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Open ranges](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/open-ranges.md) | `--open-ranges`: locked releases from the year after an advisory range that names no fix ended, offline, in seven ecosystems; leads to check, off by default |
 | [Advisory corrections](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md) | advisory ranges found wrong and checked by hand: checked on every scan (`--no-corrections` to skip), and published as OSV records |
 | [Go module paths](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md) | Go advisories that give a 2.x or later range under a path that major was never published under: checked on every scan, offline |
+| [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |
 | [CI integration](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/ci.md) | the GitHub Action, its inputs and outputs, exit codes |

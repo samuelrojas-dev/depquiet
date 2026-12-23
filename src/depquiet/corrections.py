@@ -120,6 +120,32 @@ def _module_path_note(row: dict[str, Any]) -> str:
 
 
 @cache
+def load_wrong_packages() -> tuple[dict[str, Any], ...]:
+    """PyPI records about another product, each checked against the published releases."""
+    raw = (files("depquiet") / "data" / "wrong_packages.json").read_text("utf-8")
+    return tuple(json.loads(raw)["records"])
+
+
+def wrong_package(ids: Iterable[str], name: str, version: str) -> dict[str, Any] | None:
+    """The row saying this alert is about another product, or None.
+
+    PYSEC-2022-43167 names PyPI's ``selenium``, but the bug is in Selenium Server, which is
+    Java. A version outside the row's range, or one that cannot be read, is never matched.
+    """
+    if not version.strip() or version_key(version, "PyPI") is None:
+        return None
+    known = {i.upper() for i in ids}
+    for row in load_wrong_packages():
+        if (
+            normalize("PyPI", name) == row["package"]["name"]
+            and known & {row["id"], *row["aliases"]}
+            and covered([row], version)
+        ):
+            return row
+    return None
+
+
+@cache
 def load() -> tuple[dict[str, Any], ...]:
     """The corrections shipped with depquiet, merged ones included."""
     raw = (files("depquiet") / "data" / "advisory_corrections.json").read_text("utf-8")

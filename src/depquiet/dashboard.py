@@ -43,6 +43,7 @@ _FILTER_TEXT = {
     FilterReason.COMMUNITY_TEMPLATE: "matched a community template",
     FilterReason.IGNORED: "ignored in your depquiet configuration",
     FilterReason.OUTSIDE_RANGE: "outside the range GitHub's advisory gives",
+    FilterReason.WRONG_PACKAGE: "the advisory is about another product",
 }
 
 
