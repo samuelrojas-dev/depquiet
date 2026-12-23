@@ -348,6 +348,16 @@ def explain_triage(tr: TriageResult, kev_checked: bool | None = True) -> Explana
             )
         )
 
+    if tr.vuln.wrong_package:
+        signals.append(
+            Signal(
+                name="Advisory's product",
+                value=tr.vuln.wrong_package,
+                effect="filtered",
+                detail=f"The advisory names {tr.vuln.package} by mistake",
+            )
+        )
+
     # 6. Ignore rule
     if FilterReason.IGNORED in tr.reasons:
         signals.append(
@@ -465,6 +475,7 @@ def find_cve_in_json(data: dict[str, Any], cve_id: str) -> TriageResult | None:
         component_resolution_complete=resolution_complete,
         is_dev=entry.get("is_dev", "dev_dependency" in entry.get("reasons", [])),
         outside_range=str(entry.get("outside_range") or ""),
+        wrong_package=str(entry.get("wrong_package") or ""),
         is_direct=entry.get("is_direct") is not False,
     )
     reasons = [

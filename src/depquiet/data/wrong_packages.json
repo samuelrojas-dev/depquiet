@@ -1,0 +1,392 @@
+{
+ "checked": "2026-12-22",
+ "records": [
+  {
+   "id": "PYSEC-2022-43167",
+   "aliases": [
+    "CVE-2022-28108",
+    "GHSA-h2rr-m97p-6jq9"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "selenium"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "4.0.0"
+      }
+     ]
+    }
+   ],
+   "about": "Selenium Server (Grid), a Java program",
+   "right_package": "org.seleniumhq.selenium:selenium-server (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2023-188",
+   "aliases": [
+    "CVE-2023-39410",
+    "GHSA-rhrv-645h-fjfh"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "avro"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.11.3"
+      }
+     ]
+    }
+   ],
+   "about": "the Avro Java SDK",
+   "right_package": "org.apache.avro:avro (Maven)",
+   "absent": "(^|/)avro[^/]*\\.jar$|\\.(java|class)$"
+  },
+  {
+   "id": "PYSEC-2026-26",
+   "aliases": [
+    "CVE-2025-33042",
+    "GHSA-rp46-r563-jrc7"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "avro"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.11.5"
+      }
+     ]
+    }
+   ],
+   "about": "the Avro Java SDK",
+   "right_package": "org.apache.avro:avro-compiler (Maven)",
+   "absent": "(^|/)avro[^/]*\\.jar$|\\.(java|class)$"
+  },
+  {
+   "id": "PYSEC-2026-2120",
+   "aliases": [
+    "CVE-2026-31900",
+    "GHSA-v53h-f6m7-xcgm"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "black"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "26.3.0"
+      }
+     ]
+    }
+   ],
+   "about": "the psf/black GitHub Action",
+   "right_package": "psf/black (GitHub Actions)",
+   "absent": "INPUT_USE_PYPROJECT|(^|/)action/main\\.py$"
+  },
+  {
+   "id": "PYSEC-2021-387",
+   "aliases": [
+    "CVE-2021-42343",
+    "GHSA-hwqr-f3v9-hwxr",
+    "GHSA-j8fq-86c5-5v2r"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "dask"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2021.10.0"
+      }
+     ]
+    }
+   ],
+   "about": "dask.distributed, a separate package",
+   "right_package": "distributed (PyPI)",
+   "absent": "^class LocalCluster\\b",
+   "control": "distributed==2021.9.1"
+  },
+  {
+   "id": "PYSEC-2026-2194",
+   "aliases": [
+    "CVE-2026-48776",
+    "GHSA-w39p-vh2g-g8g5"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "langgraph"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.3.15"
+      }
+     ]
+    }
+   ],
+   "about": "langgraph-sdk, whose 0.3.15 is not langgraph's",
+   "right_package": "langgraph-sdk (PyPI)",
+   "absent": "^class (Sync)?(Threads|Assistants)Client\\b",
+   "control": "langgraph-sdk==0.3.14"
+  },
+  {
+   "id": "PYSEC-2023-136",
+   "aliases": [
+    "CVE-2023-39553",
+    "GHSA-mq4v-6vg4-796c"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-airflow"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.4.3"
+      }
+     ]
+    }
+   ],
+   "about": "the Airflow Drill provider",
+   "right_package": "apache-airflow-providers-apache-drill (PyPI)",
+   "absent": "^class DrillHook\\b",
+   "control": "apache-airflow-providers-apache-drill==2.4.2"
+  },
+  {
+   "id": "PYSEC-2023-3",
+   "aliases": [
+    "CVE-2023-28707",
+    "GHSA-85pf-r4c7-3j9r"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-airflow"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.3.2"
+      }
+     ]
+    }
+   ],
+   "about": "the Airflow Drill provider",
+   "right_package": "apache-airflow-providers-apache-drill (PyPI)",
+   "absent": "^class DrillHook\\b",
+   "control": "apache-airflow-providers-apache-drill==2.3.1"
+  },
+  {
+   "id": "PYSEC-2023-314",
+   "aliases": [
+    "CVE-2023-25693",
+    "GHSA-j69x-v4wc-3fpf"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-airflow"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "3.1.1"
+      }
+     ]
+    }
+   ],
+   "about": "the Airflow Sqoop provider",
+   "right_package": "apache-airflow-providers-apache-sqoop (PyPI)",
+   "absent": "^class SqoopHook\\(",
+   "control": "apache-airflow-providers-apache-sqoop==3.1.0",
+   "note": "apache-airflow 1.10 did include this hook, so releases before 2.0.0 are not filtered."
+  },
+  {
+   "id": "PYSEC-2025-87",
+   "aliases": [
+    "CVE-2025-67895",
+    "GHSA-66h8-3g48-6hx8"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-airflow"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.0.0"
+      }
+     ]
+    }
+   ],
+   "about": "the Airflow Edge3 provider",
+   "right_package": "apache-airflow-providers-edge3 (PyPI)",
+   "absent": "providers/edge3?/|^class EdgeExecutor\\b",
+   "control": "apache-airflow-providers-edge3==1.5.0"
+  },
+  {
+   "id": "PYSEC-2025-101",
+   "aliases": [
+    "CVE-2025-52490",
+    "GHSA-pqhp-4xfc-hjgq"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "couchbase"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.2.6"
+      }
+     ]
+    }
+   ],
+   "about": "Couchbase Sync Gateway, a server written in Go",
+   "right_package": "github.com/couchbase/sync_gateway (Go)",
+   "absent": "sgcollect|sync_gateway"
+  },
+  {
+   "id": "PYSEC-2025-102",
+   "aliases": [
+    "CVE-2025-51481",
+    "GHSA-h7x8-jv97-fvvm"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "dagster-ge"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.10.14"
+      }
+     ]
+    }
+   ],
+   "about": "dagster itself, not this integration",
+   "right_package": "dagster (PyPI)",
+   "absent": "def get_notebook_data\\b",
+   "control": "dagster==1.10.14"
+  },
+  {
+   "id": "PYSEC-2022-43189",
+   "aliases": [
+    "CVE-2022-24124",
+    "GHSA-m358-g4rp-533r"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "casdoor"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.13.1"
+      }
+     ]
+    }
+   ],
+   "about": "the Casdoor server, written in Go",
+   "right_package": "github.com/casdoor/casdoor (Go)",
+   "absent": "\\.go$"
+  },
+  {
+   "id": "PYSEC-2022-43190",
+   "aliases": [
+    "CVE-2022-38638",
+    "GHSA-9vm3-r8gq-cr6x"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "casdoor"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.97.3"
+      }
+     ]
+    }
+   ],
+   "about": "the Casdoor server, written in Go",
+   "right_package": "github.com/casdoor/casdoor (Go)",
+   "absent": "\\.go$"
+  }
+ ]
+}

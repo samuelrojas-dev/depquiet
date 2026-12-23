@@ -7,10 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- The Black correction (GHSA-3936-cmfr-pm3m) links to #13136, which replaces #13135. The range is the
-  same, 24.1.1.
-
 ### Added
 - `corrections/pr_audit.py`: checks that every open correction's pull request still says what its
   record says. GitHub's form can leave an old range next to the new one; it found that in one
@@ -46,6 +42,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Four corrections record their copy in the Go vulnerability database, which `govulncheck`
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
+
+## [0.108.0] - 2026-12-22
+
+### Added
+- Alerts about another product are filtered, with the reason shown. 14 records in PyPI's advisory
+  database name the wrong package: pip-audit reports a bug in Selenium Server, which is Java, for
+  the `selenium` bindings, and bugs in the Avro Java SDK for `avro`. The others are for `black`,
+  `dask`, `langgraph`, `apache-airflow`, `couchbase`, `dagster-ge` and `casdoor`
+  ([docs](docs/wrong-packages.md)).
+- `corrections/wrong_packages.py` checks each of those records against the published releases.
+
+### Changed
+- The Black correction (GHSA-3936-cmfr-pm3m) links to #13136, which replaces #13135. The range is the
+  same, 24.1.1.
 
 ## [0.107.4] - 2026-12-23
 

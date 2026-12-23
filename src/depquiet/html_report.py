@@ -197,6 +197,7 @@ def _build_reason_rows(result: ScanResult) -> str:
         FilterReason.COMMUNITY_TEMPLATE: "Community template match",
         FilterReason.IGNORED: "Suppressed (.depquiet-ignore)",
         FilterReason.OUTSIDE_RANGE: "Outside GitHub's own range",
+        FilterReason.WRONG_PACKAGE: "Advisory is about another product",
     }
 
     rows = []
