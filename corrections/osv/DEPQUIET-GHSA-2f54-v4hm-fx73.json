@@ -1,0 +1,344 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-2f54-v4hm-fx73",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-2f54-v4hm-fx73"
+ ],
+ "summary": "Corrected affected versions for GHSA-2f54-v4hm-fx73",
+ "details": "Apache Flink: Remote code execution via SQL injection in code generation\n\nThe advisory names only the Maven packages, but apache-flink-libraries, which apache-flink installs, ships the same flink-table-planner jar, so Dependabot, pip-audit and OSV.dev do not alert on it. The escaping the fix adds to LikeCallGen and JsonGenerateUtils is missing in 1.20.3, 2.0.1, 2.1.1 and 2.2.0 and present in 1.20.4, 2.0.2, 2.1.2 and 2.2.1.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13141.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-flink-libraries"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "1.15.0"
+      },
+      {
+       "fixed": "1.20.4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-flink-libraries"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "2.0.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-flink-libraries"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.1.0"
+      },
+      {
+       "fixed": "2.1.2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-flink-libraries"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.2.0"
+      },
+      {
+       "fixed": "2.2.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-2f54-v4hm-fx73"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13141"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apache/flink/commit/64007b131d689158af90ca1c1b71b018129a85c5"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apache/flink/commit/8db22cf8fbc4c785f6ffd41c2fd3e8b64a9688cd"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-planner_2.12"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.15.0"
+       },
+       {
+        "fixed": "1.20.4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-planner_2.12"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.0.2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-planner_2.12"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.1.0"
+       },
+       {
+        "fixed": "2.1.2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-planner_2.12"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.2.0"
+       },
+       {
+        "fixed": "2.2.1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-api-java"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.15.0"
+       },
+       {
+        "fixed": "1.20.4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-api-java"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.0.2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-api-java"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.1.0"
+       },
+       {
+        "fixed": "2.1.2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-api-java"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.2.0"
+       },
+       {
+        "fixed": "2.2.1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-runtime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "1.15.0"
+       },
+       {
+        "fixed": "1.20.4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-runtime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.0.0"
+       },
+       {
+        "fixed": "2.0.2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-runtime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.1.0"
+       },
+       {
+        "fixed": "2.1.2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.flink:flink-table-runtime"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "2.2.0"
+       },
+       {
+        "fixed": "2.2.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-05-22T15:49:47Z"
+ }
+}

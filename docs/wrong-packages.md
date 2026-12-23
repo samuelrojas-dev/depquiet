@@ -34,6 +34,10 @@ works offline.
 | PYSEC-2022-43189 | `casdoor` < 1.13.1 | the Casdoor server, written in Go | github.com/casdoor/casdoor (Go) |
 | PYSEC-2022-43190 | `casdoor` <= 1.97.3 | the Casdoor server, written in Go | github.com/casdoor/casdoor (Go) |
 
+The records for `selenium`, `avro`, `black`, `dask`, `langgraph`, `apache-airflow` and `couchbase` were
+reported to PyPI's database in
+[pypa/advisory-database#463](https://github.com/pypa/advisory-database/pull/463).
+
 apache-airflow 1.10 did include the Sqoop hook, so PYSEC-2023-314 is filtered from 2.0.0 on only.
 
 ## How each one was checked

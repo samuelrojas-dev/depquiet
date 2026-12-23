@@ -1,0 +1,192 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-jwp6-cvj8-fw65",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-jwp6-cvj8-fw65"
+ ],
+ "summary": "Corrected affected versions for GHSA-jwp6-cvj8-fw65",
+ "details": "Apache Spark: Spark History Server Code Execution Vulnerability\n\nThe advisory names only the Maven packages, but the pyspark package ships the same spark-core jar, so Dependabot, pip-audit and OSV.dev do not alert on it. 4.0.0 and 3.5.6 have JsonProtocol without the class check from the fix; 4.0.1 and 3.5.7 have it. It matters if you run the Spark History Server (sbin/start-history-server.sh, which pyspark includes) on logs someone else can write.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13140.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "pyspark"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "4.0.0"
+      },
+      {
+       "fixed": "4.0.1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "pyspark"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.5.7"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-jwp6-cvj8-fw65"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13140"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apache/spark/pull/51312"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/apache/spark/pull/51323"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.spark:spark-core_2.13"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "4.0.0"
+       },
+       {
+        "fixed": "4.0.1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.spark:spark-core_2.13"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.5.7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.spark:spark-core_2.12"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.5.7"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.spark:spark-core_2.11"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "2.4.8"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.spark:spark-core_2.10"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "2.2.3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "package": {
+     "ecosystem": "Maven",
+     "name": "org.apache.spark:spark-core_2.9.3"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "last_affected": "0.8.1-incubating"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-03-17T19:53:20Z"
+ }
+}

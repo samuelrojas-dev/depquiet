@@ -43,6 +43,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.108.1] - 2026-12-22
+
+### Added
+- Three PyPI packages that ship a vulnerable Java program are reported. The advisories name only
+  the Maven packages, so Dependabot does not alert on them, and pip-audit and OSV.dev report
+  pyspark 4.0.0 and apache-flink-libraries 2.2.0 clean:
+  - `pyspark` before 3.5.7 and 4.0.0 (CVE-2025-54920, high), sent as github/advisory-database#13140.
+  - `apache-flink-libraries` from 1.15.0 and before 1.20.4, 2.0.2, 2.1.2 and 2.2.1 (CVE-2026-35194, high), #13141.
+  - `h2o` before 3.46.0.10 (CVE-2026-3960), #13142. pip-audit does report this one.
+
 ## [0.108.0] - 2026-12-22
 
 ### Added

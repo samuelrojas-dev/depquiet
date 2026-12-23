@@ -12844,6 +12844,536 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-jwp6-cvj8-fw65",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "The advisory names only the Maven packages, but the pyspark package ships the same spark-core jar, so Dependabot, pip-audit and OSV.dev do not alert on it. 4.0.0 and 3.5.6 have JsonProtocol without the class check from the fix; 4.0.1 and 3.5.7 have it. It matters if you run the Spark History Server (sbin/start-history-server.sh, which pyspark includes) on logs someone else can write.",
+   "correction": "https://github.com/github/advisory-database/pull/13140",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "pyspark"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "4.0.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "pyspark"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.5.7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.spark:spark-core_2.13"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "4.0.0"
+        },
+        {
+         "fixed": "4.0.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.spark:spark-core_2.13"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.5.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.spark:spark-core_2.12"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.5.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.spark:spark-core_2.11"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.4.8"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.spark:spark-core_2.10"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.2.3"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.spark:spark-core_2.9.3"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.8.1-incubating"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-2f54-v4hm-fx73",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "The advisory names only the Maven packages, but apache-flink-libraries, which apache-flink installs, ships the same flink-table-planner jar, so Dependabot, pip-audit and OSV.dev do not alert on it. The escaping the fix adds to LikeCallGen and JsonGenerateUtils is missing in 1.20.3, 2.0.1, 2.1.1 and 2.2.0 and present in 1.20.4, 2.0.2, 2.1.2 and 2.2.1.",
+   "correction": "https://github.com/github/advisory-database/pull/13141",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apache-flink-libraries"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.15.0"
+        },
+        {
+         "fixed": "1.20.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apache-flink-libraries"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apache-flink-libraries"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.1.0"
+        },
+        {
+         "fixed": "2.1.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "apache-flink-libraries"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.2.0"
+        },
+        {
+         "fixed": "2.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-planner_2.12"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.15.0"
+        },
+        {
+         "fixed": "1.20.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-planner_2.12"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-planner_2.12"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.1.0"
+        },
+        {
+         "fixed": "2.1.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-planner_2.12"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.2.0"
+        },
+        {
+         "fixed": "2.2.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-api-java"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.15.0"
+        },
+        {
+         "fixed": "1.20.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-api-java"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-api-java"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.1.0"
+        },
+        {
+         "fixed": "2.1.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-api-java"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.2.0"
+        },
+        {
+         "fixed": "2.2.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-runtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.15.0"
+        },
+        {
+         "fixed": "1.20.4"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-runtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.0.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-runtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.1.0"
+        },
+        {
+         "fixed": "2.1.2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.apache.flink:flink-table-runtime"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "2.2.0"
+        },
+        {
+         "fixed": "2.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-qmcv-hh7c-3m56",
+   "status": "open",
+   "severity": "MODERATE",
+   "note": "The advisory names only the Maven package, but the h2o package ships the server in h2o/backend/bin/h2o.jar, so Dependabot does not alert on it (PYSEC-2026-2180 does cover it). The JDBC parameters the fix blocks, socketFactory among them, are not blocked in 3.46.0.9 and are in 3.46.0.10.",
+   "correction": "https://github.com/github/advisory-database/pull/13142",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "h2o"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.46.0.10"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "Maven",
+      "name": "ai.h2o:h2o-core"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "3.46.0.10"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
