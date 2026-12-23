@@ -29,7 +29,7 @@ flyto-core's GHSA-h9f9-h6gm-wc85 (high, unauthenticated command execution) start
 the unauthenticated `/mcp` route is there from 2.5.0; soroban-fixed-point-math's GHSA-x5m4-43jf-hh65
 (high) starts at 1.3.0, though the rounding code is in 1.0.0; mistune's GHSA-ccfx-mfmx-2fx9 and
 GHSA-6269-cqxg-mhhv start at 3.2.0, though the code is there from 3.0.0rc4 and 2.0.0a1; and Black's
-GHSA-3936-cmfr-pm3m (high) starts at 24.3.0, one release late. Five Handlebars advisories start
+GHSA-3936-cmfr-pm3m (high) starts at 24.3.0, though the code is there from 24.1.1. Five Handlebars advisories start
 at 4.0.0, though 3.x (still on npm as `legacy`) has the same code: GHSA-2w6w-674q-4c4q (critical),
 GHSA-xhpv-hc6g-r9c6 (high) and GHSA-2qvq-rjwj-gvw9 from 3.0.0, and GHSA-xjpj-3mr7-gcpf (high) and
 GHSA-xw65-4hp5-5hc7 in every release. glob-parent's GHSA-ww39-953v-wcq6 (high) was moved to start at

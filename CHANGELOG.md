@@ -43,6 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.107.4] - 2026-12-23
+
+### Fixed
+- The correction for Black's GHSA-3936-cmfr-pm3m started at 24.2.0, one release late. The code is in
+  24.1.1 too, so depquiet did not report that release. For the other 20 corrections that move a
+  range's start to a given release, the release just before was checked: none of them was wrong.
+
 ## [0.107.3] - 2026-12-22
 
 ### Added

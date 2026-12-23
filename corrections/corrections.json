@@ -11766,13 +11766,13 @@
    "id": "GHSA-3936-cmfr-pm3m",
    "path": "2026/03/GHSA-3936-cmfr-pm3m/GHSA-3936-cmfr-pm3m.json",
    "found": "2026-12-18",
-   "correction": "https://github.com/github/advisory-database/pull/12908",
+   "correction": "https://github.com/github/advisory-database/pull/13135",
    "status": "open",
    "merged": null,
    "confirmed_by_maintainer": false,
    "severity": "HIGH",
    "summary": "Black: Arbitrary file writes from unsanitized user input in cache file name",
-   "note": "The range starts at 24.3.0, but 24.2.0 already puts unhashed magics into the cache file name (it hashes them only past `_MAX_CACHE_KEY_PART_LENGTH`; 24.1.0 always hashed them), and cache.py and mode.py are identical in 24.2.0 and 24.3.0.",
+   "note": "The range starts at 24.3.0, but 24.1.1 already puts short cell magics into the cache file name unhashed: it hashes that part of the key only past 32 characters, and 24.1.0 always hashed it. `get_cache_key` and cache.py are the same in 24.1.1 and 24.3.0. An earlier version of this correction (#12908) said 24.2.0 by mistake.",
    "fix_commits": [
     "https://github.com/psf/black/commit/4937fe6cf241139ddbfc16b0bdbb5b422798909d",
     "https://github.com/psf/black/commit/ed770ba4dd50c419148a0fca2b43937a7447e1f9"
@@ -11788,7 +11788,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "24.2.0"
+         "introduced": "24.1.1"
         },
         {
          "fixed": "26.3.1"
