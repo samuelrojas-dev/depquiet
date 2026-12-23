@@ -96,6 +96,10 @@ from v1 to v5 (`middleware`, two), github.com/yuin/goldmark, github.com/caddyser
 github.com/argoproj/argo-cd/v2, the Incus client and k8s.io/kubernetes (`pkg/kubelet`). For chi
 before v5 and for u-root the Go vulnerability database does not name the module either.
 
+On December 23 there were 30 of the first kind, on 21 modules, and 19 package paths, on 17. The six
+new ones are in golang.org/x: image (`webp`, `bmp` and `tiff`), net (`html`), text (`secure/precis`)
+and sys (`windows`).
+
 A command is left out: an advisory that names `.../cmd/incusd` or `k8s.io/kubernetes/cmd/kubelet`
 is about a program, a `package main` nothing can import, so no project that locks the module
 has its code. Naming the module would alert every user of its library packages (an Incus client)

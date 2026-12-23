@@ -13,10 +13,12 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 23, 2026)
 
-182 corrections: 19 merged, 6 closed, 157 open. Three of them add a PyPI package that ships the
+182 corrections: 23 merged, 6 closed, 153 open. Three of them add a PyPI package that ships the
 vulnerable Java code but that the advisory does not name: `pyspark` (GHSA-jwp6-cvj8-fw65, high),
 `apache-flink-libraries` (GHSA-2f54-v4hm-fx73, high) and `h2o` (GHSA-qmcv-hh7c-3m56). browser-use's
-GHSA-4vv7-w5fq-6r65 (high) names npm for a bug in the PyPI package. GitHub applied three on December 22 (Scrapy's
+GHSA-4vv7-w5fq-6r65 (high) names npm for a bug in the PyPI package. GitHub applied four on December 23:
+joi's GHSA-6w3j-5fw6-r9vr and Black's GHSA-3936-cmfr-pm3m, both approved by a maintainer first,
+Grafana's GHSA-q53q-gxq9-mgrj and MinIO's GHSA-2pxw-r47w-4p8c. It applied three on December 22 (Scrapy's
 GHSA-h7wm-ph43-c39p, Coraza's GHSA-w253-m66g-rx24 and http4k's GHSA-p28p-j94q-pg32, after http4k
 corrected its own advisory). Twelve sent that day name a Go version or path that does not exist: four Grafana
 advisories use the prefix `0.0.0-` where Go uses `1.9.2-0.`, and five (three MinIO, one of them

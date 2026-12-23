@@ -48,8 +48,8 @@
   }
  ],
  "database_specific": {
-  "status": "open",
-  "merged": null,
+  "status": "merged",
+  "merged": "2026-12-23",
   "confirmed_by_maintainer": true,
   "severity": "HIGH",
   "upstream_affected": [
@@ -73,6 +73,8 @@
     ]
    }
   ],
-  "upstream_modified": "2026-08-03T20:35:16Z"
- }
+  "upstream_modified": "2026-08-03T20:35:16Z",
+  "closed": null
+ },
+ "withdrawn": "2026-12-23T00:00:00Z"
 }

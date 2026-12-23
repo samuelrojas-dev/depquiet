@@ -47,7 +47,8 @@ too. So is its Deno, against the [Deno advisories](bundled-programs.md).
   24.19.0, from August, and the first Node.js 24 without the exploited bug is 24.22.1. The maintainer
   built that one, but
   [the project had used up its space on PyPI](https://github.com/njzjz/nodejs-wheel/issues/234).
-  `basedpyright`, with 21 million downloads in those days, depends on it to run its type checker.
+  `basedpyright`, with 21 million downloads in those days, depends on it to run its type checker,
+  which reads local files: the bug needs Brotli data from someone else.
 - Playwright published a fixed release one day after Node.js did.
 
 `npm audit` was asked about all 5,558 npm releases with one, and PyPI's vulnerability data, which pip-audit
@@ -72,8 +73,18 @@ Its `index.json` is not used: on December 23, 2026 it lacked the 32 published si
 4. For `playwright` and its variants only CVE-2026-111497 is listed, because their code does reach
    it: the driver decompresses the answers of `page.request` and `route.fetch` with that Node.js.
 
+The bug was then looked for in the published executables themselves, without running them. The fix
+adds an error text to the decoder, `ERROR_FORMAT_BLOCK_SWITCH`. It is missing from the 25 releases
+read before the fix (among them 22.23.3, 24.22.0 and 26.12.0 on Linux, `playwright` 1.64.0 and
+`nodejs-wheel-binaries` 24.19.0) and present in the 8 read after it (22.23.4, 24.22.1, 26.12.1,
+26.15.1 and `playwright` 1.64.1 among them), on Linux, Windows and macOS.
+
 The packages were looked for in the 15,000 most downloaded projects of PyPI, by listing what their
 newest Linux wheel holds. `cursor-sdk` carries a Node.js too, with a version that has the fix.
+
+Dependabot was not tested. GitHub says that
+[only the advisories it has reviewed](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts)
+cause alerts, and the one above is the only reviewed one that names any of these packages.
 
 ## What it does not tell you
 
