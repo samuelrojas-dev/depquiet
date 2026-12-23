@@ -14388,6 +14388,238 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-fr9q-rgwq-g5r5",
+   "path": "2024/09/GHSA-fr9q-rgwq-g5r5/GHSA-fr9q-rgwq-g5r5.json",
+   "found": "2026-12-22",
+   "correction": "https://github.com/github/advisory-database/pull/13118",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "MindsDB Deserialization of Untrusted Data vulnerability",
+   "note": "24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's finetune is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.2.0"
+        },
+        {
+         "last_affected": "26.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-09-17T15:40:26Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mindsdb"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "23.10.2.0"
+         },
+         {
+          "last_affected": "24.9.2.1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-q9r8-89xr-4xv4",
+   "path": "2024/09/GHSA-q9r8-89xr-4xv4/GHSA-q9r8-89xr-4xv4.json",
+   "found": "2026-12-22",
+   "correction": "https://github.com/github/advisory-database/pull/13119",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "MindsDB Deserialization of Untrusted Data vulnerability",
+   "note": "24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's predict is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.2.0"
+        },
+        {
+         "last_affected": "26.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-09-16T22:34:35Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mindsdb"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "23.10.2.0"
+         },
+         {
+          "last_affected": "24.9.2.1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-7vhh-gfjc-x8rm",
+   "path": "2024/09/GHSA-7vhh-gfjc-x8rm/GHSA-7vhh-gfjc-x8rm.json",
+   "found": "2026-12-22",
+   "correction": "https://github.com/github/advisory-database/pull/13120",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "MindsDB Deserialization of Untrusted Data vulnerability",
+   "note": "24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's describe is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.3.0"
+        },
+        {
+         "last_affected": "26.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-09-17T15:38:50Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mindsdb"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "23.10.3.0"
+         },
+         {
+          "last_affected": "24.9.2.1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "GHSA-7vhj-pfwv-hx3w",
+   "path": "2024/09/GHSA-7vhj-pfwv-hx3w/GHSA-7vhj-pfwv-hx3w.json",
+   "found": "2026-12-22",
+   "correction": "https://github.com/github/advisory-database/pull/13121",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "MindsDB Deserialization of Untrusted Data vulnerability",
+   "note": "24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's decode, in proc_wrapper.py, is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.",
+   "fix_commits": [],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.3.2.0"
+        },
+        {
+         "last_affected": "26.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2024-09-16T22:34:06Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "mindsdb"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "23.3.2.0"
+         },
+         {
+          "last_affected": "24.9.2.1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

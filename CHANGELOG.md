@@ -43,6 +43,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.107.3] - 2026-12-22
+
+### Added
+- Four corrections for MindsDB (GHSA-fr9q-rgwq-g5r5, GHSA-q9r8-89xr-4xv4, GHSA-7vhh-gfjc-x8rm and
+  GHSA-7vhj-pfwv-hx3w). GitHub's ranges end at 24.9.2.1, the latest release on the day they were
+  published. The same `pickle.loads` calls are in all 93 later releases up to 26.0.1. They need the
+  BYOM feature, which is off by default.
+
 ## [0.107.2] - 2026-12-22
 
 ### Fixed
