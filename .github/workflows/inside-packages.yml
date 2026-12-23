@@ -41,9 +41,9 @@ jobs:
         env:
           LIST: ${{ matrix.list }}
         run: |
-          python "corrections/$LIST.py" \
-            $([ "$LIST" = unnamed_packages ] && echo "$RUNNER_TEMP/adb") \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+          given=()
+          if [ "$LIST" = unnamed_packages ]; then given=("$RUNNER_TEMP/adb"); fi
+          python "corrections/$LIST.py" "${given[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Compare with the shipped list
         env:
           LIST: ${{ matrix.list }}
