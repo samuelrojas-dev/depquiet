@@ -25,6 +25,23 @@ And a third: a package that installs a program published elsewhere. ``npm instal
 the Deno runtime, whose advisories name only the ``deno`` crate, so ``npm audit`` reports every
 release clean (``data/bundled_programs.json``, built by ``corrections/bundled_programs.py``; see
 docs/bundled-programs.md).
+
+A fourth: the advisory names a package that does not hold the vulnerable code, or not the only
+one. GitHub's advisory for the exploited code injection in Spring Cloud Gateway names
+``spring-cloud-gateway``, a parent POM no build depends on, instead of
+``spring-cloud-gateway-server`` (``data/unnamed_packages.json``, built by
+``corrections/unnamed_packages.py``; see docs/unnamed-packages.md).
+
+A fifth, the Node.js runtime itself. ``npm install node@22.10.0`` installs Node.js 22.10.0, and
+PyPI's ``nodejs-wheel-binaries`` and ``playwright`` carry one too. Node.js publishes its own
+list of vulnerabilities, and no scanner crosses it with those packages
+(``data/node_runtime.json``, built by ``corrections/node_runtime.py``; see
+docs/node-runtime.md).
+
+And a sixth, the Chromium inside Electron: npm's ``electron`` is named in the advisories of 3 of
+the Chromium bugs that were used in real attacks and that Electron had to patch
+(``data/electron_chromium.json``, built by ``corrections/electron_chromium.py``; see
+docs/electron.md).
 """
 
 from __future__ import annotations
@@ -40,6 +57,11 @@ from typing import Any
 
 from depquiet.rangecheck_locks import covered, version_key, vkey
 
+_PNPM_RUNTIME = "pnpm runtime"  # as parsers.osv names what pnpm locks as ``node@runtime:``
+_NAMES_ONLY = ". The advisory names only "
+_INSIDE = ". It is in the Node.js runtime: "
+_FIXED_IN = ". Chrome fixed it in "
+_AND = " and "
 _RANK = {"CRITICAL": 0, "HIGH": 1, "MODERATE": 2, "LOW": 3}
 _SHOWN = 5  # advisories listed for one package; --json has them all
 _CONSTRAINT = re.compile(r"^\s*(<=|>=|<|>|=)?\s*v?(\S+)\s*$")
@@ -60,19 +82,47 @@ class Correction:
     confirmed_by_maintainer: bool
     # "module_path": the advisory names a path this major is not published under;
     # "package_path": it names a package inside the module instead of the module;
-    # "bundled_program": it names a program this package installs, in another registry.
+    # "bundled_program": it names a program this package installs, in another registry;
+    # "unnamed_package": it names other packages, and this one holds the vulnerable code;
+    # "node_runtime": it is in the Node.js this package carries;
+    # "chromium": it is in the Chromium an Electron release carries.
     kind: str = "range"
     named: str = ""  # for every kind but "range", what the advisory names
     # For "package_path", whether a .go file of the project imports the named package
     # ("yes" or "no"); "" when the project's Go source was not read.
     imported: str = ""
-    program: str = ""  # for "bundled_program", the program the package installs
+    program: str = ""  # for "bundled_program" and "node_runtime", the program inside
+    # The day CISA listed it as used in real attacks, for the last three kinds; "" if it is not.
+    exploited: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
+    @property
+    def url(self) -> str:
+        """Where the vulnerability is described."""
+        if self.id.startswith("GHSA-"):
+            return f"https://github.com/advisories/{self.id}"
+        if self.id.startswith("CVE-"):
+            return f"https://www.cve.org/CVERecord?id={self.id}"
+        number = self.id.rpartition("-")[2]  # nodejs-core-26, one Node.js gave no CVE
+        return f"https://github.com/nodejs/security-wg/blob/main/vuln/core/{number}.json"
+
     def line(self) -> str:
         sev = f" ({self.severity.lower()})" if self.severity else ""
+        if self.kind == "unnamed_package":
+            what, _, why = self.note.partition(_NAMES_ONLY)
+            why = why.partition(" has the vulnerable code. ")[2]
+            upgrade = f" Upgrade to {self.upgrade_to}." if self.upgrade_to else ""
+            names = (
+                f"names {self.named}, not this package, which has the vulnerable code"
+                if self.named
+                else "covers other releases of this package, but this one has the vulnerable code"
+            )
+            return (
+                f"   {self.package} {self.version} ({self.ecosystem}): {self.id}{sev} "
+                f"{names}. {what}. {why}{upgrade}"
+            )
         upgrade = f" Upgrade to {self.upgrade_to}." if self.upgrade_to else ""
         who = ", confirmed by the package's maintainer" if self.confirmed_by_maintainer else ""
         if self.kind in ("module_path", "package_path"):
@@ -133,6 +183,31 @@ def load_bundled_programs() -> tuple[dict[str, Any], ...]:
     """Packages that install a program whose advisories name it in another registry only."""
     raw = (files("depquiet") / "data" / "bundled_programs.json").read_text("utf-8")
     return tuple(json.loads(raw)["programs"])
+
+
+@cache
+def load_unnamed_packages() -> dict[tuple[str, str], tuple[dict[str, Any], ...]]:
+    """Packages that hold the code an advisory describes and that it does not name."""
+    raw = (files("depquiet") / "data" / "unnamed_packages.json").read_text("utf-8")
+    found: dict[tuple[str, str], tuple[dict[str, Any], ...]] = {}
+    for row in json.loads(raw)["records"]:
+        key = (row["package"]["ecosystem"], row["package"]["name"])
+        found[key] = (*found.get(key, ()), row)
+    return found
+
+
+@cache
+def load_node_runtime() -> dict[str, Any]:
+    """Node.js's published vulnerabilities, and the packages that carry a Node.js."""
+    raw = (files("depquiet") / "data" / "node_runtime.json").read_text("utf-8")
+    return dict(json.loads(raw))
+
+
+@cache
+def load_electron_chromium() -> tuple[dict[str, Any], ...]:
+    """Exploited Chromium bugs, with the first fixed release of each Electron line."""
+    raw = (files("depquiet") / "data" / "electron_chromium.json").read_text("utf-8")
+    return tuple(json.loads(raw)["bugs"])
 
 
 def program_covered(entries: list[dict[str, Any]], version: str) -> bool:
@@ -345,7 +420,191 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                     named=row["named"],
                 )
             )
-    return found + _bundled(pins)
+    return found + _bundled(pins) + _unnamed(pins) + _node(pins) + _chromium(pins)
+
+
+def _unnamed(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
+    """Locked packages that hold the vulnerable code of an advisory naming other packages."""
+    rows = load_unnamed_packages()
+    found = []
+    for name, version, ecosystem in pins:
+        for row in rows.get((ecosystem, normalize(ecosystem, name)), ()):
+            # Each release was read to see that it has the code.
+            if version not in row["releases"]:
+                continue
+            # "" when it names this package too, with a range that leaves this release out.
+            named = "" if row["other_releases"] else _list(row["named"])
+            only = f"{named}, but" if named else "other releases, but"
+            found.append(
+                Correction(
+                    id=row["id"],
+                    ecosystem=ecosystem,
+                    package=name,
+                    version=version,
+                    severity=row["severity"],
+                    note=(
+                        f"{row['summary'].rstrip('.')}{_NAMES_ONLY}{only} {name} {version} "
+                        f"has the vulnerable code. {row['note']}"
+                    ),
+                    upgrade_to=_next(row["fixed"], version, ecosystem),
+                    correction="",
+                    confirmed_by_maintainer=False,
+                    kind="unnamed_package",
+                    named=named,
+                    exploited=row.get("exploited") or "",
+                )
+            )
+    found.sort(key=lambda c: (_RANK.get(c.severity, 4), c.ecosystem, c.package, c.version, c.id))
+    return found
+
+
+def _list(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def _next(releases: Iterable[str], version: str, ecosystem: str) -> str:
+    """The lowest of ``releases`` above ``version``, or ""."""
+    mine = version_key(version, ecosystem)
+    later = [
+        (k, r)
+        for r in releases
+        if (k := version_key(r, ecosystem)) is not None and mine is not None and k > mine
+    ]
+    return min(later)[1] if later else ""
+
+
+def _node(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
+    """Known vulnerabilities of the Node.js a locked package carries, exploited ones first."""
+    data = load_node_runtime()
+    rows = {(p["package"]["ecosystem"], p["package"]["name"]): p for p in data["packages"]}
+    found = []
+    for name, version, ecosystem in pins:
+        registry = "npm" if ecosystem == _PNPM_RUNTIME else ecosystem
+        row = rows.get((registry, normalize(registry, name)))
+        if row is None or version not in row["releases"]:
+            continue
+        carried = row["releases"]
+        node = str(carried[version]) if isinstance(carried, dict) else version
+        for bug in data["vulnerabilities"]:
+            if bug["id"] not in row.get("only", [bug["id"]]) or not _in_lines(bug["lines"], node):
+                continue
+            if bug.get("github") and (ecosystem, name) == ("npm", "node"):
+                continue  # the one npm audit reports
+            systems = bug["systems"]
+            if systems and row.get("system", systems[0]) not in systems:
+                continue
+            where = f" (only on {_AND.join(systems)})" if systems else ""
+            found.append(
+                Correction(
+                    id=bug["id"],
+                    ecosystem=ecosystem,
+                    package=name,
+                    version=version,
+                    severity=bug["severity"],
+                    note=(
+                        f"{bug['summary'].rstrip('.')}{where}{_INSIDE}{name} {version} carries "
+                        f"Node.js {node}." + (f" {row['how']}." if row.get("how") else "")
+                    ),
+                    upgrade_to=_next(row["clean"], version, "npm"),
+                    correction="",
+                    confirmed_by_maintainer=False,
+                    kind="node_runtime",
+                    named="Node.js",
+                    program=f"Node.js {node}",
+                    exploited=bug["exploited"],
+                )
+            )
+    found.sort(
+        key=lambda c: (
+            c.ecosystem,
+            c.package,
+            c.version,
+            not c.exploited,
+            _RANK.get(c.severity, 4),
+            c.id,
+        )
+    )
+    return found
+
+
+def _in_lines(lines: dict[str, list[str]], node: str) -> bool:
+    """Whether a Node.js release is between the first affected one of its line and the fix."""
+    major, minor = node.split(".")[:2]
+    bounds = lines.get(f"0.{minor}" if major == "0" else major)
+    if bounds is None:
+        return False
+    mine = version_key(node, "npm")
+    low, high = (version_key(b, "npm") if b else None for b in bounds)
+    return mine is not None and (low is None or mine >= low) and (high is None or mine < high)
+
+
+def _chromium(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
+    """Chromium bugs used in real attacks that a locked Electron release still has.
+
+    Only release lines with evidence count: Electron backported the fix to the line, or the
+    line runs the Chrome milestone that got it. An older line may have the bug too.
+    """
+    found = []
+    for name, version, ecosystem in pins:
+        if ecosystem != "npm" or name != "electron":
+            continue
+        for bug in load_electron_chromium():
+            if not _electron_has(bug, version):
+                continue
+            found.append(
+                Correction(
+                    id=bug["id"],
+                    ecosystem=ecosystem,
+                    package=name,
+                    version=version,
+                    severity=bug["severity"],
+                    note=(
+                        f"{bug['summary'].rstrip('.')}{_FIXED_IN}{bug['chrome']}, "
+                        f"and the Chromium inside electron {version} does not have the fix. "
+                        "No advisory in GitHub's database names electron for it."
+                    ),
+                    upgrade_to=_electron_fix(version),
+                    correction="",
+                    confirmed_by_maintainer=False,
+                    kind="chromium",
+                    named="Chromium",
+                    program="Chromium",
+                    exploited=bug["exploited"],
+                )
+            )
+    found.sort(key=lambda c: (c.version, c.exploited), reverse=True)
+    return found
+
+
+def _electron_has(bug: dict[str, Any], version: str) -> bool:
+    line = version.split(".")[0]
+    if line not in bug["fixed"]:
+        return False
+    fixed = bug["fixed"][line]
+    mine, first = version_key(version, "npm"), version_key(fixed, "npm") if fixed else None
+    return not fixed or (mine is not None and first is not None and mine < first)
+
+
+def _electron_lines() -> set[int]:
+    """The release lines that got the fix of the newest of these bugs: the supported ones."""
+    newest = max(load_electron_chromium(), key=lambda b: [int(p) for p in b["chrome"].split(".")])
+    return {int(line) for line, fixed in newest["fixed"].items() if fixed}
+
+
+def _electron_fix(version: str) -> str:
+    """The first release, in this line or a later one, with every one of these bugs fixed.
+
+    Only in a line Electron still fixes. The last release of an older one can have all the fixes
+    listed for it and still lack the ones for the bugs found after it ended.
+    """
+    line = int(version.split(".")[0])
+    for major in sorted(m for m in _electron_lines() if m >= line):
+        fixes = [
+            b["fixed"][str(major)] for b in load_electron_chromium() if str(major) in b["fixed"]
+        ]
+        if all(fixes):
+            return str(max(fixes, key=lambda v: version_key(v, "npm") or ()))
+    return ""
 
 
 def _bundled(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
@@ -355,7 +614,8 @@ def _bundled(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
     }
     found = []
     for name, version, ecosystem in pins:
-        row = programs.get((ecosystem, normalize(ecosystem, name)))
+        registry = "npm" if ecosystem == _PNPM_RUNTIME else ecosystem
+        row = programs.get((registry, normalize(registry, name)))
         # Each release was read to see that it installs this release of the program.
         if row is None or version not in row["releases"]:
             continue
@@ -372,7 +632,7 @@ def _bundled(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
                     version=version,
                     severity=advisory["severity"],
                     note=(
-                        f"{advisory['summary'].rstrip('.')}. The advisory names only "
+                        f"{advisory['summary'].rstrip('.')}{_NAMES_ONLY}"
                         f"{' and '.join(named)}, but {name} {version} on {ecosystem} installs "
                         f"{row['program']} {version}."
                     ),
@@ -425,6 +685,16 @@ def correction_lines(found: list[Correction]) -> list[str]:
     ranges = [c for c in found if c.kind == "range"]
     paths = [c for c in found if c.kind in ("module_path", "package_path")]
     lines: list[str] = []
+    unnamed = [c for c in found if c.kind == "unnamed_package"]
+    lines += _chromium_lines([c for c in found if c.kind == "chromium"])
+    lines += _node_lines([c for c in found if c.kind == "node_runtime"])
+    if attacked := [c for c in unnamed if c.exploited]:
+        lines += [
+            f"Used in real attacks, and your scanner does not report it ({len(attacked)}): CISA "
+            "lists these as exploited, but their advisories name other packages. Each was checked "
+            "in the published package.",
+            *(c.line() for c in attacked),
+        ]
     if ranges:
         lines += [
             f"Advisory ranges that leave out a release you lock ({len(ranges)}): scanners "
@@ -441,35 +711,110 @@ def correction_lines(found: list[Correction]) -> list[str]:
             *(c.line() for c in paths),
         ]
     lines += _bundled_lines([c for c in found if c.kind == "bundled_program"])
+    if others := [c for c in unnamed if not c.exploited]:
+        lines += [
+            f"Vulnerable code in a package the advisory does not name ({len(others)}): scanners "
+            "match names, so they do not report it. Each was checked in the published package.",
+            *(c.line() for c in others),
+        ]
+    return lines
+
+
+def group(found: list[Correction]) -> list[list[Correction]]:
+    """The corrections of each package and release together, in order."""
+    groups: dict[tuple[str, str, str, str], list[Correction]] = {}
+    for c in found:
+        groups.setdefault((c.kind, c.ecosystem, c.package, c.version), []).append(c)
+    return list(groups.values())
+
+
+def title(mine: list[Correction]) -> str:
+    """One line for a program inside a locked package: what it is, how bad, and the way out."""
+    first = mine[0]
+    package, version, target = first.package, first.version, first.upgrade_to
+    counts = [f"{n} {s.lower()}" for s in _RANK if (n := sum(c.severity == s for c in mine))]
+    known = (
+        f"{len(mine)} known {'vulnerability' if len(mine) == 1 else 'vulnerabilities'} "
+        f"({', '.join(counts)})"
+    )
+    if first.kind == "chromium":
+        bugs = "a Chromium bug" if len(mine) == 1 else f"{len(mine)} Chromium bugs"
+        ended = int(version.split(".")[0]) not in _electron_lines()
+        why = f": Electron {version.split('.')[0]} gets no more fixes" if ended else ""
+        return (
+            f"electron {version} has {bugs} used in real attacks, and npm audit does not report "
+            f"{'it' if len(mine) == 1 else 'them'}: no advisory names electron."
+            + (f" Upgrade to {target}{why}." if target else "")
+        )
+    if first.kind == "bundled_program":
+        target = _clean_release(mine)
+        return f"{package} {version} ({first.ecosystem}) installs {first.program} {version}: " + (
+            f"{known}. Upgrade to {target}."
+            if target
+            else f"{known}. The advisories do not name a fixed release for all of them."
+        )
+    how = first.note.partition(f" carries {first.program}.")[2].strip()
+    attacked = sum(bool(c.exploited) for c in mine)
+    if how:  # only the vulnerabilities the package's own code reaches are listed
+        known = f"its code reaches this vulnerability. {how.rstrip('.')}"
+    elif attacked:
+        known += f", {attacked} used in real attacks"
+    way_out = (
+        f"Upgrade to {target}."
+        if target
+        else f"No release of {package} carries a fixed Node.js as of "
+        f"{load_node_runtime()['built']}."
+    )
+    return f"{package} {version} ({first.ecosystem}) carries {first.program}: {known}. {way_out}"
+
+
+def _node_lines(found: list[Correction]) -> list[str]:
+    if not found:
+        return []
+    groups = group(found)
+    lines = [
+        f"The Node.js inside a package you lock ({len(groups)}): npm audit and pip-audit do not "
+        "report its vulnerabilities, which Node.js publishes in a list of its own."
+    ]
+    for mine in groups:
+        lines.append(f"   {title(mine)}")
+        for c in mine[:_SHOWN]:
+            used = ", used in real attacks" if c.exploited else ""
+            lines.append(
+                f"      {c.id} ({c.severity.lower() or 'severity not given'}{used}): "
+                f"{c.note.split(_INSIDE)[0]}."
+            )
+        if len(mine) > _SHOWN:
+            lines.append(f"      and {len(mine) - _SHOWN} more (--json lists them all).")
+    return lines
+
+
+def _chromium_lines(found: list[Correction]) -> list[str]:
+    """One entry per Electron release: every bug here has been used in real attacks."""
+    lines = []
+    for mine in group(found):
+        lines.append(title(mine))
+        lines += [
+            f"   {c.id} (on CISA's list of exploited bugs since {c.exploited}): "
+            f"{c.note.split(_FIXED_IN)[0]}."
+            for c in mine
+        ]
     return lines
 
 
 def _bundled_lines(found: list[Correction]) -> list[str]:
     if not found:
         return []
-    groups: dict[tuple[str, str, str], list[Correction]] = {}
-    for c in found:
-        groups.setdefault((c.ecosystem, c.package, c.version), []).append(c)
+    groups = group(found)
     lines = [
         f"Vulnerable programs inside a package you lock ({len(groups)}): the advisories name the "
         "program in another registry only, so npm audit and pip-audit do not report them."
     ]
-    for (ecosystem, package, version), mine in groups.items():
-        counts = [f"{n} {s.lower()}" for s in _RANK if (n := sum(c.severity == s for c in mine))]
-        target = _clean_release(mine)
-        lines.append(
-            f"   {package} {version} ({ecosystem}) installs {mine[0].program} {version}: "
-            f"{len(mine)} known {'vulnerability' if len(mine) == 1 else 'vulnerabilities'} "
-            f"({', '.join(counts)})."
-            + (
-                f" Upgrade to {target}."
-                if target
-                else " The advisories do not name a fixed release for all of them."
-            )
-        )
+    for mine in groups:
+        lines.append(f"   {title(mine)}")
         for c in mine[:_SHOWN]:
-            title = c.note.split(". The advisory names only ")[0]
-            lines.append(f"      {c.id} ({c.severity.lower()}) names {c.named}: {title}.")
+            what = c.note.split(_NAMES_ONLY)[0]
+            lines.append(f"      {c.id} ({c.severity.lower()}) names {c.named}: {what}.")
         if len(mine) > _SHOWN:
             lines.append(f"      and {len(mine) - _SHOWN} more (--json lists them all).")
     return lines

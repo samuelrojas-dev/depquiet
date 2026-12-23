@@ -36,6 +36,7 @@ _IMPORTER_SECTIONS = {
 # Peer dependencies are edges too: the resolved peer is installed alongside.
 _EDGE_SECTIONS = {"dependencies", "optionalDependencies", "peerDependencies"}
 _VERSION = re.compile(r"^\d+\.\d+")
+_RUNTIME = re.compile(r"^(node|deno|bun)@runtime:(\d+\.\d+\.\d+[\w.+-]*)$")
 # ``alias: real-name@1.2.3`` (v9) or ``alias: /real-name@1.2.3`` / ``/real-name/1.2.3``.
 _ALIAS_TARGET = re.compile(r"^/?((?:@[^/@\s(]+/)?[A-Za-z_][^/@\s(]*)[@/]\d")
 
@@ -50,6 +51,8 @@ class PnpmLock:
     importers: dict[str, dict[str, bool]] = field(default_factory=dict)
     # package name -> names it depends on (union over its locked versions)
     edges: dict[str, set[str]] = field(default_factory=dict)
+    # (runtime, version) pnpm downloads itself (``node@runtime:22.10.0``): not registry packages
+    runtimes: list[tuple[str, str]] = field(default_factory=list)
 
 
 def _unquote(text: str) -> str:
@@ -168,6 +171,9 @@ def parse_pnpm_lock(path: Path) -> PnpmLock:
                 entry = key
                 lock.importers.setdefault(entry, {})
             else:
+                runtime = _RUNTIME.match(key)
+                if runtime and runtime.groups() not in lock.runtimes:
+                    lock.runtimes.append((runtime.group(1), runtime.group(2)))
                 entry, version = _package_identity(key)
                 if entry and version and (entry, version) not in seen:
                     seen.add((entry, version))

@@ -44,6 +44,13 @@ And it catches the opposite, [vulnerable programs inside a package](https://gith
 `npm audit` finds nothing in `deno` 2.5.0, which installs a Deno with 16 known vulnerabilities,
 because their advisories name only the Rust crate. It is the same for 60 advisories (8 critical)
 and 17 packages, among them `@microsoft/kiota` and `mise`.
+The biggest of those programs is [Node.js itself](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/node-runtime.md).
+`npm install node@22.10.0` installs one with 72 known vulnerabilities, one of them used in real
+attacks, and `npm audit` answers "found 0 vulnerabilities". PyPI's `nodejs-wheel-binaries` and
+`playwright` carry it too. Scans also find [62 Chromium bugs used in real attacks](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md)
+in the Electron you lock, 59 of them in no advisory that names it, and
+[exploited code in 17 packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) whose advisory names another one, such as
+`spring-cloud-gateway-server`.
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
 30 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
 `github.com/foo/bar/v2`, so Dependabot reports those releases clean (argo-cd, nats-server,
@@ -470,6 +477,9 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Advisory corrections](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md) | advisory ranges found wrong and checked by hand: checked on every scan (`--no-corrections` to skip), and published as OSV records |
 | [Go module paths](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md) | Go advisories that give a 2.x or later range under a path that major was never published under: checked on every scan, offline |
 | [Programs inside a package](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/bundled-programs.md) | npm and PyPI packages that install a program whose advisories name another registry: checked on every scan, offline |
+| [The Node.js inside your packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/node-runtime.md) | npm's `node`, PyPI's `nodejs-wheel-binaries` and `playwright`, pnpm's own runtime: Node.js's vulnerabilities, on every scan, offline |
+| [Exploited Chromium bugs in Electron](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md) | the ones `npm audit` does not report for the release you lock, and the release that fixes them |
+| [Exploited code under another name](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) | packages that hold the code of an exploited vulnerability whose advisory names another package |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |

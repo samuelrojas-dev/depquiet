@@ -23,6 +23,9 @@ _PURL_TYPE = {
     "Packagist": "composer",
     "RubyGems": "gem",
     "Pub": "pub",
+    "Hex": "hex",
+    "SwiftURL": "swift",
+    "Hackage": "hackage",
 }
 
 
@@ -31,6 +34,8 @@ def make_purl(name: str, version: str | None, ecosystem: str) -> str:
     purl_type = _PURL_TYPE.get(ecosystem, ecosystem.lower())
     if purl_type == "npm" and name.startswith("@"):
         name = name.replace("@", "%40", 1)
+    if purl_type == "maven":
+        name = name.replace(":", "/", 1)
     # PURL encoding keeps ':' literal even as data (specification clause 5.4).
     suffix = "" if version is None else "@" + quote(version, safe="-._~:")
     return f"pkg:{purl_type}/{name}{suffix}"

@@ -97,7 +97,7 @@ class TestMakePurl:
 
     def test_maven_artifact(self):
         assert (
-            _make_purl("org.apache/log4j", "2.17.1", "Maven") == "pkg:maven/org.apache/log4j@2.17.1"
+            _make_purl("org.apache:log4j", "2.17.1", "Maven") == "pkg:maven/org.apache/log4j@2.17.1"
         )
 
     def test_nuget_package(self):

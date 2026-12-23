@@ -1,0 +1,151 @@
+{
+ "about": "Packages that hold the code a reviewed GitHub advisory describes, and that the advisory does not name (or names for other releases). Each was read by hand first. A release is reported when a file whose path matches `file` has `code` and none has `fix`; one without the file is skipped, unless `removed` says that was the fix. Checked by unnamed_packages.py.",
+ "packages": [
+  {
+   "id": "GHSA-3gx9-37ww-9qw6",
+   "package": "Maven:org.springframework.cloud:spring-cloud-gateway-server",
+   "file": "/ShortcutConfigurable(\\$\\w+)?\\.class$",
+   "code": "StandardEvaluationContext",
+   "fix": "GatewayEvaluationContext",
+   "note": "spring-cloud-gateway is the parent POM of the project: it holds no code, and no build depends on it."
+  },
+  {
+   "id": "GHSA-3gx9-37ww-9qw6",
+   "package": "Maven:org.springframework.cloud:spring-cloud-gateway-core",
+   "file": "/ShortcutConfigurable(\\$\\w+)?\\.class$",
+   "code": "StandardEvaluationContext",
+   "fix": "GatewayEvaluationContext",
+   "note": "spring-cloud-gateway-core is the name of spring-cloud-gateway-server before 2.2.6."
+  },
+  {
+   "id": "GHSA-crg9-44h2-xw35",
+   "package": "Maven:org.apache.activemq:activemq-all",
+   "file": "/openwire/v1/BaseDataStreamMarshaller\\.class$",
+   "code": "createThrowable",
+   "fix": "OpenWireUtil",
+   "note": "activemq-all carries a copy of the classes of activemq-client and does not depend on it."
+  },
+  {
+   "id": "GHSA-crg9-44h2-xw35",
+   "package": "Maven:org.apache.activemq:activemq-core",
+   "file": "/openwire/v1/BaseDataStreamMarshaller\\.class$",
+   "code": "createThrowable",
+   "fix": "OpenWireUtil",
+   "note": "Before 5.8 these classes were in activemq-core."
+  },
+  {
+   "id": "GHSA-4x9r-j582-cgr8",
+   "package": "Maven:org.apache.spark:spark-core_2.10",
+   "file": "/ShellBasedGroupsMappingProvider\\.class$",
+   "code": "id -Gn ",
+   "fix": "",
+   "note": "spark-parent_2.12 is a parent POM: it holds no code."
+  },
+  {
+   "id": "GHSA-4x9r-j582-cgr8",
+   "package": "Maven:org.apache.spark:spark-core_2.11",
+   "file": "/ShellBasedGroupsMappingProvider\\.class$",
+   "code": "id -Gn ",
+   "fix": "",
+   "note": "spark-parent_2.12 is a parent POM: it holds no code."
+  },
+  {
+   "id": "GHSA-4x9r-j582-cgr8",
+   "package": "Maven:org.apache.spark:spark-core_2.12",
+   "file": "/ShellBasedGroupsMappingProvider\\.class$",
+   "code": "id -Gn ",
+   "fix": "",
+   "note": "spark-parent_2.12 is a parent POM: it holds no code."
+  },
+  {
+   "id": "GHSA-4x9r-j582-cgr8",
+   "package": "Maven:org.apache.spark:spark-core_2.13",
+   "file": "/ShellBasedGroupsMappingProvider\\.class$",
+   "code": "id -Gn ",
+   "fix": "",
+   "note": "spark-parent_2.12 is a parent POM: it holds no code."
+  },
+  {
+   "id": "GHSA-c9hw-wf7x-jp9j",
+   "package": "Maven:org.apache.tomcat:tomcat-coyote",
+   "file": "/coyote/ajp/(Abstract)?AjpProtocol\\.class$",
+   "code": "AjpProtocol",
+   "fix": "[sS]ecretRequired",
+   "note": "tomcat-embed-core is the embedded build; tomcat-coyote is the same connector as a separate package."
+  },
+  {
+   "id": "GHSA-x3cq-8f32-5f63",
+   "package": "Maven:org.apache.rocketmq:rocketmq-broker",
+   "file": "/filtersrv/FilterServerManager\\.class$",
+   "code": "startfsrv",
+   "fix": "",
+   "note": "For RocketMQ 4 the advisory names rocketmq-namesrv, but the code is in the broker.",
+   "removed": "The fix removed the class."
+  },
+  {
+   "id": "GHSA-4fq3-mr56-cg6r",
+   "package": "Maven:org.springframework.data:spring-data-commons",
+   "file": "/web/MapDataBinder\\$MapPropertyAccessor\\.class$",
+   "code": "StandardEvaluationContext",
+   "fix": "SimpleEvaluationContext",
+   "note": "Spring says older versions than 1.13 are affected too, and got no fix."
+  },
+  {
+   "id": "GHSA-rxqh-fc23-gxp2",
+   "package": "Maven:org.apache.activemq:activemq-fileserver",
+   "artifact": "war",
+   "file": "/RestFilter\\.class$",
+   "code": "doMove",
+   "fix": "",
+   "note": "The bug is in the fileserver web application, which activemq-client does not hold."
+  },
+  {
+   "id": "GHSA-jpcq-cgw6-v4j6",
+   "package": "Maven:org.webjars:jquery",
+   "file": "/jquery\\.js$",
+   "code": "<select multiple=.multiple.>",
+   "fix": "support\\.option",
+   "note": "The advisory names org.webjars.npm:jquery, another WebJar with the same file."
+  },
+  {
+   "id": "GHSA-jpcq-cgw6-v4j6",
+   "package": "Maven:org.webjars.bower:jquery",
+   "file": "/jquery\\.js$",
+   "code": "<select multiple=.multiple.>",
+   "fix": "support\\.option",
+   "note": "The advisory names org.webjars.npm:jquery, another WebJar with the same file."
+  },
+  {
+   "id": "GHSA-p4f5-76q4-ffq7",
+   "package": "npm:rolldown-vite",
+   "file": "/dist/node/.*\\.m?js$",
+   "code": "Module \"\\$\\{id\\}\" has been externalized",
+   "fix": "JSON\\.stringify\\(id\\.slice\\(",
+   "note": "rolldown-vite is Vite 6 and 7 built on Rolldown, published under its own name. It ended at 7.3.1, before the fix: move to vite."
+  },
+  {
+   "id": "GHSA-2679-6mx9-h9xc",
+   "package": "PyPI:marimo-base",
+   "file": "/_server/api/endpoints/terminal\\.py$",
+   "code": "AppState\\(websocket\\)",
+   "fix": "validate_auth",
+   "note": "marimo-base is marimo without its optional parts, published as a separate package."
+  },
+  {
+   "id": "GHSA-vwmf-pq79-vjvx",
+   "package": "PyPI:langflow-base",
+   "file": "/langflow/api/v1/chat\\.py$",
+   "code": "(?s)def build_public_tmp\\((?:(?!\\n\\):).)*\\n    data: ",
+   "fix": "",
+   "note": "The server is in langflow-base, which can be installed without langflow."
+  },
+  {
+   "id": "GHSA-qrpv-q767-xqq2",
+   "package": "PyPI:langflow-base",
+   "file": "/langflow/helpers/flow\\.py$",
+   "code": "session\\.get\\(Flow, flow_id\\)",
+   "fix": "flow\\.user_id != uuid_user_id",
+   "note": "The server is in langflow-base, which can be installed without langflow."
+  }
+ ]
+}
