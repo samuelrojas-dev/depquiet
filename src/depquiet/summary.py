@@ -14,6 +14,8 @@ from depquiet.fixcheck import FixCheck
 from depquiet.models import FilterReason, ScanResult, epss_percent
 from depquiet.rangecheck import Missed
 
+_SHOWN = 10  # rows for one package and release in the corrections table
+
 
 def render_summary(result: ScanResult, missed: int = 0) -> str:
     """Return a complete GFM summary of the scan result.
@@ -213,17 +215,28 @@ def render_corrections(found: list[Correction]) -> str:
     lines = [
         f"### 🔍 Not reported by your scanner: {len(found)}",
         "",
-        "The advisory has a wrong range or path, or names a program this package installs "
-        "in another registry.",
+        "The advisory has a wrong range or path or names another package, or the bug is in a "
+        "program this package carries (Node.js, Chromium, Deno).",
         "",
         "| Package | Version | Advisory | Severity | Fix | Why |",
         "|:--|:--|:--|:--|:--|:--|",
     ]
+    shown: dict[tuple[str, str, str], int] = {}
+    for c in found:
+        key = (c.kind, c.package, c.version)
+        shown[key] = shown.get(key, 0) + 1
+        if shown[key] > _SHOWN:
+            continue
+        severity = c.severity.lower() + (", used in real attacks" if c.exploited else "")
+        lines.append(
+            f"| {_cell(c.package)} | {_cell(c.version)} | [{c.id}]({c.url}) "
+            f"| {_cell(severity.removeprefix(', '))} "
+            f"| {_cell(c.upgrade_to) or '—'} | {_cell(c.note)} |"
+        )
     lines += [
-        f"| {_cell(c.package)} | {_cell(c.version)} "
-        f"| [{c.id}](https://github.com/advisories/{c.id}) | {_cell(c.severity.lower())} "
-        f"| {_cell(c.upgrade_to) or '—'} | {_cell(c.note)} |"
-        for c in found
+        f"\nAnd {n - _SHOWN} more in {_cell(package)} {_cell(version)} (`--json` lists them all)."
+        for (_, package, version), n in shown.items()
+        if n > _SHOWN
     ]
     return "\n".join(lines)
 

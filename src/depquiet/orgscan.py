@@ -37,13 +37,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from depquiet.corrections import Correction
+from depquiet.corrections import Correction, group, title
 from depquiet.corrections import check as check_corrections
 from depquiet.dependabot_check import config as dependabot_config
 from depquiet.fixevidence import HTTP_STATUS, _get_json
 from depquiet.open_ranges import OpenRange
 from depquiet.open_ranges import check as check_open_ranges
-from depquiet.parsers.osv import _LOCKFILE_PARSERS, parse_lockfiles
+from depquiet.parsers.osv import _LOCKFILE_PARSERS, parse_lockfiles, parse_runtimes
 from depquiet.scanners import is_tooling_requirements
 
 RAW_URL = "https://raw.githubusercontent.com/{repo}/HEAD/{path}"
@@ -407,7 +407,7 @@ def check_repository(
                 result.unreadable.append(f"{name}: {reason}"[:200])
                 continue
             result.lockfiles.append(name)
-            for found in check_corrections(packages):
+            for found in check_corrections(packages + parse_runtimes(folder)):
                 result.corrections.append(found)
                 result.correction_paths.append(name)
             if open_ranges:
@@ -465,11 +465,15 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
     if missed:
         out.append(
             "Locked releases your scanners report clean (the advisory's range or module path is "
-            "wrong, or it names a program the package installs, in another registry):"
+            "wrong, or the bug is in another package or in a program this one carries):"
         )
         for r in missed:
+            inside: dict[str, list[Correction]] = {}
             for c, path in zip(r.corrections, r.correction_paths, strict=True):
                 where = r.repository + ("" if "/" not in path else f" ({path})")
+                if c.kind in ("node_runtime", "bundled_program", "chromium"):
+                    inside.setdefault(where, []).append(c)
+                    continue
                 out.append(
                     f"  {where}: {c.package} {c.version} ({c.id}, {c.severity or 'n/a'}). "
                     + (
@@ -482,6 +486,12 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
                     + f"{c.note}"
                     + (f" Upgrade to {c.upgrade_to}." if c.upgrade_to else "")
                 )
+            for where, carried in inside.items():
+                for mine in group(carried):
+                    named = " and ".join(sorted({c.named for c in mine}))
+                    bundled = mine[0].kind == "bundled_program"
+                    only = f" The advisories name only {named}." if bundled else ""
+                    out.append(f"  {where}: {title(mine)}{only}")
         out.append("")
     else:
         out.append("No locked release that an advisory's range leaves out.")

@@ -38,6 +38,11 @@ Two-mode operation:
 - **Vulnerability mode** — if the SBOM contains vulnerability data (CycloneDX `vulnerabilities` array or SPDX SECURITY external refs), those are extracted and triaged directly
 - **Package mode** — if no vulnerability data is present, the package inventory is extracted and queried against OSV.dev for known advisories
 
+OSV.dev is asked about the components that have a version and the package URL of npm, PyPI, Maven,
+Go, crates.io, RubyGems, Packagist, NuGet, Pub, Hex, Hackage or SwiftURL. When an SBOM has others
+(the Debian or Alpine packages of a container, GitHub Actions), the report says how many were not
+checked and why.
+
 An inventory-only SBOM cannot be scanned with `--offline`. Missing packages or a failed
 OSV.dev lookup produce "nothing scanned" and exit code `2`, rather than a clean report.
 

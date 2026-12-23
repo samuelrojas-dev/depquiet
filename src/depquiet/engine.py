@@ -45,7 +45,7 @@ from depquiet.parsers.osv import OsvScanner, parse_osv_response, query_osv_batch
 from depquiet.parsers.pip import PipAuditParser
 from depquiet.parsers.pnpm import PnpmAuditParser
 from depquiet.parsers.sarif import SarifParser, code_findings
-from depquiet.parsers.sbom import SbomParser, is_cyclonedx, is_spdx
+from depquiet.parsers.sbom import SbomParser, is_cyclonedx, is_spdx, queryable
 from depquiet.parsers.snyk import SnykParser
 from depquiet.parsers.trivy import TrivyParser
 from depquiet.parsers.uv import UvAuditParser, adverse_note, is_uv_audit
@@ -289,6 +289,9 @@ def scan(
                         else "SBOM has no embedded vulnerabilities or readable packages to scan."
                     )
                     return ScanResult(str(project), pm, 0, [], scanned=False, note=note)
+                packages, scan_note = queryable(packages)
+                if not packages:
+                    return ScanResult(str(project), pm, 0, [], scanned=False, note=scan_note)
                 try:
                     vulns = _osv_batch_query(packages)
                 except ScanError as e:
@@ -439,9 +442,16 @@ def scan(
         # them in, never by the app's own imports.
         # A package may be declared as dev and also be required by a production
         # dependency. Every known root must be dev-only before suppressing it.
-        if evaluation.dev_only:
+        locked_dev = _locked_for_development_only(vuln) and not _stale_dev_lock(vuln, graph)
+        if (evaluation.dev_only or locked_dev) and _ships_to_users(vuln, decision, graph):
+            evidence.observations.insert(
+                0,
+                f"{vuln.package} is installed as a development dependency, as its docs say, but "
+                "it is the program your users run: the packager copies it into the app.",
+            )
+        elif evaluation.dev_only:
             reasons.append(FilterReason.DEV_DEPENDENCY)
-        elif _locked_for_development_only(vuln) and not _stale_dev_lock(vuln, graph):
+        elif locked_dev:
             reasons.append(FilterReason.DEV_DEPENDENCY)
             note = (
                 "The scanner reports every affected installed version as reached "
@@ -713,6 +723,26 @@ def _sentence(text: str) -> str:
     """``text`` ending with a period, so the next sentence does not run into it."""
     text = text.rstrip()
     return text if text.endswith((".", "!", "?")) else text + "."
+
+
+# Runtimes an app ships although their own docs install them with --save-dev.
+_SHIPPED_RUNTIMES = frozenset({"electron", "electron-nightly", "nw"})
+
+
+def _ships_to_users(
+    vuln: Vulnerability, decision: ReachabilityDecision, graph: DependencyGraph
+) -> bool:
+    """The project's own Electron or NW.js: development-only in name.
+
+    Electron's guide installs it in ``devDependencies`` because electron-builder and
+    Forge copy the runtime into the product themselves. A library that needs it only
+    for its tests, or a copy some tool brings in, stays development-only.
+    """
+    return (
+        vuln.package in _SHIPPED_RUNTIMES
+        and vuln.package in graph.direct
+        and not decision.test_only
+    )
 
 
 def _locked_for_development_only(vuln: Vulnerability) -> bool:

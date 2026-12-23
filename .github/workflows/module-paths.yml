@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # with pipefail: a check that fails before "| tee" fails the job
+
 jobs:
   module-paths:
     runs-on: ubuntu-latest

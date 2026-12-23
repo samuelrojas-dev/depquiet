@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
+from depquiet.engine import scan
 from depquiet.models import Severity
 from depquiet.parsers.sbom import (
     SbomParser,
@@ -14,6 +17,7 @@ from depquiet.parsers.sbom import (
     _parse_spdx_vulns,
     is_cyclonedx,
     is_spdx,
+    queryable,
 )
 
 # ---------------------------------------------------------------------------
@@ -62,10 +66,76 @@ class TestParsePurl:
         assert _parse_purl("not-a-purl") == ("", "", "")
 
     def test_unknown_type(self):
-        name, version, eco = _parse_purl("pkg:hackage/aeson@2.2.1")
-        assert name == "aeson"
-        assert version == "2.2.1"
-        assert eco == "hackage"  # passthrough
+        name, version, eco = _parse_purl("pkg:generic/openssl@3.0.1")
+        assert name == "openssl"
+        assert version == "3.0.1"
+        assert eco == "generic"  # passthrough
+
+    @pytest.mark.parametrize(
+        ("purl", "parsed"),
+        [
+            # The Maven plugin of CycloneDX writes the type, and advisories write a colon.
+            (
+                "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1?type=jar",
+                ("org.apache.logging.log4j:log4j-core", "2.14.1", "Maven"),
+            ),
+            ("pkg:gem/nokogiri@1.13.0?platform=java#lib", ("nokogiri", "1.13.0", "RubyGems")),
+            ("pkg:npm/@babel/core@7.24.0", ("@babel/core", "7.24.0", "npm")),
+            ("pkg:npm/@babel/core", ("@babel/core", "", "npm")),
+            (
+                "pkg:cargo/zstd-sys@2.0.9%2Bzstd.1.5.5",
+                ("zstd-sys", "2.0.9+zstd.1.5.5", "crates.io"),
+            ),
+            ("pkg:hex/plug@1.10.0", ("plug", "1.10.0", "Hex")),
+            ("pkg:npm/", ("", "", "")),
+        ],
+    )
+    def test_names_and_versions_as_advisories_write_them(self, purl, parsed):
+        assert _parse_purl(purl) == parsed
+
+
+class TestQueryable:
+    def test_what_cannot_be_asked_is_said_and_does_not_stop_the_rest(self):
+        packages = [
+            ("minimist", "1.2.0", "npm"),
+            ("openssl", "3.0.1", "deb"),
+            ("zlib1g", "1.2.13", "deb"),
+            ("lodash", "", "npm"),  # OSV.dev would answer with every advisory it ever had
+            ("my-app", "1.0.0", ""),
+        ]
+        ask, note = queryable(packages)
+        assert ask == [("minimist", "1.2.0", "npm")]
+        assert note.startswith("4 of the SBOM's 5 components were not checked")
+        assert "(2 with type deb, 1 with no version, 1 with no package URL)" in note
+        assert queryable(packages[:1]) == (packages[:1], "")
+
+    def test_the_same_name_in_two_registries_is_two_packages(self):
+        components = [
+            {"name": "redis", "version": "4.0.0", "purl": "pkg:npm/redis@4.0.0"},
+            {"name": "redis", "version": "4.0.0", "purl": "pkg:pypi/redis@4.0.0"},
+        ]
+        bom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "components": components}
+        assert [p[2] for p in SbomParser.extract_packages(bom)] == ["npm", "PyPI"]
+
+
+def test_a_java_sbom_with_log4shell_is_not_clean(tmp_path, monkeypatch):
+    """The name used to reach OSV.dev with a slash, which it answers with no vulnerabilities."""
+    asked = []
+
+    def answer(packages):
+        asked.extend(packages)
+        return {"results": [{} for _ in packages]}
+
+    monkeypatch.setattr("depquiet.engine.query_osv_batch", answer)
+    purl = "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1?type=jar"
+    log4j = {"type": "library", "name": "log4j-core", "version": "2.14.1", "purl": purl}
+    system = {"type": "library", "name": "bash", "version": "5", "purl": "pkg:deb/debian/bash@5"}
+    bom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "components": [log4j, system]}
+    result = scan(tmp_path, audit_json=bom)
+    assert asked == [("org.apache.logging.log4j:log4j-core", "2.14.1", "Maven")]
+    assert result.scanned and "1 of the SBOM's 2 components was not checked" in result.note
+    only_system = scan(tmp_path, audit_json={**bom, "components": [system]})
+    assert not only_system.scanned
 
 
 # ---------------------------------------------------------------------------

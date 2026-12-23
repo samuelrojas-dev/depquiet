@@ -27,8 +27,10 @@ Supported formats:
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 from depquiet.models import Severity, Vulnerability, short_title
 
@@ -44,37 +46,33 @@ _PURL_ECOSYSTEM: dict[str, str] = {
     "composer": "Packagist",
     "gem": "RubyGems",
     "pub": "Pub",
+    "hex": "Hex",
+    "swift": "SwiftURL",
+    "hackage": "Hackage",
 }
-
-_PURL_RE = re.compile(
-    r"^pkg:([a-zA-Z][a-zA-Z0-9._-]*)/"  # type
-    r"(?:([^/]+)/)?"  # optional namespace (greedy)
-    r"([^@]+)"  # name
-    r"(?:@(.+))?$"  # optional version
-)
 
 
 def _parse_purl(purl: str) -> tuple[str, str, str]:
     """Extract (name, version, ecosystem) from a purl string.
 
+    The name is written as the ecosystem's advisories write it: ``@babel/core``, and
+    ``org.apache.logging.log4j:log4j-core`` for Maven, whose purl has a slash there. OSV.dev
+    knows no package by the other form, and answers that it has no vulnerabilities.
     Returns ("", "", "") if the purl cannot be parsed.
     """
-    m = _PURL_RE.match(purl)
-    if not m:
+    if not purl.startswith("pkg:"):
         return ("", "", "")
-    purl_type = m.group(1).lower()
-    namespace = m.group(2) or ""
-    name = m.group(3)
-    version = m.group(4) or ""
-
-    # Reconstruct scoped names (e.g., npm @babel/core)
-    if namespace:
-        # URL-decode %40 → @
-        namespace = namespace.replace("%40", "@")
-        name = f"{namespace}/{name}"
-
-    ecosystem = _PURL_ECOSYSTEM.get(purl_type, purl_type)
-    return (name, version, ecosystem)
+    # pkg:type/namespace/name@version?qualifiers#subpath
+    kind, _, path = purl[4:].split("#")[0].split("?")[0].strip("/").partition("/")
+    if not kind or not path:
+        return ("", "", "")
+    name, _, version = path.rpartition("@")
+    if not name:  # no version, or only the "@" of an npm scope
+        name, version = path, ""
+    name, version, kind = unquote(name), unquote(version), kind.lower()
+    if kind == "maven":
+        name = name.replace("/", ":", 1)
+    return (name, version, _PURL_ECOSYSTEM.get(kind, kind))
 
 
 # -- CycloneDX severity mapping --
@@ -133,7 +131,7 @@ def _parse_cyclonedx_packages(
             if purl_version and not version:
                 version = purl_version
 
-        key = f"{name}@{version}"
+        key = f"{ecosystem}:{name}@{version}"
         if key in seen:
             continue
         seen.add(key)
@@ -298,7 +296,7 @@ def _parse_spdx_packages(
                     ecosystem = eco
                     break
 
-        key = f"{name}@{version}"
+        key = f"{ecosystem}:{name}@{version}"
         if key in seen:
             continue
         seen.add(key)
@@ -375,6 +373,35 @@ def _parse_spdx_vulns(
 
 
 # -- Public API --
+
+
+def queryable(
+    packages: list[tuple[str, str, str]],
+) -> tuple[list[tuple[str, str, str]], str]:
+    """The packages OSV.dev can be asked about, and a sentence about the rest.
+
+    One component of a type OSV.dev does not know (``deb``, ``githubactions``) makes it refuse
+    the whole batch, and one without a version would get every advisory the package ever had.
+    """
+    known = set(_PURL_ECOSYSTEM.values())
+    ask: list[tuple[str, str, str]] = []
+    rest: Counter[str] = Counter()
+    for name, version, ecosystem in packages:
+        if ecosystem in known and version:
+            ask.append((name, version, ecosystem))
+        elif ecosystem in known:
+            rest["no version"] += 1
+        else:
+            rest[f"type {ecosystem}" if ecosystem else "no package URL"] += 1
+    if not rest:
+        return ask, ""
+    why = ", ".join(f"{n} with {what}" for what, n in rest.most_common())
+    total = sum(rest.values())
+    return ask, (
+        f"{total} of the SBOM's {len(packages)} components "
+        f"{'was' if total == 1 else 'were'} not checked: depquiet asks OSV.dev about packages "
+        f"with a version and the package URL of a language registry ({why})."
+    )
 
 
 class SbomParser:

@@ -62,8 +62,8 @@ from depquiet.open_ranges import OpenRange, open_range_lines
 from depquiet.open_ranges import check as check_open_ranges
 from depquiet.output import print_scan_result
 from depquiet.parsers.govulncheck import wrap_messages
-from depquiet.parsers.osv import parse_lockfiles
-from depquiet.parsers.sbom import SbomParser
+from depquiet.parsers.osv import parse_lockfiles, parse_runtimes
+from depquiet.parsers.sbom import SbomParser, is_cyclonedx, is_spdx
 from depquiet.poetryplan import build_poetry_plan, is_poetry_project
 from depquiet.policy import load_policy
 from depquiet.pyscope import apply_python_scopes, scope_summary
@@ -1271,7 +1271,10 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
 
     corrections: list[Correction] | None = None
     if not args.no_corrections:
-        corrections = with_go_imports(check_corrections(parse_lockfiles(args.path)), args.path)
+        locked = parse_lockfiles(args.path) + parse_runtimes(args.path)
+        if isinstance(audit_json, dict) and (is_cyclonedx(audit_json) or is_spdx(audit_json)):
+            locked += SbomParser.extract_packages(audit_json)
+        corrections = with_go_imports(check_corrections(locked), args.path)
         notices.extend(correction_lines(corrections))
 
     open_ranges: list[OpenRange] | None = None

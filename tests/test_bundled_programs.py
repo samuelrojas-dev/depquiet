@@ -146,12 +146,14 @@ def test_a_scan_with_only_these_is_not_called_clean(tmp_path, monkeypatch, capsy
 
 
 def test_the_org_report_says_what_the_advisory_names():
-    found = [c for c in check([("deno", "2.5.0", "npm")]) if c.id == "GHSA-5379-f5hf-w38v"]
+    found = check([("deno", "2.5.0", "npm")])
     result = RepoResult(repository="acme/app", lockfiles=1)
-    result.corrections, result.correction_paths = found, ["package-lock.json"]
+    result.corrections, result.correction_paths = found, ["package-lock.json"] * len(found)
     text = "\n".join(report_lines("acme", [result], 90))
-    assert "names only deno (crates.io), but deno 2.5.0 on npm installs Deno 2.5.0." in text
-    assert "Upgrade to 2.6.0." in text
+    # One line for the program, not one for each of its 16 advisories.
+    assert text.count("acme/app: deno 2.5.0 (npm) installs Deno 2.5.0: 16 known vuln") == 1
+    assert text.count("deno 2.5.0") == 1
+    assert "Upgrade to 2.8.1. The advisories name only deno (crates.io)." in text
 
 
 def test_the_builder_wants_the_same_release_of_the_program(builder, monkeypatch):

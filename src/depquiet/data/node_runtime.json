@@ -1,0 +1,10813 @@
+{
+ "built": "2026-12-23",
+ "license": "MIT: vulnerabilities published by the Node.js Security Working Group (https://github.com/nodejs/security-wg). Entries with a GHSA id: GitHub Advisory Database, CC-BY-4.0. CISA's KEV catalog is CC0 1.0.",
+ "supported": [
+  "22",
+  "24",
+  "26"
+ ],
+ "vulnerabilities": [
+  {
+   "id": "CVE-2015-3193",
+   "severity": "HIGH",
+   "summary": "BN_mod_exp may produce incorrect results on x86_64",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.2.3"
+    ],
+    "5": [
+     "",
+     "5.1.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2015-3194",
+   "severity": "HIGH",
+   "summary": "Certificate verify crash with missing PSS parameter",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.2.3"
+    ],
+    "5": [
+     "",
+     "5.1.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2015-6764",
+   "severity": "HIGH",
+   "summary": "Backport fix for CVE-2015-6764, a bug in v8's `JSON.stringify()` that can result",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.2.3"
+    ],
+    "5": [
+     "",
+     "5.1.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2015-7384",
+   "severity": "HIGH",
+   "summary": "out-of-order 'finish' event bug in pipelining can abort execution",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.2.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2015-8027",
+   "severity": "HIGH",
+   "summary": "A bug whereby an HTTP socket may no longer have a parser associated with it but",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.2.3"
+    ],
+    "5": [
+     "",
+     "5.1.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-0702",
+   "severity": "MODERATE",
+   "summary": "Fix a defect that makes the _[CacheBleed",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.4.1"
+    ],
+    "5": [
+     "",
+     "5.7.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-0797",
+   "severity": "HIGH",
+   "summary": "Fix a defect that can cause memory corruption in certain very rare cases",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.4.1"
+    ],
+    "5": [
+     "",
+     "5.7.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-1669",
+   "severity": "HIGH",
+   "summary": "Buffer overflow in V8",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.4.6"
+    ],
+    "5": [
+     "",
+     "5.12.0"
+    ],
+    "6": [
+     "",
+     "6.2.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-2086",
+   "severity": "HIGH",
+   "summary": "Fix defects in HTTP header parsing for requests and responses that",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.3.1"
+    ],
+    "5": [
+     "",
+     "5.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-2105",
+   "severity": "HIGH",
+   "summary": "EVP_EncodeUpdate overflow",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.4.4"
+    ],
+    "5": [
+     "",
+     "5.11.1"
+    ],
+    "6": [
+     "",
+     "6.1.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-2107",
+   "severity": "MODERATE",
+   "summary": "Padding oracle in AES-NI CBC MAC check",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.4.4"
+    ],
+    "5": [
+     "",
+     "5.11.1"
+    ],
+    "6": [
+     "",
+     "6.1.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-2178",
+   "severity": "MODERATE",
+   "summary": "openssl 1.0.2h vulnerabilities",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.6.0"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-2183",
+   "severity": "HIGH",
+   "summary": "openssl 1.0.2h vulnerabilities",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.6.0"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-2216",
+   "severity": "HIGH",
+   "summary": "Fix defects in HTTP header parsing for requests and responses that",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.3.1"
+    ],
+    "5": [
+     "",
+     "5.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-5172",
+   "severity": "MODERATE",
+   "summary": "The V8 parser mishandled scopes, potentially allowing an attacker to obtain",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.9.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-5180",
+   "severity": "CRITICAL",
+   "summary": "ares_create_query single byte out of buffer write",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "0.10": [
+     "",
+     "0.10.48"
+    ],
+    "0.12": [
+     "",
+     "0.12.18"
+    ],
+    "4": [
+     "",
+     "4.6.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-5325",
+   "severity": "MODERATE",
+   "summary": "HTTP processing security defect (CVE-2016-5325)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.6.0"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-6303",
+   "severity": "HIGH",
+   "summary": "openssl 1.0.2h vulnerabilities",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.6.0"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-6304",
+   "severity": "HIGH",
+   "summary": "openssl 1.0.2h vulnerabilities",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.6.0"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-6306",
+   "severity": "MODERATE",
+   "summary": "openssl 1.0.2h vulnerabilities",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.6.0"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-7055",
+   "severity": "MODERATE",
+   "summary": "Montgomery multiplication may produce incorrect results",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.8.4"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.9.5"
+    ],
+    "7": [
+     "",
+     "7.5.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-7099",
+   "severity": "MODERATE",
+   "summary": "invalid wildcard certificate validation check",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.6.0"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-9551",
+   "severity": "",
+   "summary": "potential buffer overflow when writing data to console on Windows 10",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "7": [
+     "7.1.0",
+     "7.2.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2016-9840",
+   "severity": "HIGH",
+   "summary": "undefined language constructs that may have security impact",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.8.4"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.10.3"
+    ],
+    "7": [
+     "",
+     "7.6.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2017-1000381",
+   "severity": "HIGH",
+   "summary": "memory overread when parsing invalid NAPTR responses",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.8.4"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.11.1"
+    ],
+    "7": [
+     "",
+     "7.10.1"
+    ],
+    "8": [
+     "",
+     "8.1.4"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2017-14849",
+   "severity": "HIGH",
+   "summary": "Node.js version 8.5.0 included a change which caused a security vulnerability in the checks on paths made by some community modules",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "8": [
+     "8.5.0",
+     "8.6.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2017-14919",
+   "severity": "HIGH",
+   "summary": "Node.js was susceptible to a remote DoS attack due to a change that came in as part of zlib v1.2.9. In zlib v1.2.9 8 became an invalid value for the windowBits ",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "4.8.4",
+     "4.8.5"
+    ],
+    "6": [
+     "6.10.3",
+     "6.11.5"
+    ],
+    "8": [
+     "",
+     "8.8.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2017-15896",
+   "severity": "CRITICAL",
+   "summary": "Node.js was affected by OpenSSL vulnerability CVE-2017-3737 in regards to the use of SSL_read() due to TLS handshake failure",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.8.7"
+    ],
+    "6": [
+     "",
+     "6.12.2"
+    ],
+    "8": [
+     "",
+     "8.9.3"
+    ],
+    "9": [
+     "",
+     "9.2.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2017-15897",
+   "severity": "LOW",
+   "summary": "Node.js had a bug in versions 8.X and 9.X which caused buffers to not be initialized when the encoding for the fill value did not match the encoding specified",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "8": [
+     "",
+     "8.9.3"
+    ],
+    "9": [
+     "",
+     "9.2.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2017-3731",
+   "severity": "HIGH",
+   "summary": "Truncated packet could crash via OOB read",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.8.4"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.9.5"
+    ],
+    "7": [
+     "",
+     "7.5.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2017-3732",
+   "severity": "MODERATE",
+   "summary": "BN_mod_exp may produce incorrect results on x86_64",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.8.4"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.9.5"
+    ],
+    "7": [
+     "",
+     "7.5.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-12115",
+   "severity": "HIGH",
+   "summary": "When used with UCS-2 encoding (recognized by Node.js under the names `'ucs2'`, `'ucs-2'`, `'utf16le'` and `'utf-16le'`), `Buffer#write()` can be abused to write",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "0.8": [
+     "",
+     ""
+    ],
+    "0.10": [
+     "",
+     ""
+    ],
+    "0.11": [
+     "",
+     ""
+    ],
+    "0.12": [
+     "",
+     ""
+    ],
+    "4": [
+     "",
+     ""
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.14.4"
+    ],
+    "7": [
+     "",
+     ""
+    ],
+    "8": [
+     "",
+     "8.11.4"
+    ],
+    "9": [
+     "",
+     ""
+    ],
+    "10": [
+     "",
+     "10.9.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-12116",
+   "severity": "HIGH",
+   "summary": "HTTP request splitting: If Node.js can be convinced to use unsanitized user-provided Unicode data for the `path` option of an HTTP request, then data can be pro",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.15.1"
+    ],
+    "8": [
+     "",
+     "8.14.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-12120",
+   "severity": "HIGH",
+   "summary": "Debugger port 5858 listens on any interface by default: When the debugger is enabled with `node --debug` or `node debug`, it listens to port 5858 on all interfa",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.15.1"
+    ],
+    "8": [
+     "",
+     "8.14.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-12121",
+   "severity": "HIGH",
+   "summary": "Denial of Service with large HTTP headers: By using a combination of many requests with maximum sized headers (almost 80 KB per connection), and carefully timed",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.15.1"
+    ],
+    "8": [
+     "",
+     "8.14.0"
+    ],
+    "10": [
+     "",
+     "10.14.0"
+    ],
+    "11": [
+     "",
+     "11.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-12122",
+   "severity": "HIGH",
+   "summary": "Slowloris HTTP Denial of Service: An attacker can cause a Denial of Service (DoS) by sending headers very slowly keeping HTTP or HTTPS connections and associate",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.15.1"
+    ],
+    "8": [
+     "",
+     "8.14.0"
+    ],
+    "10": [
+     "",
+     "10.14.0"
+    ],
+    "11": [
+     "",
+     "11.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-12123",
+   "severity": "MODERATE",
+   "summary": "Hostname spoofing in URL parser for javascript protocol: If a Node.js application is using url.parse() to determine the URL hostname, that hostname can be spoof",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.15.1"
+    ],
+    "8": [
+     "",
+     "8.14.0"
+    ],
+    "10": [
+     "",
+     "10.14.0"
+    ],
+    "11": [
+     "",
+     "11.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-7158",
+   "severity": "HIGH",
+   "summary": "The `'path'` module in the Node.js 4.x release line contains a potential regular expression denial of service (ReDoS) vector",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.9.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-7159",
+   "severity": "MODERATE",
+   "summary": "The HTTP parser in all current versions of Node.js ignores spaces in the `Content-Length` header, allowing input such as `Content-Length: 1 2` to be interpreted",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.9.0"
+    ],
+    "6": [
+     "",
+     "6.14.0"
+    ],
+    "8": [
+     "",
+     "8.11.0"
+    ],
+    "9": [
+     "",
+     "9.10.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-7160",
+   "severity": "HIGH",
+   "summary": "The Node.js inspector, in 6.x and later is vulnerable to a DNS rebinding attack which could be exploited to perform remote code execution",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.14.0"
+    ],
+    "8": [
+     "",
+     "8.11.0"
+    ],
+    "9": [
+     "",
+     "9.10.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-7161",
+   "severity": "HIGH",
+   "summary": "All versions of 8.x and later are vulnerable and the severity is HIGH",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "8": [
+     "",
+     "8.11.3"
+    ],
+    "9": [
+     "",
+     "9.11.2"
+    ],
+    "10": [
+     "",
+     "10.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-7162",
+   "severity": "HIGH",
+   "summary": "All versions of 9.x and later are vulnerable and the severity is HIGH",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "9": [
+     "",
+     "9.11.2"
+    ],
+    "10": [
+     "",
+     "10.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-7164",
+   "severity": "HIGH",
+   "summary": "Versions 9.7.0 and later are vulnerable and the severity is MEDIUM",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "9": [
+     "9.7.0",
+     "9.8.0"
+    ],
+    "10": [
+     "",
+     "10.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-7166",
+   "severity": "HIGH",
+   "summary": "An argument processing flaw can cause `Buffer.alloc()` to return uninitialized memory",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.9.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2018-7167",
+   "severity": "HIGH",
+   "summary": "Calling Buffer.fill() or Buffer.alloc() with some parameters can lead to a hang which could result in a Denial of Service",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.14.3"
+    ],
+    "8": [
+     "",
+     "8.11.3"
+    ],
+    "9": [
+     "",
+     "9.11.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2019-15604",
+   "severity": "HIGH",
+   "summary": "Remotely trigger an assertion on a TLS server with a malformed certificate string",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.19.0"
+    ],
+    "12": [
+     "",
+     "12.15.0"
+    ],
+    "13": [
+     "",
+     "13.8.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2019-15605",
+   "severity": "CRITICAL",
+   "summary": "HTTP request smuggling using malformed Transfer-Encoding header",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.19.0"
+    ],
+    "12": [
+     "",
+     "12.15.0"
+    ],
+    "13": [
+     "",
+     "13.8.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2019-15606",
+   "severity": "HIGH",
+   "summary": "HTTP header values do not have trailing OWS trimmed",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.19.0"
+    ],
+    "12": [
+     "",
+     "12.15.0"
+    ],
+    "13": [
+     "",
+     "13.8.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2019-5737",
+   "severity": "HIGH",
+   "summary": "An attacker can cause a Denial of Service (DoS) by establishing an HTTP or HTTPS connection in keep-alive mode and by sending headers very slowly thereby keepin",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.17.0"
+    ],
+    "8": [
+     "",
+     "8.15.1"
+    ],
+    "10": [
+     "",
+     "10.15.2"
+    ],
+    "11": [
+     "",
+     "11.11.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2019-5739",
+   "severity": "HIGH",
+   "summary": "Keep-alive HTTP and HTTPS connections can remain open and inactive for up to 2 minutes in Node.js 6.16.0 and earlier",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.17.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2019-9511",
+   "severity": "HIGH",
+   "summary": "Netflix has discovered several resource exhaustion vectors affecting a variety of third-party HTTP/2 implementations",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "8": [
+     "",
+     "8.16.1"
+    ],
+    "10": [
+     "",
+     "10.16.3"
+    ],
+    "12": [
+     "",
+     "12.8.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2020-1971",
+   "severity": "MODERATE",
+   "summary": "OpenSSL - EDIPARTYNAME NULL pointer de-reference - This is a vulnerability in OpenSSL which may be exploited through Node.js",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.23.2"
+    ],
+    "12": [
+     "",
+     "12.20.1"
+    ],
+    "14": [
+     "",
+     "14.16.0"
+    ],
+    "15": [
+     "",
+     "15.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2020-7774",
+   "severity": "HIGH",
+   "summary": "This is a vulnerability in the y18n npm module which may be exploited by prototype pollution",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.24.1"
+    ],
+    "12": [
+     "",
+     "12.22.1"
+    ],
+    "14": [
+     "",
+     "14.16.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2020-8201",
+   "severity": "HIGH",
+   "summary": "HTTP Request Smuggling due to CR-to-Hyphen conversion",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.18.4"
+    ],
+    "14": [
+     "",
+     "14.11.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2020-8251",
+   "severity": "CRITICAL",
+   "summary": "Denial of Service by resource exhaustion CWE-400 due to unfinished HTTP/1.1 requests",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.11.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2020-8252",
+   "severity": "MODERATE",
+   "summary": "fs.realpath.native on may cause buffer overflow",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.22.1"
+    ],
+    "12": [
+     "",
+     "12.18.4"
+    ],
+    "14": [
+     "",
+     "14.9.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2020-8265",
+   "severity": "HIGH",
+   "summary": "use-after-free in TLSWrap - affected Node.js versions are vulnerable to a use-after-free bug in its TLS implementation",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.23.2"
+    ],
+    "12": [
+     "",
+     "12.20.1"
+    ],
+    "14": [
+     "",
+     "14.16.0"
+    ],
+    "15": [
+     "",
+     "15.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2020-8277",
+   "severity": "HIGH",
+   "summary": "Denial of Service through DNS request",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.19.1"
+    ],
+    "14": [
+     "",
+     "14.15.1"
+    ],
+    "15": [
+     "",
+     "15.2.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2020-8287",
+   "severity": "LOW",
+   "summary": "HTTP Request Smuggling in nodejs - Affected versions of Node.js allow two copies of a header field in a http request",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.23.2"
+    ],
+    "12": [
+     "",
+     "12.20.1"
+    ],
+    "14": [
+     "",
+     "14.16.0"
+    ],
+    "15": [
+     "",
+     "15.7.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22883",
+   "severity": "CRITICAL",
+   "summary": "HTTP2 'unknownProtocol' cause Denial of Service by resource exhaustion - Affected Node.js versions are vulnerable to denial of service attacks when too many con",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.24.0"
+    ],
+    "12": [
+     "",
+     "12.21.0"
+    ],
+    "14": [
+     "",
+     "14.16.0"
+    ],
+    "15": [
+     "",
+     "15.10.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22884",
+   "severity": "HIGH",
+   "summary": "DNS rebinding in --inspect - Affected Node.js versions are vulnerable to denial of service attacks when the whitelist includes “localhost6”",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.24.0"
+    ],
+    "12": [
+     "",
+     "12.21.0"
+    ],
+    "14": [
+     "",
+     "14.16.0"
+    ],
+    "15": [
+     "",
+     "15.10.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22918",
+   "severity": "MODERATE",
+   "summary": "Node.js is vulnerable to out-of-bounds read in libuv's uv__idna_toascii() function which is used to convert strings to ASCII",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.2"
+    ],
+    "14": [
+     "",
+     "14.17.2"
+    ],
+    "16": [
+     "",
+     "16.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22921",
+   "severity": "MODERATE",
+   "summary": "Node.js is vulnerable to local privilege escalation attacks under certain conditions on Windows platforms",
+   "exploited": "",
+   "systems": [
+    "win32"
+   ],
+   "lines": {
+    "12": [
+     "",
+     "12.22.2"
+    ],
+    "14": [
+     "",
+     "14.17.2"
+    ],
+    "16": [
+     "",
+     "16.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22930",
+   "severity": "HIGH",
+   "summary": "Node.js before is vulnerable to a use after free attack where an attacker might be able to exploit the memory corruption, to change process behavior",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.4"
+    ],
+    "14": [
+     "",
+     "14.17.4"
+    ],
+    "16": [
+     "",
+     "16.6.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22931",
+   "severity": "HIGH",
+   "summary": "Node.js was vulnerable to Remote Code Execution, XSS, application crashes due to missing input validation of host names returned by Domain Name Servers in the N",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.5"
+    ],
+    "14": [
+     "",
+     "14.17.5"
+    ],
+    "16": [
+     "",
+     "16.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22939",
+   "severity": "LOW",
+   "summary": "If the Node.js https API was used incorrectly and \"undefined\" was in passed for the \"rejectUnauthorized\" parameter, no error was returned and connections to ser",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.5"
+    ],
+    "14": [
+     "",
+     "14.17.5"
+    ],
+    "16": [
+     "",
+     "16.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22940",
+   "severity": "HIGH",
+   "summary": "Node.js was vulnerable to a use after free attack where an attacker might be able to exploit memory corruption to change process behavior",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.5"
+    ],
+    "14": [
+     "",
+     "14.17.5"
+    ],
+    "16": [
+     "",
+     "16.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-22959",
+   "severity": "MODERATE",
+   "summary": "The http parser accepts requests with a space (SP) right after the header name before the colon",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.7"
+    ],
+    "14": [
+     "",
+     "14.18.1"
+    ],
+    "16": [
+     "",
+     "16.11.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-23362",
+   "severity": "MODERATE",
+   "summary": "This is a vulnerability in the hosted-git-info npm module which may be vulnerable to denial of service attacks",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-23840",
+   "severity": "HIGH",
+   "summary": "OpenSSL - Integer overflow in CipherUpdate - This is a vulnerability in OpenSSL which may be exploited through Node.js",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.24.0"
+    ],
+    "12": [
+     "",
+     "12.21.0"
+    ],
+    "14": [
+     "",
+     "14.16.0"
+    ],
+    "15": [
+     "",
+     "15.10.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-27290",
+   "severity": "HIGH",
+   "summary": "This is a vulnerability in the ssri npm module which may be vulnerable to denial of service attacks",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-3449",
+   "severity": "HIGH",
+   "summary": "This is a vulnerability in OpenSSL which may be exploited through Node.js",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.24.1"
+    ],
+    "12": [
+     "",
+     "12.22.1"
+    ],
+    "14": [
+     "",
+     "14.16.1"
+    ],
+    "15": [
+     "",
+     "15.14.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-3450",
+   "severity": "HIGH",
+   "summary": "This is a vulnerability in OpenSSL which may be exploited through Node.js",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "10": [
+     "",
+     "10.24.1"
+    ],
+    "12": [
+     "",
+     "12.22.1"
+    ],
+    "14": [
+     "",
+     "14.16.1"
+    ],
+    "15": [
+     "",
+     "15.14.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-37701",
+   "severity": "HIGH",
+   "summary": "npm 6 update - node-tar, aborist, npm client modules",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.6"
+    ],
+    "14": [
+     "",
+     "14.17.6"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-44531",
+   "severity": "MODERATE",
+   "summary": "Accepting arbitrary Subject Alternative Name (SAN) types, unless a PKI is specifically defined to use a particular SAN type, can result in bypassing name-constr",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.9"
+    ],
+    "14": [
+     "",
+     "14.18.3"
+    ],
+    "16": [
+     "",
+     "16.13.2"
+    ],
+    "17": [
+     "",
+     "17.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-44532",
+   "severity": "MODERATE",
+   "summary": "Node.js converts SANs (Subject Alternative Names) to a string format",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.9"
+    ],
+    "14": [
+     "",
+     "14.18.3"
+    ],
+    "16": [
+     "",
+     "16.13.2"
+    ],
+    "17": [
+     "",
+     "17.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2021-44533",
+   "severity": "MODERATE",
+   "summary": "Node.js did not handle multi-value Relative Distinguished Names correctly",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.9"
+    ],
+    "14": [
+     "",
+     "14.18.3"
+    ],
+    "16": [
+     "",
+     "16.13.2"
+    ],
+    "17": [
+     "",
+     "17.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-0778",
+   "severity": "HIGH",
+   "summary": "This is a vulnerability in OpenSSL: Infinite loop in BN_mod_sqrt() reachable when parsing certificates",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.11"
+    ],
+    "14": [
+     "",
+     "14.19.1"
+    ],
+    "16": [
+     "",
+     "16.14.2"
+    ],
+    "17": [
+     "",
+     "17.7.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-21824",
+   "severity": "LOW",
+   "summary": "Due to the formatting logic of the console.table() function it was not safe to allow user controlled input to be passed to the properties parameter while simult",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "12": [
+     "",
+     "12.22.9"
+    ],
+    "14": [
+     "",
+     "14.18.3"
+    ],
+    "16": [
+     "",
+     "16.13.2"
+    ],
+    "17": [
+     "",
+     "17.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-32212",
+   "severity": "HIGH",
+   "summary": "The IsAllowedHost check in https://github.com/nodejs/node/blob/fdf0a84e826d3a9ec0ce6f5a3f5adc967fe99408/src/inspector_socket.cc#L580 can easily be bypassed beca",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.20.1"
+    ],
+    "16": [
+     "",
+     "16.17.1"
+    ],
+    "18": [
+     "",
+     "18.9.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-32213",
+   "severity": "MODERATE",
+   "summary": "The llhttp parser in the http module in Node.js does not correctly parse and validate Transfer-Encoding headers",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.20.1"
+    ],
+    "16": [
+     "",
+     "16.17.1"
+    ],
+    "18": [
+     "",
+     "18.9.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-32214",
+   "severity": "MODERATE",
+   "summary": "The llhttp parser in the http module in Node.js does not strictly use the CRLF sequence to delimit HTTP requests",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.20.0"
+    ],
+    "16": [
+     "",
+     "16.20.0"
+    ],
+    "18": [
+     "",
+     "18.5.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-32215",
+   "severity": "MODERATE",
+   "summary": "The llhttp parser in the http module in Node does not correctly handle multi-line Transfer-Encoding headers",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.20.1"
+    ],
+    "16": [
+     "",
+     "16.17.1"
+    ],
+    "18": [
+     "",
+     "18.9.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-32222",
+   "severity": "MODERATE",
+   "summary": "On linux, versions of 18.x prior to Y used a default path for openssl.cnf  that was within a path that might be accessible under some circumstances to a non-adm",
+   "exploited": "",
+   "systems": [
+    "linux"
+   ],
+   "lines": {
+    "14": [
+     "",
+     "14.20.0"
+    ],
+    "16": [
+     "",
+     "16.20.0"
+    ],
+    "18": [
+     "",
+     "18.9.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-32223",
+   "severity": "HIGH",
+   "summary": "Node.js is vulnerable to Hijack Execution Flow: DLL Hijacking under certain conditions on Windows platforms",
+   "exploited": "",
+   "systems": [
+    "win32"
+   ],
+   "lines": {
+    "14": [
+     "",
+     "14.20.0"
+    ],
+    "16": [
+     "",
+     "16.20.0"
+    ],
+    "18": [
+     "",
+     "18.5.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-35255",
+   "severity": "HIGH",
+   "summary": "Node.js made calls to EntropySource() in SecretKeyGenTraits::DoKeyGen() in src/crypto/crypto_keygen.cc",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.9.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-35256",
+   "severity": "MODERATE",
+   "summary": "The llhttp parser in the http module in Node.js v18.7.0 does not correctly handle header fields that are not terminated with CLRF",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.20.1"
+    ],
+    "16": [
+     "",
+     "16.17.1"
+    ],
+    "18": [
+     "",
+     "18.9.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2022-43548",
+   "severity": "MODERATE",
+   "summary": "The Node.js rebinding protector for --inspect still allows invalid IP address, specifically, the octal format",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.21.2"
+    ],
+    "16": [
+     "",
+     "16.18.1"
+    ],
+    "18": [
+     "",
+     "18.12.1"
+    ],
+    "19": [
+     "",
+     "19.0.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-23918",
+   "severity": "HIGH",
+   "summary": "It was possible to bypass Permissions and access non authorized modules by using process.mainModule.require()",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.21.3"
+    ],
+    "16": [
+     "",
+     "16.19.1"
+    ],
+    "18": [
+     "",
+     "18.14.1"
+    ],
+    "19": [
+     "",
+     "19.6.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-23919",
+   "severity": "MODERATE",
+   "summary": "In some cases Node.js did does not clear the OpenSSL error stack after operations that may set it",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.21.3"
+    ],
+    "16": [
+     "",
+     "16.19.1"
+    ],
+    "18": [
+     "",
+     "18.14.1"
+    ],
+    "19": [
+     "",
+     "19.2.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-23920",
+   "severity": "LOW",
+   "summary": "Node.js would search and potentially load ICU data when running with elevated priviledges",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.21.3"
+    ],
+    "16": [
+     "",
+     "16.19.1"
+    ],
+    "18": [
+     "",
+     "18.14.1"
+    ],
+    "19": [
+     "",
+     "19.6.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-23936",
+   "severity": "MODERATE",
+   "summary": "The fetch API in Node.js did not prevent CRLF injection in the 'host' header potentially allowing attacks such as HTTP response splitting and HTTP header inject",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.21.3"
+    ],
+    "16": [
+     "",
+     "16.19.1"
+    ],
+    "18": [
+     "",
+     "18.14.1"
+    ],
+    "19": [
+     "",
+     "19.6.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-24807",
+   "severity": "LOW",
+   "summary": "The Headers.set() and Headers.append() methods in the fetch API in Node.js where vulnerable to Regular a Expression Denial of Service (ReDoS) attacks",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "14": [
+     "",
+     "14.21.3"
+    ],
+    "16": [
+     "",
+     "16.19.1"
+    ],
+    "18": [
+     "",
+     "18.14.1"
+    ],
+    "19": [
+     "",
+     "19.6.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30581",
+   "severity": "HIGH",
+   "summary": "The use of proto in process.mainModule.proto.require() can bypass the policy mechanism and require modules outside of the policy.json definition",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "16": [
+     "",
+     "16.20.1"
+    ],
+    "18": [
+     "",
+     "18.16.1"
+    ],
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30582",
+   "severity": "MODERATE",
+   "summary": "A vulnerability has been identified in Node.js version 20, affecting users of the experimental permission model when the --allow-fs-read flag is used with a non",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30583",
+   "severity": "MODERATE",
+   "summary": "fs.openAsBlob() can bypass the experimental permission model when using the file system read restriction with the --allow-fs-read flag in Node.js 20",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30584",
+   "severity": "HIGH",
+   "summary": "A vulnerability has been discovered in Node.js version 20, specifically within the experimental permission model",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30585",
+   "severity": "MODERATE",
+   "summary": "Privilege escalation via Malicious Registry Key manipulation during Node.js installer repair process",
+   "exploited": "",
+   "systems": [
+    "win32"
+   ],
+   "lines": {
+    "16": [
+     "",
+     "16.20.1"
+    ],
+    "18": [
+     "",
+     "18.16.1"
+    ],
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30586",
+   "severity": "MODERATE",
+   "summary": "Node.js 20 allows loading arbitrary OpenSSL engines when the experimental permission model is enabled, which can bypass and/or disable the permission model",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30587",
+   "severity": "HIGH",
+   "summary": "A vulnerability in Node.js version 20 allows for bypassing restrictions set by the --experimental-permission flag using the built-in inspector module (node:insp",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30588",
+   "severity": "MODERATE",
+   "summary": "When an invalid public key is used to create an x509 certificate using the crypto.X509Certificate() API a non-expect termination occurs",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "16": [
+     "",
+     "16.20.1"
+    ],
+    "18": [
+     "",
+     "18.16.1"
+    ],
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30589",
+   "severity": "MODERATE",
+   "summary": "The llhttp parser in the http module in Node.js does not strictly use the CRLF sequence to delimit HTTP requests",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "16": [
+     "",
+     "16.20.1"
+    ],
+    "18": [
+     "",
+     "18.16.1"
+    ],
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-30590",
+   "severity": "MODERATE",
+   "summary": "The generateKeys() API function returned from crypto.createDiffieHellman() only generates missing (or outdated) keys, that is, it only generates a private key i",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "16": [
+     "",
+     "16.20.1"
+    ],
+    "18": [
+     "",
+     "18.16.1"
+    ],
+    "20": [
+     "",
+     "20.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-32002",
+   "severity": "HIGH",
+   "summary": "The use of Module._load() can bypass the policy mechanism and require modules outside of the policy.json definition for a given module",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "16": [
+     "",
+     "16.20.2"
+    ],
+    "18": [
+     "",
+     "18.17.1"
+    ],
+    "20": [
+     "",
+     "20.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-32003",
+   "severity": "MODERATE",
+   "summary": "fs.mkdtemp() and fs.mkdtempSync() can be used to bypass the permission model check using a path traversal attack",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-32004",
+   "severity": "HIGH",
+   "summary": "Improper handling of Buffers in file system APIs causing a traversal path to bypass when verifying file permissions",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-32005",
+   "severity": "MODERATE",
+   "summary": "A vulnerability has been identified in Node.js version 20, affecting users of the experimental permission model when the --allow-fs-read flag is used with a non",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-32006",
+   "severity": "HIGH",
+   "summary": "The use of module.constructor.createRequire() can bypass the policy mechanism and require modules outside of the policy.json definition for a given module",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "16": [
+     "",
+     "16.20.2"
+    ],
+    "18": [
+     "",
+     "18.17.1"
+    ],
+    "20": [
+     "",
+     "20.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-32558",
+   "severity": "HIGH",
+   "summary": "The use of the deprecated API process.binding() can bypass the permission model through path traversal",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-32559",
+   "severity": "HIGH",
+   "summary": "The use of the deprecated API process.binding() can bypass the policy mechanism by requiring internal modules and eventually take advantage of process.binding('",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "16": [
+     "",
+     "16.20.2"
+    ],
+    "18": [
+     "",
+     "18.17.1"
+    ],
+    "20": [
+     "",
+     "20.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-38552",
+   "severity": "MODERATE",
+   "summary": "Integrity checks according to experimental policies can be circumvented (Medium)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.18.2"
+    ],
+    "20": [
+     "",
+     "20.8.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-39331",
+   "severity": "HIGH",
+   "summary": "A previously disclosed vulnerability (CVE-2023-30584) was patched insufficiently",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.8.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-39332",
+   "severity": "HIGH",
+   "summary": "Path traversal through path stored in Uint8Array (High)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.8.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-39333",
+   "severity": "LOW",
+   "summary": "Code injection via WebAssembly export names (Low)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.18.2"
+    ],
+    "20": [
+     "",
+     "20.8.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-44487",
+   "severity": "HIGH",
+   "summary": "Rapidly creating and cancelling streams (HEADERS frame immediately followed by RST_STREAM) without bound causes denial of service (High)",
+   "exploited": "2023-10-10",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.18.2"
+    ],
+    "20": [
+     "",
+     "20.8.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-45143",
+   "severity": "LOW",
+   "summary": "Cookie headers are not cleared in cross-domain redirect in undici-fetch (High)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.18.2"
+    ],
+    "20": [
+     "",
+     "20.8.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2023-46809",
+   "severity": "MODERATE",
+   "summary": "A vulnerability in the privateDecrypt() API of the crypto library, allowed a covert timing side-channel during PKCS#1 v1.5 padding error handling",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.19.1"
+    ],
+    "20": [
+     "",
+     "20.11.1"
+    ],
+    "21": [
+     "",
+     "21.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-21890",
+   "severity": "MODERATE",
+   "summary": "Improper handling of wildcards in --allow-fs-read and --allow-fs-write",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.11.1"
+    ],
+    "21": [
+     "",
+     "21.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-21891",
+   "severity": "MODERATE",
+   "summary": "Node.js depends on multiple built-in utility functions to normalize paths provided to node:fs functions, which can be overwitten with user-defined implementatio",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.11.1"
+    ],
+    "21": [
+     "",
+     "21.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-21892",
+   "severity": "HIGH",
+   "summary": "Code injection and privilege escalation through Linux capabilities",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.19.1"
+    ],
+    "20": [
+     "",
+     "20.11.1"
+    ],
+    "21": [
+     "",
+     "21.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-21896",
+   "severity": "HIGH",
+   "summary": "The permission model protects itself against path traversal attacks by calling path.resolve() on any paths given by the user",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.11.1"
+    ],
+    "21": [
+     "",
+     "21.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-22017",
+   "severity": "HIGH",
+   "summary": "setuid() does not affect libuv's internal io_uring operations if initialized before the call to setuid()",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.11.1"
+    ],
+    "21": [
+     "",
+     "21.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-22018",
+   "severity": "LOW",
+   "summary": "fs.lstat bypasses permission model",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.15.1"
+    ],
+    "22": [
+     "",
+     "22.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-22019",
+   "severity": "HIGH",
+   "summary": "A vulnerability in Node.js HTTP servers allows an attacker to send a specially crafted HTTP request with chunked encoding, leading to resource exhaustion and de",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.19.1"
+    ],
+    "20": [
+     "",
+     "20.11.1"
+    ],
+    "21": [
+     "",
+     "21.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-22020",
+   "severity": "MODERATE",
+   "summary": "Bypass network import restriction via data URL",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.20.4"
+    ],
+    "20": [
+     "",
+     "20.15.1"
+    ],
+    "22": [
+     "",
+     "22.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-22025",
+   "severity": "MODERATE",
+   "summary": "A vulnerability in Node.js has been identified, allowing for a Denial of Service (DoS) attack through resource exhaustion when using the fetch() function to ret",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.19.1"
+    ],
+    "20": [
+     "",
+     "20.11.1"
+    ],
+    "21": [
+     "",
+     "21.6.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-27980",
+   "severity": "HIGH",
+   "summary": "Command injection via args parameter of child_process.spawn without shell option enabled on Windows",
+   "exploited": "",
+   "systems": [
+    "win32"
+   ],
+   "lines": {
+    "18": [
+     "",
+     "18.20.2"
+    ],
+    "20": [
+     "",
+     "20.12.2"
+    ],
+    "21": [
+     "",
+     "21.7.3"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-27982",
+   "severity": "MODERATE",
+   "summary": "HTTP Request Smuggling via Content Length Obfuscation",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.20.1"
+    ],
+    "20": [
+     "",
+     "20.12.1"
+    ],
+    "21": [
+     "",
+     "21.7.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-27983",
+   "severity": "HIGH",
+   "summary": "Assertion failed in node::http2::Http2Session::~Http2Session() leads to HTTP/2 server crash",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.20.1"
+    ],
+    "20": [
+     "",
+     "20.12.1"
+    ],
+    "21": [
+     "",
+     "21.7.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-36137",
+   "severity": "LOW",
+   "summary": "fs.fchown/fchmod bypasses permission model",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.15.1"
+    ],
+    "22": [
+     "",
+     "22.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-36138",
+   "severity": "HIGH",
+   "summary": "Bypass incomplete fix of CVE-2024-27980",
+   "exploited": "",
+   "systems": [
+    "win32"
+   ],
+   "lines": {
+    "18": [
+     "",
+     "18.20.4"
+    ],
+    "20": [
+     "",
+     "20.15.1"
+    ],
+    "22": [
+     "",
+     "22.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2024-37372",
+   "severity": "LOW",
+   "summary": "Permission model improperly processes UNC paths",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.15.1"
+    ],
+    "22": [
+     "",
+     "22.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-23083",
+   "severity": "HIGH",
+   "summary": "Worker permission bypass via InternalWorker leak in diagnostics",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.18.2"
+    ],
+    "22": [
+     "",
+     "22.13.1"
+    ],
+    "23": [
+     "",
+     "23.6.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-23084",
+   "severity": "MODERATE",
+   "summary": "Path traversal by drive name in Windows environment",
+   "exploited": "",
+   "systems": [
+    "win32"
+   ],
+   "lines": {
+    "18": [
+     "",
+     "18.20.6"
+    ],
+    "20": [
+     "",
+     "20.18.2"
+    ],
+    "22": [
+     "",
+     "22.13.1"
+    ],
+    "23": [
+     "",
+     "23.6.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-23085",
+   "severity": "MODERATE",
+   "summary": "GOAWAY HTTP/2 frames cause memory leak outside heap",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "18": [
+     "",
+     "18.20.6"
+    ],
+    "20": [
+     "",
+     "20.18.2"
+    ],
+    "22": [
+     "",
+     "22.13.1"
+    ],
+    "23": [
+     "",
+     "23.6.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-23165",
+   "severity": "LOW",
+   "summary": "Corrupted pointer in node::fs::ReadFileUtf8(const FunctionCallbackInfo<Value>& args) when args[0] is a string",
+   "exploited": "",
+   "systems": [
+    "win32"
+   ],
+   "lines": {
+    "20": [
+     "",
+     "20.19.2"
+    ],
+    "22": [
+     "",
+     "22.15.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-23166",
+   "severity": "HIGH",
+   "summary": "Improper error handling in async cryptographic operations crashes process",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.19.2"
+    ],
+    "22": [
+     "",
+     "22.15.1"
+    ],
+    "23": [
+     "",
+     "23.11.1"
+    ],
+    "24": [
+     "",
+     "24.0.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-23167",
+   "severity": "MODERATE",
+   "summary": "Improper HTTP header block termination in llhttp",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.19.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-27209",
+   "severity": "HIGH",
+   "summary": "HashDoS in V8",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-27210",
+   "severity": "HIGH",
+   "summary": "Windows Device Names (CON, PRN, AUX) Bypass Path Traversal Protection in path.normalize()",
+   "exploited": "",
+   "systems": [
+    "win32"
+   ],
+   "lines": {
+    "20": [
+     "",
+     "20.19.4"
+    ],
+    "22": [
+     "",
+     "22.17.1"
+    ],
+    "24": [
+     "",
+     "24.4.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-55130",
+   "severity": "HIGH",
+   "summary": "FS Permissions Bypass",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.0"
+    ],
+    "22": [
+     "",
+     "22.22.0"
+    ],
+    "24": [
+     "",
+     "24.13.0"
+    ],
+    "25": [
+     "",
+     "25.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-55131",
+   "severity": "HIGH",
+   "summary": "Timeout-based race conditions make Uint8Array/Buffer.alloc non-zerofilled",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.0"
+    ],
+    "22": [
+     "",
+     "22.22.0"
+    ],
+    "24": [
+     "",
+     "24.13.0"
+    ],
+    "25": [
+     "",
+     "25.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-55132",
+   "severity": "LOW",
+   "summary": "fs.futimes() Bypasses Read-Only Permission Model",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.0"
+    ],
+    "22": [
+     "",
+     "22.22.0"
+    ],
+    "24": [
+     "",
+     "24.13.0"
+    ],
+    "25": [
+     "",
+     "25.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-59464",
+   "severity": "MODERATE",
+   "summary": "Memory leak that enables remote Denial of Service against applications processing TLS client certificates",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.0"
+    ],
+    "22": [
+     "",
+     "22.22.0"
+    ],
+    "24": [
+     "",
+     "24.13.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-59465",
+   "severity": "HIGH",
+   "summary": "Node.js HTTP/2 server crashes with unhandled error when receiving malformed HEADERS frame",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.0"
+    ],
+    "22": [
+     "",
+     "22.22.0"
+    ],
+    "24": [
+     "",
+     "24.13.0"
+    ],
+    "25": [
+     "",
+     "25.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2025-59466",
+   "severity": "MODERATE",
+   "summary": "Uncatchable \"Maximum call stack size exceeded\" error on Node.js via async_hooks leads to process crashes bypassing error handlers",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.0"
+    ],
+    "22": [
+     "",
+     "22.22.0"
+    ],
+    "24": [
+     "",
+     "24.13.0"
+    ],
+    "25": [
+     "",
+     "25.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-105481",
+   "severity": "MODERATE",
+   "summary": "Keep-alive socket process a response that was written before the request was sent",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.4"
+    ],
+    "24": [
+     "",
+     "24.22.1"
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-105482",
+   "severity": "HIGH",
+   "summary": "dns.resolve truncates names containing NUL char",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.4"
+    ],
+    "24": [
+     "",
+     "24.22.1"
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-105483",
+   "severity": "HIGH",
+   "summary": "TLS certificate hostname bypass when the IP is written fullwidth digits",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.22.1"
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-106069",
+   "severity": "HIGH",
+   "summary": "TLS certificate hostname bypass when the host loosely resolves to an IP address",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.4"
+    ],
+    "24": [
+     "",
+     "24.22.1"
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-106070",
+   "severity": "LOW",
+   "summary": "Node.js ZipFile returns attacker-controlled prefix bytes after failed ZIP header validation",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-106071",
+   "severity": "LOW",
+   "summary": "Permission Model filesystem over-grant via wildcard radix lookup",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-106072",
+   "severity": "MODERATE",
+   "summary": "Improper certificate validation for non-canonical IPv4 hostnames allows DNS SANs to authenticate IP endpoints",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.4"
+    ],
+    "24": [
+     "",
+     "24.22.1"
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-106073",
+   "severity": "LOW",
+   "summary": "Permission Model bypass with fs.realpathSync",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.4"
+    ],
+    "24": [
+     "",
+     "24.22.1"
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-106074",
+   "severity": "MODERATE",
+   "summary": "crypto.randomUUID() and randomInt() entropy caches are saved into user-land startup snapshots and SEAs, so every process repeats the same values",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.4"
+    ],
+    "24": [
+     "",
+     "24.22.1"
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-111497",
+   "severity": "HIGH",
+   "summary": "Node.js Brotli decoder out-of-bounds write permits remote code execution",
+   "exploited": "2026-10-27",
+   "systems": [],
+   "lines": {
+    "10": [
+     "10.16.0",
+     ""
+    ],
+    "11": [
+     "11.7.0",
+     ""
+    ],
+    "12": [
+     "",
+     ""
+    ],
+    "13": [
+     "",
+     ""
+    ],
+    "14": [
+     "",
+     ""
+    ],
+    "15": [
+     "",
+     ""
+    ],
+    "16": [
+     "",
+     ""
+    ],
+    "17": [
+     "",
+     ""
+    ],
+    "18": [
+     "",
+     ""
+    ],
+    "19": [
+     "",
+     ""
+    ],
+    "20": [
+     "",
+     ""
+    ],
+    "21": [
+     "",
+     ""
+    ],
+    "22": [
+     "",
+     "22.23.4"
+    ],
+    "23": [
+     "",
+     ""
+    ],
+    "24": [
+     "",
+     "24.22.1"
+    ],
+    "25": [
+     "",
+     ""
+    ],
+    "26": [
+     "",
+     "26.12.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123828",
+   "severity": "MODERATE",
+   "summary": "Remote unauthenticated HTTP/2 heap-buffer-overflow in session.altsvc() with a long origin - github.com/nodejs/node",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123829",
+   "severity": "LOW",
+   "summary": "Permission Model Bypass in recursive fs.watch Leaks Names of Denied Descendants",
+   "exploited": "",
+   "systems": [
+    "darwin",
+    "win32"
+   ],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123862",
+   "severity": "LOW",
+   "summary": "zlib: a pending `params()` plus `destroy()` throws an uncatchable `ERR_INTERNAL_ASSERTION`",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123863",
+   "severity": "HIGH",
+   "summary": "HTTP/2: remote abort, `CHECK_EQ(current_nghttp2_memory_, 0)` in `~Http2Session()`",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123864",
+   "severity": "HIGH",
+   "summary": "HTTPS: a zero-length TLS write re-enters `llhttp_execute()`, and the server copies its own heap into the request body",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123865",
+   "severity": "HIGH",
+   "summary": "HTTP/2 sessions never clean up if a protocol error is triggered during connection shutdown",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123866",
+   "severity": "HIGH",
+   "summary": "HTTP/2 stream teardown can send freed response memory to the peer",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123867",
+   "severity": "MODERATE",
+   "summary": "CA-only SNI client-CA overrides fail open to the default CA, bypassing per-host mTLS authorization",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123868",
+   "severity": "MODERATE",
+   "summary": "HTTP/2 inbound DATA queued on an undrained stream is charged to no session budget, so maxSessionMemory neither bounds it nor refuses new streams",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123871",
+   "severity": "MODERATE",
+   "summary": "Proxy credentials disclosed in ERR_PROXY_INVALID_CONFIG error messages (incomplete fix for CVE-2026-48615)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123872",
+   "severity": "HIGH",
+   "summary": "TLS 1.2 renegotiation allows clients to change servername unilaterally to bypass client certificate authentication",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123873",
+   "severity": "LOW",
+   "summary": "Permission Model Bypass: `v8.setHeapSnapshotNearHeapLimit()` Writes Heap Snapshots Outside `--allow-fs-write`",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123874",
+   "severity": "HIGH",
+   "summary": "HTTP/2: use-after-free of `Http2Stream` when a `respondWithFile()` stream is reset during a pending write",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123875",
+   "severity": "MODERATE",
+   "summary": "HTTP/2: cancelling one `respondWithFile()` download crashes the server (NULL dereference in `StreamPipe`)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-123877",
+   "severity": "MODERATE",
+   "summary": "Certificate validation bypass in Node.js https.Agent via cross-policy TLS session reuse",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.5"
+    ],
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-126051",
+   "severity": "HIGH",
+   "summary": "Remotely triggerable uncaught exception in TLS servers",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.22.3"
+    ],
+    "26": [
+     "",
+     "26.13.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143884",
+   "severity": "MODERATE",
+   "summary": "`Http2Session::HasStreamsAbandonedByNghttp2` Session Hang & Error Bypasses",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143936",
+   "severity": "MODERATE",
+   "summary": "Http2Session OnStreamAfterWrite, Pull-Mode & ReadStart maxSessionMemory Bypasses",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143937",
+   "severity": "MODERATE",
+   "summary": "Node.js v26.13.1 PSK ticket crosses distinct per-TLSSocket authentication realms after CVE-2026-123872",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143938",
+   "severity": "MODERATE",
+   "summary": "`ca: []` SNI context inherits the default mTLS CA",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143940",
+   "severity": "MODERATE",
+   "summary": "BindSessionsToServerName and CertCbDone mTLS Resumption & SNI CRL Revocation Bypasses",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143941",
+   "severity": "HIGH",
+   "summary": "HTTP/2: use-after-free of an in-flight file read when a `respondWithFD()` stream is reset (remote crash)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143942",
+   "severity": "HIGH",
+   "summary": "TLS clients who renegotiate to switch their client certificate leave `authorized: true` even if unauthorized",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143943",
+   "severity": "HIGH",
+   "summary": "Incomplete fix for CVE-2026-106072: a bracketed IPv6 literal skips IP SAN matching, so a DNS-name certificate authenticates an IPv6 endpoint",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143945",
+   "severity": "CRITICAL",
+   "summary": "V8's JSON parser has a use-after-free",
+   "exploited": "",
+   "systems": [],
+   "github": true,
+   "lines": {
+    "26": [
+     "",
+     "26.15.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143946",
+   "severity": "MODERATE",
+   "summary": "Node.js Permission Model: fs.readFile/writeFile check a second copy of a Buffer path, so a race reads/writes outside grants",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143947",
+   "severity": "MODERATE",
+   "summary": "Node.js TLS external session cache resumes mTLS identities across SNI trust policies",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143948",
+   "severity": "HIGH",
+   "summary": "crypto: PEM public key with Proc-Type/DEK-Info headers makes OpenSSL read a pass phrase from stdin/TTY, blocking the event loop",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-143949",
+   "severity": "MODERATE",
+   "summary": "net.Server blockList silently dropped on Worker transfer leads to inbound authorization bypass",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-144275",
+   "severity": "MODERATE",
+   "summary": "Potential Incomplete Remediation of CVE-2026-123871: Proxy Credential Disclosure in ERR_PROXY_INVALID_CONFIG",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-144276",
+   "severity": "MODERATE",
+   "summary": "Incomplete fix for CVE-2026-58040: the per-request checkServerIdentity reuse exemption is skipped for http.request() with an https.Agent",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-144277",
+   "severity": "MODERATE",
+   "summary": "TLS session wrap binds claimed servername after CSI failure; secure resume skips hostname verification",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-144283",
+   "severity": "MODERATE",
+   "summary": "An `https` or `http2` server that refuses a client with `socket.destroy()` in a `'secureConnection'` listener still runs that client's request handler",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.24.0"
+    ],
+    "24": [
+     "",
+     "24.24.0"
+    ],
+    "26": [
+     "",
+     "26.15.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21636",
+   "severity": "MODERATE",
+   "summary": "Node.js permission model bypass via unchecked Unix Domain Socket connections (UDS)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "25": [
+     "",
+     "25.3.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21637",
+   "severity": "HIGH",
+   "summary": "Incomplete fix for CVE-2026-21637: loadSNI() in _tls_wrap.js lacks try/catch leading to Remote DoS",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.2"
+    ],
+    "22": [
+     "",
+     "22.22.2"
+    ],
+    "24": [
+     "",
+     "24.14.1"
+    ],
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21710",
+   "severity": "HIGH",
+   "summary": "Denial of Service via `__proto__` header name in `req.headersDistinct` (Uncaught `TypeError` crashes Node.js process)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.2"
+    ],
+    "22": [
+     "",
+     "22.22.2"
+    ],
+    "24": [
+     "",
+     "24.14.1"
+    ],
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21711",
+   "severity": "MODERATE",
+   "summary": "Node.js Permission Model bypass: UDS server bind/listen works without `--allow-net`",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21712",
+   "severity": "MODERATE",
+   "summary": "Assertion error in node_url.cc via malformed URL format leads to Node.js crash",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.14.1"
+    ],
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21713",
+   "severity": "MODERATE",
+   "summary": "Timing side-channel in HMAC verification via memcmp() in crypto_hmac.cc leads to potential MAC forgery",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.2"
+    ],
+    "22": [
+     "",
+     "22.22.2"
+    ],
+    "24": [
+     "",
+     "24.14.1"
+    ],
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21714",
+   "severity": "MODERATE",
+   "summary": "Memory leak in Node.js HTTP/2 server via WINDOW_UPDATE on stream 0 leads to resource exhaustion",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.2"
+    ],
+    "22": [
+     "",
+     "22.22.2"
+    ],
+    "24": [
+     "",
+     "24.14.1"
+    ],
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21715",
+   "severity": "LOW",
+   "summary": "Permission Model Bypass in realpathSync.native Allows File Existence Disclosure",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.2"
+    ],
+    "22": [
+     "",
+     "22.22.2"
+    ],
+    "24": [
+     "",
+     "24.14.1"
+    ],
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21716",
+   "severity": "LOW",
+   "summary": "CVE-2024-36137 Patch Bypass - FileHandle.chmod/chown",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.2"
+    ],
+    "22": [
+     "",
+     "22.22.2"
+    ],
+    "24": [
+     "",
+     "24.14.1"
+    ],
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-21717",
+   "severity": "MODERATE",
+   "summary": "HashDoS in V8",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "20": [
+     "",
+     "20.20.2"
+    ],
+    "22": [
+     "",
+     "22.22.2"
+    ],
+    "24": [
+     "",
+     "24.14.1"
+    ],
+    "25": [
+     "",
+     "25.8.2"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48615",
+   "severity": "MODERATE",
+   "summary": "Proxy credentials leaked in ERR_PROXY_TUNNEL error message",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48617",
+   "severity": "LOW",
+   "summary": "Permission Model Bypass via `process.report.writeReport()` Path Misvalidation",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48618",
+   "severity": "HIGH",
+   "summary": "Node.js unicode dot separator handling can lead to tls wildcard-depth authentication bypass due to resolver and verifier hostname normalization mismat",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48619",
+   "severity": "MODERATE",
+   "summary": "Unbounded memory growth in `node:http2` clients via attacker-controlled ORIGIN frames",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48928",
+   "severity": "MODERATE",
+   "summary": "Uppercase sni context matching can lead to mtls authorization bypass due to case-sensitive hostname matching",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48930",
+   "severity": "MODERATE",
+   "summary": "Embedded-nul hostnames can lead to silent authority rebinding due to c-string truncation in resolver bindings",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48931",
+   "severity": "LOW",
+   "summary": "HTTP Response Queue Poisoning via TOCTOU Race Condition in `http.Agent`",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48933",
+   "severity": "HIGH",
+   "summary": "Node.js WebCrypto AES Integer Overflow Leads to Remote Process Abort (DoS)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48934",
+   "severity": "MODERATE",
+   "summary": "TLS host identity verification bypass via session reuse with different servername leads to unauthorized connections",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48935",
+   "severity": "LOW",
+   "summary": "Permission Model bypass via FileHandle.utimes() in the promises API",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ],
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48936",
+   "severity": "LOW",
+   "summary": "Unix domain socket server bypasses --permission network restrictions (incomplete CVE-2026-21636 fix)",
+   "exploited": "",
+   "systems": [
+    "aix",
+    "darwin",
+    "freebsd",
+    "linux",
+    "openbsd",
+    "sunos",
+    "android"
+   ],
+   "lines": {
+    "26": [
+     "",
+     "26.3.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-48937",
+   "severity": "MODERATE",
+   "summary": "HTTP/2 sessions never clean up after GOAWAY on invalid protocol errors",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.0"
+    ],
+    "24": [
+     "",
+     "24.17.0"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-56846",
+   "severity": "HIGH",
+   "summary": "HTTP/2 retained header blocks evade maxSessionMemory and enable remote memory exhaustion",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-56847",
+   "severity": "LOW",
+   "summary": "Permission Model Bypass: `trace_events.createTracing().enable()` Writes Trace Logs Outside `--allow-fs-write`",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-56848",
+   "severity": "HIGH",
+   "summary": "Re-entrant `nghttp2_session_mem_send()` during `nghttp2_session_mem_recv()` causes heap-use-after-free in Node.js HTTP/2",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-56850",
+   "severity": "MODERATE",
+   "summary": "HTTPS Agent PFX object-array key collision allows mTLS client identity reuse across different per-request certificates",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-58039",
+   "severity": "LOW",
+   "summary": "Permission Model bypass: process.report writes (and overwrites) files outside --allow-fs-write paths",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-58040",
+   "severity": "MODERATE",
+   "summary": "HTTPS Agent TLS session reuse skips hostname verification across identity policies (incomplete fix of CVE-2026-48934)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-58041",
+   "severity": "MODERATE",
+   "summary": "node:sqlite SQLTagStore Iterator Replay Lets Attacker Re-Execute Victim-Bound Writes Indefinitely",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-58042",
+   "severity": "MODERATE",
+   "summary": "dns.resolveAny() Aborts the Node.js Process When a DNS Response Contains More Than 256 A Records",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-58043",
+   "severity": "HIGH",
+   "summary": "Permission Model: --allow-fs-read/--allow-fs-write radix-tree prefix-boundary over-grant",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-58044",
+   "severity": "LOW",
+   "summary": "HTTP Request Smuggling via Silent Header Truncation in Node.js HTTP Parser",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "CVE-2026-58045",
+   "severity": "MODERATE",
+   "summary": "Reachable assertion in node:zlib sync API crashes the entire process via spoofed TypedArray byteLength (all 11 *Sync functions affected)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "22": [
+     "",
+     "22.23.2"
+    ],
+    "24": [
+     "",
+     "24.18.1"
+    ],
+    "26": [
+     "",
+     "26.5.1"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-11",
+   "severity": "MODERATE",
+   "summary": "unauthorized clients can easily access inspector port",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.9.0"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-17",
+   "severity": "",
+   "summary": "Remove support for loading dynamic third-party engine modules",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-2",
+   "severity": "",
+   "summary": "DoS possible in V8 object lookup",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.8.4"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.11.1"
+    ],
+    "7": [
+     "",
+     "7.10.1"
+    ],
+    "8": [
+     "",
+     "8.1.4"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-20",
+   "severity": "",
+   "summary": "**crypto**: don't build hardware engines (Ben Noordhuis)",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.6.0"
+    ],
+    "6": [
+     "",
+     "6.7.0"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-21",
+   "severity": "",
+   "summary": "Ignore negative lengths in calls to `Buffer()` and `Buffer.allocUnsafe()`",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.5.0"
+    ],
+    "5": [
+     "",
+     ""
+    ],
+    "6": [
+     "",
+     "6.2.1"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-25",
+   "severity": "",
+   "summary": "ignore negative allocation lengths",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.5.0"
+    ],
+    "5": [
+     "",
+     "5.12.0"
+    ],
+    "6": [
+     "",
+     "6.2.1"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-26",
+   "severity": "",
+   "summary": "security flaw in the use of npm authentication tokens in HTTP requests",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.4.4"
+    ],
+    "5": [
+     "",
+     "5.10.0"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-29",
+   "severity": "",
+   "summary": "buffer safeguard against accidental kNoZeroFill",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.4.4"
+    ],
+    "5": [
+     "",
+     "5.11.1"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-30",
+   "severity": "",
+   "summary": "Fix a double-free defect in parsing malformed DSA keys that may potentially be",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.4.1"
+    ],
+    "5": [
+     "",
+     "5.7.1"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-33",
+   "severity": "",
+   "summary": "mitigate against the Logjam attack",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.3.1"
+    ],
+    "5": [
+     "",
+     "5.7.0"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-38",
+   "severity": "",
+   "summary": "no shasum exists to verify downloads",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.7.2"
+    ],
+    "6": [
+     "",
+     "6.9.4"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-39",
+   "severity": "",
+   "summary": "data leakage via reuse of memory space in TypedArrays",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.2.0"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-41",
+   "severity": "",
+   "summary": "Guard against response-splitting of HTTP trailing headers added via",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "4": [
+     "",
+     "4.2.0"
+    ]
+   }
+  },
+  {
+   "id": "nodejs-core-9",
+   "severity": "MODERATE",
+   "summary": "automatically loading OPENSSL_CONF is unsafe",
+   "exploited": "",
+   "systems": [],
+   "lines": {
+    "6": [
+     "",
+     "6.9.0"
+    ]
+   }
+  }
+ ],
+ "packages": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node"
+   },
+   "releases": [
+    "0.8.6",
+    "0.8.7",
+    "0.8.8",
+    "0.8.9",
+    "0.8.10",
+    "0.8.11",
+    "0.8.12",
+    "0.8.13",
+    "0.8.14",
+    "0.8.15",
+    "0.8.16",
+    "0.8.17",
+    "0.8.18",
+    "0.8.19",
+    "0.8.20",
+    "0.8.21",
+    "0.8.22",
+    "0.8.23",
+    "0.8.24",
+    "0.8.25",
+    "0.8.26",
+    "0.8.27",
+    "0.8.28",
+    "0.10.0",
+    "0.10.1",
+    "0.10.2",
+    "0.10.3",
+    "0.10.4",
+    "0.10.5",
+    "0.10.6",
+    "0.10.7",
+    "0.10.8",
+    "0.10.9",
+    "0.10.10",
+    "0.10.11",
+    "0.10.12",
+    "0.10.13",
+    "0.10.14",
+    "0.10.15",
+    "0.10.16",
+    "0.10.17",
+    "0.10.18",
+    "0.10.19",
+    "0.10.20",
+    "0.10.21",
+    "0.10.22",
+    "0.10.23",
+    "0.10.24",
+    "0.10.25",
+    "0.10.26",
+    "0.10.27",
+    "0.10.28",
+    "0.10.29",
+    "0.10.30",
+    "0.10.31",
+    "0.10.32",
+    "0.10.33",
+    "0.10.34",
+    "0.10.35",
+    "0.10.36",
+    "0.10.37",
+    "0.10.38",
+    "0.10.39",
+    "0.10.40",
+    "0.10.41",
+    "0.10.42",
+    "0.10.43",
+    "0.10.44",
+    "0.10.45",
+    "0.10.46",
+    "0.10.47",
+    "0.10.48",
+    "0.11.14",
+    "0.11.15",
+    "0.12.0",
+    "0.12.1",
+    "0.12.2",
+    "0.12.3",
+    "0.12.4",
+    "0.12.5",
+    "0.12.6",
+    "0.12.7",
+    "0.12.8",
+    "0.12.9",
+    "0.12.12",
+    "0.12.13",
+    "0.12.14",
+    "0.12.15",
+    "0.12.18",
+    "4.0.0",
+    "4.1.0",
+    "4.2.0",
+    "4.2.1",
+    "4.2.2",
+    "4.2.3",
+    "4.2.4",
+    "4.2.5",
+    "4.3.1",
+    "4.4.1",
+    "4.4.4",
+    "4.4.5",
+    "4.4.6",
+    "4.4.7",
+    "4.5.0",
+    "4.6.0",
+    "4.6.1",
+    "4.6.2",
+    "4.7.0",
+    "4.7.1",
+    "4.7.2",
+    "4.8.4",
+    "4.8.6",
+    "4.8.7",
+    "4.9.0",
+    "4.9.1",
+    "5.0.0",
+    "5.1.0",
+    "5.1.1",
+    "5.2.0",
+    "5.3.0",
+    "5.4.0",
+    "5.5.0",
+    "5.7.0",
+    "5.7.1",
+    "5.8.0",
+    "5.9.0",
+    "5.9.1",
+    "5.10.0",
+    "5.10.1",
+    "5.11.0",
+    "5.11.1",
+    "5.12.0",
+    "6.0.0",
+    "6.1.0",
+    "6.2.0",
+    "6.2.1",
+    "6.2.2",
+    "6.3.0",
+    "6.3.1",
+    "6.4.0",
+    "6.5.0",
+    "6.6.0",
+    "6.7.0",
+    "6.8.0",
+    "6.8.1",
+    "6.9.0",
+    "6.9.1",
+    "6.9.2",
+    "6.9.3",
+    "6.9.4",
+    "6.9.5",
+    "6.10.3",
+    "6.11.0",
+    "6.11.1",
+    "6.11.5",
+    "6.12.0",
+    "6.12.1",
+    "6.12.2",
+    "6.12.3",
+    "6.13.0",
+    "6.14.0",
+    "6.14.1",
+    "6.14.2",
+    "6.14.3",
+    "6.14.4",
+    "6.15.1",
+    "6.16.0",
+    "7.0.0",
+    "7.1.0",
+    "7.2.0",
+    "7.2.1",
+    "7.3.0",
+    "7.4.0",
+    "7.5.0",
+    "7.6.0",
+    "7.7.0",
+    "7.7.1",
+    "7.7.2",
+    "7.7.3",
+    "7.7.4",
+    "7.8.0",
+    "7.9.0",
+    "7.10.0",
+    "7.10.1",
+    "8.0.0",
+    "8.1.1",
+    "8.1.2",
+    "8.1.3",
+    "8.1.4",
+    "8.2.0",
+    "8.2.1",
+    "8.3.0",
+    "8.4.0",
+    "8.5.0",
+    "8.6.0",
+    "8.7.0",
+    "8.8.0",
+    "8.8.1",
+    "8.9.0",
+    "8.9.1",
+    "8.9.2",
+    "8.9.4",
+    "8.10.0",
+    "8.11.0",
+    "8.11.1",
+    "8.11.2",
+    "8.11.3",
+    "8.11.4",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "9.0.0",
+    "9.1.0",
+    "9.2.0",
+    "9.3.0",
+    "9.4.0",
+    "9.5.0",
+    "9.6.0",
+    "9.6.1",
+    "9.7.0",
+    "9.8.0",
+    "9.9.0",
+    "9.10.0",
+    "9.10.1",
+    "9.11.0",
+    "9.11.2",
+    "10.0.0",
+    "10.1.0",
+    "10.2.0",
+    "10.3.0",
+    "10.4.0",
+    "10.4.1",
+    "10.5.0",
+    "10.6.0",
+    "10.7.0",
+    "10.8.0",
+    "10.9.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.10.1",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.10.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-linux-x64"
+   },
+   "releases": [
+    "0.8.6",
+    "0.8.7",
+    "0.8.8",
+    "0.8.9",
+    "0.8.10",
+    "0.8.11",
+    "0.8.12",
+    "0.8.13",
+    "0.8.14",
+    "0.8.15",
+    "0.8.16",
+    "0.8.17",
+    "0.8.18",
+    "0.8.19",
+    "0.8.20",
+    "0.8.21",
+    "0.8.22",
+    "0.8.23",
+    "0.8.24",
+    "0.8.25",
+    "0.8.26",
+    "0.8.27",
+    "0.8.28",
+    "0.10.0",
+    "0.10.1",
+    "0.10.2",
+    "0.10.3",
+    "0.10.4",
+    "0.10.5",
+    "0.10.6",
+    "0.10.7",
+    "0.10.8",
+    "0.10.9",
+    "0.10.10",
+    "0.10.11",
+    "0.10.12",
+    "0.10.13",
+    "0.10.14",
+    "0.10.15",
+    "0.10.16",
+    "0.10.17",
+    "0.10.18",
+    "0.10.19",
+    "0.10.20",
+    "0.10.21",
+    "0.10.22",
+    "0.10.23",
+    "0.10.24",
+    "0.10.25",
+    "0.10.26",
+    "0.10.27",
+    "0.10.28",
+    "0.10.29",
+    "0.10.30",
+    "0.10.31",
+    "0.10.32",
+    "0.10.33",
+    "0.10.34",
+    "0.10.35",
+    "0.10.36",
+    "0.10.37",
+    "0.10.38",
+    "0.10.39",
+    "0.10.40",
+    "0.10.41",
+    "0.10.42",
+    "0.10.43",
+    "0.10.44",
+    "0.10.45",
+    "0.10.46",
+    "0.10.47",
+    "0.10.48",
+    "0.11.14",
+    "0.11.15",
+    "0.12.0",
+    "0.12.1",
+    "0.12.2",
+    "0.12.3",
+    "0.12.4",
+    "0.12.5",
+    "0.12.6",
+    "0.12.7",
+    "0.12.8",
+    "0.12.9",
+    "0.12.12",
+    "0.12.13",
+    "0.12.14",
+    "0.12.15",
+    "0.12.18",
+    "4.0.0",
+    "4.1.0",
+    "4.2.0",
+    "4.2.1",
+    "4.2.2",
+    "4.2.3",
+    "4.2.4",
+    "4.2.5",
+    "4.3.1",
+    "4.4.1",
+    "4.4.4",
+    "4.4.5",
+    "4.4.6",
+    "4.4.7",
+    "4.5.0",
+    "4.6.0",
+    "4.6.1",
+    "4.6.2",
+    "4.7.0",
+    "4.7.1",
+    "4.7.2",
+    "4.8.4",
+    "4.8.5",
+    "4.8.6",
+    "4.8.7",
+    "4.9.0",
+    "4.9.1",
+    "5.0.0",
+    "5.1.0",
+    "5.1.1",
+    "5.2.0",
+    "5.3.0",
+    "5.4.0",
+    "5.5.0",
+    "5.7.0",
+    "5.7.1",
+    "5.8.0",
+    "5.9.0",
+    "5.9.1",
+    "5.10.0",
+    "5.10.1",
+    "5.11.0",
+    "5.11.1",
+    "5.12.0",
+    "6.0.0",
+    "6.1.0",
+    "6.2.0",
+    "6.2.1",
+    "6.2.2",
+    "6.3.0",
+    "6.3.1",
+    "6.4.0",
+    "6.5.0",
+    "6.6.0",
+    "6.7.0",
+    "6.8.0",
+    "6.8.1",
+    "6.9.0",
+    "6.9.1",
+    "6.9.2",
+    "6.9.3",
+    "6.9.4",
+    "6.9.5",
+    "6.10.3",
+    "6.11.0",
+    "6.11.1",
+    "6.11.5",
+    "6.12.0",
+    "6.12.1",
+    "6.12.2",
+    "6.12.3",
+    "6.13.0",
+    "6.14.0",
+    "6.14.1",
+    "6.14.2",
+    "6.14.3",
+    "6.14.4",
+    "6.15.1",
+    "6.16.0",
+    "7.0.0",
+    "7.1.0",
+    "7.2.0",
+    "7.2.1",
+    "7.3.0",
+    "7.4.0",
+    "7.5.0",
+    "7.6.0",
+    "7.7.0",
+    "7.7.1",
+    "7.7.2",
+    "7.7.3",
+    "7.7.4",
+    "7.8.0",
+    "7.9.0",
+    "7.10.0",
+    "7.10.1",
+    "8.0.0",
+    "8.1.1",
+    "8.1.2",
+    "8.1.3",
+    "8.1.4",
+    "8.2.0",
+    "8.2.1",
+    "8.3.0",
+    "8.4.0",
+    "8.5.0",
+    "8.6.0",
+    "8.7.0",
+    "8.8.0",
+    "8.8.1",
+    "8.9.0",
+    "8.9.1",
+    "8.9.2",
+    "8.9.3",
+    "8.9.4",
+    "8.10.0",
+    "8.11.0",
+    "8.11.1",
+    "8.11.2",
+    "8.11.3",
+    "8.11.4",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "9.0.0",
+    "9.1.0",
+    "9.2.0",
+    "9.2.1",
+    "9.3.0",
+    "9.4.0",
+    "9.5.0",
+    "9.6.0",
+    "9.6.1",
+    "9.7.0",
+    "9.8.0",
+    "9.9.0",
+    "9.10.0",
+    "9.10.1",
+    "9.11.0",
+    "9.11.2",
+    "10.0.0",
+    "10.1.0",
+    "10.2.0",
+    "10.3.0",
+    "10.4.0",
+    "10.4.1",
+    "10.5.0",
+    "10.6.0",
+    "10.7.0",
+    "10.8.0",
+    "10.9.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.10.1",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.10.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ],
+   "system": "linux"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-linux-arm64"
+   },
+   "releases": [
+    "4.0.0",
+    "4.1.0",
+    "4.2.0",
+    "4.2.1",
+    "4.2.2",
+    "4.2.3",
+    "4.2.4",
+    "4.2.5",
+    "4.3.1",
+    "4.4.1",
+    "4.4.4",
+    "4.4.5",
+    "4.4.6",
+    "4.6.1",
+    "4.6.2",
+    "4.7.0",
+    "4.7.1",
+    "4.7.2",
+    "4.8.4",
+    "4.8.5",
+    "4.8.6",
+    "4.8.7",
+    "4.9.0",
+    "4.9.1",
+    "5.0.0",
+    "5.1.0",
+    "5.1.1",
+    "5.2.0",
+    "5.3.0",
+    "5.4.0",
+    "5.5.0",
+    "5.7.0",
+    "5.7.1",
+    "5.8.0",
+    "5.9.0",
+    "5.9.1",
+    "5.10.0",
+    "5.10.1",
+    "5.11.0",
+    "5.11.1",
+    "5.12.0",
+    "6.0.0",
+    "6.1.0",
+    "6.2.0",
+    "6.2.1",
+    "6.2.2",
+    "6.7.0",
+    "6.8.0",
+    "6.8.1",
+    "6.9.0",
+    "6.9.1",
+    "6.9.2",
+    "6.9.3",
+    "6.9.4",
+    "6.9.5",
+    "6.10.3",
+    "6.11.0",
+    "6.11.1",
+    "6.11.5",
+    "6.12.0",
+    "6.12.1",
+    "6.12.2",
+    "6.12.3",
+    "6.13.0",
+    "6.14.0",
+    "6.14.1",
+    "6.14.2",
+    "6.14.3",
+    "6.14.4",
+    "6.15.1",
+    "6.16.0",
+    "7.0.0",
+    "7.1.0",
+    "7.2.0",
+    "7.2.1",
+    "7.3.0",
+    "7.4.0",
+    "7.5.0",
+    "7.6.0",
+    "7.7.0",
+    "7.7.1",
+    "7.7.2",
+    "7.7.3",
+    "7.7.4",
+    "7.8.0",
+    "7.9.0",
+    "7.10.0",
+    "7.10.1",
+    "8.0.0",
+    "8.1.1",
+    "8.1.2",
+    "8.1.3",
+    "8.1.4",
+    "8.2.0",
+    "8.2.1",
+    "8.3.0",
+    "8.4.0",
+    "8.5.0",
+    "8.6.0",
+    "8.7.0",
+    "8.8.0",
+    "8.8.1",
+    "8.9.0",
+    "8.9.1",
+    "8.9.2",
+    "8.9.3",
+    "8.9.4",
+    "8.10.0",
+    "8.11.0",
+    "8.11.1",
+    "8.11.2",
+    "8.11.3",
+    "8.11.4",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "9.0.0",
+    "9.1.0",
+    "9.2.0",
+    "9.2.1",
+    "9.3.0",
+    "9.4.0",
+    "9.5.0",
+    "9.6.0",
+    "9.6.1",
+    "9.7.0",
+    "9.8.0",
+    "9.9.0",
+    "9.10.0",
+    "9.10.1",
+    "9.11.0",
+    "9.11.2",
+    "10.0.0",
+    "10.1.0",
+    "10.2.0",
+    "10.3.0",
+    "10.4.0",
+    "10.4.1",
+    "10.5.0",
+    "10.6.0",
+    "10.7.0",
+    "10.8.0",
+    "10.9.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.2.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.10.1",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.10.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ],
+   "system": "linux"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-linux-armv7l"
+   },
+   "releases": [
+    "4.0.0",
+    "4.1.0",
+    "4.2.0",
+    "4.2.1",
+    "4.2.2",
+    "4.2.3",
+    "4.2.4",
+    "4.2.5",
+    "4.3.1",
+    "4.4.1",
+    "4.4.4",
+    "4.4.5",
+    "4.4.6",
+    "4.4.7",
+    "4.5.0",
+    "4.6.0",
+    "4.6.1",
+    "4.6.2",
+    "4.7.0",
+    "4.7.1",
+    "4.7.2",
+    "4.8.4",
+    "4.8.5",
+    "4.8.6",
+    "4.8.7",
+    "4.9.0",
+    "4.9.1",
+    "5.0.0",
+    "5.1.0",
+    "5.1.1",
+    "5.2.0",
+    "5.3.0",
+    "5.4.0",
+    "5.5.0",
+    "5.7.0",
+    "5.7.1",
+    "5.8.0",
+    "5.9.0",
+    "5.9.1",
+    "5.10.0",
+    "5.10.1",
+    "5.11.0",
+    "5.11.1",
+    "5.12.0",
+    "6.0.0",
+    "6.1.0",
+    "6.2.0",
+    "6.2.1",
+    "6.2.2",
+    "6.3.0",
+    "6.3.1",
+    "6.4.0",
+    "6.5.0",
+    "6.6.0",
+    "6.7.0",
+    "6.8.0",
+    "6.8.1",
+    "6.9.0",
+    "6.9.1",
+    "6.9.2",
+    "6.9.3",
+    "6.9.4",
+    "6.9.5",
+    "6.10.3",
+    "6.11.0",
+    "6.11.1",
+    "6.11.5",
+    "6.12.0",
+    "6.12.1",
+    "6.12.2",
+    "6.12.3",
+    "6.13.0",
+    "6.14.0",
+    "6.14.1",
+    "6.14.2",
+    "6.14.3",
+    "6.14.4",
+    "6.15.1",
+    "6.16.0",
+    "7.0.0",
+    "7.1.0",
+    "7.2.0",
+    "7.2.1",
+    "7.3.0",
+    "7.4.0",
+    "7.5.0",
+    "7.6.0",
+    "7.7.0",
+    "7.7.1",
+    "7.7.2",
+    "7.7.3",
+    "7.7.4",
+    "7.8.0",
+    "7.9.0",
+    "7.10.0",
+    "7.10.1",
+    "8.0.0",
+    "8.1.2",
+    "8.1.3",
+    "8.1.4",
+    "8.2.0",
+    "8.2.1",
+    "8.3.0",
+    "8.4.0",
+    "8.5.0",
+    "8.6.0",
+    "8.7.0",
+    "8.8.0",
+    "8.8.1",
+    "8.9.0",
+    "8.9.1",
+    "8.9.2",
+    "8.9.3",
+    "8.9.4",
+    "8.10.0",
+    "8.11.0",
+    "8.11.1",
+    "8.11.2",
+    "8.11.3",
+    "8.11.4",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "9.0.0",
+    "9.1.0",
+    "9.2.0",
+    "9.2.1",
+    "9.3.0",
+    "9.4.0",
+    "9.5.0",
+    "9.6.0",
+    "9.6.1",
+    "9.7.0",
+    "9.8.0",
+    "9.9.0",
+    "9.10.0",
+    "9.10.1",
+    "9.11.0",
+    "9.11.2",
+    "10.0.0",
+    "10.1.0",
+    "10.2.0",
+    "10.3.0",
+    "10.4.0",
+    "10.4.1",
+    "10.5.0",
+    "10.6.0",
+    "10.7.0",
+    "10.8.0",
+    "10.9.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.2.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.10.1",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1"
+   ],
+   "clean": [
+    "22.24.0"
+   ],
+   "system": "linux"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-linux-ppc64le"
+   },
+   "releases": [
+    "4.4.1",
+    "4.4.4",
+    "4.4.5",
+    "4.4.6",
+    "4.4.7",
+    "4.5.0",
+    "4.6.0",
+    "4.6.1",
+    "4.6.2",
+    "4.7.0",
+    "4.7.1",
+    "4.7.2",
+    "4.8.4",
+    "4.8.5",
+    "4.8.6",
+    "4.8.7",
+    "4.9.0",
+    "4.9.1",
+    "5.7.0",
+    "5.7.1",
+    "5.8.0",
+    "5.9.0",
+    "5.9.1",
+    "5.10.0",
+    "5.10.1",
+    "5.11.0",
+    "5.11.1",
+    "5.12.0",
+    "6.0.0",
+    "6.1.0",
+    "6.2.0",
+    "6.2.1",
+    "6.2.2",
+    "6.3.0",
+    "6.3.1",
+    "6.4.0",
+    "6.5.0",
+    "6.6.0",
+    "6.7.0",
+    "6.8.0",
+    "6.8.1",
+    "6.9.0",
+    "6.9.1",
+    "6.9.2",
+    "6.9.3",
+    "6.9.4",
+    "6.9.5",
+    "6.10.3",
+    "6.11.0",
+    "6.11.1",
+    "6.11.5",
+    "6.12.0",
+    "6.12.1",
+    "6.12.2",
+    "6.12.3",
+    "6.13.0",
+    "6.14.0",
+    "6.14.1",
+    "6.14.2",
+    "6.14.3",
+    "6.14.4",
+    "6.15.1",
+    "6.16.0",
+    "7.0.0",
+    "7.1.0",
+    "7.2.0",
+    "7.2.1",
+    "7.3.0",
+    "7.4.0",
+    "7.5.0",
+    "7.6.0",
+    "7.7.0",
+    "7.7.1",
+    "7.7.2",
+    "7.7.3",
+    "7.7.4",
+    "7.8.0",
+    "7.9.0",
+    "7.10.0",
+    "7.10.1",
+    "8.0.0",
+    "8.1.1",
+    "8.1.2",
+    "8.1.3",
+    "8.1.4",
+    "8.2.0",
+    "8.2.1",
+    "8.3.0",
+    "8.4.0",
+    "8.5.0",
+    "8.6.0",
+    "8.7.0",
+    "8.8.0",
+    "8.8.1",
+    "8.9.0",
+    "8.9.1",
+    "8.9.2",
+    "8.9.3",
+    "8.9.4",
+    "8.10.0",
+    "8.11.0",
+    "8.11.1",
+    "8.11.2",
+    "8.11.3",
+    "8.11.4",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "9.0.0",
+    "9.1.0",
+    "9.2.0",
+    "9.2.1",
+    "9.3.0",
+    "9.4.0",
+    "9.5.0",
+    "9.6.0",
+    "9.6.1",
+    "9.7.0",
+    "9.8.0",
+    "9.9.0",
+    "9.10.0",
+    "9.10.1",
+    "9.11.0",
+    "9.11.2",
+    "10.0.0",
+    "10.1.0",
+    "10.2.0",
+    "10.3.0",
+    "10.4.0",
+    "10.4.1",
+    "10.5.0",
+    "10.6.0",
+    "10.7.0",
+    "10.8.0",
+    "10.9.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.2.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.10.1",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.10.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ],
+   "system": "linux"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-linux-s390x"
+   },
+   "releases": [
+    "6.15.1",
+    "6.16.0",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.2.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.10.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ],
+   "system": "linux"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-bin-darwin-arm64"
+   },
+   "releases": [
+    "16.0.0",
+    "16.1.0",
+    "16.2.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.4.2",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ],
+   "system": "darwin"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-darwin-x64"
+   },
+   "releases": [
+    "0.8.6",
+    "0.8.7",
+    "0.8.8",
+    "0.8.9",
+    "0.8.10",
+    "0.8.11",
+    "0.8.12",
+    "0.8.13",
+    "0.8.14",
+    "0.8.15",
+    "0.8.16",
+    "0.8.17",
+    "0.8.18",
+    "0.8.19",
+    "0.8.20",
+    "0.8.21",
+    "0.8.22",
+    "0.8.23",
+    "0.8.24",
+    "0.8.25",
+    "0.8.26",
+    "0.8.27",
+    "0.8.28",
+    "0.10.0",
+    "0.10.1",
+    "0.10.2",
+    "0.10.3",
+    "0.10.4",
+    "0.10.5",
+    "0.10.6",
+    "0.10.7",
+    "0.10.8",
+    "0.10.9",
+    "0.10.10",
+    "0.10.11",
+    "0.10.12",
+    "0.10.13",
+    "0.10.14",
+    "0.10.15",
+    "0.10.16",
+    "0.10.17",
+    "0.10.18",
+    "0.10.19",
+    "0.10.20",
+    "0.10.21",
+    "0.10.22",
+    "0.10.23",
+    "0.10.24",
+    "0.10.25",
+    "0.10.26",
+    "0.10.27",
+    "0.10.28",
+    "0.10.29",
+    "0.10.30",
+    "0.10.31",
+    "0.10.32",
+    "0.10.33",
+    "0.10.34",
+    "0.10.35",
+    "0.10.36",
+    "0.10.37",
+    "0.10.38",
+    "0.10.39",
+    "0.10.40",
+    "0.10.41",
+    "0.10.42",
+    "0.10.43",
+    "0.10.44",
+    "0.10.45",
+    "0.10.46",
+    "0.10.47",
+    "0.10.48",
+    "0.11.14",
+    "0.11.15",
+    "0.12.0",
+    "0.12.1",
+    "0.12.2",
+    "0.12.3",
+    "0.12.4",
+    "0.12.5",
+    "0.12.6",
+    "0.12.7",
+    "0.12.8",
+    "0.12.9",
+    "0.12.12",
+    "0.12.13",
+    "0.12.14",
+    "0.12.15",
+    "0.12.16",
+    "0.12.18",
+    "4.0.0",
+    "4.1.0",
+    "4.2.0",
+    "4.2.1",
+    "4.2.2",
+    "4.2.3",
+    "4.2.4",
+    "4.2.5",
+    "4.3.1",
+    "4.4.1",
+    "4.4.4",
+    "4.4.5",
+    "4.4.6",
+    "4.4.7",
+    "4.5.0",
+    "4.6.0",
+    "4.6.1",
+    "4.6.2",
+    "4.7.0",
+    "4.7.1",
+    "4.7.2",
+    "4.8.4",
+    "4.8.5",
+    "4.8.6",
+    "4.8.7",
+    "4.9.0",
+    "4.9.1",
+    "5.0.0",
+    "5.1.0",
+    "5.1.1",
+    "5.2.0",
+    "5.3.0",
+    "5.4.0",
+    "5.5.0",
+    "5.7.0",
+    "5.7.1",
+    "5.8.0",
+    "5.9.0",
+    "5.9.1",
+    "5.10.0",
+    "5.10.1",
+    "5.11.0",
+    "5.11.1",
+    "5.12.0",
+    "6.0.0",
+    "6.1.0",
+    "6.2.0",
+    "6.2.1",
+    "6.2.2",
+    "6.3.0",
+    "6.3.1",
+    "6.4.0",
+    "6.5.0",
+    "6.6.0",
+    "6.7.0",
+    "6.8.0",
+    "6.8.1",
+    "6.9.0",
+    "6.9.1",
+    "6.9.2",
+    "6.9.3",
+    "6.9.4",
+    "6.9.5",
+    "6.10.3",
+    "6.11.0",
+    "6.11.1",
+    "6.11.5",
+    "6.12.0",
+    "6.12.1",
+    "6.12.2",
+    "6.12.3",
+    "6.13.0",
+    "6.14.0",
+    "6.14.1",
+    "6.14.2",
+    "6.14.3",
+    "6.14.4",
+    "6.15.1",
+    "6.16.0",
+    "7.0.0",
+    "7.1.0",
+    "7.2.0",
+    "7.2.1",
+    "7.3.0",
+    "7.4.0",
+    "7.5.0",
+    "7.6.0",
+    "7.7.0",
+    "7.7.1",
+    "7.7.2",
+    "7.7.3",
+    "7.7.4",
+    "7.8.0",
+    "7.9.0",
+    "7.10.0",
+    "7.10.1",
+    "8.0.0",
+    "8.1.1",
+    "8.1.2",
+    "8.1.3",
+    "8.1.4",
+    "8.2.0",
+    "8.2.1",
+    "8.3.0",
+    "8.4.0",
+    "8.5.0",
+    "8.6.0",
+    "8.7.0",
+    "8.8.0",
+    "8.8.1",
+    "8.9.0",
+    "8.9.1",
+    "8.9.2",
+    "8.9.3",
+    "8.9.4",
+    "8.10.0",
+    "8.11.0",
+    "8.11.1",
+    "8.11.2",
+    "8.11.3",
+    "8.11.4",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "9.0.0",
+    "9.1.0",
+    "9.2.0",
+    "9.2.1",
+    "9.3.0",
+    "9.4.0",
+    "9.5.0",
+    "9.6.0",
+    "9.6.1",
+    "9.7.0",
+    "9.8.0",
+    "9.9.0",
+    "9.10.0",
+    "9.10.1",
+    "9.11.0",
+    "9.11.2",
+    "10.0.0",
+    "10.1.0",
+    "10.2.0",
+    "10.3.0",
+    "10.4.0",
+    "10.4.1",
+    "10.5.0",
+    "10.6.0",
+    "10.7.0",
+    "10.8.0",
+    "10.9.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.2.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.10.1",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ],
+   "system": "darwin"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-win-x64"
+   },
+   "releases": [
+    "4.8.4",
+    "4.8.5",
+    "4.8.6",
+    "4.8.7",
+    "4.9.0",
+    "4.9.1",
+    "6.10.3",
+    "6.11.1",
+    "6.11.5",
+    "6.12.0",
+    "6.12.1",
+    "6.12.2",
+    "6.12.3",
+    "6.13.0",
+    "6.14.0",
+    "6.14.1",
+    "6.14.2",
+    "6.14.3",
+    "6.14.4",
+    "6.15.1",
+    "6.16.0",
+    "7.10.1",
+    "8.1.4",
+    "8.2.0",
+    "8.2.1",
+    "8.3.0",
+    "8.4.0",
+    "8.5.0",
+    "8.6.0",
+    "8.7.0",
+    "8.8.0",
+    "8.8.1",
+    "8.9.0",
+    "8.9.1",
+    "8.9.2",
+    "8.9.3",
+    "8.9.4",
+    "8.10.0",
+    "8.11.0",
+    "8.11.1",
+    "8.11.2",
+    "8.11.3",
+    "8.11.4",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "9.0.0",
+    "9.1.0",
+    "9.2.0",
+    "9.2.1",
+    "9.3.0",
+    "9.4.0",
+    "9.5.0",
+    "9.6.0",
+    "9.6.1",
+    "9.7.0",
+    "9.8.0",
+    "9.9.0",
+    "9.10.0",
+    "9.10.1",
+    "9.11.0",
+    "9.11.2",
+    "10.0.0",
+    "10.1.0",
+    "10.2.0",
+    "10.3.0",
+    "10.4.0",
+    "10.4.1",
+    "10.5.0",
+    "10.6.0",
+    "10.7.0",
+    "10.8.0",
+    "10.9.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.10.1",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.0.0",
+    "18.1.0",
+    "18.2.0",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.10.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ],
+   "system": "win32"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-win-x86"
+   },
+   "releases": [
+    "4.8.4",
+    "4.8.5",
+    "4.8.6",
+    "4.8.7",
+    "4.9.0",
+    "4.9.1",
+    "6.10.3",
+    "6.11.1",
+    "6.11.5",
+    "6.12.0",
+    "6.12.1",
+    "6.12.2",
+    "6.12.3",
+    "6.13.0",
+    "6.14.0",
+    "6.14.1",
+    "6.14.2",
+    "6.14.3",
+    "6.14.4",
+    "6.15.1",
+    "6.16.0",
+    "7.10.1",
+    "8.1.4",
+    "8.2.0",
+    "8.2.1",
+    "8.3.0",
+    "8.4.0",
+    "8.5.0",
+    "8.6.0",
+    "8.7.0",
+    "8.8.0",
+    "8.8.1",
+    "8.9.0",
+    "8.9.1",
+    "8.9.2",
+    "8.9.3",
+    "8.9.4",
+    "8.10.0",
+    "8.11.0",
+    "8.11.1",
+    "8.11.2",
+    "8.11.3",
+    "8.11.4",
+    "8.12.0",
+    "8.13.0",
+    "8.14.0",
+    "8.14.1",
+    "8.15.0",
+    "8.15.1",
+    "8.16.0",
+    "9.0.0",
+    "9.1.0",
+    "9.2.0",
+    "9.2.1",
+    "9.3.0",
+    "9.4.0",
+    "9.5.0",
+    "9.6.0",
+    "9.6.1",
+    "9.7.0",
+    "9.8.0",
+    "9.9.0",
+    "9.10.0",
+    "9.10.1",
+    "9.11.0",
+    "9.11.2",
+    "10.0.0",
+    "10.1.0",
+    "10.2.0",
+    "10.3.0",
+    "10.4.0",
+    "10.4.1",
+    "10.5.0",
+    "10.6.0",
+    "10.7.0",
+    "10.8.0",
+    "10.9.0",
+    "10.10.0",
+    "10.11.0",
+    "10.12.0",
+    "10.13.0",
+    "10.14.0",
+    "10.14.1",
+    "10.14.2",
+    "10.15.0",
+    "10.15.1",
+    "10.15.2",
+    "10.15.3",
+    "10.16.0",
+    "10.16.1",
+    "10.16.2",
+    "10.16.3",
+    "10.17.0",
+    "10.18.0",
+    "10.18.1",
+    "10.19.0",
+    "10.20.0",
+    "10.20.1",
+    "10.21.0",
+    "10.22.0",
+    "10.22.1",
+    "10.23.0",
+    "10.23.2",
+    "10.24.0",
+    "10.24.1",
+    "11.0.0",
+    "11.1.0",
+    "11.2.0",
+    "11.3.0",
+    "11.4.0",
+    "11.5.0",
+    "11.6.0",
+    "11.7.0",
+    "11.8.0",
+    "11.9.0",
+    "11.10.0",
+    "11.11.0",
+    "11.12.0",
+    "11.13.0",
+    "11.14.0",
+    "11.15.0",
+    "12.0.0",
+    "12.1.0",
+    "12.2.0",
+    "12.3.0",
+    "12.3.1",
+    "12.4.0",
+    "12.5.0",
+    "12.6.0",
+    "12.7.0",
+    "12.8.0",
+    "12.8.1",
+    "12.9.0",
+    "12.9.1",
+    "12.10.0",
+    "12.11.0",
+    "12.11.1",
+    "12.12.0",
+    "12.13.0",
+    "12.13.1",
+    "12.14.0",
+    "12.14.1",
+    "12.15.0",
+    "12.16.0",
+    "12.16.1",
+    "12.16.2",
+    "12.16.3",
+    "12.17.0",
+    "12.18.0",
+    "12.18.1",
+    "12.18.2",
+    "12.18.3",
+    "12.18.4",
+    "12.19.0",
+    "12.19.1",
+    "12.20.0",
+    "12.20.1",
+    "12.21.0",
+    "12.22.1",
+    "12.22.2",
+    "12.22.3",
+    "12.22.4",
+    "12.22.5",
+    "12.22.6",
+    "12.22.7",
+    "12.22.8",
+    "12.22.9",
+    "12.22.10",
+    "12.22.11",
+    "12.22.12",
+    "13.0.0",
+    "13.0.1",
+    "13.1.0",
+    "13.3.0",
+    "13.4.0",
+    "13.5.0",
+    "13.6.0",
+    "13.7.0",
+    "13.8.0",
+    "13.9.0",
+    "13.10.0",
+    "13.10.1",
+    "13.11.0",
+    "13.12.0",
+    "13.13.0",
+    "13.14.0",
+    "14.0.0",
+    "14.1.0",
+    "14.2.0",
+    "14.3.0",
+    "14.4.0",
+    "14.5.0",
+    "14.6.0",
+    "14.7.0",
+    "14.8.0",
+    "14.9.0",
+    "14.10.0",
+    "14.10.1",
+    "14.11.0",
+    "14.12.0",
+    "14.13.0",
+    "14.13.1",
+    "14.14.0",
+    "14.15.0",
+    "14.15.1",
+    "14.15.2",
+    "14.16.0",
+    "14.16.1",
+    "14.17.1",
+    "14.17.2",
+    "14.17.3",
+    "14.17.4",
+    "14.17.5",
+    "14.17.6",
+    "14.18.0",
+    "14.18.1",
+    "14.18.2",
+    "14.18.3",
+    "14.19.0",
+    "14.19.1",
+    "14.19.2",
+    "14.19.3",
+    "14.20.0",
+    "14.20.1",
+    "14.21.0",
+    "14.21.2",
+    "14.21.3",
+    "15.0.0",
+    "15.0.1",
+    "15.1.0",
+    "15.2.0",
+    "15.2.1",
+    "15.3.0",
+    "15.4.0",
+    "15.7.0",
+    "15.8.0",
+    "15.10.0",
+    "15.12.0",
+    "15.14.0",
+    "16.0.0",
+    "16.1.0",
+    "16.3.0",
+    "16.4.0",
+    "16.4.1",
+    "16.5.0",
+    "16.6.0",
+    "16.6.1",
+    "16.6.2",
+    "16.7.0",
+    "16.8.0",
+    "16.9.0",
+    "16.9.1",
+    "16.10.0",
+    "16.11.0",
+    "16.11.1",
+    "16.12.0",
+    "16.13.0",
+    "16.13.1",
+    "16.13.2",
+    "16.14.0",
+    "16.14.1",
+    "16.14.2",
+    "16.15.0",
+    "16.15.1",
+    "16.16.0",
+    "16.17.0",
+    "16.17.1",
+    "16.18.0",
+    "16.18.1",
+    "16.19.0",
+    "16.19.1",
+    "16.20.0",
+    "16.20.1",
+    "16.20.2",
+    "17.0.0",
+    "17.0.1",
+    "17.1.0",
+    "17.2.0",
+    "17.3.0",
+    "17.3.1",
+    "17.4.0",
+    "17.5.0",
+    "17.6.0",
+    "17.7.0",
+    "17.7.1",
+    "17.7.2",
+    "17.9.1",
+    "18.3.0",
+    "18.4.0",
+    "18.5.0",
+    "18.6.0",
+    "18.7.0",
+    "18.8.0",
+    "18.9.0",
+    "18.9.1",
+    "18.10.0",
+    "18.11.0",
+    "18.12.0",
+    "18.12.1",
+    "18.13.0",
+    "18.14.0",
+    "18.14.1",
+    "18.14.2",
+    "18.15.0",
+    "18.16.0",
+    "18.16.1",
+    "18.17.0",
+    "18.17.1",
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "18.19.0",
+    "18.19.1",
+    "18.20.0",
+    "18.20.1",
+    "18.20.2",
+    "18.20.3",
+    "18.20.4",
+    "18.20.5",
+    "18.20.6",
+    "18.20.7",
+    "18.20.8",
+    "19.0.0",
+    "19.0.1",
+    "19.1.0",
+    "19.2.0",
+    "19.3.0",
+    "19.4.0",
+    "19.5.0",
+    "19.6.0",
+    "19.6.1",
+    "19.7.0",
+    "19.8.0",
+    "19.8.1",
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5"
+   ],
+   "clean": [
+    "22.24.0"
+   ],
+   "system": "win32"
+  },
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "node-win-arm64"
+   },
+   "releases": [
+    "20.0.0",
+    "20.1.0",
+    "20.2.0",
+    "20.3.0",
+    "20.3.1",
+    "20.4.0",
+    "20.5.0",
+    "20.5.1",
+    "20.6.0",
+    "20.6.1",
+    "20.7.0",
+    "20.8.0",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2",
+    "20.13.0",
+    "20.13.1",
+    "20.14.0",
+    "20.15.0",
+    "20.15.1",
+    "20.16.0",
+    "20.17.0",
+    "20.18.0",
+    "20.18.1",
+    "20.18.2",
+    "20.18.3",
+    "20.19.0",
+    "20.19.1",
+    "20.19.2",
+    "20.19.3",
+    "20.19.4",
+    "20.19.5",
+    "20.19.6",
+    "20.20.0",
+    "20.20.1",
+    "20.20.2",
+    "21.0.0",
+    "21.1.0",
+    "21.2.0",
+    "21.3.0",
+    "21.4.0",
+    "21.5.0",
+    "21.6.0",
+    "21.6.1",
+    "21.6.2",
+    "21.7.0",
+    "21.7.1",
+    "21.7.2",
+    "21.7.3",
+    "22.0.0",
+    "22.1.0",
+    "22.2.0",
+    "22.3.0",
+    "22.4.0",
+    "22.4.1",
+    "22.5.0",
+    "22.5.1",
+    "22.6.0",
+    "22.7.0",
+    "22.8.0",
+    "22.9.0",
+    "22.10.0",
+    "22.11.0",
+    "22.12.0",
+    "22.13.0",
+    "22.13.1",
+    "22.14.0",
+    "22.15.0",
+    "22.15.1",
+    "22.16.0",
+    "22.17.0",
+    "22.17.1",
+    "22.18.0",
+    "22.19.0",
+    "22.20.0",
+    "22.21.0",
+    "22.21.1",
+    "22.22.0",
+    "22.22.1",
+    "22.22.2",
+    "22.22.3",
+    "22.23.0",
+    "22.23.1",
+    "22.23.2",
+    "22.23.3",
+    "22.23.4",
+    "22.23.5",
+    "23.0.0",
+    "23.1.0",
+    "23.2.0",
+    "23.3.0",
+    "23.4.0",
+    "23.5.0",
+    "23.6.0",
+    "23.6.1",
+    "23.7.0",
+    "23.8.0",
+    "23.9.0",
+    "23.10.0",
+    "23.11.0",
+    "23.11.1",
+    "24.0.0",
+    "24.0.1",
+    "24.0.2",
+    "24.1.0",
+    "24.2.0",
+    "24.3.0",
+    "24.4.0",
+    "24.4.1",
+    "24.5.0",
+    "24.6.0",
+    "24.7.0",
+    "24.8.0",
+    "24.9.0",
+    "24.10.0",
+    "24.11.0",
+    "24.11.1",
+    "24.12.0",
+    "24.13.0",
+    "24.13.1",
+    "24.14.0",
+    "24.14.1",
+    "24.15.0",
+    "24.16.0",
+    "24.17.0",
+    "24.18.0",
+    "24.18.1",
+    "24.19.0",
+    "24.20.0",
+    "24.21.0",
+    "24.22.0",
+    "24.22.1",
+    "24.22.2",
+    "24.22.3",
+    "24.23.0",
+    "25.0.0",
+    "25.1.0",
+    "25.2.0",
+    "25.2.1",
+    "25.3.0",
+    "25.4.0",
+    "25.5.0",
+    "25.6.0",
+    "25.6.1",
+    "25.7.0",
+    "25.8.0",
+    "25.8.1",
+    "25.8.2",
+    "25.9.0",
+    "26.0.0",
+    "26.1.0",
+    "26.2.0",
+    "26.3.0",
+    "26.3.1",
+    "26.4.0",
+    "26.5.0",
+    "26.5.1",
+    "26.6.0",
+    "26.7.0",
+    "26.8.0",
+    "26.8.1",
+    "26.8.2",
+    "26.9.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.12.0",
+    "26.12.1",
+    "26.13.0",
+    "26.13.1",
+    "26.14.0",
+    "26.15.0"
+   ],
+   "clean": [
+    "22.24.0",
+    "24.24.0",
+    "26.15.1"
+   ],
+   "system": "win32"
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "nodejs-wheel-binaries"
+   },
+   "releases": {
+    "20.13.0": "20.13.0",
+    "20.13.1": "20.13.1",
+    "20.14.0": "20.14.0",
+    "20.15.0": "20.15.0",
+    "20.15.1": "20.15.1",
+    "20.16.0": "20.16.0",
+    "20.17.0": "20.17.0",
+    "20.18.0": "20.18.0",
+    "22.9.0rc0": "22.9.0",
+    "22.10.0rc0": "22.10.0",
+    "23.0.0rc0": "23.0.0",
+    "23.1.0rc0": "23.1.0",
+    "22.11.0": "22.11.0",
+    "23.2.0rc0": "23.2.0",
+    "22.12.0": "22.12.0",
+    "23.3.0rc0": "23.3.0",
+    "23.5.0rc0": "23.5.0",
+    "22.13.0": "22.13.0",
+    "23.6.0rc0": "23.6.0",
+    "22.13.1": "22.13.1",
+    "23.6.1rc0": "23.6.1",
+    "23.7.0rc0": "23.7.0",
+    "22.14.0": "22.14.0",
+    "22.15.0": "22.15.0",
+    "22.15.1": "22.15.1",
+    "22.16.0": "22.16.0",
+    "23.11.1rc0": "23.11.1",
+    "22.17.0": "22.17.0",
+    "22.17.1": "22.17.1",
+    "24.4.1rc0": "24.4.1",
+    "22.18.0": "22.18.0",
+    "22.19.0": "22.19.0",
+    "24.8.0rc0": "24.8.0",
+    "24.9.0rc0": "24.9.0",
+    "22.20.0": "22.20.0",
+    "24.11.1": "24.11.1",
+    "25.2.1rc0": "25.2.1",
+    "24.12.0": "24.12.0",
+    "25.3.0rc0": "25.3.0",
+    "24.13.0": "24.13.0",
+    "25.4.0rc0": "25.4.0",
+    "25.5.0rc0": "25.5.0",
+    "24.13.1": "24.13.1",
+    "24.14.0": "24.14.0",
+    "24.14.1": "24.14.1",
+    "25.8.2rc0": "25.8.2",
+    "25.9.0rc0": "25.9.0",
+    "24.15.0": "24.15.0",
+    "26.0.0rc0": "26.0.0",
+    "26.1.0rc0": "26.1.0",
+    "24.16.0": "24.16.0",
+    "26.2.0rc0": "26.2.0",
+    "24.19.0": "24.19.0",
+    "24.17.0": "24.19.0",
+    "26.7.0rc0": "26.7.0",
+    "26.12.0rc0": "26.12.0"
+   },
+   "clean": []
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "nodejs-wheel"
+   },
+   "releases": [
+    "18.18.0",
+    "18.18.1",
+    "18.18.2",
+    "20.8.1",
+    "20.9.0",
+    "20.10.0",
+    "20.11.0",
+    "20.11.1",
+    "20.12.0",
+    "20.12.1",
+    "20.12.2"
+   ],
+   "clean": []
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "nodejs-bin"
+   },
+   "releases": {
+    "16.15.1a1": "16.15.1",
+    "14.19.3a2": "14.19.3",
+    "16.15.1a2": "16.15.1",
+    "18.4.0a2": "18.4.0",
+    "14.19.3a3": "14.19.3",
+    "16.15.1a3": "16.15.1",
+    "18.4.0a3": "18.4.0",
+    "14.19.3a4": "14.19.3",
+    "16.15.1a4": "16.15.1",
+    "18.4.0a4": "18.4.0"
+   },
+   "clean": []
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "comfy-agent-node"
+   },
+   "releases": {
+    "22.23.2": "22.23.2",
+    "22.23.2.post1": "22.23.2",
+    "22.23.2.post2": "22.23.2"
+   },
+   "clean": []
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "playwright"
+   },
+   "releases": {
+    "1.9.0": "12.20.1",
+    "1.9.1": "12.20.1",
+    "1.9.2": "12.20.1",
+    "1.10.0": "12.20.1",
+    "1.11.0": "12.20.1",
+    "1.11.1": "12.20.1",
+    "1.11.2": "12.20.1",
+    "1.12.0": "12.20.1",
+    "1.12.1": "12.20.1",
+    "1.13.0": "12.20.1",
+    "1.13.1": "12.20.1",
+    "1.14.0": "12.20.1",
+    "1.14.1": "12.20.1",
+    "1.15.0": "12.20.1",
+    "1.15.1": "12.20.1",
+    "1.15.2": "12.20.1",
+    "1.15.3": "12.20.1",
+    "1.16.0": "14.17.6",
+    "1.16.1": "14.17.6",
+    "1.17.0": "14.17.6",
+    "1.17.1": "16.13.0",
+    "1.17.2": "16.13.0",
+    "1.18.0": "16.13.0",
+    "1.18.1": "16.13.0",
+    "1.18.2": "16.13.0",
+    "1.19.0": "16.13.0",
+    "1.19.1": "16.13.0",
+    "1.20.0": "16.13.0",
+    "1.20.1": "16.13.0",
+    "1.21.0": "16.13.0",
+    "1.22.0": "16.13.0",
+    "1.23.0": "16.13.0",
+    "1.23.1": "16.13.0",
+    "1.24.0": "16.16.0",
+    "1.24.1": "16.16.0",
+    "1.25.0": "16.16.0",
+    "1.25.1": "16.16.0",
+    "1.25.2": "16.16.0",
+    "1.26.0": "16.17.0",
+    "1.26.1": "16.17.0",
+    "1.27.0": "16.17.1",
+    "1.27.1": "16.17.1",
+    "1.28.0": "16.18.0",
+    "1.29.0": "16.18.0",
+    "1.29.1": "16.18.0",
+    "1.30.0": "16.18.0",
+    "1.31.0": "18.14.0",
+    "1.31.1": "18.14.0",
+    "1.32.0": "18.15.0",
+    "1.32.1": "18.15.0",
+    "1.33.0": "18.16.0",
+    "1.34.0": "18.16.0",
+    "1.35.0": "18.16.0",
+    "1.36.0": "18.16.1",
+    "1.37.0": "18.17.0",
+    "1.38.0": "18.17.1",
+    "1.39.0": "18.18.0",
+    "1.40.0": "20.9.0",
+    "1.41.0": "20.11.0",
+    "1.41.1": "20.11.0",
+    "1.41.2": "20.11.0",
+    "1.42.0": "20.11.0",
+    "1.43.0": "20.11.0",
+    "1.44.0": "20.12.2",
+    "1.45.0": "20.14.0",
+    "1.45.1": "20.14.0",
+    "1.46.0": "20.16.0",
+    "1.47.0": "20.17.0",
+    "1.48.0": "20.18.0",
+    "1.49.0": "22.11.0",
+    "1.49.1": "22.11.0",
+    "1.50.0": "22.13.1",
+    "1.51.0": "22.14.0",
+    "1.52.0": "22.14.0",
+    "1.53.0": "22.16.0",
+    "1.54.0": "22.17.0",
+    "1.55.0": "22.18.0",
+    "1.56.0": "22.20.0",
+    "1.57.0": "24.11.1",
+    "1.58.0": "24.13.0",
+    "1.59.0": "24.14.1",
+    "1.60.0": "24.15.0",
+    "1.61.0": "24.17.0",
+    "1.62.0": "24.18.1",
+    "1.63.0": "24.21.0",
+    "1.64.0": "24.21.0"
+   },
+   "clean": [
+    "1.64.1"
+   ],
+   "only": [
+    "CVE-2026-111497"
+   ],
+   "how": "Playwright decompresses web answers with it (page.request, route.fetch)"
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "patchright"
+   },
+   "releases": {
+    "1.48.0.post0": "20.18.0",
+    "1.49.0": "22.11.0",
+    "1.49.1": "22.11.0",
+    "1.50.0": "22.13.1",
+    "1.51.0": "22.14.0",
+    "1.51.3": "22.14.0",
+    "1.52.0": "22.14.0",
+    "1.52.2": "22.14.0",
+    "1.52.3": "22.14.0",
+    "1.52.4": "22.14.0",
+    "1.52.5": "22.14.0",
+    "1.55.0": "22.18.0",
+    "1.55.1": "22.18.0",
+    "1.55.2": "22.18.0",
+    "1.56.0": "22.20.0",
+    "1.57.0": "24.11.1",
+    "1.57.1": "24.11.1",
+    "1.57.2": "24.11.1",
+    "1.58.0": "24.13.0",
+    "1.58.1": "24.13.0",
+    "1.58.2": "24.13.0",
+    "1.59.1": "24.14.1",
+    "1.60.0": "24.15.0",
+    "1.60.1": "24.15.0",
+    "1.61.1": "24.17.0",
+    "1.61.2": "24.16.0",
+    "1.62.1": "24.18.1",
+    "1.62.2": "24.18.1",
+    "1.62.3": "24.18.1",
+    "1.63.0": "24.21.0",
+    "1.64.1": "24.21.0"
+   },
+   "clean": [
+    "1.64.2"
+   ],
+   "only": [
+    "CVE-2026-111497"
+   ],
+   "how": "Playwright decompresses web answers with it (page.request, route.fetch)"
+  },
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "rebrowser-playwright"
+   },
+   "releases": {
+    "1.47.0": "20.17.0",
+    "1.48.0": "20.18.0",
+    "1.48.100": "20.18.0",
+    "1.49.0": "22.11.0",
+    "1.49.1": "22.11.0",
+    "1.52.0": "22.14.0",
+    "1.64.0": "24.21.0",
+    "1.64.100": "24.21.0",
+    "1.64.101": "24.21.0"
+   },
+   "clean": [
+    "1.64.102"
+   ],
+   "only": [
+    "CVE-2026-111497"
+   ],
+   "how": "Playwright decompresses web answers with it (page.request, route.fetch)"
+  }
+ ]
+}

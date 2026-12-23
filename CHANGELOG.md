@@ -43,6 +43,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.110.0] - 2026-12-23
+
+### Fixed
+- **`--from-sbom` reported Java projects clean.** depquiet asked OSV.dev about `group/artifact`,
+  advisories say `group:artifact`, and OSV.dev answers an unknown name with no vulnerabilities. A
+  CycloneDX file with `log4j-core` 2.14.1, the Log4Shell release, came back as "No vulnerabilities
+  found". It happened with every CycloneDX or SPDX file with Maven packages and no vulnerabilities
+  of its own, in every version since 0.60.0. If you checked one, please check it again.
+- One component of a type OSV.dev does not cover (a Debian package, a GitHub Action) made the whole
+  SBOM scan fail. The others are now checked, and the report says how many were not and why. A
+  component without a version is counted there too, instead of getting every advisory of its
+  package, and the same name in two registries is two packages.
+- Alerts for an app's own Electron were filtered as development-only, because Electron's guide
+  installs it in `devDependencies`. The packager ships it, so they are shown, unless only the
+  project's tests use it.
+- SBOM and OpenVEX output writes Maven packages as `pkg:maven/group/artifact`.
+- The weekly checks of the module path and bundled program lists could not fail: a pipe hid their
+  result.
+
+### Added
+- Every scan reports the vulnerabilities of the Node.js inside a package you lock. `npm install
+  node@22.10.0` installs a Node.js with 72 known ones, CVE-2026-111497 ("Node2Shell", used in real
+  attacks) among them, and `npm audit` finds none. It covers npm's `node` and the packages it
+  installs, PyPI's `nodejs-wheel-binaries`, `nodejs-wheel`, `nodejs-bin` and `comfy-agent-node`, and,
+  for the exploited bug their code reaches, `playwright`, `patchright` and `rebrowser-playwright`.
+  The Node.js and Deno that pnpm downloads itself (`node@runtime:`) are checked too
+  ([docs](docs/node-runtime.md)).
+- Every scan reports the Chromium bugs used in real attacks that the Electron you lock still has: 62
+  of the 75 on CISA's list reached Electron 8 or later, and GitHub's advisories name `electron` for
+  3 ([docs](docs/electron.md)).
+- Every scan reports 17 packages that hold the code of an exploited vulnerability while its advisory
+  names another package: `spring-cloud-gateway-server`, `activemq-all`, `spark-core`,
+  `tomcat-coyote`, `rolldown-vite`, `marimo-base` and others ([docs](docs/unnamed-packages.md)).
+- These lists, and the advisory corrections, are also checked against the components of an SBOM,
+  given with `--from-sbom` or piped in.
+- A weekly workflow rebuilds the three lists.
+
+### Changed
+- `depquiet org` and the GitHub Actions summary group the vulnerabilities of a program inside a
+  package instead of listing every one.
+
 ## [0.109.0] - 2026-12-23
 
 ### Added

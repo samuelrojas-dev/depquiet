@@ -46,6 +46,7 @@ _OSV_VULN_URL = "https://api.osv.dev/v1/vulns/"
 
 # Ecosystem names as OSV.dev expects them
 _ECOSYSTEM_NPM = "npm"
+PNPM_RUNTIME = "pnpm runtime"
 _ECOSYSTEM_PYPI = "PyPI"
 _ECOSYSTEM_GO = "Go"
 _ECOSYSTEM_CARGO = "crates.io"
@@ -456,6 +457,20 @@ def detect_lockfiles(project: Path) -> list[tuple[Path, str]]:
             found.append((path, lockfile_name))
     found += [(f, f.relative_to(project).as_posix()) for f in requirement_variants(project)]
     return found
+
+
+def parse_runtimes(project: Path) -> list[PackageInfo]:
+    """The runtimes a ``pnpm-lock.yaml`` pins (``node@runtime:22.10.0``).
+
+    pnpm downloads them from their own site, so they are kept apart from npm's packages.
+    """
+    from depquiet.pnpm_lock import parse_pnpm_lock
+
+    try:
+        lock = parse_pnpm_lock(project / "pnpm-lock.yaml")
+    except (OSError, ValueError):
+        return []
+    return [(name, version, PNPM_RUNTIME) for name, version in lock.runtimes]
 
 
 def parse_lockfiles(project: Path, unreadable: list[str] | None = None) -> list[PackageInfo]:
