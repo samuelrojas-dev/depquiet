@@ -15481,6 +15481,67 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-4vv7-w5fq-6r65",
+   "path": "2026/11/GHSA-4vv7-w5fq-6r65/GHSA-4vv7-w5fq-6r65.json",
+   "found": "2026-12-22",
+   "correction": "https://github.com/github/advisory-database/pull/13145",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "HIGH",
+   "summary": "browser-use: SecurityWatchdog allowed-domains bypass through raw URL prefix matching",
+   "note": "Names npm browser-use, an unofficial TypeScript port that ends at 0.9.0; the range is PyPI's, and the pull request that added it (#12893) said PyPI. 0.13.14, the last 0.x release, still matches allowed domains with url.startswith(pattern) in security_watchdog.py; 1.0.0 removes that file. It matters if you use allowed_domains.",
+   "fix_commits": [
+    "https://github.com/browser-use/browser-use/pull/6314",
+    "https://github.com/browser-use/browser-use/commit/3752f0e3193926c986c3e5d2a07d40bf2439c5cf"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "browser-use"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.6.0rc1"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-12-21T23:22:05Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "npm",
+       "name": "browser-use"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0.6.0rc1"
+         },
+         {
+          "fixed": "1.0.0"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

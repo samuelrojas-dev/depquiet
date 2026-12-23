@@ -43,6 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.108.3] - 2026-12-23
+
+### Added
+- `browser-use` from 0.6.0rc1 and before 1.0.0 is reported (CVE-2026-136453, high): its allowed
+  domains can be bypassed. GitHub's advisory names npm instead of PyPI, so pip-audit, OSV.dev and
+  Dependabot do not alert on the Python package. Sent as github/advisory-database#13145.
+
 ## [0.108.2] - 2026-12-22
 
 ### Added
