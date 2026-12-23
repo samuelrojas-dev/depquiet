@@ -48,7 +48,8 @@ The biggest of those programs is [Node.js itself](https://github.com/samuelrojas
 `npm install node@22.10.0` installs one with 72 known vulnerabilities, one of them used in real
 attacks, and `npm audit` answers "found 0 vulnerabilities". PyPI's `nodejs-wheel-binaries` and
 `playwright` carry it too. Scans also find [62 Chromium bugs used in real attacks](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md)
-in the Electron you lock, 59 of them in no advisory that names it, and
+in the Electron you lock, 59 of them in no advisory that names it, the same bugs in
+[the browser your Playwright or Puppeteer installs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/browsers.md), and
 [exploited code in 23 packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) whose advisory names another one, such as
 `spring-cloud-gateway-server`.
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
@@ -479,6 +480,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Programs inside a package](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/bundled-programs.md) | npm and PyPI packages that install a program whose advisories name another registry: checked on every scan, offline |
 | [The Node.js inside your packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/node-runtime.md) | npm's `node`, PyPI's `nodejs-wheel-binaries` and `playwright`, pnpm's own runtime: Node.js's vulnerabilities, on every scan, offline |
 | [Exploited Chromium bugs in Electron](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md) | the ones `npm audit` does not report for the release you lock, and the release that fixes them |
+| [The browser your Playwright or Puppeteer installs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/browsers.md) | its bugs used in real attacks, unless only your tests use it |
 | [Exploited code under another name](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) | packages that hold the code of an exploited vulnerability whose advisory names another package |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |

@@ -43,6 +43,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.112.0] - 2026-12-23
+
+### Added
+- Every scan reports the bugs used in real attacks that are in the browser Playwright, Patchright or
+  Puppeteer installs. `playwright` 1.43.0 opens pages with a Chromium from April 2024 that has 6 of
+  them, without its sandbox, and no advisory for `playwright` says so. It is not reported when only
+  the project's tests use it ([docs](docs/browsers.md)). `depquiet org` does the same.
+
 ## [0.111.0] - 2026-12-23
 
 ### Added

@@ -37,7 +37,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from depquiet.corrections import Correction, group, title
+from depquiet.corrections import Correction, group, title, without_test_browsers
 from depquiet.corrections import check as check_corrections
 from depquiet.dependabot_check import config as dependabot_config
 from depquiet.fixevidence import HTTP_STATUS, _get_json
@@ -407,7 +407,8 @@ def check_repository(
                 result.unreadable.append(f"{name}: {reason}"[:200])
                 continue
             result.lockfiles.append(name)
-            for found in check_corrections(packages + parse_runtimes(folder)):
+            locked = packages + parse_runtimes(folder)
+            for found in without_test_browsers(check_corrections(locked), folder, locked):
                 result.corrections.append(found)
                 result.correction_paths.append(name)
             if open_ranges:
@@ -471,7 +472,7 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
             inside: dict[str, list[Correction]] = {}
             for c, path in zip(r.corrections, r.correction_paths, strict=True):
                 where = r.repository + ("" if "/" not in path else f" ({path})")
-                if c.kind in ("node_runtime", "bundled_program", "chromium"):
+                if c.kind in ("node_runtime", "bundled_program", "chromium", "browser"):
                     inside.setdefault(where, []).append(c)
                     continue
                 out.append(

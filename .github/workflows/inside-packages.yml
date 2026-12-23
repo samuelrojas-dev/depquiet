@@ -1,6 +1,7 @@
 # Weekly: rebuild the lists of what packages carry (the Node.js of npm's node and PyPI's playwright,
-# the Chromium of Electron, exploited code in packages the advisory does not name), and fail when
-# one differs from what depquiet ships. Reads registries, OSV.dev and git; runs nothing it reads.
+# the Chromium of Electron, the one Playwright and Puppeteer install, exploited code in packages
+# the advisory does not name), and fail when one differs from what depquiet ships. Reads
+# registries, OSV.dev and git; runs nothing it reads.
 name: inside packages
 
 on:
@@ -20,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        list: [node_runtime, electron_chromium, unnamed_packages]
+        list: [node_runtime, electron_chromium, browsers, unnamed_packages]
     name: ${{ matrix.list }}
     runs-on: ubuntu-latest
     timeout-minutes: 60

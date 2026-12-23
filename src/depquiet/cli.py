@@ -29,7 +29,12 @@ from depquiet.annotations import build_annotations, write_annotations
 from depquiet.assessment import assess_finding, decision_trace_to_json
 from depquiet.baseline import apply_baseline, load_baseline
 from depquiet.config import load_config
-from depquiet.corrections import Correction, correction_lines, with_go_imports
+from depquiet.corrections import (
+    Correction,
+    correction_lines,
+    with_go_imports,
+    without_test_browsers,
+)
 from depquiet.corrections import check as check_corrections
 from depquiet.dependabot_check import DependabotStatus
 from depquiet.dependabot_check import check as check_dependabot
@@ -1274,7 +1279,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         locked = parse_lockfiles(args.path) + parse_runtimes(args.path)
         if isinstance(audit_json, dict) and (is_cyclonedx(audit_json) or is_spdx(audit_json)):
             locked += SbomParser.extract_packages(audit_json)
-        corrections = with_go_imports(check_corrections(locked), args.path)
+        corrections = without_test_browsers(check_corrections(locked), args.path, locked)
+        corrections = with_go_imports(corrections, args.path)
         notices.extend(correction_lines(corrections))
 
     open_ranges: list[OpenRange] | None = None

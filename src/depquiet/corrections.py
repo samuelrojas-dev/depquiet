@@ -42,6 +42,10 @@ And a sixth, the Chromium inside Electron: npm's ``electron`` is named in the ad
 the Chromium bugs that were used in real attacks and that Electron had to patch
 (``data/electron_chromium.json``, built by ``corrections/electron_chromium.py``; see
 docs/electron.md).
+
+A seventh, the browser Playwright and Puppeteer install. Each release asks for one Chromium, so an
+old ``playwright`` opens pages with an old browser, and no advisory for it says so
+(``data/browsers.json``, built by ``corrections/browsers.py``; see docs/browsers.md).
 """
 
 from __future__ import annotations
@@ -62,6 +66,7 @@ _NAMES_ONLY = ". The advisory names only "
 _INSIDE = ". It is in the Node.js runtime: "
 _FIXED_IN = ". Chrome fixed it in "
 _AND = " and "
+_NO_SANDBOX = " It starts it without its sandbox."
 _RANK = {"CRITICAL": 0, "HIGH": 1, "MODERATE": 2, "LOW": 3}
 _SHOWN = 5  # advisories listed for one package; --json has them all
 _CONSTRAINT = re.compile(r"^\s*(<=|>=|<|>|=)?\s*v?(\S+)\s*$")
@@ -85,14 +90,15 @@ class Correction:
     # "bundled_program": it names a program this package installs, in another registry;
     # "unnamed_package": it names other packages, and this one holds the vulnerable code;
     # "node_runtime": it is in the Node.js this package carries;
-    # "chromium": it is in the Chromium an Electron release carries.
+    # "chromium": it is in the Chromium an Electron release carries;
+    # "browser": it is in the browser this package installs.
     kind: str = "range"
     named: str = ""  # for every kind but "range", what the advisory names
     # For "package_path", whether a .go file of the project imports the named package
     # ("yes" or "no"); "" when the project's Go source was not read.
     imported: str = ""
-    program: str = ""  # for "bundled_program" and "node_runtime", the program inside
-    # The day CISA listed it as used in real attacks, for the last three kinds; "" if it is not.
+    program: str = ""  # for "bundled_program", "node_runtime" and "browser", the program
+    # The day CISA listed it as used in real attacks, for the last four kinds; "" if it is not.
     exploited: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -208,6 +214,13 @@ def load_electron_chromium() -> tuple[dict[str, Any], ...]:
     """Exploited Chromium bugs, with the first fixed release of each Electron line."""
     raw = (files("depquiet") / "data" / "electron_chromium.json").read_text("utf-8")
     return tuple(json.loads(raw)["bugs"])
+
+
+@cache
+def load_browsers() -> dict[str, Any]:
+    """The Chromium each Playwright and Puppeteer release installs, and the exploited bugs."""
+    raw = (files("depquiet") / "data" / "browsers.json").read_text("utf-8")
+    return dict(json.loads(raw))
 
 
 def program_covered(entries: list[dict[str, Any]], version: str) -> bool:
@@ -420,7 +433,7 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                     named=row["named"],
                 )
             )
-    return found + _bundled(pins) + _unnamed(pins) + _node(pins) + _chromium(pins)
+    return found + _bundled(pins) + _unnamed(pins) + _node(pins) + _chromium(pins) + _browser(pins)
 
 
 def _unnamed(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
@@ -607,6 +620,138 @@ def _electron_fix(version: str) -> str:
     return ""
 
 
+def _browser(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
+    """Bugs used in real attacks that the browser a locked package installs is proved to have."""
+    data = load_browsers()
+    rows = {(p["package"]["ecosystem"], p["package"]["name"]): p for p in data["packages"]}
+    found = []
+    for name, version, ecosystem in pins:
+        row = rows.get((ecosystem, normalize(ecosystem, name)))
+        chromium = row["releases"].get(version) if row else ""
+        if not row or not chromium:
+            continue
+        for bug in data["bugs"]:
+            if not _browser_has(bug, chromium):
+                continue
+            found.append(
+                Correction(
+                    id=bug["id"],
+                    ecosystem=ecosystem,
+                    package=name,
+                    version=version,
+                    severity=bug["severity"],
+                    note=(
+                        f"{bug['summary'].rstrip('.')}{_FIXED_IN}{bug['chrome']}, and {name} "
+                        f"{version} installs Chromium {chromium}."
+                        + ("" if row["sandbox"] else _NO_SANDBOX)
+                        + " It matters if it opens pages you do not control."
+                    ),
+                    upgrade_to=_browser_fix(row["releases"], version, ecosystem),
+                    correction="",
+                    confirmed_by_maintainer=False,
+                    kind="browser",
+                    named="Chromium",
+                    program=f"Chromium {chromium}",
+                    exploited=bug["exploited"],
+                )
+            )
+    found.sort(key=lambda c: (c.ecosystem, c.package, c.version, c.exploited), reverse=True)
+    return found
+
+
+def _chrome_key(version: str) -> tuple[int, ...]:
+    return tuple(int(p) for p in version.split("."))
+
+
+def _browser_has(bug: dict[str, Any], chromium: str) -> bool:
+    mine = _chrome_key(chromium)
+    return bool(bug["since"] <= mine[0] and mine < _chrome_key(bug["chrome"]))
+
+
+def _browser_fix(releases: dict[str, str], version: str, ecosystem: str) -> str:
+    """The first later release whose browser has the fix of every one of these bugs.
+
+    One in between can be proved to have none of them only because the proof does not reach it.
+    """
+    newest = max(_chrome_key(b["chrome"]) for b in load_browsers()["bugs"])
+    return _next(
+        (v for v, c in releases.items() if c and _chrome_key(c) >= newest), version, ecosystem
+    )
+
+
+# What the code of a project imports to drive each browser.
+_DRIVERS = {
+    "playwright": {"playwright"},
+    "patchright": {"patchright"},
+    "playwright-core": {"playwright", "playwright-core", "@playwright/test"},
+    "patchright-core": {"patchright", "patchright-core"},
+    "puppeteer": {"puppeteer"},
+}
+
+
+def without_test_browsers(
+    found: list[Correction], project: Path, packages: Iterable[tuple[str, str, str]]
+) -> list[Correction]:
+    """``found`` without the browsers a project only uses to test itself.
+
+    These bugs need a page someone else wrote, and a project's tests open its own. A browser is
+    left out when the lockfile or manifest marks it as development-only, or when the only code
+    that imports it is tests. When nothing in the project says, it stays.
+    """
+    if not any(c.kind == "browser" for c in found):
+        return found
+    names = {(e, normalize(e, n)) for n, _, e in packages}
+    verdicts: dict[tuple[str, str], bool] = {}
+    out = []
+    for c in found:
+        if c.kind == "browser":
+            key = (c.ecosystem, normalize(c.ecosystem, c.package))
+            if key not in verdicts:
+                verdicts[key] = _only_tests(project, *key, names)
+            if verdicts[key]:
+                continue
+        out.append(c)
+    return out
+
+
+def _only_tests(project: Path, ecosystem: str, name: str, names: set[tuple[str, str]]) -> bool:
+    from depquiet.filters.reachability import (
+        _js_file_imports_package,
+        _py_file_imports_package,
+        _source_files,
+        is_test_path,
+    )
+
+    if ecosystem == "npm" and _npm_development_only(project, name):
+        return True
+    python = ecosystem == "PyPI"
+    kinds = {".py"} if python else {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts"}
+    imports = _py_file_imports_package if python else _js_file_imports_package
+    used = [f for f in _source_files(project, kinds) if any(imports(f, d) for d in _DRIVERS[name])]
+    if used:
+        return all(is_test_path(f.relative_to(project)) for f in used)
+    return python and ("PyPI", "pytest-playwright") in names
+
+
+def _npm_development_only(project: Path, name: str) -> bool:
+    try:
+        lock = json.loads((project / "package-lock.json").read_text(encoding="utf-8"))
+        copies = [e for k, e in lock["packages"].items() if k.endswith(f"node_modules/{name}")]
+        if copies:
+            return all(e.get("dev") is True for e in copies)
+    except (OSError, ValueError, KeyError, AttributeError):
+        pass  # another package manager: ask the manifest
+    try:
+        manifest = json.loads((project / "package.json").read_text(encoding="utf-8"))
+        shipped = {*manifest.get("dependencies", {}), *manifest.get("optionalDependencies", {})}
+        return bool(
+            _DRIVERS[name] & set(manifest.get("devDependencies", {}))
+            and not _DRIVERS[name] & shipped
+        )
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False
+
+
 def _bundled(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
     """Known vulnerabilities of the program a locked package installs, worst first."""
     programs = {
@@ -687,6 +832,7 @@ def correction_lines(found: list[Correction]) -> list[str]:
     lines: list[str] = []
     unnamed = [c for c in found if c.kind == "unnamed_package"]
     lines += _chromium_lines([c for c in found if c.kind == "chromium"])
+    lines += _browser_lines([c for c in found if c.kind == "browser"])
     lines += _node_lines([c for c in found if c.kind == "node_runtime"])
     if attacked := [c for c in unnamed if c.exploited]:
         lines += [
@@ -746,6 +892,20 @@ def title(mine: list[Correction]) -> str:
             f"{'it' if len(mine) == 1 else 'them'}: no advisory names electron."
             + (f" Upgrade to {target}{why}." if target else "")
         )
+    if first.kind == "browser":
+        bugs = "a bug" if len(mine) == 1 else f"{len(mine)} bugs"
+        off = ", and starts it without its sandbox" if _NO_SANDBOX in first.note else ""
+        return (
+            f"{package} {version} ({first.ecosystem}) installs {first.program}, which has {bugs} "
+            f"used in real attacks{off}. No advisory for {package} says so. It matters if it opens "
+            "pages you do not control. "
+            + (
+                f"Upgrade to {target}."
+                if target
+                else f"No release of {package} installs a fixed one as of "
+                f"{load_browsers()['built']}."
+            )
+        )
     if first.kind == "bundled_program":
         target = _clean_release(mine)
         return f"{package} {version} ({first.ecosystem}) installs {first.program} {version}: " + (
@@ -791,6 +951,18 @@ def _node_lines(found: list[Correction]) -> list[str]:
 
 def _chromium_lines(found: list[Correction]) -> list[str]:
     """One entry per Electron release: every bug here has been used in real attacks."""
+    lines = []
+    for mine in group(found):
+        lines.append(title(mine))
+        lines += [
+            f"   {c.id} (on CISA's list of exploited bugs since {c.exploited}): "
+            f"{c.note.split(_FIXED_IN)[0]}."
+            for c in mine
+        ]
+    return lines
+
+
+def _browser_lines(found: list[Correction]) -> list[str]:
     lines = []
     for mine in group(found):
         lines.append(title(mine))
