@@ -5,7 +5,7 @@ names `org.springframework.cloud:spring-cloud-gateway`. That is the project's pa
 no code, and no build depends on it. The code is in `spring-cloud-gateway-server`. A scanner matches
 names, so a project locking `spring-cloud-gateway-server` 3.1.0 gets no alert.
 
-Every scan checks your lockfiles, or the components of an SBOM with `--from-sbom`, against 17 packages
+Every scan checks your lockfiles, or the components of an SBOM with `--from-sbom`, against 23 packages
 like that one, offline:
 
 ```text
@@ -15,7 +15,7 @@ Used in real attacks, and your scanner does not report it (1): CISA lists these 
 
 `--json` lists them under `advisory_corrections`, with `"kind": "unnamed_package"`.
 
-As of 2026-12-23, 17 packages and 12 advisories, all on CISA's list of vulnerabilities used in real
+As of 2026-12-23, 23 packages and 13 advisories, all on CISA's list of vulnerabilities used in real
 attacks:
 
 | Vulnerability | The advisory names | The code is also in | Releases | Fixed in |
@@ -38,9 +38,39 @@ attacks:
 | CVE-2026-39987 | `marimo` | `marimo-base` | 173, 0.9.7 to 0.22.5 | 0.23.0 |
 | CVE-2026-33017 | `langflow` | `langflow-base` | 32, 0.3.0 to 0.8.4 | 0.9.0 |
 | CVE-2026-55255 | `langflow` | `langflow-base` | 126, 0.0.13 to 0.9.0 | 0.9.1 |
+| CVE-2026-111497 | `brotli`, `brotlicffi` (PyPI) | `pyarrow` | 47, 0.14.0 to 26.0.0 | 26.0.1 |
+| CVE-2026-111497 | `brotli`, `brotlicffi` (PyPI) | `pymupdf` | 11, 1.26.0 to 1.27.2.3 | 1.28.0 |
+| CVE-2026-111497 | `brotli`, `brotlicffi` (PyPI) | `curl-cffi` | 45, 0.2.0 to 0.16.3 | 0.17.0 |
+| CVE-2026-111497 | `brotli`, `brotlicffi` (PyPI) | `pycurl` | 7, 7.45.3 to 7.48.0 | 7.49.0 |
+| CVE-2026-111497 | `brotli`, `brotlicffi` (PyPI) | `brotli` (RubyGems) | 9, 0.2.1 to 0.9.0 | 0.9.1 |
+| CVE-2026-111497 | `brotli`, `brotlicffi` (PyPI) | `brotli4j` (Maven) | 30, 1.0.0 to 1.23.0 | 1.24.0 |
 
 These are not new vulnerabilities, and most of the releases are old. What is new is that a scanner
 says nothing about them.
+
+## Copies of the Brotli decoder
+
+CVE-2026-111497, also called Node2Shell, is a bug in Google's Brotli decoder. GitHub's advisory names
+PyPI's `brotli` and `brotlicffi`, but other packages compile the same C code into their own files, and
+updating `brotli` does not change those. That was public soon after the bug: [Arrow's release
+notes](https://arrow.apache.org/blog/2026/11/03/26.0.1-release/) say that its wheels were affected,
+and security companies published lists of copies. The advisory still does not name them.
+
+The version number of a copy is not enough. PyMuPDF 1.28.0 to 2.0 say Brotli 1.2.0, an affected
+release, but MuPDF had already taken the fix from Brotli's repository. So the files are read: the fix
+added an error, `BLOCK_SWITCH`, and in these packages the compiled decoder keeps the names of its
+errors. A release is listed when the other names are there and this one is not.
+
+- For PyPI, the x86_64 Linux wheel of each release is read. A wheel for another system can differ:
+  `curl-cffi` 0.7.4 for macOS has no Brotli.
+- The gem uses the system's Brotli when it finds one while it is installed. Then that is the copy to
+  update.
+- A package with no fixed release yet, such as Pillow 13.0.0, is not listed. Pillow uses Brotli only to
+  open WOFF2 fonts.
+- The Node.js inside `node`, `playwright` and others is [checked apart](node-runtime.md).
+
+The attacks CISA lists are on the bug, not on each of these packages. For `pyarrow`, what has been
+shown is a small input that never finishes.
 
 ## How the list is built
 

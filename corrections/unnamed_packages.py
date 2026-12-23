@@ -12,6 +12,10 @@ again, in the package its registry serves: it is reported only when it has the v
 (``code``) and not the fix (``fix``). In each release line it reads from the oldest release up to
 the first one without the code. Nothing it downloads is run.
 
+The code can be compiled. PyPI's ``pyarrow`` carries the Brotli decoder in ``libarrow.so``, and
+Maven's ``brotli4j`` installs it from other packages (``holds``). There, ``code`` and ``fix`` are
+texts the compiler keeps: the names of the decoder's errors, one of which the fix added.
+
 A package is left out when the advisory, or any other record with the same CVE on OSV.dev,
 already covers it: once GitHub names the package, the entry has nothing to add.
 
@@ -81,7 +85,7 @@ def fetch(
             headers = {**UA, **({"Range": part} if part else {})}
             request = urllib.request.Request(url, data=body, headers=headers)
             with urllib.request.urlopen(request, timeout=120) as r:
-                return bytes(r.read()), dict(r.headers)
+                return bytes(r.read()), {k.title(): v for k, v in r.headers.items()}
         except urllib.error.HTTPError as e:
             if e.code in (404, 410, 416):
                 raise
@@ -93,10 +97,11 @@ def fetch(
     raise Unavailable(f"{url}: {last}")
 
 
-class Jar(io.RawIOBase):
-    """A jar read by HTTP ranges: the end first, where its index is."""
+class Archive(io.RawIOBase):
+    """A jar or a wheel read by HTTP ranges: the end first, where its index is."""
 
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, step: int = 200_000) -> None:
+        self.step = step
         data, headers = fetch(url, f"bytes=-{TAIL}")
         total = headers.get("Content-Range", "").rpartition("/")[2]
         self.url, self.size, self.at = url, int(total) if total else len(data), 0
@@ -124,16 +129,16 @@ class Jar(io.RawIOBase):
                 break
         else:
             start = self.at
-            data, _ = fetch(self.url, f"bytes={start}-{min(self.size, start + 200_000) - 1}")
-            self.parts.append((start, data))
+            data, _ = fetch(self.url, f"bytes={start}-{min(self.size, start + self.step) - 1}")
+            self.parts = [*self.parts[-3:], (start, data)]
         piece = data[self.at - start : end - start]
         buffer[: len(piece)] = piece
         self.at += len(piece)
         return len(piece)
 
 
-def releases(ecosystem: str, name: str, artifact: str) -> dict[str, str]:
-    """Release -> where its package is."""
+def releases(ecosystem: str, name: str, artifact: str, wheel: str = "") -> dict[str, str]:
+    """Release -> where its package is. ``wheel`` chooses the PyPI file: some have no such code."""
     if ecosystem == "Maven":
         group, _, item = name.partition(":")
         base = f"{MAVEN}/{group.replace('.', '/')}/{item}"
@@ -150,9 +155,16 @@ def releases(ecosystem: str, name: str, artifact: str) -> dict[str, str]:
         found = json.loads(fetch(f"https://pypi.org/pypi/{name}/json")[0])["releases"]
         size = {".whl": 0, "ar.gz": 1}
         return {
-            v: min(files, key=lambda f: (size.get(f["filename"][-5:], 0), f["size"]))["url"]
+            v: min(mine, key=lambda f: (size.get(f["filename"][-5:], 0), f["size"]))["url"]
             for v, files in found.items()
-            if files
+            if (mine := [f for f in files if re.search(wheel, f["filename"])])
+        }
+    if ecosystem == "RubyGems":
+        found = json.loads(fetch(f"https://rubygems.org/api/v1/versions/{name}.json")[0])
+        return {
+            r["number"]: f"https://rubygems.org/downloads/{name}-{r['number']}.gem"
+            for r in found
+            if r["platform"] == "ruby"
         }
     if ecosystem == "Packagist":
         rows = json.loads(fetch(f"https://repo.packagist.org/p2/{name}.json")[0])["packages"][name]
@@ -167,13 +179,21 @@ def releases(ecosystem: str, name: str, artifact: str) -> dict[str, str]:
 
 def contents(url: str, wanted: re.Pattern[str]) -> list[bytes]:
     """The files of a package whose path matches."""
-    if url.startswith(MAVEN):
-        with zipfile.ZipFile(io.BufferedReader(Jar(url), 1 << 15)) as z:
+    if url.startswith(MAVEN) or url.endswith(".whl"):
+        archive = Archive(url, 4_000_000 if url.endswith(".whl") else 200_000)
+        with zipfile.ZipFile(io.BufferedReader(archive, 1 << 15)) as z:
             return [z.read(n) for n in z.namelist() if wanted.search(f"/{n}")]
     data, _ = fetch(url)
     if data[:2] == b"PK":
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             return [z.read(n) for n in z.namelist() if wanted.search(f"/{n}")]
+    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+        if url.endswith(".gem") and (inner := tar.extractfile("data.tar.gz")):
+            return _matching(inner.read(), wanted)
+    return _matching(data, wanted)
+
+
+def _matching(data: bytes, wanted: re.Pattern[str]) -> list[bytes]:
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
         members = [m for m in tar.getmembers() if m.isfile() and wanted.search(f"/{m.name}")]
         return [f.read() for m in members if (f := tar.extractfile(m))]
@@ -200,10 +220,14 @@ def read(
     save: Callable[[], None],
 ) -> dict[str, bool | None]:
     """Release -> whether it has the vulnerable code, line by line from the oldest one."""
-    listed = releases(ecosystem, name, spec.get("artifact", "jar"))
+    listed: dict[str, str] = {}
+    for holder in spec.get("holds", name).split():
+        listed |= releases(ecosystem, holder, spec.get("artifact", "jar"), spec.get("wheel", ""))
+    since = version_key(spec.get("since", ""), ecosystem) if spec.get("since") else None
     lines: dict[str, list[str]] = defaultdict(list)
     for v in listed:
-        if not PRERELEASE.search(v) and version_key(v, ecosystem) is not None:
+        key = version_key(v, ecosystem)
+        if key is not None and not PRERELEASE.search(v) and (since is None or key >= since):
             lines[".".join(re.split(r"[.-]", v)[:2])].append(v)
     verdicts: dict[str, bool | None] = {}
     for line in lines.values():
@@ -219,9 +243,9 @@ def read(
                     continue  # listed, but this file was never published
                 save()
             verdicts[v] = seen[v]
-            clean += not seen[v]
-            if clean and (any(verdicts.get(x) for x in line) or clean == 2):
-                break
+            clean = 0 if seen[v] else clean + 1
+            if clean == 2 or (seen[v] is False and any(verdicts.get(x) for x in line)):
+                break  # one release without the file is not the end: pycurl 7.45.4
     return verdicts
 
 

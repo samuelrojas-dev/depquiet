@@ -6,6 +6,8 @@ import contextlib
 import importlib.util
 import io
 import json
+import re
+import tarfile
 from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
@@ -50,6 +52,18 @@ def found(name: str, version: str, ecosystem: str = "Maven") -> list[Correction]
         ("Marimo_Base", "0.22.5", "PyPI", "0.23.0"),
         ("marimo-base", "0.23.0", "PyPI", None),
         ("langflow-base", "0.8.4", "PyPI", "0.9.0"),
+        # The exploited Brotli decoder, compiled into packages in three registries.
+        ("pyarrow", "0.13.0", "PyPI", None),  # Brotli 0.6.0, older than the bug
+        ("pyarrow", "26.0.0", "PyPI", "26.0.1"),
+        ("pyarrow", "26.0.1", "PyPI", None),
+        ("PyMuPDF", "1.27.2.3", "PyPI", "1.28.0"),
+        ("PyMuPDF", "2.0", "PyPI", None),  # says Brotli 1.2.0, with the fix applied
+        ("curl_cffi", "0.5.10", "PyPI", "0.17.0"),  # in another library than later releases
+        ("pycurl", "7.45.4", "PyPI", None),  # the one release in between without Brotli
+        ("pycurl", "7.45.7", "PyPI", "7.49.0"),
+        ("brotli", "0.9.0", "RubyGems", "0.9.1"),
+        ("brotli", "0.9.1", "RubyGems", None),
+        ("com.aayushatharva.brotli4j:brotli4j", "1.23.0", "Maven", "1.24.0"),
     ],
 )
 def test_a_release_with_the_code_and_the_next_one_without(name, version, ecosystem, upgrade):
@@ -151,6 +165,53 @@ def test_each_line_is_read_up_to_its_fix(builder, monkeypatch):
     assert "1.0.0" not in builder.read({}, "Maven", "g:a", skip, {}, lambda: None)
 
 
+def test_one_release_without_the_file_does_not_end_a_line(builder, monkeypatch):
+    # pycurl 7.45.4 has no Brotli, and 7.45.5 has the vulnerable one again.
+    code = {"1.0.0": False, "1.0.1": True, "1.0.2": None, "1.0.3": True, "1.0.4": None}
+    monkeypatch.setattr(builder, "releases", lambda *_: {v: v for v in [*code, "1.0.5", "1.0.6"]})
+    monkeypatch.setattr(builder, "has_code", lambda url, _: code.get(url))
+    verdicts = builder.read({}, "PyPI", "a", [], {}, lambda: None)
+    assert [v for v, bad in verdicts.items() if bad] == ["1.0.1", "1.0.3"]
+    assert "1.0.6" not in verdicts  # two in a row without it do
+
+
+def test_the_code_can_be_in_other_packages(builder, monkeypatch):
+    # brotli4j installs its decoder from native-*, renamed at 1.3.0.
+    listed = {"g:old": {"0.9.0": "old-0.9", "1.2.0": "old-1.2"}, "g:new": {"1.3.0": "new-1.3"}}
+    monkeypatch.setattr(builder, "releases", lambda eco, name, *_: listed[name])
+    asked = []
+    monkeypatch.setattr(builder, "has_code", lambda url, _: asked.append(url) or True)
+    spec = {"holds": "g:old g:new", "since": "1.0.0"}
+    assert list(builder.read(spec, "Maven", "g:a", [], {}, lambda: None)) == ["1.2.0", "1.3.0"]
+    assert asked == ["old-1.2", "new-1.3"]
+
+
+def test_the_wheel_that_has_the_code_is_read(builder, monkeypatch):
+    files = [
+        {"filename": "a-1.0-cp313-win_amd64.whl", "size": 1, "url": "windows"},
+        {"filename": "a-1.0-cp313-manylinux_2_28_x86_64.whl", "size": 9, "url": "linux"},
+    ]
+    listed = json.dumps({"releases": {"1.0": files, "1.1": files[:1]}}).encode()
+    monkeypatch.setattr(builder, "fetch", lambda *_: (listed, {}))
+    assert builder.releases("PyPI", "a", "jar") == {"1.0": "windows", "1.1": "windows"}
+    assert builder.releases("PyPI", "a", "jar", "manylinux.*x86_64") == {"1.0": "linux"}
+
+
+def test_a_gem_is_an_archive_inside_an_archive(builder, monkeypatch):
+    def tar(name: str, data: bytes, mode: str) -> bytes:
+        out = io.BytesIO()
+        with tarfile.open(fileobj=out, mode=mode) as t:
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            t.addfile(info, io.BytesIO(data))
+        return out.getvalue()
+
+    gem = tar("data.tar.gz", tar("vendor/brotli/c/dec/decode.c", b"old code", "w:gz"), "w")
+    monkeypatch.setattr(builder, "fetch", lambda *_: (gem, {}))
+    wanted = re.compile(r"/dec/decode\.c$")
+    assert builder.contents("https://example.test/brotli-0.8.0.gem", wanted) == [b"old code"]
+
+
 def test_a_jar_is_read_from_its_end(builder, monkeypatch):
     import zipfile
 
@@ -170,8 +231,6 @@ def test_a_jar_is_read_from_its_end(builder, monkeypatch):
 
     monkeypatch.setattr(builder, "fetch", fetch)
     monkeypatch.setattr(builder, "TAIL", 1000)
-    import re
-
     url = f"{builder.MAVEN}/g/a/1/a-1.jar"
     assert builder.contents(url, re.compile(SPEC["file"])) == [b"createThrowable"]
     assert asked == ["bytes=-1000"]
