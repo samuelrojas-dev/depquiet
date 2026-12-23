@@ -44,7 +44,7 @@
   "GHSA-rg3m-cfq7-g6h6 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12792.",
   "GHSA-r9g5-7q8j-958c fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12793.",
   "GHSA-h535-j5hr-mv56 dbgate every_release": "Wrong package; correction: github/advisory-database#12827.",
-  "GHSA-4vv7-w5fq-6r65 browser-use other_registry": "Wrong registry: npm browser-use is an unofficial TypeScript port that ends at 0.9.0. github/advisory-database#12893 gave the range for PyPI and GitHub published it as npm. Correction to be sent.",
+  "GHSA-4vv7-w5fq-6r65 browser-use other_registry": "Wrong registry: npm browser-use is an unofficial TypeScript port that ends at 0.9.0. github/advisory-database#12893 gave the range for PyPI and GitHub published it as npm. Corrected in github/advisory-database#13145.",
   "GHSA-3p64-6gvh-82v5 mlflow other_registry": "Wrong registry, as GHSA-gqch. Someone else's correction: github/advisory-database#9154.",
   "GHSA-8rrr-xx35-4q6h mcp-remote other_registry": "Wrong registry: PyPI mcp-remote is an unrelated package at 0.1.0. Someone else's correction: github/advisory-database#13057.",
   "GHSA-p4fx-23fq-jfg6 open-webui other_registry": "Wrong registry: npm open-webui has one release, 0.1.125. Someone else's correction: github/advisory-database#10799.",

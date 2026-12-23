@@ -13630,6 +13630,56 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-4vv7-w5fq-6r65",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Names npm browser-use, an unofficial TypeScript port that ends at 0.9.0; the range is PyPI's, and the pull request that added it (#12893) said PyPI. 0.13.14, the last 0.x release, still matches allowed domains with url.startswith(pattern) in security_watchdog.py; 1.0.0 removes that file. It matters if you use allowed_domains.",
+   "correction": "https://github.com/github/advisory-database/pull/13145",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "browser-use"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.6.0rc1"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "npm",
+      "name": "browser-use"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0.6.0rc1"
+        },
+        {
+         "fixed": "1.0.0"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }
