@@ -1,3 +1,3 @@
 """depquiet — Cut through vulnerability alert noise."""
 
-__version__ = "0.107.2"
+__version__ = "0.107.3"

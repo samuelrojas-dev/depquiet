@@ -36,7 +36,7 @@ such a release, 2,138 of them on transformers 5.9 to 5.16
 [the write-up](https://dev.to/samuelrojasdev/your-vulnerability-scanner-says-clean-sometimes-its-wrong-and-heres-why-2n9c)).
 Every scan also checks your lockfiles, offline, against the
 [advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
-162 corrections sent to GitHub (19 merged so far, 6 withdrawn), 16 confirmed by the package's
+166 corrections sent to GitHub (19 merged so far, 6 withdrawn), 16 confirmed by the package's
 maintainer, plus 7 of other people's that it checked and confirmed. For the ones still open, it names the release to upgrade to while GitHub reviews them. They are also published as OSV records. A [study of 12,943 advisory entries](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-fixed-versions) found 12 more whose fixed release does not contain the fix. [Another](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-late-ranges) found 29 whose range starts too late, leaving out older releases with the same vulnerable code; the releases left out of the node-tar and glob-parent advisories alone had about 37 million npm downloads in one week.
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
 30 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as

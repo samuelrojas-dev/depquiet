@@ -12644,6 +12644,206 @@
      ]
     }
    ]
+  },
+  {
+   "id": "GHSA-fr9q-rgwq-g5r5",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's finetune is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.",
+   "correction": "https://github.com/github/advisory-database/pull/13118",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.2.0"
+        },
+        {
+         "last_affected": "26.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.2.0"
+        },
+        {
+         "last_affected": "24.9.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-q9r8-89xr-4xv4",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's predict is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.",
+   "correction": "https://github.com/github/advisory-database/pull/13119",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.2.0"
+        },
+        {
+         "last_affected": "26.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.2.0"
+        },
+        {
+         "last_affected": "24.9.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-7vhh-gfjc-x8rm",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's describe is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.",
+   "correction": "https://github.com/github/advisory-database/pull/13120",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.3.0"
+        },
+        {
+         "last_affected": "26.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.10.3.0"
+        },
+        {
+         "last_affected": "24.9.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-7vhj-pfwv-hx3w",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's decode, in proc_wrapper.py, is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.",
+   "correction": "https://github.com/github/advisory-database/pull/13121",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.3.2.0"
+        },
+        {
+         "last_affected": "26.0.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "mindsdb"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "23.3.2.0"
+        },
+        {
+         "last_affected": "24.9.2.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

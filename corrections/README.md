@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 22, 2026)
 
-169 corrections: 19 merged, 6 closed, 144 open. GitHub applied three on December 22 (Scrapy's
+173 corrections: 19 merged, 6 closed, 148 open. GitHub applied three on December 22 (Scrapy's
 GHSA-h7wm-ph43-c39p, Coraza's GHSA-w253-m66g-rx24 and http4k's GHSA-p28p-j94q-pg32, after http4k
 corrected its own advisory). Twelve sent that day name a Go version or path that does not exist: four Grafana
 advisories use the prefix `0.0.0-` where Go uses `1.9.2-0.`, and five (three MinIO, one of them
@@ -123,7 +123,7 @@ contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the
 |:--|--:|
 | Packagist (PHP) | 17 |
 | Go | 39 |
-| PyPI | 55 |
+| PyPI | 59 |
 | npm | 43 |
 | crates.io | 7 |
 | Maven | 7 |

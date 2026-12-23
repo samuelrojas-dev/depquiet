@@ -1,0 +1,70 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-q9r8-89xr-4xv4",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-q9r8-89xr-4xv4"
+ ],
+ "summary": "Corrected affected versions for GHSA-q9r8-89xr-4xv4",
+ "details": "MindsDB Deserialization of Untrusted Data vulnerability\n\n24.9.2.1 was the latest release when this was published. The pickle.loads call in the BYOM handler's predict is unchanged in all 93 later releases up to 26.0.1. No fix was found: 26.1.0 no longer ships the handler, which moved to mindsdb-community-handlers with the same call. BYOM is off by default.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13119.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "mindsdb"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "23.10.2.0"
+      },
+      {
+       "last_affected": "26.0.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-q9r8-89xr-4xv4"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13119"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "mindsdb"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "23.10.2.0"
+       },
+       {
+        "last_affected": "24.9.2.1"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2024-09-16T22:34:35Z"
+ }
+}
