@@ -1,7 +1,8 @@
 # Weekly: check the advisories GitHub published in the last 30 days against each package's
 # registry (PyPI, npm, crates.io, RubyGems) for a range that flags every release although it
-# names a fix, a range above every release, or a package from a repository the advisory never
-# mentions (corrections/registry_names.py). Fails on a range candidate not yet checked by hand.
+# names a fix, a range above every release, versions only another registry has, or a package
+# from a repository the advisory never mentions (corrections/registry_names.py). Fails on a
+# range candidate not yet checked by hand.
 # Reads the advisory database and the registries' public metadata; downloads and runs nothing else.
 name: registry names
 
