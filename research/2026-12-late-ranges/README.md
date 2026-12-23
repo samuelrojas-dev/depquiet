@@ -59,7 +59,7 @@ records each candidate checked and why.
 | [GHSA-hm36-ffrh-c77c](https://github.com/advisories/GHSA-hm36-ffrh-c77c) | PyPI `litestar` | High | 2.17.0 | 1.0.0a0 | [#12902](https://github.com/github/advisory-database/pull/12902) |
 | [GHSA-h9f9-h6gm-wc85](https://github.com/advisories/GHSA-h9f9-h6gm-wc85) | PyPI `flyto-core` | High | 2.26.2 | 2.5.0 | [#12904](https://github.com/github/advisory-database/pull/12904) |
 | [GHSA-7wc2-qxgw-g8gg](https://github.com/advisories/GHSA-7wc2-qxgw-g8gg) | PyPI `authlib` | High | 1.6.5 | 1.6.0 | [#12918](https://github.com/github/advisory-database/pull/12918) |
-| [GHSA-3936-cmfr-pm3m](https://github.com/advisories/GHSA-3936-cmfr-pm3m) | PyPI `black` | High | 24.3.0 | 24.1.1 | [#13135](https://github.com/github/advisory-database/pull/13135) |
+| [GHSA-3936-cmfr-pm3m](https://github.com/advisories/GHSA-3936-cmfr-pm3m) | PyPI `black` | High | 24.3.0 | 24.1.1 | [#13136](https://github.com/github/advisory-database/pull/13136) |
 | [GHSA-x5m4-43jf-hh65](https://github.com/advisories/GHSA-x5m4-43jf-hh65) | crates.io `soroban-fixed-point-math` | High | 1.3.0 | 1.0.0 | [#12905](https://github.com/github/advisory-database/pull/12905) |
 | [GHSA-q54r-jf2p-rfr2](https://github.com/advisories/GHSA-q54r-jf2p-rfr2) | crates.io `gix` | High | 0.88.0 | 0.63.0 | [#12919](https://github.com/github/advisory-database/pull/12919) |
 | [GHSA-m5q4-q9rr-m3vr](https://github.com/advisories/GHSA-m5q4-q9rr-m3vr) | crates.io `apollo-router` | High | 2.0.0 | 1.53.0 | [#12922](https://github.com/github/advisory-database/pull/12922) |
@@ -211,7 +211,7 @@ A matching line is a reason to look, not proof. Most candidates were not errors:
 
 The first correction for Black (GHSA-3936-cmfr-pm3m) moved the start from 24.3.0 to 24.2.0, but the
 code is in 24.1.1 too. It was found on December 22, 2026, while answering a question on the pull
-request, and sent again as #13135. After that, the release just before each new start was checked
+request, and sent again as #13136. After that, the release just before each new start was checked
 in the 20 other corrections that move a start to a given release. In all of them it either lacks the
 vulnerable code or is already covered by another range.
 

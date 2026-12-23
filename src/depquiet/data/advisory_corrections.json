@@ -10426,7 +10426,7 @@
    "status": "open",
    "severity": "HIGH",
    "note": "The range starts at 24.3.0, but 24.1.1 already puts short cell magics into the cache file name unhashed: it hashes that part of the key only past 32 characters, and 24.1.0 always hashed it. `get_cache_key` and cache.py are the same in 24.1.1 and 24.3.0. An earlier version of this correction (#12908) said 24.2.0 by mistake.",
-   "correction": "https://github.com/github/advisory-database/pull/13135",
+   "correction": "https://github.com/github/advisory-database/pull/13136",
    "confirmed_by_maintainer": false,
    "affected": [
     {

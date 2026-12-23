@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The Black correction (GHSA-3936-cmfr-pm3m) links to #13136, which replaces #13135. The range is the
+  same, 24.1.1.
+
 ### Added
 - `corrections/pr_audit.py`: checks that every open correction's pull request still says what its
   record says. GitHub's form can leave an old range next to the new one; it found that in one
