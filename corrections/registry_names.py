@@ -13,6 +13,10 @@ script checks against the registry itself:
 - ``other_project``: the registry says the package comes from a repository the advisory
   never mentions. GHSA-gqch-g4w5-7qcw named npm ``mlflow``, a Node.js client from another
   repository, for a bug in MLflow's Python server.
+- ``other_registry``: this registry has none of the versions the range names, and another
+  registry has all of them under the same name. GHSA-4vv7-w5fq-6r65 says npm ``browser-use``
+  is fixed in 1.0.0, a release only PyPI has: the pull request that added the range said
+  PyPI, and GitHub published it as npm.
 
 Each finding is a candidate to check by hand, never a verdict: a project can stop
 publishing to a registry (every release flagged, rightly), and a package can move between
@@ -48,7 +52,7 @@ from depquiet.rangecheck_locks import version_key  # noqa: E402
 
 CHECKED = HERE / "registry_names_checked.json"
 ECOSYSTEMS = ("PyPI", "npm", "crates.io", "RubyGems")
-STRONG = ("every_release", "no_release")
+STRONG = ("every_release", "no_release", "other_registry")
 _REPO = re.compile(r"github\.com[/:]([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)", re.I)
 
 
@@ -151,6 +155,45 @@ def judge(
     return kinds
 
 
+def _plain(version: str) -> str:
+    """``7.0.0-rc3`` and ``7.0.0rc3`` are one release, written as two registries write it."""
+    return re.sub(r"[-.+]", "", version.lower().removeprefix("v"))
+
+
+def other_registry(
+    advisory: dict[str, Any],
+    entry: dict[str, Any],
+    versions: set[str],
+    lookup: Callable[[str, str], tuple[set[str], set[str]] | None],
+) -> list[str]:
+    """Registries that have every version this range names, when this one has none of them.
+
+    A registry whose package links to a repository the advisory never mentions is another
+    project with the same name, and is left out.
+    """
+    package = entry.get("package") or {}
+    events = [e for r in entry.get("ranges", []) for e in r.get("events", [])]
+    named = {_plain(v) for e in events for v in e.values() if v != "0"}
+    if not named or named & {_plain(v) for v in versions}:
+        return []
+    already = {
+        (p.get("ecosystem"), str(p.get("name", "")).lower())
+        for a in advisory.get("affected", [])
+        if (p := a.get("package") or {})
+    }
+    mentioned = repos(r.get("url", "") for r in advisory.get("references", []))
+    found = []
+    for other in ECOSYSTEMS:
+        if (other, str(package.get("name", "")).lower()) in already:
+            continue
+        reg = lookup(other, package.get("name", ""))
+        if reg is None or not named <= {_plain(v) for v in reg[0]}:
+            continue
+        if not reg[1] or not mentioned or reg[1] & mentioned:
+            found.append(other)
+    return found
+
+
 def advisories(root: Path, since: str) -> Iterable[dict[str, Any]]:
     for path in sorted((root / "advisories" / "github-reviewed").rglob("GHSA-*.json")):
         data = json.loads(path.read_text())
@@ -168,15 +211,23 @@ def find(root: Path, since: str, workers: int = 12) -> list[dict[str, Any]]:
             if pkg.get("ecosystem") in ECOSYSTEMS and pkg.get("name"):
                 wanted.setdefault((pkg["ecosystem"], pkg["name"]), []).append((adv, entry))
 
+    seen: dict[tuple[str, str], tuple[set[str], set[str]] | None] = {}
+
+    def lookup(ecosystem: str, name: str) -> tuple[set[str], set[str]] | None:
+        if (ecosystem, name) not in seen:
+            seen[ecosystem, name] = registry(ecosystem, name)
+        return seen[ecosystem, name]
+
     def one(item: tuple[tuple[str, str], list[tuple[dict, dict]]]) -> list[dict[str, Any]]:
         (ecosystem, name), rows = item
-        reg = registry(ecosystem, name)
-        if reg is None:
-            return []
-        versions, linked = reg
+        # A package its registry does not have can still be another registry's.
+        versions, linked = registry(ecosystem, name) or (set(), set())
         out = []
         for adv, entry in rows:
-            for kind in judge(adv, entry, versions, linked):
+            kinds = judge(adv, entry, versions, linked)
+            if other_registry(adv, entry, versions, lookup):
+                kinds.append("other_registry")
+            for kind in kinds:
                 out.append(
                     {
                         "id": adv["id"],
@@ -214,7 +265,7 @@ def main() -> int:
     strong = [r for r in new if r["kind"] in STRONG]
     print(f"{len(found)} candidates since {args.since}, {len(new)} not checked yet")
     for label, rows in (
-        ("Range flags every release or none", strong),
+        ("Range flags every release or none, or is another registry's", strong),
         ("Registry names another repository (often a rename)", [r for r in new if r not in strong]),
     ):
         if rows:

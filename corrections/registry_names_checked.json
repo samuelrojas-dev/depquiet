@@ -43,6 +43,19 @@
   "GHSA-q3w6-q3hc-c5x6 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12791.",
   "GHSA-rg3m-cfq7-g6h6 fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12792.",
   "GHSA-r9g5-7q8j-958c fuxa-server no_release": "Wrong package: FUXA ships on npm as @frangoteam/fuxa and @frangoteam/fuxa-min. Sent: github/advisory-database#12793.",
-  "GHSA-h535-j5hr-mv56 dbgate every_release": "Wrong package; correction: github/advisory-database#12827."
+  "GHSA-h535-j5hr-mv56 dbgate every_release": "Wrong package; correction: github/advisory-database#12827.",
+  "GHSA-4vv7-w5fq-6r65 browser-use other_registry": "Wrong registry: npm browser-use is an unofficial TypeScript port that ends at 0.9.0. github/advisory-database#12893 gave the range for PyPI and GitHub published it as npm. Correction to be sent.",
+  "GHSA-3p64-6gvh-82v5 mlflow other_registry": "Wrong registry, as GHSA-gqch. Someone else's correction: github/advisory-database#9154.",
+  "GHSA-8rrr-xx35-4q6h mcp-remote other_registry": "Wrong registry: PyPI mcp-remote is an unrelated package at 0.1.0. Someone else's correction: github/advisory-database#13057.",
+  "GHSA-p4fx-23fq-jfg6 open-webui other_registry": "Wrong registry: npm open-webui has one release, 0.1.125. Someone else's correction: github/advisory-database#10799.",
+  "GHSA-cqp4-qqvg-3787 open-webui other_registry": "Wrong registry: npm open-webui has one release, 0.1.125. Someone else's correction: github/advisory-database#10802.",
+  "GHSA-r29h-37fj-x2w6 open-webui other_registry": "Wrong registry: npm open-webui has one release, 0.1.125. Someone else's correction: github/advisory-database#10803.",
+  "GHSA-8wvc-869r-xfqf open-webui other_registry": "Wrong registry, same as GHSA-p4fx. Someone else's correction: github/advisory-database#10801. The fix was not found in the compiled frontend, so depquiet does not report it.",
+  "GHSA-xjhv-pp2r-6f82 boxlite other_registry": "PyPI boxlite starts at 0.10.8, so the range up to 0.8.2 covers no release there; crates.io boxlite has it. Moderate, not sent.",
+  "GHSA-v653-r55g-hcmg uv other_registry": "Names crates.io uv; PyPI uv is covered by GHSA-pqhf-p39g-3x64, for the same bug.",
+  "GHSA-2wvh-87g2-89hr openc3 other_registry": "Right as is: RubyGems writes 7.0.0-rc3 as 7.0.0.pre.rc3.",
+  "GHSA-8g3h-c45c-7pg3 ultrajson no_release": "Wrong package: PyPI ultrajson is a placeholder registered as an example of a hallucinated dependency; the project publishes as ujson. Low severity. Someone else's correction: github/advisory-database#13086.",
+  "GHSA-6v4p-4w5x-9fp2 suricata-update every_release": "Right as is: the fixed 1.3.8 is on GitHub only; PyPI stops at 1.3.3.",
+  "GHSA-8hwc-9vw4-p6q9 hermes-agent no_release": "Right as is: the range starts at 0.20.1, and PyPI stops at 0.19.0."
  }
 }

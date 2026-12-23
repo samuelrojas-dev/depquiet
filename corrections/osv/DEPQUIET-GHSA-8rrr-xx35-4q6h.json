@@ -1,0 +1,70 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-8rrr-xx35-4q6h",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-8rrr-xx35-4q6h"
+ ],
+ "summary": "Corrected affected versions for GHSA-8rrr-xx35-4q6h",
+ "details": "mcp-remote vulnerable to SSRF through unvalidated resource_metadata URL\n\nNames PyPI mcp-remote, an unrelated package with one release, 0.1.0; every version in the range is on npm only, so npm users get no alert from it. The npm package takes the resource_metadata URL from the server's WWW-Authenticate header from 0.1.32 on. The researcher who reported the bug sent the correction. Someone else's pull request; checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13057.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "mcp-remote"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0.1.32"
+      },
+      {
+       "last_affected": "0.1.38"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-8rrr-xx35-4q6h"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13057"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "CRITICAL",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "PyPI",
+     "name": "mcp-remote"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0.1.32"
+       },
+       {
+        "last_affected": "0.1.38"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-12-21T22:53:54Z"
+ }
+}

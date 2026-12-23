@@ -43,6 +43,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.108.2] - 2026-12-22
+
+### Added
+- Five advisories that name the right package in the wrong registry are reported. GitHub's advisory
+  says PyPI for a bug in npm's `mcp-remote` (critical), and npm for bugs in the Python servers of
+  Open WebUI (three) and MLflow. The people who use those packages get no alert from them. The
+  corrections were sent to GitHub by others; each was checked here in the published packages.
+- `corrections/registry_names.py` finds more of them: advisories whose versions this registry does
+  not have and another one does. The weekly *registry names* workflow runs it.
+
+### Changed
+- The Black correction (GHSA-3936-cmfr-pm3m) is recorded as confirmed: a maintainer of Black approved
+  github/advisory-database#13136. That makes 17.
+
 ## [0.108.1] - 2026-12-22
 
 ### Added

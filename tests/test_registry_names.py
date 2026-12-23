@@ -71,6 +71,55 @@ def test_the_same_repository_is_not_another_project() -> None:
     assert rn.judge(advisory, entry, {"3.14.0", "3.15.0"}, {"mlflow/mlflow"}) == []
 
 
+def _lookup(**registries: tuple[set[str], set[str]]):
+    names = {"pypi": "PyPI", "npm": "npm", "crates": "crates.io", "gems": "RubyGems"}
+    have = {names[k]: v for k, v in registries.items()}
+    return lambda ecosystem, name: have.get(ecosystem)
+
+
+BROWSER_USE = {"browser-use/browser-use"}
+
+
+def _browser_use(ecosystem: str = "npm") -> tuple[dict, dict]:
+    entry = _entry("browser-use", ecosystem, {"introduced": "0.6.0rc1"}, {"fixed": "1.0.0"})
+    advisory = _adv("https://github.com/browser-use/browser-use/pull/6314")
+    return {**advisory, "affected": [entry]}, entry
+
+
+def test_versions_only_another_registry_has_are_a_finding() -> None:
+    # GHSA-4vv7-w5fq-6r65: sent as PyPI, published as npm, whose package is a TypeScript port.
+    advisory, entry = _browser_use()
+    lookup = _lookup(pypi=({"0.6.0rc1", "0.13.14", "1.0.0"}, BROWSER_USE))
+    assert rn.other_registry(advisory, entry, {"0.6.0", "0.9.0"}, lookup) == ["PyPI"]
+    # A name its own registry does not have at all: PyPI has no dompurify.
+    assert rn.other_registry(advisory, entry, set(), lookup) == ["PyPI"]
+
+
+@pytest.mark.parametrize(
+    ("own", "pypi"),
+    [
+        ({"0.6.0-rc1", "0.9.0"}, ({"0.6.0rc1", "1.0.0"}, BROWSER_USE)),  # one version is here
+        ({"0.9.0"}, ({"1.0.0"}, BROWSER_USE)),  # the other registry lacks one
+        ({"0.9.0"}, ({"0.6.0rc1", "1.0.0"}, {"someone/else"})),  # another project
+    ],
+)
+def test_a_partial_or_unrelated_match_is_not_a_finding(own: set, pypi: tuple) -> None:
+    advisory, entry = _browser_use()
+    assert rn.other_registry(advisory, entry, own, _lookup(pypi=pypi)) == []
+
+
+def test_a_registry_the_advisory_already_names_is_not_a_finding() -> None:
+    advisory, entry = _browser_use()
+    advisory["affected"].append(_browser_use("PyPI")[1])
+    lookup = _lookup(pypi=({"0.6.0rc1", "1.0.0"}, BROWSER_USE))
+    assert rn.other_registry(advisory, entry, {"0.9.0"}, lookup) == []
+
+
+def test_a_range_that_names_no_version_is_not_a_finding() -> None:
+    entry = _entry("x", "npm", {"introduced": "0"})
+    assert rn.other_registry(_adv(), entry, {"1.0.0"}, _lookup(pypi=({"1.0.0"}, set()))) == []
+
+
 def test_unknown_repositories_say_nothing() -> None:
     entry = _entry("plane", "PyPI", {"introduced": "0"}, {"fixed": "0.1.0"})
     assert rn.judge(_adv(), entry, {"0.1.0", "0.2.1"}, {"kemingy/plane"}) == []

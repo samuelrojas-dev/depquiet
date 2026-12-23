@@ -1,0 +1,76 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-cqp4-qqvg-3787",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-cqp4-qqvg-3787"
+ ],
+ "summary": "Corrected affected versions for GHSA-cqp4-qqvg-3787",
+ "details": "Open WebUI has Stored XSS in Banner Component via Improper Sanitization Order\n\nNames npm open-webui, which has one release, 0.1.125; the server is the PyPI package. The banner's sanitize-after-parse is missing in 0.7.2 and present in 0.8.0. Someone else's pull request; checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/10802.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "open-webui"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.8.0"
+      }
+     ]
+    }
+   ],
+   "database_specific": {
+    "last_known_affected_version_range": "<= 0.7.2"
+   }
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-cqp4-qqvg-3787"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/10802"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "open-webui"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.8.0"
+       }
+      ]
+     }
+    ],
+    "database_specific": {
+     "last_known_affected_version_range": "<= 0.7.2"
+    }
+   }
+  ],
+  "upstream_modified": "2026-05-19T16:00:17Z"
+ }
+}

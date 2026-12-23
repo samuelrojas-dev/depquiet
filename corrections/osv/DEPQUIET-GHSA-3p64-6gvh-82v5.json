@@ -1,0 +1,78 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-3p64-6gvh-82v5",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-22T00:00:00Z",
+ "upstream": [
+  "GHSA-3p64-6gvh-82v5"
+ ],
+ "summary": "Corrected affected versions for GHSA-3p64-6gvh-82v5",
+ "details": "MLflow: LogInputs endpoint bypasses per-run UPDATE authorization in basic-auth\n\nNames npm mlflow, an unrelated Node.js client; the bug is in mlflow/server/auth/__init__.py, which has no check for LogInputs in 3.14.0 and has it in 3.15.0. The same mistake GitHub corrected in GHSA-gqch-g4w5-7qcw. Someone else's pull request; checked independently.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/9154.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "mlflow"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.15.0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-3p64-6gvh-82v5"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/9154"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/mlflow/mlflow/pull/24291"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/mlflow/mlflow/commit/5c34aec5669e2386b38b5ee0855cd61174e27693"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "MODERATE",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "mlflow"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "3.15.0"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2026-08-17T21:59:01Z"
+ }
+}

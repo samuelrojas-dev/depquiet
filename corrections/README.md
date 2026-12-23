@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 22, 2026)
 
-176 corrections: 19 merged, 6 closed, 151 open. Three of them add a PyPI package that ships the
+181 corrections: 19 merged, 6 closed, 156 open. Three of them add a PyPI package that ships the
 vulnerable Java code but that the advisory does not name: `pyspark` (GHSA-jwp6-cvj8-fw65, high),
 `apache-flink-libraries` (GHSA-2f54-v4hm-fx73, high) and `h2o` (GHSA-qmcv-hh7c-3m56). GitHub applied three on December 22 (Scrapy's
 GHSA-h7wm-ph43-c39p, Coraza's GHSA-w253-m66g-rx24 and http4k's GHSA-p28p-j94q-pg32, after http4k
@@ -115,18 +115,20 @@ and dolibarr's GHSA-7fg5-vc77-69fp (tags Packagist never listed; GitHub closed t
 December 10 and I withdrew the other two), and gogs' GHSA-vgjm-2cpf-4g7c,
 GHSA-vgvf-m4fw-938j and GHSA-x9p5-w45c-7ffc (proxy.golang.org returns 404 for v0.13.4 to
 v0.14.2; withdrawn December 11). `installable.py` now checks every open correction against
-its registry each week (see the [study](../benchmarks/range_check/README.md)). 16 were confirmed on the pull request by a
-maintainer of the package. Seven are someone else's pull requests that the study confirmed:
+its registry each week (see the [study](../benchmarks/range_check/README.md)). 17 were confirmed on the pull request by a
+maintainer of the package. Twelve are someone else's pull requests that the study confirmed:
 nltk (#10796), Exiv2 (#12323, whose ranges match the libexiv2 each wheel bundles), Apache
 Airflow (#10136) and Backend.AI (#12697, whose fixed versions match the release tags that
-contain the fix) Microsoft APM (#9338), NestJS (#12393) and MLflow (#10800); the others were sent by the study.
+contain the fix) Microsoft APM (#9338), NestJS (#12393), MLflow (#10800), and five that name the right package
+in the wrong registry: mcp-remote (#13057, critical), Open WebUI (#10799, #10802 and #10803) and
+MLflow (#9154); the others were sent by the study.
 
 | Ecosystem | Corrections |
 |:--|--:|
 | Packagist (PHP) | 17 |
 | Go | 39 |
-| PyPI | 62 |
-| npm | 43 |
+| PyPI | 66 |
+| npm | 44 |
 | crates.io | 7 |
 | Maven | 7 |
 | RubyGems | 1 |
