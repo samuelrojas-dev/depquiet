@@ -61,7 +61,7 @@ def _c(code: str, text: str) -> str:
     return f"{code}{text}{_RESET}"
 
 
-def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None:
+def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed: int = 0) -> None:
     """Print the full triage result to stdout.
 
     ``plan_follows``: a fix plan is printed after the report. Each alert's
@@ -73,12 +73,18 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False) -> None
     its own check. Listed one by one, a first scan of depquiet-floor-test put
     71 alerts on 170 lines, pillow's on 40 of them with two different fix
     versions (end-to-end review, 2026-11-27).
+
+    ``missed``: how many vulnerabilities the scanner does not report are listed
+    after the report, so an empty scan is not called clean above them.
     """
     if not result.scanned:
         print(f"\n{_c(_YELLOW, '⚠️')}  Nothing scanned: {result.note}")
         return
     if result.note:
         print(f"\n{_c(_YELLOW, '⚠️')}  {result.note}")
+    if not result.results and missed:
+        print(f"\n{_c(_YELLOW, '⚠️')}  The scanner reports nothing, but it misses {missed}, below.")
+        return
     if not result.results:
         print(f"\n{_c(_GREEN, '✅')} No vulnerabilities found.")
         return

@@ -20,6 +20,11 @@ that names ``github.com/foo/bar`` with a range in 2.x, a major only ever publish
 ``github.com/foo/bar/v2``. Matching is by exact module path, so the advisory reaches no lockfile
 (``data/module_paths.json``, built by ``corrections/module_paths.py``; see
 docs/module-paths.md).
+
+And a third: a package that installs a program published elsewhere. ``npm install deno`` installs
+the Deno runtime, whose advisories name only the ``deno`` crate, so ``npm audit`` reports every
+release clean (``data/bundled_programs.json``, built by ``corrections/bundled_programs.py``; see
+docs/bundled-programs.md).
 """
 
 from __future__ import annotations
@@ -35,6 +40,8 @@ from typing import Any
 
 from depquiet.rangecheck_locks import covered, version_key, vkey
 
+_RANK = {"CRITICAL": 0, "HIGH": 1, "MODERATE": 2, "LOW": 3}
+_SHOWN = 5  # advisories listed for one package; --json has them all
 _CONSTRAINT = re.compile(r"^\s*(<=|>=|<|>|=)?\s*v?(\S+)\s*$")
 
 
@@ -52,12 +59,14 @@ class Correction:
     correction: str
     confirmed_by_maintainer: bool
     # "module_path": the advisory names a path this major is not published under;
-    # "package_path": it names a package inside the module instead of the module.
+    # "package_path": it names a package inside the module instead of the module;
+    # "bundled_program": it names a program this package installs, in another registry.
     kind: str = "range"
-    named: str = ""  # for the two path kinds, the path the advisory names
+    named: str = ""  # for every kind but "range", what the advisory names
     # For "package_path", whether a .go file of the project imports the named package
     # ("yes" or "no"); "" when the project's Go source was not read.
     imported: str = ""
+    program: str = ""  # for "bundled_program", the program the package installs
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -117,6 +126,30 @@ def _module_path_note(row: dict[str, Any]) -> str:
             f"govulncheck and OSV.dev report it; {who}."
         )
     return "Neither GitHub's advisory nor the Go vulnerability database names this module."
+
+
+@cache
+def load_bundled_programs() -> tuple[dict[str, Any], ...]:
+    """Packages that install a program whose advisories name it in another registry only."""
+    raw = (files("depquiet") / "data" / "bundled_programs.json").read_text("utf-8")
+    return tuple(json.loads(raw)["programs"])
+
+
+def program_covered(entries: list[dict[str, Any]], version: str) -> bool:
+    """Whether an advisory covers this release of a program, by every name it gives it.
+
+    GHSA-w5pc-m664-r62v names PinchTab twice, once "0.8.3 to 0.8.5" and once "0.8.3 and later",
+    and its text says 0.8.5 is the last one affected. When the names disagree the release is
+    not reported. A Go path ending in ``/v2`` is only about 2.x releases.
+    """
+    names: dict[str, list[dict[str, Any]]] = {}
+    for entry in entries:
+        name = str(entry["package"]["name"])
+        major = re.search(r"/v(\d+)$", name)
+        if major and major.group(1) != version.split(".")[0]:
+            continue
+        names.setdefault(name.lower(), []).append(entry)
+    return bool(names) and all(github_covers(mine, version) for mine in names.values())
 
 
 @cache
@@ -312,7 +345,51 @@ def check(packages: Iterable[tuple[str, str, str]]) -> list[Correction]:
                     named=row["named"],
                 )
             )
+    return found + _bundled(pins)
+
+
+def _bundled(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
+    """Known vulnerabilities of the program a locked package installs, worst first."""
+    programs = {
+        (p["package"]["ecosystem"], p["package"]["name"]): p for p in load_bundled_programs()
+    }
+    found = []
+    for name, version, ecosystem in pins:
+        row = programs.get((ecosystem, normalize(ecosystem, name)))
+        # Each release was read to see that it installs this release of the program.
+        if row is None or version not in row["releases"]:
+            continue
+        for advisory in row["advisories"]:
+            if not program_covered(advisory["affected"], version):
+                continue
+            named = sorted({_registry_name(e["package"]) for e in advisory["affected"]})
+            fixed = _upgrade_to(advisory["affected"], version)
+            found.append(
+                Correction(
+                    id=advisory["id"],
+                    ecosystem=ecosystem,
+                    package=name,
+                    version=version,
+                    severity=advisory["severity"],
+                    note=(
+                        f"{advisory['summary'].rstrip('.')}. The advisory names only "
+                        f"{' and '.join(named)}, but {name} {version} on {ecosystem} installs "
+                        f"{row['program']} {version}."
+                    ),
+                    upgrade_to=advisory["upgrade"].get(fixed, ""),
+                    correction="",
+                    confirmed_by_maintainer=False,
+                    kind="bundled_program",
+                    named=", ".join(named),
+                    program=row["program"],
+                )
+            )
+    found.sort(key=lambda c: (c.ecosystem, c.package, c.version, _RANK.get(c.severity, 4), c.id))
     return found
+
+
+def _registry_name(package: dict[str, str]) -> str:
+    return f"{package['name']} ({package['ecosystem']})"
 
 
 def with_go_imports(found: list[Correction], project: Path) -> list[Correction]:
@@ -363,4 +440,50 @@ def correction_lines(found: list[Correction]) -> list[str]:
             "tools that match the module path report it clean.",
             *(c.line() for c in paths),
         ]
+    lines += _bundled_lines([c for c in found if c.kind == "bundled_program"])
     return lines
+
+
+def _bundled_lines(found: list[Correction]) -> list[str]:
+    if not found:
+        return []
+    groups: dict[tuple[str, str, str], list[Correction]] = {}
+    for c in found:
+        groups.setdefault((c.ecosystem, c.package, c.version), []).append(c)
+    lines = [
+        f"Vulnerable programs inside a package you lock ({len(groups)}): the advisories name the "
+        "program in another registry only, so npm audit and pip-audit do not report them."
+    ]
+    for (ecosystem, package, version), mine in groups.items():
+        counts = [f"{n} {s.lower()}" for s in _RANK if (n := sum(c.severity == s for c in mine))]
+        target = _clean_release(mine)
+        lines.append(
+            f"   {package} {version} ({ecosystem}) installs {mine[0].program} {version}: "
+            f"{len(mine)} known {'vulnerability' if len(mine) == 1 else 'vulnerabilities'} "
+            f"({', '.join(counts)})."
+            + (
+                f" Upgrade to {target}."
+                if target
+                else " The advisories do not name a fixed release for all of them."
+            )
+        )
+        for c in mine[:_SHOWN]:
+            title = c.note.split(". The advisory names only ")[0]
+            lines.append(f"      {c.id} ({c.severity.lower()}) names {c.named}: {title}.")
+        if len(mine) > _SHOWN:
+            lines.append(f"      and {len(mine) - _SHOWN} more (--json lists them all).")
+    return lines
+
+
+def _clean_release(mine: list[Correction]) -> str:
+    """The release that fixes every one of these, or "" when one has no fix."""
+    todo, target = mine, ""
+    for _ in range(5):
+        if not todo:
+            return target
+        if not all(c.upgrade_to for c in todo):
+            return ""
+        eco = todo[0].ecosystem
+        target = max((c.upgrade_to for c in todo), key=lambda v: version_key(v, eco) or ())
+        todo = _bundled([(todo[0].package, target, eco)])
+    return ""

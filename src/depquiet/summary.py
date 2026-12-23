@@ -9,13 +9,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from depquiet.corrections import Correction
 from depquiet.fixcheck import FixCheck
 from depquiet.models import FilterReason, ScanResult, epss_percent
 from depquiet.rangecheck import Missed
 
 
-def render_summary(result: ScanResult) -> str:
-    """Return a complete GFM summary of the scan result."""
+def render_summary(result: ScanResult, missed: int = 0) -> str:
+    """Return a complete GFM summary of the scan result.
+
+    ``missed`` vulnerabilities the scanner does not report follow it, so it is not all clear.
+    """
     if not result.scanned:
         note = result.note or "The scan could not be completed."
         return f"## ⚠️ depquiet — Scan incomplete\n\n{note}"
@@ -28,7 +32,9 @@ def render_summary(result: ScanResult) -> str:
     filter_rate = result.filter_rate
 
     # Title with status badge
-    if not result.results:
+    if not result.results and missed:
+        lines.append(f"## ⚠️ depquiet — {missed} your scanner does not report")
+    elif not result.results:
         lines.append("## ✅ depquiet — All clear")
     elif action_count == 0:
         lines.append("## ⚠️ depquiet — No action-priority findings")
@@ -47,7 +53,7 @@ def render_summary(result: ScanResult) -> str:
     lines.append("")
 
     if not result.results:
-        lines.append("No vulnerabilities found. 🎉")
+        lines.append("The scanner reports nothing." if missed else "No vulnerabilities found. 🎉")
         return "\n".join(lines)
 
     lines.append("Priorities guide triage. Product impact remains under investigation.")
@@ -183,9 +189,12 @@ def write_summary(
     path: Path,
     range_check: list[Missed] | None = None,
     dependabot: list[str] | None = None,
+    corrections: list[Correction] | None = None,
 ) -> None:
     """Write the GFM summary to a file (typically $GITHUB_STEP_SUMMARY)."""
-    md = render_summary(result)
+    md = render_summary(result, len(corrections or []))
+    if corrections:
+        md += "\n\n" + render_corrections(corrections)
     if range_check is not None:
         md += "\n\n" + render_range_check(range_check)
     if dependabot:
@@ -197,6 +206,26 @@ def write_summary(
             + "\n".join(f"- {line.strip()}" for line in dependabot[1:])
         )
     path.write_text(md + "\n", encoding="utf-8")
+
+
+def render_corrections(found: list[Correction]) -> str:
+    """The vulnerabilities in locked releases that the advisories, as written, do not reach."""
+    lines = [
+        f"### 🔍 Not reported by your scanner: {len(found)}",
+        "",
+        "The advisory has a wrong range or path, or names a program this package installs "
+        "in another registry.",
+        "",
+        "| Package | Version | Advisory | Severity | Fix | Why |",
+        "|:--|:--|:--|:--|:--|:--|",
+    ]
+    lines += [
+        f"| {_cell(c.package)} | {_cell(c.version)} "
+        f"| [{c.id}](https://github.com/advisories/{c.id}) | {_cell(c.severity.lower())} "
+        f"| {_cell(c.upgrade_to) or '—'} | {_cell(c.note)} |"
+        for c in found
+    ]
+    return "\n".join(lines)
 
 
 def render_range_check(found: list[Missed]) -> str:

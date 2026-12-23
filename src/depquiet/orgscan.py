@@ -465,7 +465,7 @@ def report_lines(owner: str, results: list[RepoResult], days: int, deep: bool = 
     if missed:
         out.append(
             "Locked releases your scanners report clean (the advisory's range or module path is "
-            "wrong):"
+            "wrong, or it names a program the package installs, in another registry):"
         )
         for r in missed:
             for c, path in zip(r.corrections, r.correction_paths, strict=True):

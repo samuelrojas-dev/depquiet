@@ -1,0 +1,52 @@
+# Weekly: rebuild the list of npm and PyPI packages that install a program whose advisories name
+# another registry (corrections/bundled_programs.py), and fail when it differs from the list
+# depquiet ships. Reads the advisory database, npm, PyPI, OSV.dev and git tags; runs none of it.
+name: bundled programs
+
+on:
+  schedule:
+    - cron: "41 15 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundled-programs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Clone the reviewed advisories
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/github/advisory-database "$RUNNER_TEMP/adb"
+          git -C "$RUNNER_TEMP/adb" sparse-checkout set advisories/github-reviewed
+      - name: Rebuild the list
+        run: |
+          python corrections/bundled_programs.py "$RUNNER_TEMP/adb" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare with the shipped list
+        run: |
+          python - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, subprocess, sys
+          path = "src/depquiet/data/bundled_programs.json"
+          key = lambda text: {
+              (p["package"]["ecosystem"], p["package"]["name"], a["id"], json.dumps(a["affected"]))
+              for p in json.loads(text)["programs"] for a in p["advisories"]}
+          now = key(open(path, encoding="utf-8").read())
+          old = key(subprocess.check_output(["git", "show", f"HEAD:{path}"], text=True))
+          for label, rows in (("New", now - old), ("Gone or changed", old - now)):
+              if rows:
+                  print(f"\n**{label}: {len(rows)}**\n")
+                  for r in sorted(rows):
+                      print(f"- {r[0]} {r[1]}: {r[2]}")
+          if now != old:
+              print("\nRebuild: python corrections/bundled_programs.py ADVISORY_DATABASE_DIR")
+              sys.exit(1)
+          print("The shipped list is current.")
+          EOF

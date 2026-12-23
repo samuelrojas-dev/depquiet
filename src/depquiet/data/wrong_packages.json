@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-22",
+ "checked": "2026-12-23",
  "records": [
   {
    "id": "PYSEC-2022-43167",
@@ -387,6 +387,639 @@
    "about": "the Casdoor server, written in Go",
    "right_package": "github.com/casdoor/casdoor (Go)",
    "absent": "\\.go$"
+  },
+  {
+   "id": "PYSEC-2017-105",
+   "aliases": [
+    "CVE-2016-8752",
+    "GHSA-m2rr-h6g4-9cm9"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-atlas"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.0.16"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache Atlas server, a Java program",
+   "right_package": "org.apache.atlas:atlas-common (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2017-106",
+   "aliases": [
+    "CVE-2017-3150",
+    "GHSA-wvmq-w7m8-g9xm"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-atlas"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.0.16"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache Atlas server, a Java program",
+   "right_package": "org.apache.atlas:atlas-common (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2017-107",
+   "aliases": [
+    "CVE-2017-3151",
+    "GHSA-236h-r3w7-c85c"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-atlas"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.0.16"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache Atlas server, a Java program",
+   "right_package": "org.apache.atlas:atlas-common (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2017-108",
+   "aliases": [
+    "CVE-2017-3152",
+    "GHSA-9xwq-72vp-5j3c"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-atlas"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.0.16"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache Atlas server, a Java program",
+   "right_package": "org.apache.atlas:atlas-common (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2017-109",
+   "aliases": [
+    "CVE-2017-3153",
+    "GHSA-frqh-x6r7-h6mq"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-atlas"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.0.16"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache Atlas server, a Java program",
+   "right_package": "org.apache.atlas:atlas-common (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2017-110",
+   "aliases": [
+    "CVE-2017-3154",
+    "GHSA-fx92-wh72-8g9q"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-atlas"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.0.16"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache Atlas server, a Java program",
+   "right_package": "org.apache.atlas:atlas-common (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2017-111",
+   "aliases": [
+    "CVE-2017-3155",
+    "GHSA-q586-7p8w-9pg8"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-atlas"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.0.16"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache Atlas server, a Java program",
+   "right_package": "org.apache.atlas:atlas-common (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2021-876",
+   "aliases": [
+    "CVE-2020-13922",
+    "GHSA-qhh5-9738-g9mx"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-dolphinscheduler"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "4.1.0"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache DolphinScheduler server, a Java program",
+   "right_package": "org.apache.dolphinscheduler:dolphinscheduler-api (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2023-4",
+   "aliases": [
+    "CVE-2022-45875",
+    "GHSA-3xh5-8hvq-rc8x"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-dolphinscheduler"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.0.2"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache DolphinScheduler server, a Java program",
+   "right_package": "org.apache.dolphinscheduler:dolphinscheduler (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2020-342",
+   "aliases": [
+    "CVE-2020-13921",
+    "GHSA-grpf-gg7v-5g5h"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-skywalking"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.3.0"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache SkyWalking server, a Java program",
+   "right_package": "org.apache.skywalking:oap-server (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2022-43060",
+   "aliases": [
+    "CVE-2022-32531",
+    "GHSA-gxq5-79m2-gvvq"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "apache-bookkeeper-client"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "4.14.6"
+      }
+     ]
+    }
+   ],
+   "about": "the Apache BookKeeper Java client",
+   "right_package": "org.apache.bookkeeper:bookkeeper-common (Maven)",
+   "absent": "\\.(jar|java|class|war)$"
+  },
+  {
+   "id": "PYSEC-2025-237",
+   "aliases": [
+    "CVE-2025-64521",
+    "GHSA-xr73-jq5p-ch8r"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "authentik-client"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2025.8.0"
+      },
+      {
+       "fixed": "2025.8.5"
+      },
+      {
+       "introduced": "2025.10.0"
+      },
+      {
+       "fixed": "2025.10.2"
+      }
+     ]
+    }
+   ],
+   "about": "the authentik server",
+   "right_package": "goauthentik.io (Go)",
+   "absent": "^(from|import) django"
+  },
+  {
+   "id": "PYSEC-2025-241",
+   "aliases": [
+    "CVE-2025-54379",
+    "GHSA-526j-mv3p-f4vv"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "ekuiper"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "2.1.5"
+      }
+     ]
+    }
+   ],
+   "about": "the eKuiper server, written in Go",
+   "right_package": "github.com/lf-edge/ekuiper (Go)",
+   "absent": "\\.go$|getLast"
+  },
+  {
+   "id": "PYSEC-2025-126",
+   "aliases": [
+    "CVE-2025-64326",
+    "GHSA-gr35-vpx2-qxhc"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "late"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "1.2.2"
+      }
+     ]
+    }
+   ],
+   "about": "Weblate",
+   "right_package": "weblate (PyPI)",
+   "absent": "(?i)weblate",
+   "control": "weblate==5.14"
+  },
+  {
+   "id": "PYSEC-2026-3685",
+   "aliases": [
+    "CVE-2026-61459",
+    "GHSA-wmg3-h8mf-wgvr"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "mcp-server-kubernetes"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.1.6"
+      }
+     ]
+    }
+   ],
+   "about": "an npm package with the same name",
+   "right_package": "mcp-server-kubernetes (npm)",
+   "absent": "\\.(js|ts|mjs)$|assertNoDangerousFlags"
+  },
+  {
+   "id": "PYSEC-2022-43188",
+   "aliases": [
+    "CVE-2022-36046",
+    "GHSA-wff4-fpwg-qqv3"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "nextjs"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "0.0.1"
+      }
+     ]
+    }
+   ],
+   "about": "Next.js",
+   "right_package": "next (npm)",
+   "absent": "\\.(js|ts|mjs)$"
+  },
+  {
+   "id": "PYSEC-2026-3718",
+   "aliases": [
+    "CVE-2023-54366",
+    "GHSA-x5fr-7hhj-34j3"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "surrealdb"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.0.1"
+      }
+     ]
+    }
+   ],
+   "about": "the SurrealDB server, written in Rust",
+   "right_package": "surrealdb (crates.io)",
+   "absent": "\\.(rs|so|pyd|dylib)$"
+  },
+  {
+   "id": "PYSEC-2020-142",
+   "aliases": [
+    "CVE-2020-8929",
+    "GHSA-g5vf-v6wf-7w2r"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "tink"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "1.5.0"
+      }
+     ]
+    }
+   ],
+   "about": "the Java version of Tink",
+   "right_package": "com.google.crypto.tink:tink (Maven)",
+   "absent": "\\.(jar|java|class)$"
+  },
+  {
+   "id": "PYSEC-2024-235",
+   "aliases": [
+    "CVE-2024-0243",
+    "GHSA-h9j7-5xvc-qhg5"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "langchain-exa"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.1.0"
+      }
+     ]
+    }
+   ],
+   "about": "langchain's RecursiveUrlLoader",
+   "right_package": "langchain (PyPI)",
+   "absent": "RecursiveUrlLoader",
+   "control": "langchain-community==0.0.8"
+  },
+  {
+   "id": "PYSEC-2017-152",
+   "aliases": [
+    "CVE-2017-7549",
+    "GHSA-53wm-97p6-582f"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "instack"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "last_affected": "7.0.2"
+      }
+     ]
+    }
+   ],
+   "about": "instack-undercloud, a separate package",
+   "right_package": "instack-undercloud (PyPI)",
+   "absent": "undercloud",
+   "control": "instack-undercloud==7.2.0"
+  },
+  {
+   "id": "PYSEC-2024-328",
+   "aliases": [
+    "CVE-2024-31580",
+    "GHSA-5pcm-hx3q-hm94"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "torch-npu"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "2.2.0"
+      }
+     ]
+    }
+   ],
+   "about": "PyTorch itself, not this plugin",
+   "right_package": "torch (PyPI)",
+   "absent": "libtorch(_cpu)?\\.(so|dylib)$|vararg_functions",
+   "control": "torch==2.1.2"
+  },
+  {
+   "id": "PYSEC-2016-41",
+   "aliases": [
+    "CVE-2016-1242",
+    "GHSA-jpr7-8rxm-4vgx"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "tryton"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.2.17"
+      }
+     ]
+    }
+   ],
+   "about": "trytond, the Tryton server",
+   "right_package": "trytond (PyPI)",
+   "absent": "subdir=.modules",
+   "control": "trytond==3.2.16"
+  },
+  {
+   "id": "PYSEC-2016-40",
+   "aliases": [
+    "CVE-2016-1241",
+    "GHSA-52j9-v3jc-9xgc"
+   ],
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "tryton"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "3.2.17"
+      }
+     ]
+    }
+   ],
+   "about": "trytond, the Tryton server",
+   "right_package": "trytond (PyPI)",
+   "absent": "password_hash",
+   "control": "trytond==3.2.16"
   }
  ]
 }

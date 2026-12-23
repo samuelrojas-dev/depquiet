@@ -43,6 +43,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.109.0] - 2026-12-23
+
+### Added
+- Every scan reports vulnerable programs inside a package you lock. npm's `deno` installs the Deno
+  runtime, but Deno's advisories name only the Rust crate, so `npm audit` finds nothing in 2.5.0,
+  a release with 16 known vulnerabilities. The list covers 60 advisories (8 critical) and
+  17 npm and PyPI packages, among them `@microsoft/kiota`, `mise` and `devspace`; each of the
+  956 releases was checked to install that version of the program
+  ([docs](docs/bundled-programs.md)). A weekly workflow rebuilds it.
+- 23 more records about another product are filtered, 37 in all. PyPI's database blames the Python
+  clients of Apache Atlas, DolphinScheduler, SkyWalking and BookKeeper for bugs in their Java
+  servers, `late` for a bug in Weblate, and `tryton`, `torch-npu`, `tink`, `authentik-client` and
+  others for bugs in a sibling project ([docs](docs/wrong-packages.md)).
+
+### Fixed
+- A scan whose scanner reports nothing no longer says "No vulnerabilities found", nor the GitHub
+  Actions summary "All clear", when the same lockfiles hold releases with vulnerabilities the
+  scanner misses. The summary now lists them.
+
+### Changed
+- The docs say what became of the 100 entries where PyPI's database and GitHub's advisories name
+  different packages: 37 are PyPI's mistake, 16 cover no release, and 47 are left alone.
+
 ## [0.108.3] - 2026-12-23
 
 ### Added
