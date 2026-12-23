@@ -1,5 +1,5 @@
 {
- "built": "2026-12-18",
+ "built": "2026-12-23",
  "license": "CC-BY-4.0: includes data from the GitHub Advisory Database (CC-BY-4.0). See corrections/LICENSE.md.",
  "module_paths": [
   {
@@ -2311,6 +2311,138 @@
    "confirmed_by_maintainer": false
   },
   {
+   "id": "GHSA-m43h-mp45-ghq6",
+   "aliases": [
+    "CVE-2026-46601"
+   ],
+   "severity": "HIGH",
+   "summary": "golang.org/x/image/webp panics when VP8 dimensions do not match the canvas",
+   "published": "2026-06-25",
+   "named": "golang.org/x/image/webp",
+   "kind": "package_path",
+   "module": "golang.org/x/image",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.43.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 42,
+   "newest_in_range": "v0.42.0",
+   "go_vulndb": [
+    "GO-2026-5061"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-m6fh-wvw4-4629",
+   "aliases": [
+    "CVE-2026-42500"
+   ],
+   "severity": "MODERATE",
+   "summary": "golang.org/x/image/bmp panics on an out-of-range palette index",
+   "published": "2026-05-29",
+   "named": "golang.org/x/image/bmp",
+   "kind": "package_path",
+   "module": "golang.org/x/image",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.41.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 40,
+   "newest_in_range": "v0.40.0",
+   "go_vulndb": [
+    "GO-2026-5031"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-pwfv-328h-75x9",
+   "aliases": [
+    "CVE-2026-46602"
+   ],
+   "severity": "HIGH",
+   "summary": "golang.org/x/image/tiff permits excessive memory consumption from oversized tiles",
+   "published": "2026-06-25",
+   "named": "golang.org/x/image/tiff",
+   "kind": "package_path",
+   "module": "golang.org/x/image",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.43.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 42,
+   "newest_in_range": "v0.42.0",
+   "go_vulndb": [
+    "GO-2026-5062"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-75pg-wvh3-34jr",
+   "aliases": [
+    "CVE-2026-78661"
+   ],
+   "severity": "HIGH",
+   "summary": "golang.org/x/net/html has quadratic complexity when coalescing text nodes",
+   "published": "2026-10-28",
+   "named": "golang.org/x/net/html",
+   "kind": "package_path",
+   "module": "golang.org/x/net",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.62.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 61,
+   "newest_in_range": "v0.61.0",
+   "go_vulndb": [
+    "GO-2026-6860"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
    "id": "GHSA-w32m-9786-jp63",
    "aliases": [
     "CVE-2024-45338"
@@ -2374,6 +2506,72 @@
     "GO-2026-4440"
    ],
    "correction": "https://github.com/github/advisory-database/pull/12732",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-4vpj-hr3r-4gpg",
+   "aliases": [
+    "CVE-2026-39824"
+   ],
+   "severity": "LOW",
+   "summary": "golang.org/x/sys/windows NewNTUnicodeString silently truncates overlong strings",
+   "published": "2026-05-26",
+   "named": "golang.org/x/sys/windows",
+   "kind": "package_path",
+   "module": "golang.org/x/sys",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.44.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 43,
+   "newest_in_range": "v0.43.0",
+   "go_vulndb": [
+    "GO-2026-5024"
+   ],
+   "correction": "",
+   "confirmed_by_maintainer": false
+  },
+  {
+   "id": "GHSA-gx9w-9qq8-m485",
+   "aliases": [
+    "CVE-2026-56851"
+   ],
+   "severity": "HIGH",
+   "summary": "golang.org/x/text/secure/precis panics on short destination buffers",
+   "published": "2026-10-07",
+   "named": "golang.org/x/text/secure/precis",
+   "kind": "package_path",
+   "module": "golang.org/x/text",
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.41.0"
+      }
+     ]
+    }
+   ],
+   "bound": "",
+   "releases_in_range": 48,
+   "newest_in_range": "v0.40.0",
+   "go_vulndb": [
+    "GO-2026-6629"
+   ],
+   "correction": "",
    "confirmed_by_maintainer": false
   },
   {

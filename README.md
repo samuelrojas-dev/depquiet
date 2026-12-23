@@ -36,7 +36,7 @@ such a release, 2,138 of them on transformers 5.9 to 5.16
 [the write-up](https://dev.to/samuelrojasdev/your-vulnerability-scanner-says-clean-sometimes-its-wrong-and-heres-why-2n9c)).
 Every scan also checks your lockfiles, offline, against the
 [advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
-170 corrections sent to GitHub (19 merged so far, 6 withdrawn), 17 confirmed by the package's
+170 corrections sent to GitHub (23 merged so far, 6 withdrawn), 17 confirmed by the package's
 maintainer, plus 12 of other people's that it checked and confirmed. For the ones still open, it names the release to upgrade to while GitHub reviews them. They are also published as OSV records. A [study of 12,943 advisory entries](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-fixed-versions) found 12 more whose fixed release does not contain the fix. [Another](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-late-ranges) found 29 whose range starts too late, leaving out older releases with the same vulnerable code; the releases left out of the node-tar and glob-parent advisories alone had about 37 million npm downloads in one week.
 It filters alerts [about another product](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md): pip-audit reports a bug in Selenium Server, a Java
 program, for the `selenium` Python package.
@@ -54,7 +54,7 @@ in the Electron you lock, 59 of them in no advisory that names it, and
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
 30 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
 `github.com/foo/bar/v2`, so Dependabot reports those releases clean (argo-cd, nats-server,
-centrifugo, traefik and others), and 13 name a package instead of its module
+centrifugo, traefik and others), and 19 name a package instead of its module
 (`golang.org/x/net/html`, `go-chi/chi/v5/middleware`, OpenTelemetry's `baggage`). For 4 of the
 first, no database names the right module. Corrections for 35 are at GitHub so far: six applied by GitHub (OpenList, chi, Zarf, juju/utils, Argo CD and Git LFS), three approved by the package's maintainer (OpenList, Zarf and Juju).
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)

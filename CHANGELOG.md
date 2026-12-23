@@ -43,6 +43,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.110.1] - 2026-12-23
+
+### Changed
+- GitHub applied four more corrections, 23 in all: joi's GHSA-6w3j-5fw6-r9vr and Black's
+  GHSA-3936-cmfr-pm3m, both approved by a maintainer of the package first, Grafana's
+  GHSA-q53q-gxq9-mgrj and MinIO's GHSA-2pxw-r47w-4p8c. Scanners alert on them now, so depquiet no
+  longer repeats them.
+- Six more Go advisories that name a package instead of its module are reported, all in golang.org/x:
+  three in `image`, and one each in `net`, `text` and `sys`.
+- The docs say how the Node.js bug was checked in the published executables, and what is known about
+  Dependabot.
+
 ## [0.110.0] - 2026-12-23
 
 ### Fixed
