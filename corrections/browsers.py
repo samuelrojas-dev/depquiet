@@ -2,8 +2,8 @@
 
 ``pip install playwright==1.43.0`` and ``playwright install`` bring Chromium 124.0.6367.29, from
 April 2024, and Playwright starts it without its sandbox. Bugs in that Chromium have been used in
-real attacks, and no advisory for ``playwright`` says so, so a scanner reports nothing. It matters when
-the browser opens pages someone else wrote: a scraper, a PDF or screenshot service, an AI agent.
+real attacks, and no advisory for ``playwright`` says so, so a scanner reports nothing. It matters
+when the browser opens pages someone else wrote: a scraper, a PDF or screenshot service, an AI agent.
 
 - The browser of each release is what the package itself asks for: ``browsers.json`` in
   Playwright's driver, ``revisions.js`` in ``puppeteer-core``. Nothing is run or installed.
