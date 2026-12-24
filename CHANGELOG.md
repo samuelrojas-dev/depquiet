@@ -49,13 +49,24 @@ Your next scan can show alerts that were always there and depquiet did not tell 
 
 ### Security
 - `depquiet --fix` could install a package from a stranger. For an alert that is not npm's, like one on
-  a Ruby gem or a Rust crate, it ran npm with the same name: `npm install rack@2.2.26` gets whatever
-  somebody published on npm as `rack`, and runs its install scripts. It happened in projects with no npm
-  or Python dependencies, or with another scanner's report (`--stdin --fix`), in every release from
-  0.17.0 to 0.114.0. A scan without `--fix` never installs anything. Now npm runs only for a package the
-  project already gets from npm, and the other changes are listed for you to make. Nobody has reported a
-  case. If you ran `--fix` on a Ruby, Rust, .NET or Dart project, look in `package.json` and
-  `node_modules` for packages you do not know.
+  a Ruby gem or a Rust crate, it ran npm with the same name. `npm install rack@2.2.26` asks for whatever
+  somebody published on npm as `rack`; if npm has that name with that version, it goes into your project,
+  and npm 11 and older also run its install scripts (npm 12 does not, unless you allow them). A scan
+  without `--fix` never installs anything. Now npm runs only for a package the project already gets from
+  npm, and the other changes are listed for you to make. Nobody has reported a case.
+
+  It happened with:
+  - another scanner's report (`--stdin --fix`), from 0.17.0 to 0.114.0
+  - the lockfiles of Ruby, Rust, .NET and Dart projects with no npm or Python dependencies, from 0.31.0
+    to 0.114.0
+  - Python projects, when pip-audit was not installed, from 0.31.0 to 0.114.0
+
+  If you ran `--fix` on one of those, look in `package.json` and `node_modules` for packages you do not
+  know. If the project has no `package.json`, look also in the folders above it: npm uses the nearest one
+  that has it.
+
+  Corrected on December 24, after running every release: the first version of this note left out Python
+  projects, and said that npm always runs install scripts.
 
 ### Fixed
 - Next to npm or Python dependencies, a `composer.lock`, `Gemfile.lock`, `go.sum`, `Cargo.lock`,
