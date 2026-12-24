@@ -39,6 +39,8 @@ def render_html(result: ScanResult) -> str:
     if not result.scanned:
         status = "Scan incomplete"
         context = f"<p>{_esc(result.note or 'The scan could not be completed.')}</p>"
+    elif not result.results and result.partial:
+        status = "No alerts, but not everything was scanned"
     elif not result.results:
         status = "✓ All clear"
         badge_class = "badge-ok"
@@ -47,6 +49,8 @@ def render_html(result: ScanResult) -> str:
             f"{action_count} action required" if action_count else "No action-priority findings"
         )
         context = "<p>Priorities guide triage. Product impact remains under investigation.</p>"
+    if result.scanned and result.partial:
+        context += f"<p>{_esc(result.note)}</p>"
 
     return f"""<!DOCTYPE html>
 <html lang="en">

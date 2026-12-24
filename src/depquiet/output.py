@@ -85,6 +85,9 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
     if not result.results and missed:
         print(f"\n{_c(_YELLOW, '⚠️')}  The scanner reports nothing, but it misses {missed}, below.")
         return
+    if not result.results and result.partial:
+        print(f"\n{_c(_YELLOW, '⚠️')}  No alerts in what was scanned.")
+        return
     if not result.results:
         print(f"\n{_c(_GREEN, '✅')} No vulnerabilities found.")
         return
@@ -234,6 +237,9 @@ def _print_by_package(action: list[Any]) -> None:
         fix_str = f"  FIX: update {named}to {highest}" if highest else ""
         if highest and is_prerelease(highest):
             fix_str += " (pre-release)"
+        if fixes and len(fixes) < len(rows):
+            # "update to 2.4.7-p8" must not read as the end of all 94.
+            fix_str += f" ({len(rows) - len(fixes)} list no fixed release)"
         noun = _count(len(rows), "alert")
         kev = [r.vuln.cve for r in rows if getattr(r, "kev_entry", None) is not None]
         kev_str = f"  {_c(_RED, 'KNOWN EXPLOITED: ' + ', '.join(kev))}" if kev else ""

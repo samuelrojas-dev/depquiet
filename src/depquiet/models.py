@@ -206,6 +206,12 @@ class Vulnerability:
     outside_range: str = ""
     # What the advisory is really about, when that is not this package ("the Avro Java SDK").
     wrong_package: str = ""
+    # The application this alert is about ("Magento Open Source 2.4.7") and the name its
+    # advisories use for it, when the project's lockfile does not hold that name.
+    application: str = ""
+    advisory_name: str = ""
+    # The project's file that holds this version ("composer.lock"), for an alert from OSV.dev.
+    manifest: str = ""
     components: list[ComponentEvidence] = field(default_factory=list)
     component_notes: list[str] = field(default_factory=list)
     component_resolution_complete: bool = False
@@ -398,6 +404,9 @@ class ScanResult:
     # result must never read as "no vulnerabilities" in that case.
     scanned: bool = True
     note: str = ""
+    # Something in the project was left out, and ``note`` names it: an empty report is not
+    # "no vulnerabilities found" either.
+    partial: bool = False
     project_id: str = ""
     # Advisories whose CVE id could not be looked up (network failure). EPSS
     # and KEV are keyed by CVE, so those advisories went unchecked.
@@ -433,11 +442,16 @@ def version_key(version: str) -> tuple[Any, ...]:
     """Order release numbers well enough to compare fixes (4.2.1 > 4.0.9).
 
     Trailing zeros don't count: Poetry locks soupsieve "2.10" while the
-    advisory's fix says "2.10.0", and both are the same release.
+    advisory's fix says "2.10.0", and both are the same release. Magento's 2.4.7-p10
+    comes after 2.4.7-p9.
     """
     parts: list[Any] = []
     for piece in re.split(r"[.+-]", version):
-        parts.append((0, int(piece)) if piece.isdigit() else (1, piece))
+        numbered = re.fullmatch(r"([A-Za-z]+)(\d+)", piece)
+        if piece.isdigit():
+            parts.append((0, int(piece)))
+        else:
+            parts.append((1, numbered[1], int(numbered[2])) if numbered else (1, piece))
     while len(parts) > 1 and parts[-1] == (0, 0):
         parts.pop()
     return tuple(parts)
@@ -445,12 +459,14 @@ def version_key(version: str) -> tuple[Any, ...]:
 
 _PRERELEASE = re.compile(
     r"(?i)\d\.?(?:a|b|c|rc|alpha|beta|pre|preview|dev)\.?\d*(?:$|[.+-])"  # PEP 440
-    r"|-[0-9a-z]"  # semver: 2.0.0-beta.1
+    r"|-(?!(?:p|pl|patch)\d+$)[0-9a-z]"  # semver: 2.0.0-beta.1; not Composer's 2.4.7-p8
 )
 
 
 def is_prerelease(version: str) -> bool:
     """True for alpha, beta, rc and dev versions (``26.10.0rc1``, ``2.0.0-beta.1``).
+
+    ``2.4.7-p8`` is Composer's name for the eighth patch *after* 2.4.7: a normal release.
 
     Advisories sometimes list only a release candidate as the fix; the
     report has to say so, since most projects never install one by accident.

@@ -25,6 +25,7 @@ Usage::
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -32,6 +33,7 @@ from pathlib import Path
 
 from depquiet.fixcheck import FixCheck, _classify, _explain
 from depquiet.models import ScanResult, TriageResult, Verdict, clip, first_items, version_key
+from depquiet.parsers.osv import parse_lockfiles
 
 
 @dataclass
@@ -106,8 +108,8 @@ def apply_fixes(
         from_ver = tr.vuln.version
         cve = first_items([t.vuln.cve for t in group], 3)
 
-        manager = _manager(tr.vuln.package_manager or pm, project)
-        if manager == "pip":
+        manager = _runner(tr.vuln.package_manager or pm, pkg, project)
+        if not manager:
             report.manual.extend(
                 FixResult(
                     package=pkg,
@@ -123,7 +125,7 @@ def apply_fixes(
             )
             continue
         if dry_run:
-            cmd_str = _build_command_str(manager, pkg, fix_ver)
+            cmd_str = " ".join(_command(manager, pkg, fix_ver))
             report.fixed.append(
                 FixResult(
                     package=pkg,
@@ -180,19 +182,38 @@ def apply_fixes(
     return report
 
 
-def _manager(manager: str, project: Path) -> str:
-    """A Python alert in a project with a uv.lock is fixed in the lockfile."""
-    if manager in ("pip", "uv") and (project / "uv.lock").is_file():
-        return "uv"
-    return manager
+def _runner(manager: str, package: str, project: Path) -> str:
+    """The tool that can apply this fix here, ``uv`` or ``npm``; "" for a fix made by hand.
+
+    A name means nothing outside its registry. From 0.17 to 0.114 every other alert ended in
+    ``npm install``: for the Ruby gem rack 2.2.3 that installs whatever somebody published on
+    npm as ``rack@2.2.26``, install scripts included. So npm runs only for a package this
+    project already gets from npm, and nothing else falls back to it.
+    """
+    if manager in ("pip", "uv"):
+        return "uv" if (project / "uv.lock").is_file() else ""
+    return "npm" if manager == "npm" and package in _from_npm(project) else ""
 
 
-def _build_command_str(pm: str, package: str, fix_version: str) -> str:
-    """Build the shell command string for display."""
+def _from_npm(project: Path) -> set[str]:
+    """The names in the project's package.json and npm lockfile."""
+    names = {name for name, _, _ in parse_lockfiles(project, only=["package-lock.json"])}
+    try:
+        manifest = json.loads((project / "package.json").read_text(encoding="utf-8"))
+        for section in ("dependencies", "devDependencies", "optionalDependencies"):
+            names.update(manifest.get(section) or {})
+    except (OSError, ValueError, AttributeError):
+        pass
+    return names
+
+
+def _command(pm: str, package: str, fix_version: str) -> list[str]:
     if pm == "uv":
-        return f"uv lock --upgrade-package {package}=={fix_version}"
-    # Default to npm-style
-    return f"npm install {package}@{fix_version}"
+        # Raise the locked version; pyproject.toml ranges stay as written.
+        return ["uv", "lock", "--upgrade-package", f"{package}=={fix_version}"]
+    if pm == "npm":
+        return ["npm", "install", f"{package}@{fix_version}"]
+    raise ValueError(f"depquiet does not run {pm!r}")
 
 
 @dataclass
@@ -203,11 +224,7 @@ class _CmdResult:
 
 def _run_fix(pm: str, package: str, fix_version: str, project: Path) -> _CmdResult:
     """Run the package manager command to fix a vulnerability."""
-    if pm == "uv":
-        # Raise the locked version; pyproject.toml ranges stay as written.
-        cmd = ["uv", "lock", "--upgrade-package", f"{package}=={fix_version}"]
-    else:
-        cmd = ["npm", "install", f"{package}@{fix_version}"]
+    cmd = _command(pm, package, fix_version)
 
     try:
         result = subprocess.run(

@@ -126,7 +126,7 @@ def test_a_java_sbom_with_log4shell_is_not_clean(tmp_path, monkeypatch):
         asked.extend(packages)
         return {"results": [{} for _ in packages]}
 
-    monkeypatch.setattr("depquiet.engine.query_osv_batch", answer)
+    monkeypatch.setattr("depquiet.parsers.osv.query_osv_batch", answer)
     purl = "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1?type=jar"
     log4j = {"type": "library", "name": "log4j-core", "version": "2.14.1", "purl": purl}
     system = {"type": "library", "name": "bash", "version": "5", "purl": "pkg:deb/debian/bash@5"}

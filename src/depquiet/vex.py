@@ -87,7 +87,8 @@ def build_vex(
     if not result.scanned:
         raise ValueError("Cannot generate OpenVEX from an incomplete scan.")
     if product_id is None:
-        manager = result.package_manager or "generic"
+        # What OSV.dev adds next to npm or Python does not rename the product.
+        manager = (result.package_manager or "generic").removesuffix("+osv")
         project = Path(result.project_path).name or "unknown"
         product_id = f"pkg:{manager}/{project}"
 

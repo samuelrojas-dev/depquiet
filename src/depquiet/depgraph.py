@@ -316,6 +316,9 @@ def _incomplete(graph: DependencyGraph, note: str) -> None:
 
 
 def _in_ecosystem(filename: str, ecosystem: str | None) -> bool:
+    """Whether ``ecosystem``'s graph reads this file; "other" is all but npm and Python."""
+    if ecosystem == "other":
+        return _source_ecosystem(filename) not in ("npm", "python")
     return ecosystem is None or _source_ecosystem(filename) in ("", ecosystem)
 
 

@@ -50,7 +50,7 @@ def _audit(package: str) -> dict:
 
 @pytest.mark.parametrize("failure", [OSError("network unavailable"), ScanError("lookup failed")])
 def test_sbom_query_failure_is_not_a_clean_scan(tmp_path: Path, failure: Exception) -> None:
-    with patch("depquiet.engine.query_osv_batch", side_effect=failure):
+    with patch("depquiet.parsers.osv.query_osv_batch", side_effect=failure):
         result = scan(tmp_path, audit_json=_sbom())
     assert result.scanned is False
     assert result.note
@@ -63,7 +63,9 @@ def test_cli_sbom_unscanned_exits_two(tmp_path: Path, capsys, offline: bool) -> 
     args = ["--path", str(tmp_path), "--from-sbom", str(sbom)]
     if offline:
         args.append("--offline")
-    with patch("depquiet.engine.query_osv_batch", side_effect=ScanError("network unavailable")):
+    with patch(
+        "depquiet.parsers.osv.query_osv_batch", side_effect=ScanError("network unavailable")
+    ):
         assert main(args) == 2
     output = capsys.readouterr()
     assert "nothing scanned" in output.err
@@ -74,7 +76,7 @@ def test_sbom_with_embedded_vulnerabilities_works_offline(tmp_path: Path) -> Non
     bom = _sbom()
     bom["components"][0]["bom-ref"] = "library"
     bom["vulnerabilities"] = [{"id": "GHSA-regression-finding", "affects": [{"ref": "library"}]}]
-    with patch("depquiet.engine.query_osv_batch") as query:
+    with patch("depquiet.parsers.osv.query_osv_batch") as query:
         result = scan(tmp_path, audit_json=bom, skip_epss=True)
     query.assert_not_called()
     assert result.scanned is True
@@ -89,7 +91,7 @@ def test_large_sbom_queries_all_packages_in_batches(tmp_path: Path) -> None:
     def query(packages):
         return {"results": [{} for _ in packages]}
 
-    with patch("depquiet.engine.query_osv_batch", side_effect=query) as mocked:
+    with patch("depquiet.parsers.osv.query_osv_batch", side_effect=query) as mocked:
         result = scan(tmp_path, audit_json=_sbom(1001))
     assert result.scanned is True
     assert [len(call.args[0]) for call in mocked.call_args_list] == [1000, 1]

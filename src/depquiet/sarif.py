@@ -259,7 +259,8 @@ def _build_locations(
 
     if not locations:
         # Default to the package manifest: the first one the project has.
-        candidates = _MANIFESTS.get(package_manager, ["package.json"])
+        own = tr.vuln.manifest
+        candidates = [own] if own else _MANIFESTS.get(package_manager, ["package.json"])
         manifest = next((m for m in candidates if (Path(project_path) / m).exists()), candidates[0])
         locations.append(
             {"physicalLocation": {"artifactLocation": {"uri": _join(prefix, manifest)}}}
