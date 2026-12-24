@@ -5,20 +5,24 @@ alerted? This command answers that from what the package registry really publish
 for maintainers and advisory editors, before or after publishing.
 
 ```bash
-depquiet advisory GHSA-2pxw-r47w-4p8c     # any OSV.dev ID: GHSA-, GO-, PYSEC-, RUSTSEC-
+depquiet advisory GHSA-w23q-4hw3-2pp6     # any OSV.dev ID: GHSA-, GO-, PYSEC-, RUSTSEC-
 depquiet advisory draft.json              # an OSV file you are still writing
 depquiet advisory GHSA-... --json         # for scripts
 ```
 
 ```
-GHSA-2pxw-r47w-4p8c Privilege Escalation on Linux/MacOS
+GHSA-w23q-4hw3-2pp6 Minio vulnerable to Privilege Escalation on Windows via Path separator manipulation
 
-  Go github.com/minio/minio: < 0.0.0-202303200415
-    ✗ fixed 0.0.0-202303200415 is a date with no commit. Go orders it before every real version
+  Go github.com/minio/minio: < 0.0.0-202303200735
+    ✗ fixed 0.0.0-202303200735 is a date with no commit. Go orders it before every real version
       that starts the same way, so it flags none of them.
     ✗ No version Go can install is in this range. Go's newest version of this module is
       v0.0.0-20260212201848-7aac2a2c5b7c.
 ```
+
+Run on December 24, 2026. [The correction](https://github.com/github/advisory-database/pull/13108) is
+waiting at GitHub. The one for `GHSA-2pxw-r47w-4p8c`, the same mistake in an advisory about a bug used in
+real attacks, was merged on December 23, and OSV.dev has reported it since then.
 
 ## What it reports
 

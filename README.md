@@ -312,7 +312,7 @@ depquiet --fix-evidence                  # Python: does your code even load what
 depquiet --range-check                   # vulnerable releases the advisory calls clean (Python, Rust, Go, PHP, Ruby, npm)
 depquiet --open-ranges                   # leads: releases past an advisory range that never named a fix
 depquiet --fix-plan plan.diff --fix-plan-report plan.md   # uv, Poetry, npm: the diff, and a pull request description
-depquiet advisory GHSA-2pxw-r47w-4p8c    # maintainers: which published versions does an advisory really flag?
+depquiet advisory GHSA-w23q-4hw3-2pp6    # maintainers: which published versions does an advisory really flag?
 depquiet org microsoft                   # every active repo of an org: what scanners miss (read-only)
 ```
 
