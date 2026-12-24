@@ -19,22 +19,23 @@ one line is in the way: your own pin, a parent package that caps the vulnerable 
 temporary copy of your project with **uv**, **Poetry** or **npm** and gives you the diff
 that lets the fixes install together. Your project is not touched until you apply it.
 
-In a Python project you trust, open the directory containing `uv.lock` and run the preview.
-
-```bash
-uvx --with pip-audit depquiet --fix-plan
-```
-
 **Is there malware in your lockfile? Was there ever?** On 22 December 2026 attackers published
-`pymilvus` 3.0.6. Pin it and run `pip-audit`: "No known vulnerabilities found", exit code 0. It is the
-same for all 104 malicious releases that PyPI removed from 61 projects that are alive: pip-audit asks
-PyPI, and PyPI no longer has them. `npm audit` has no malware advisory for 300 releases that npm
-removed, among them `posthog-js` 1.297.3 and `@nx/devkit` 21.5.0. depquiet looks up every release you
-lock, never filters malware, and reads your whole git history for it
-([how, and the numbers](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/malware.md)). Until 0.116.0 depquiet missed them too.
+`pymilvus` 3.0.6. On a computer that has it installed, `pip-audit` answers "No known vulnerabilities
+found", exit code 0. It is the same for all 104 malicious releases that PyPI removed from 61 projects
+that are alive: pip-audit asks PyPI, and PyPI no longer has them. `npm audit` has no malware advisory
+for 300 releases that are gone from npm, among them `posthog-js` 1.297.3 and `@nx/devkit` 21.5.0.
+depquiet looks up every release you lock, never filters malware, and reads your whole git history for
+it ([how, and the numbers](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/malware.md)).
+Until 0.116.0 depquiet missed them too.
 
 ```bash
 uvx depquiet history
+```
+
+In a Python project you trust, open the directory containing `uv.lock` and preview the fix plan.
+
+```bash
+uvx --with pip-audit depquiet --fix-plan
 ```
 
 The preview leaves your project files alone. A completed scan exits with code `1` when it finds an actionable alert.
