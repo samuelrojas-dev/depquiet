@@ -33,7 +33,7 @@ Of the 6,580 advisories on Packagist packages that GitHub has reviewed (December
 | Name only applications (Composer's `"type": "project"`) | 2,744 (41.7%) | 274 | 737 |
 | The same, without the applications found installed in some public lockfile | 1,652 (25.1%) | 211 | 463 |
 
-So at least one in four PHP advisories names something no lockfile is expected to hold. The second row
+So about one in four PHP advisories names something no lockfile is expected to hold. The second row
 leaves out 24 of the 140 applications, because at least one of the 337 public lockfiles read has them
 (up to 20 for each name, from GitHub's code search, which does not index the largest files). Some of the
 24 are libraries marked as projects by mistake, like `codeigniter4/framework`.
@@ -62,9 +62,9 @@ Snipe-IT 7.0.10 has 47, phpMyFAQ 4.0.0 has 36, MantisBT 2.26.1 and Admidio 4.3.5
    Firefly III, Froxlor, Grav, Joomla, LibreNMS, Magento Open Source, MantisBT, Mautic, MediaWiki,
    Microweber, Moodle, phpBB, phpMyAdmin, phpMyFAQ, PrestaShop and Snipe-IT. No lockfile is needed.
 
-Between them they cover the applications of 2,743 of the 2,744 advisories. OSV.dev is asked for the public name of the application
-and its version, nothing else. In a clone with no release tag and no version file, the report says that
-the application was not checked.
+Between them they cover the applications of 2,743 of the 2,744 advisories. OSV.dev is asked for the
+public name of the application and its version, nothing else. In a clone with no release tag and no
+version file, the report says that the application was not checked.
 
 `--json` lists what was checked under `applications`, and each alert has `application` and
 `advisory_name`. `--from-sbom` finds the first group too. If you give depquiet another scanner's report,
