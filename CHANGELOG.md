@@ -5,7 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.113.0] - 2026-12-23
+
+### Added
+- Every scan reports two more packages that carry the Langflow Python REPL remote code execution
+  (CVE-2026-10561, critical): `lfx` and `langflow-base` on PyPI. GitHub's advisory
+  GHSA-8qpj-27x8-pwpq names only `langflow`, but the Python Interpreter and Python REPL components
+  and the fix live in `lfx`, the Langflow executor: `lfx` 1.10.0 runs the user's Python with no
+  gate and 1.10.1 adds one, and `langflow-base` 0.10.0 depends on the unpatched `lfx` and is fixed
+  in 0.10.1. The two sibling Langflow advisories already name `lfx` and `langflow-base`, so a
+  direct install of either is unflagged for this one. The correction was sent to GitHub
+  ([#13211](https://github.com/github/advisory-database/pull/13211)); each release was read to see
+  which code it has.
 
 ### Added
 - `corrections/pr_audit.py`: checks that every open correction's pull request still says what its
