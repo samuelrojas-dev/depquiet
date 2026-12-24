@@ -476,6 +476,9 @@ def find_cve_in_json(data: dict[str, Any], cve_id: str) -> TriageResult | None:
         is_dev=entry.get("is_dev", "dev_dependency" in entry.get("reasons", [])),
         outside_range=str(entry.get("outside_range") or ""),
         wrong_package=str(entry.get("wrong_package") or ""),
+        application=str(entry.get("application") or ""),
+        advisory_name=str(entry.get("advisory_name") or ""),
+        manifest=str(entry.get("manifest") or ""),
         is_direct=entry.get("is_direct") is not False,
     )
     reasons = [

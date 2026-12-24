@@ -49,7 +49,7 @@ requests"). `--force` overwrites an existing file.
     sbom: sbom.cdx.json
 ```
 
-The action installs the depquiet version of the tag you reference, plus pip-audit for Python projects (`install-pip-audit: false` to skip; uv and Poetry when `check-fixes` or `fix-pr` need them, all three at pinned versions: pip-audit 2.10.1, uv 0.13.8, Poetry 2.5.1, unless the runner already has uv or Poetry), runs it, uploads SARIF to GitHub Code Scanning, uploads the SBOM as a build artifact, and fails the build if ACTION items are found. A repository with npm and Python dependencies is scanned for both; `scanner: uv` (or `npm`, `pnpm`, `pip`) limits it to one.
+The action installs the depquiet version of the tag you reference, plus pip-audit for Python projects (`install-pip-audit: false` to skip; uv and Poetry when `check-fixes` or `fix-pr` need them, all three at pinned versions: pip-audit 2.10.1, uv 0.13.8, Poetry 2.5.1, unless the runner already has uv or Poetry), runs it, uploads SARIF to GitHub Code Scanning, uploads the SBOM as a build artifact, and fails the build if ACTION items are found. A repository with npm and Python dependencies is scanned for both, and its other lockfiles (`composer.lock`, `Gemfile.lock`, `go.sum`, `Cargo.lock`...) through OSV.dev; `scanner: uv` (or `npm`, `pnpm`, `pip`) limits it to one.
 
 The action automatically writes a **Job Summary** to the PR checks page with severity badges, EPSS scores, fix versions, and a filtered breakdown.
 

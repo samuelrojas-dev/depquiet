@@ -35,9 +35,11 @@ import re
 import tomllib
 import urllib.parse
 import urllib.request
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from depquiet import applications
 from depquiet.models import Severity, Vulnerability, short_title
 from depquiet.scanners import ScanError, is_tooling_requirements, requirement_files
 
@@ -432,6 +434,40 @@ _LOCKFILE_PARSERS: list[tuple[str, Any]] = [
 ]
 
 
+# What a native scanner's run covers, npm audit's or pnpm audit's, pip-audit's or uv audit's.
+OWN_LOCKFILES = {
+    "npm": ["package-lock.json", "yarn.lock", "pnpm-lock.yaml"],
+    "python": ["uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt"],
+}
+
+
+# The file to point at for each ecosystem's alerts: the first one the project has.
+_HOLDERS = {
+    "PyPI": ("uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt"),
+    "npm": ("package-lock.json", "yarn.lock", "pnpm-lock.yaml"),
+    "Go": ("go.mod", "go.sum"),
+    "crates.io": ("Cargo.lock",),
+    "Pub": ("pubspec.lock",),
+    "RubyGems": ("Gemfile.lock",),
+    "Packagist": ("composer.lock",),
+    "NuGet": ("packages.lock.json",),
+    "Maven": ("gradle.lockfile",),
+}
+
+
+def _holder(project: Path, ecosystem: str) -> str:
+    names = _HOLDERS.get(ecosystem, ())
+    return next((name for name in names if (project / name).exists()), "")
+
+
+def other_lockfiles(project: Path, covered: set[str]) -> list[str]:
+    """The project's lockfiles that the native scanners of the ``covered`` ecosystems ("npm",
+    "python") do not read: ``composer.lock``, ``Gemfile.lock``, ``go.sum``, ``Cargo.lock``, and
+    ``yarn.lock`` where neither npm nor pnpm runs."""
+    read = {name for ecosystem in covered for name in OWN_LOCKFILES[ecosystem]}
+    return [name for name, _ in _LOCKFILE_PARSERS if name not in read and (project / name).exists()]
+
+
 def requirement_variants(project: Path) -> list[Path]:
     """Requirement files other than ``requirements.txt``: ``requirements-*.txt`` and
     ``requirements/*.txt``.
@@ -473,8 +509,10 @@ def parse_runtimes(project: Path) -> list[PackageInfo]:
     return [(name, version, PNPM_RUNTIME) for name, version in lock.runtimes]
 
 
-def parse_lockfiles(project: Path, unreadable: list[str] | None = None) -> list[PackageInfo]:
-    """Parse all lockfiles in a project, returning deduplicated packages.
+def parse_lockfiles(
+    project: Path, unreadable: list[str] | None = None, only: list[str] | None = None
+) -> list[PackageInfo]:
+    """Parse all lockfiles in a project, or those named in ``only``, deduplicated.
 
     A lockfile that cannot be parsed is skipped; its name is appended to
     ``unreadable`` so the caller can refuse to present the rest as a full scan.
@@ -490,7 +528,7 @@ def parse_lockfiles(project: Path, unreadable: list[str] | None = None) -> list[
         for f in requirement_variants(project)
     ]
     for lockfile_name, path, parser_func in sources:
-        if path.exists():
+        if path.exists() and (only is None or lockfile_name in only):
             try:
                 packages = parser_func(path)
             except (ValueError, KeyError, IndexError, TypeError, AttributeError, OSError) as e:
@@ -591,7 +629,8 @@ def _osv_severity(vuln_data: dict[str, Any]) -> Severity | None:
 
 
 def _vkey(version: str) -> tuple[Any, ...] | None:
-    """A loose sort key: the release numbers, then 0 for a pre-release, 1 otherwise."""
+    """A loose sort key: the release numbers, 0 for a pre-release or 1 otherwise, then the
+    number of a patch to that release (Composer's ``2.4.7-p8``)."""
     match = re.match(r"v?(\d+(?:\.\d+)*)(.*)", version.strip())
     if not match:
         return None
@@ -600,7 +639,8 @@ def _vkey(version: str) -> tuple[Any, ...] | None:
         parts.pop()
     rest = match[2].lstrip(".-+_").lower()
     pre = bool(rest) and not re.match(r"(post|patch|pl|p\d|\d)", rest)
-    return (tuple(parts), 0 if pre else 1)
+    patch = re.match(r"(?:post|patch|pl|p)[.-]?(\d+)", rest)
+    return (tuple(parts), 0 if pre else 1, int(patch[1]) if patch else 0)
 
 
 def _extract_fix_version(vuln_data: dict[str, Any], package_name: str, installed: str = "") -> str:
@@ -772,6 +812,50 @@ def parse_osv_response(
     return list(found.values())
 
 
+def osv_alerts(
+    packages: list[PackageInfo], apps: list[applications.Application] | None = None
+) -> list[Vulnerability]:
+    """Every alert OSV.dev has for ``packages``, and for the applications among them or in
+    ``apps``, which its advisories know by another name."""
+    try:
+        vulns: list[Vulnerability] = []
+        for i in range(0, len(packages), 1000):
+            batch = packages[i : i + 1000]
+            vulns.extend(parse_osv_response(query_osv_batch(batch), batch))
+        for app in applications.distinct([*applications.among(packages), *(apps or [])]):
+            for named in app.named if app.released else ():
+                asked = [(named, app.version, _ECOSYSTEM_PACKAGIST)]
+                vulns.extend(_application_alerts(app, asked, packages, vulns))
+    except (OSError, json.JSONDecodeError, urllib.error.URLError) as e:
+        raise ScanError(f"could not reach OSV.dev ({e}).") from e
+    return vulns
+
+
+def _application_alerts(
+    app: applications.Application,
+    asked: list[PackageInfo],
+    packages: list[PackageInfo],
+    reported: list[Vulnerability],
+) -> list[Vulnerability]:
+    """The alerts OSV.dev has for ``app`` under the name ``asked``, without the ones reported.
+
+    An advisory that also names a locked package was matched, or ruled out, by that name.
+    """
+    locked = {name.lower() for name, _, ecosystem in packages if ecosystem == _ECOSYSTEM_PACKAGIST}
+    seen = {v.cve for v in reported}
+    kept = [
+        record
+        for record in query_osv_batch(asked)["results"][0].get("vulns", [])
+        if not locked
+        & {a.get("package", {}).get("name", "").lower() for a in record.get("affected", [])}
+    ]
+    return [
+        replace(vuln, package=app.package, application=app.title, advisory_name=asked[0][0])
+        for vuln in parse_osv_response({"results": [{"vulns": kept}]}, asked)
+        if vuln.cve not in seen
+    ]
+
+
 class OsvScanner:
     """Standalone vulnerability scanner using lockfiles + OSV.dev."""
 
@@ -779,8 +863,8 @@ class OsvScanner:
 
     @staticmethod
     def detect(project: Path) -> bool:
-        """Detect if any supported lockfile exists."""
-        return len(detect_lockfiles(project)) > 0
+        """Detect if any supported lockfile exists, or an application depquiet knows."""
+        return len(detect_lockfiles(project)) > 0 or bool(applications.at(project))
 
     @staticmethod
     def parse(audit_json: dict[str, Any], project: Path) -> list[Vulnerability]:
@@ -790,27 +874,36 @@ class OsvScanner:
         return []
 
     @classmethod
-    def scan_checked(cls, project: Path) -> list[Vulnerability]:
+    def scan_checked(
+        cls, project: Path, only: list[str] | None = None, *, application: bool = True
+    ) -> list[Vulnerability]:
         """Like :meth:`scan`, but raise ScanError if any OSV.dev query fails.
 
-        A partial or failed lookup must not read as "no vulnerabilities".
+        A partial or failed lookup must not read as "no vulnerabilities". ``only`` names the
+        lockfiles to read, when other scanners read the rest; ``application``, whether to look
+        up the application the project is, which one of them does.
         """
         unreadable: list[str] = []
-        packages = parse_lockfiles(project, unreadable)
+        packages = parse_lockfiles(project, unreadable, only)
         if unreadable:
             # Scanning the lockfiles that did parse would look like a full report.
             raise ScanError("could not read " + "; ".join(unreadable) + ".")
-        if not packages:
-            raise ScanError("found lockfiles but could not read any packages from them.")
-        all_vulns: list[Vulnerability] = []
-        for i in range(0, len(packages), 1000):
-            batch = packages[i : i + 1000]
-            try:
-                response = query_osv_batch(batch)
-            except (OSError, json.JSONDecodeError, urllib.error.URLError) as e:
-                raise ScanError(f"could not reach OSV.dev ({e}).") from e
-            all_vulns.extend(parse_osv_response(response, batch))
-        return all_vulns
+        apps = applications.at(project) if application else []
+        if not packages and not apps:
+            held = " and ".join(name for name in only or [] if (project / name).exists())
+            raise ScanError(
+                f"{held} gives no exact version."
+                if held
+                else "found lockfiles but could not read any packages from them."
+            )
+        alerts = osv_alerts(packages, apps)
+        holders = {(name, version): _holder(project, eco) for name, version, eco in packages}
+        files = {app.title: app.file for app in apps if (project / app.file).is_file()}
+        for vuln in alerts:
+            vuln.manifest = holders.get((vuln.package, vuln.version)) or files.get(
+                vuln.application, ""
+            )
+        return alerts
 
     @classmethod
     def scan(cls, project: Path) -> list[Vulnerability]:

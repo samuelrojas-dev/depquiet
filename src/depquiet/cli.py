@@ -20,11 +20,12 @@ import json
 import os
 import sys
 import tempfile
-from dataclasses import asdict
+from collections import Counter
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
-from depquiet import __version__
+from depquiet import __version__, applications
 from depquiet.annotations import build_annotations, write_annotations
 from depquiet.assessment import assess_finding, decision_trace_to_json
 from depquiet.baseline import apply_baseline, load_baseline
@@ -1215,12 +1216,13 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             if args.fix_plan is not None
             else "--check-fixes"
         )
+        own = _alerts_of(result, "npm" if is_npm_project(args.path) else "uv")
         if merged.offline:
             warnings.append(f"depquiet: {flag} needs network access; skipped (--offline).")
         elif is_npm_project(args.path):
             # npm: the plan is the check, verified with npm on a copy.
             if args.fix_plan is not None:
-                fix_plan = build_npm_plan(result, args.path, include_filtered=args.fix_filtered)
+                fix_plan = build_npm_plan(own, args.path, include_filtered=args.fix_filtered)
                 if args.test is not None:
                     warnings.append(TEST_UV_ONLY)
             else:
@@ -1232,7 +1234,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             # Poetry has no per-fix dry run to report on: the plan is the check.
             if args.fix_plan is not None:
                 fix_plan = build_poetry_plan(
-                    result,
+                    own,
                     args.path,
                     include_filtered=args.fix_filtered,
                     raise_python_floor=args.raise_python_floor,
@@ -1245,14 +1247,14 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
                     "--fix-plan, which verifies the fixes with Poetry's resolver."
                 )
         else:
-            checks, check_note = check_fixes(result, args.path, include_filtered=args.fix_filtered)
+            checks, check_note = check_fixes(own, args.path, include_filtered=args.fix_filtered)
             if check_note and args.fix_plan is not None and not (args.path / "uv.lock").exists():
                 check_note = FIX_PLAN_UNSUPPORTED  # --fix-plan also covers Poetry
             if check_note:
                 warnings.append(f"depquiet: {check_note.replace('--check-fixes', flag)}")
             elif args.fix_plan is not None:
                 fix_plan = build_fix_plan(
-                    result,
+                    own,
                     args.path,
                     checks,
                     raise_python_floor=args.raise_python_floor,
@@ -1274,18 +1276,33 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             elif not found:
                 warnings.append("depquiet: --fix-evidence reads Python alerts; there are none.")
 
+    in_sbom: list[tuple[str, str, str]] = []
+    if isinstance(audit_json, dict) and (is_cyclonedx(audit_json) or is_spdx(audit_json)):
+        in_sbom = SbomParser.extract_packages(audit_json)
+    in_lockfiles = parse_lockfiles(args.path)
+    apps = applications.among(in_sbom or in_lockfiles)
+    if not in_sbom:
+        apps += applications.at(args.path)
+    apps = applications.distinct(apps)
+    checked = bool(in_sbom) or (audit_json is None and "osv" in result.package_manager.split("+"))
+    counts = Counter(tr.vuln.application for tr in result.results if tr.vuln.application)
+    if checked:
+        notices.extend(applications.lines(apps, counts))
+    elif audit_json is not None:
+        notices.extend(applications.not_in_report(apps))
+    if audit_json is None and (line := applications.unread(args.path)):
+        notices.append(line)
+
     corrections: list[Correction] | None = None
     if not args.no_corrections:
-        locked = parse_lockfiles(args.path) + parse_runtimes(args.path)
-        if isinstance(audit_json, dict) and (is_cyclonedx(audit_json) or is_spdx(audit_json)):
-            locked += SbomParser.extract_packages(audit_json)
+        locked = in_lockfiles + parse_runtimes(args.path) + in_sbom
         corrections = without_test_browsers(check_corrections(locked), args.path, locked)
         corrections = with_go_imports(corrections, args.path)
         notices.extend(correction_lines(corrections))
 
     open_ranges: list[OpenRange] | None = None
     if args.open_ranges:
-        open_ranges = check_open_ranges(parse_lockfiles(args.path))
+        open_ranges = check_open_ranges(in_lockfiles)
         notices.extend(open_range_lines(open_ranges))
 
     range_check: list[Missed] | None = None
@@ -1346,6 +1363,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             corrections=corrections,
             open_ranges=open_ranges,
             dependabot=dependabot,
+            apps=apps if checked else None,
         )
     else:
         print_scan_result(result, plan_follows=fix_plan is not None, missed=len(corrections or []))
@@ -1394,7 +1412,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
             and not (args.apply and unconfirmed)
         ):
             args.fix_plan_report.write_text(
-                fix_plan_markdown(fix_plan, result, __version__), encoding="utf-8"
+                fix_plan_markdown(fix_plan, _alerts_of(result, fix_plan.tool), __version__),
+                encoding="utf-8",
             )
         if not fix_plan.included:
             # Asked for files, got none: say so, instead of leaving the user to look
@@ -1673,10 +1692,22 @@ def _has_planned_lock(project: Path) -> bool:
     return bool(_plan_resolver(project))
 
 
+def _alerts_of(result: ScanResult, tool: str) -> ScanResult:
+    """``result`` with only the alerts of the lockfile that ``tool`` changes: a crate or a gem
+    can have the name of a Python or npm package."""
+    if "+" not in result.package_manager:
+        return result
+    managers = {"npm"} if tool == "npm" else {"pip", "uv", "poetry"}
+    own = [r for r in result.results if r.vuln.package_manager in managers]
+    return replace(result, results=own)
+
+
 def _still_open(result: ScanResult, plan: FixPlan) -> list[TriageResult]:
-    """ACTION alerts in packages the plan does not fully fix."""
-    fixed = {_pep503(i.package) for i in plan.included if not (i.partial or i.forked_below)}
-    return [r for r in result.action if _pep503(r.vuln.package) not in fixed]
+    """ACTION alerts the plan does not fully fix."""
+    names = {_pep503(i.package) for i in plan.included if not (i.partial or i.forked_below)}
+    own = _alerts_of(result, plan.tool).action
+    fixed = {id(r) for r in own if _pep503(r.vuln.package) in names}
+    return [r for r in result.action if id(r) not in fixed]
 
 
 def _plan_hint(result: ScanResult, project: Path) -> str:
@@ -1685,13 +1716,15 @@ def _plan_hint(result: ScanResult, project: Path) -> str:
     A first scan ended on the alert list, and nothing said that depquiet can
     work out the change that closes them (end-to-end review, 2026-11-27).
     """
-    if not any(r.vuln.fix_version for r in result.action):
-        return ""
     resolver = _plan_resolver(project)
-    if not resolver:
+    if not resolver or not any(r.vuln.fix_version for r in _alerts_of(result, resolver).action):
         return ""
+    # In a report on several ecosystems the plan covers one lockfile.
+    which = "these" if "+" not in result.package_manager else "the npm"
+    if resolver != "npm" and which != "these":
+        which = "the Python"
     return (
-        f"➡️  Next: depquiet --fix-plan works out one change for these alerts and checks it "
+        f"➡️  Next: depquiet --fix-plan works out one change for {which} alerts and checks it "
         f"with {resolver} on a copy of the project. It changes nothing; depquiet --fix applies it."
     )
 
@@ -1754,6 +1787,7 @@ def _print_json(
     corrections: list[Correction] | None = None,
     open_ranges: list[OpenRange] | None = None,
     dependabot: DependabotStatus | None = None,
+    apps: list[applications.Application] | None = None,
 ) -> None:
     """Print machine-readable JSON output."""
     results_list: list[dict[str, Any]] = []
@@ -1763,6 +1797,7 @@ def _print_json(
         "package_manager": result.package_manager,
         "total_dependencies": result.total_dependencies,
         "scanned": result.scanned,
+        "partial": result.partial,
         "note": result.note,
         # Whether KEV was checked: without it, no "kev" entry means unknown.
         "kev_checked": result.kev_checked,
@@ -1792,6 +1827,9 @@ def _print_json(
             **({"aliases": tr.vuln.aliases} if tr.vuln.aliases else {}),
             **({"outside_range": tr.vuln.outside_range} if tr.vuln.outside_range else {}),
             **({"wrong_package": tr.vuln.wrong_package} if tr.vuln.wrong_package else {}),
+            **({"application": tr.vuln.application} if tr.vuln.application else {}),
+            **({"advisory_name": tr.vuln.advisory_name} if tr.vuln.advisory_name else {}),
+            **({"manifest": tr.vuln.manifest} if tr.vuln.manifest else {}),
             "title": tr.vuln.title,
             "url": tr.vuln.url,
             "verdict": tr.verdict.value,
@@ -1834,6 +1872,9 @@ def _print_json(
         out["fix_plan"] = fix_plan.to_dict()
     if range_check is not None:
         out["range_check"] = [m.to_dict() for m in range_check]
+    if apps:
+        alerts = Counter(tr.vuln.application for tr in result.results)
+        out["applications"] = [app.to_dict(alerts[app.title]) for app in apps]
     if corrections is not None:
         out["advisory_corrections"] = [c.to_dict() for c in corrections]
     if open_ranges is not None:

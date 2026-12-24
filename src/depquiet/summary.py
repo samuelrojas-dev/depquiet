@@ -36,6 +36,8 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
     # Title with status badge
     if not result.results and missed:
         lines.append(f"## ⚠️ depquiet — {missed} your scanner does not report")
+    elif not result.results and result.partial:
+        lines.append("## ⚠️ depquiet — No alerts, but not everything was scanned")
     elif not result.results:
         lines.append("## ✅ depquiet — All clear")
     elif action_count == 0:
@@ -54,9 +56,14 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
     )
     lines.append("")
 
+    if result.partial:
+        lines.append(f"⚠️ {result.note}")
+        lines.append("")
+
     if not result.results:
-        lines.append("The scanner reports nothing." if missed else "No vulnerabilities found. 🎉")
-        return "\n".join(lines)
+        clean = "" if result.partial else "No vulnerabilities found. 🎉"
+        lines.append("The scanner reports nothing." if missed else clean)
+        return "\n".join(lines).rstrip("\n")
 
     lines.append("Priorities guide triage. Product impact remains under investigation.")
     lines.append("")

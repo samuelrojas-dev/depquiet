@@ -105,7 +105,7 @@ def test_an_sbom_is_checked_too(tmp_path: Path, capsys, monkeypatch, piped):
     )
     # OSV.dev knows nothing about it, and there is no lockfile to read it from.
     with (
-        patch("depquiet.engine.query_osv_batch", return_value={"results": [{}]}),
+        patch("depquiet.parsers.osv.query_osv_batch", return_value={"results": [{}]}),
         contextlib.suppress(SystemExit),
     ):
         monkeypatch.setattr("sys.stdin", io.StringIO(sbom.read_text(encoding="utf-8")))

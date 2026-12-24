@@ -247,10 +247,12 @@ class DependencyGraph:
     # -- loading ----------------------------------------------------------
 
     @classmethod
-    def from_project(cls, project: Path, *, ecosystem: str | None = None) -> DependencyGraph:
+    def from_project(
+        cls, project: Path, *, ecosystem: str | frozenset[str] | None = None
+    ) -> DependencyGraph:
         """Build the graph from every supported manifest/lockfile in ``project``.
 
-        ``ecosystem`` ("npm", "python", ...) keeps only that ecosystem's
+        ``ecosystem`` ("npm", "python", ..., or a set) keeps only that ecosystem's
         manifests and lockfiles, for a report known to come from one package
         manager: an npm advisory for ``glob`` is not about the crate of the
         same name, and a Cargo.lock path to that crate is not a path to it.
@@ -315,8 +317,15 @@ def _incomplete(graph: DependencyGraph, note: str) -> None:
         graph.coverage_observations.append(note)
 
 
-def _in_ecosystem(filename: str, ecosystem: str | None) -> bool:
-    return ecosystem is None or _source_ecosystem(filename) in ("", ecosystem)
+# What ``_source_ecosystem`` can answer, but for the two that have native scanners.
+OTHER_ECOSYSTEMS = frozenset({"rust", "ruby", "php", "dotnet", "dart", "go", "maven"})
+
+
+def _in_ecosystem(filename: str, ecosystem: str | frozenset[str] | None) -> bool:
+    source = _source_ecosystem(filename)
+    if ecosystem is None or not source:
+        return True
+    return source == ecosystem if isinstance(ecosystem, str) else source in ecosystem
 
 
 def _load_scope(
@@ -326,7 +335,7 @@ def _load_scope(
     recursive: bool,
     skip: set[Path] | None = None,
     locks_edges_only: bool = False,
-    ecosystem: str | None = None,
+    ecosystem: str | frozenset[str] | None = None,
 ) -> DependencyGraph:
     graph = DependencyGraph(scope_path=scope.relative_to(project).as_posix())
     for path in _iter_files(
@@ -438,7 +447,7 @@ def _workspace_graph(
     project: Path,
     members: dict[str, set[str]],
     observations: list[str],
-    ecosystem: str | None = None,
+    ecosystem: str | frozenset[str] | None = None,
 ) -> DependencyGraph:
     aggregate = DependencyGraph()
     shared = DependencyGraph()
