@@ -30,6 +30,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import Severity, Vulnerability, nearest_fix, short_title
 
 
@@ -107,6 +108,7 @@ class UvAuditParser:
                     is_direct=True,
                     severity_known=False,
                     aliases=[a for a in aliases if a != advisory],
+                    malware=malware.marked([advisory, *aliases]),
                 )
             )
         return vulns

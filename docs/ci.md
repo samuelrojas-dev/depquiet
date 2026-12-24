@@ -14,7 +14,8 @@ with ratings) to gate on it.
 ## Exit codes
 
 - `0` — No ACTION items at or above the `--fail-on` threshold (safe to pass)
-- `1` — ACTION items found at or above the threshold (fail the build)
+- `1` — ACTION items found at or above the threshold (fail the build). [Malware](malware.md)
+  counts whatever the threshold, except with `--fail-on none`
 - `2` — Nothing was scanned: no supported manifest or lockfile, a lockfile that needs
   OSV.dev while `--offline` is set, or an input that cannot be read (`--stdin`,
   `--from-sbom`, `--kev-file`, `--baseline`). depquiet never reports an unscanned project
@@ -92,7 +93,7 @@ read-only.
 
 **Action inputs:** `path`, `scanner`, `epss-threshold`, `offline`, `sarif`, `templates`, `policy`, `sbom`, `sbom-format`, `from-sbom`, `ignore`, `license`, `baseline`, `kev`, `kev-file`, `html`, `annotations`, `vex`, `diff-base`, `pr-comment`, `check-fixes`, `fix-evidence`, `range-check`, `dependabot-check`, `fail-on-action`, `fail-on`, `python-version`, `install-pip-audit`, `fix-pr`, `fix-pr-test`, `fix-pr-branch`, `fix-pr-token`.
 
-**Action outputs:** `total`, `action`, `review`, `filtered` (alert counts), `sarif-file` and
+**Action outputs:** `total`, `action`, `review`, `filtered`, `malware` (alert counts), `sarif-file` and
 `sbom-file` (paths, when generated), `diff-new` and `diff-fixed` (when `diff-base` is set),
 `fix-pr-url` (when `fix-pr` opened or updated a pull request).
 
@@ -151,6 +152,31 @@ opentelemetry-api and wcmatch (8 advisories).
 The issue comes from depquiet's own scan of the lockfile, not from the Security tab: a
 workflow's `GITHUB_TOKEN` gets 403 on the Dependabot alerts API, with or without
 `security-events`. Counts can differ a little from GitHub's.
+
+## Was malware ever locked here? (`depquiet history`)
+
+After an attack like the one on axios or pymilvus, this says whether any lockfile in the
+repository's history named a malicious release, on any branch ([Malware](malware.md)). It fails
+when one did. `fetch-depth: 0` matters: without it the checkout has only the last commit, and
+depquiet says that it cannot tell (exit code 2).
+
+```yaml
+name: malware history
+on:
+  schedule: [{cron: "17 6 * * *"}]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: pipx run depquiet history --since "3 months ago"
+```
 
 ## GitHub Actions (manual)
 

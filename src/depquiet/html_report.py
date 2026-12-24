@@ -16,6 +16,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from depquiet import malware
 from depquiet.assessment import assess_finding, decision_trace_to_json
 from depquiet.models import FilterReason, ScanResult, TriageResult, epss_percent
 
@@ -49,6 +50,10 @@ def render_html(result: ScanResult) -> str:
             f"{action_count} action required" if action_count else "No action-priority findings"
         )
         context = "<p>Priorities guide triage. Product impact remains under investigation.</p>"
+    if result.malware:
+        found = ", ".join(malware.releases(tr.vuln for tr in result.malware))
+        status = "Malware in your dependencies"
+        context = f"<p>🦠 <strong>Malware: {_esc(found)}.</strong> {_esc(malware.ADVICE)}</p>"
     if result.scanned and result.partial:
         context += f"<p>{_esc(result.note)}</p>"
 
@@ -274,6 +279,8 @@ def _finding_row(tr: TriageResult) -> str:
         cve_cell += f'<br><small class="alias">{_esc(tr.vuln.cve_id)}</small>'
 
     reasons = ", ".join(r.value.replace("_", " ") for r in tr.reasons) if tr.reasons else "—"
+    if tr.vuln.malware_doubt:
+        reasons = f"Malware? {tr.vuln.malware_doubt}"
 
     return (
         f"<tr>"

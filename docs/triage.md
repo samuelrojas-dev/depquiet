@@ -20,6 +20,7 @@ else it keeps, and it sorts and explains it:
 
 | Signal | Effect |
 |---|---|
+| **Malware** | ACTION, first in every report, whatever the rows below say: a hijacked release runs when it is installed, also for development. A report that something else contradicts goes to **review** with the reason ([Malware](malware.md)) |
 | **Dev dependencies** | **Filtered** when every known dependency path is for development, with no production parent. For npm, also when every locked copy inside the advisory's range is one the lockfile marks as development-only (unless `package.json` declares that top-level copy for production: then the lockfile is stale) |
 | **Reachability** | Never filters. A production package that nothing imports, directly or through the production dependencies that bring it in, is shown for **review**: another library may load it at runtime |
 | **Test-only use** | Never filters. A production package imported only from test files is shown for **review**: an ORM loads its database driver from a dialect name (Sequelize, TypeORM, Knex and `pg`), Next.js loads `sharp`, PyJWT loads `cryptography`, and no import names them |

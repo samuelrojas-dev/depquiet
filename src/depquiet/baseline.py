@@ -304,6 +304,8 @@ def apply_baseline(
                 accepted_rows[index] = [context.context_id for context in row_contexts]
 
     for index, tr in enumerate(result.results):
+        if tr.vuln.malware:
+            continue  # accepted while it was filtered as development-only, or never read
         if isinstance(baseline_keys, InstanceBaseline):
             matched = index in accepted_rows
             rule_id = "baseline:v2:" + ",".join(accepted_rows.get(index, []))

@@ -97,6 +97,10 @@ for its severity, CVE aliases and fixed versions. All pages and advisory lookups
 succeed before the scan is considered complete, and a lockfile that cannot be parsed stops
 the scan instead of being left out of it. Use `--offline` to skip OSV.dev queries.
 
+Whatever scanner runs, OSV.dev is also asked which of the locked npm and Python releases are known
+malware, the ones in development requirement files included: `npm audit` does not have them all and
+`pip-audit` skips what PyPI removed ([Malware](malware.md)).
+
 A project with `pnpm-lock.yaml` is audited with `pnpm audit` when pnpm is installed, and
 through OSV.dev otherwise. A Yarn project is scanned from `yarn.lock` through OSV.dev:
 `npm audit` cannot read that file.

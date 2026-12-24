@@ -15,7 +15,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from depquiet import __version__
+from depquiet import __version__, malware
 from depquiet.assessment import assess_finding, decision_trace_to_json
 from depquiet.models import ScanResult, TriageResult, Verdict
 from depquiet.rangecheck import Missed
@@ -165,6 +165,8 @@ def _level(tr: TriageResult) -> str:
     A placeholder must not turn an ACTION item into a warning that code
     scanning merge protection lets through (the --fail-on rule).
     """
+    if tr.vuln.malware and tr.verdict == Verdict.ACTION:
+        return "error"
     if tr.vuln.severity_known:
         return _severity_to_level(tr.vuln.severity.value)
     return "error" if tr.verdict == Verdict.ACTION else "warning"
@@ -186,6 +188,10 @@ def _build_message(tr: TriageResult) -> str:
     vuln = tr.vuln
     parts = [f"{vuln.package}@{vuln.version}: {vuln.title or vuln.cve}"]
 
+    if vuln.malware:
+        parts = [f"MALWARE: {parts[0]}", malware.ADVICE.rstrip(".")]
+    elif vuln.malware_doubt:
+        parts.append(f"Malware? {vuln.malware_doubt.rstrip('.')}")
     if vuln.fix_version:
         parts.append(f"Fix: update to {vuln.fix_label}")
 

@@ -8,8 +8,10 @@ Colors and symbols make it scannable in <5 seconds.
 from __future__ import annotations
 
 import sys
+import textwrap
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import (
     FilterReason,
     ScanResult,
@@ -93,7 +95,7 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
         return
 
     total = len(result.results)
-    action = sorted(result.action, key=_priority)
+    action = sorted((r for r in result.action if not r.vuln.malware), key=_priority)
     review = sorted(result.review, key=_priority)
     filtered = result.filtered
 
@@ -104,6 +106,9 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
         f"({_count(result.total_dependencies, 'vulnerable package')})"
     )
     print()
+
+    if result.malware:
+        _print_malware(result.malware)
 
     # Filtered summary
     if filtered:
@@ -146,6 +151,9 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
             print(
                 f"   {r.vuln.cve:20s} {r.vuln.package:25s} {r.vuln.severity_label:10s} {epss_str}"
             )
+            if r.vuln.malware_doubt:
+                for line in textwrap.wrap(f"Malware? {r.vuln.malware_doubt}", 95):
+                    print(f"     {_c(_DIM, line)}")
             _print_fix_evidence(r)
 
     # Action required
@@ -193,6 +201,8 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
     # Summary line
     print()
     parts = []
+    if result.malware:
+        parts.append(_c(_RED, f"{len(result.malware)} malware"))
     if action:
         parts.append(_c(_RED, f"{len(action)} actionable"))
     if review:
@@ -212,6 +222,19 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
             "Verdicts come from how each package is used (imports, dependency type, lockfile), "
             "not from whether your code calls the vulnerable function."
         )
+    print()
+
+
+def _print_malware(rows: list[Any]) -> None:
+    """The releases that are malware, above everything else."""
+    found = malware.releases(r.vuln for r in rows)
+    print(f"{_c(_RED, '🦠')} {_c(_BOLD, 'MALWARE: ' + _count(len(found), 'release'))}")
+    for name, vulns in found.items():
+        files = ", ".join(dict.fromkeys(v.manifest for v in vulns if v.manifest))
+        print(f"   {_c(_RED, '•')} {_c(_BOLD, name)}{f'  ({files})' if files else ''}")
+        print(f"     {_c(_DIM, first_items([v.cve for v in vulns], 4))}")
+        print(f"     {_c(_DIM, _one_line(vulns[0].title, 160))}")
+    print(f"   {malware.ADVICE}")
     print()
 
 

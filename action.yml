@@ -161,6 +161,9 @@ outputs:
   review:
     description: "Number of vulnerabilities that need review"
     value: ${{ steps.run.outputs.review }}
+  malware:
+    description: "Number of alerts, among those that need action, for releases that are known malware"
+    value: ${{ steps.run.outputs.malware }}
   sarif-file:
     description: "Path to SARIF file (if generated)"
     value: ${{ steps.run.outputs.sarif_file }}
@@ -414,6 +417,7 @@ runs:
             data = json.load(stream)
         for key in ("total", "filtered", "action", "review"):
             print("{}={}".format(key, data["summary"][key]))
+        print("malware={}".format(data["summary"].get("malware", 0)))
         ' "$SCAN_FILE" >> "$GITHUB_OUTPUT"
         echo "scan_file=$SCAN_FILE" >> "$GITHUB_OUTPUT"
         if [ "$INPUT_ANNOTATIONS" = "true" ]; then

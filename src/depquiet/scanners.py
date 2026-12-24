@@ -498,7 +498,8 @@ def run_pip_audit(project: Path) -> dict[str, Any]:
                 loose = loose_by_file.get(args[1], [])
                 notes.append(
                     f"pip could not resolve {Path(args[1]).name}; audited the "
-                    f"{len(fallback)} pinned versions it lists, without the packages "
+                    f"{len(fallback)} pinned version{'s' if len(fallback) != 1 else ''} it lists, "
+                    "without the packages "
                     "they pull in."
                     + (
                         f" Not audited, having no exact version: {', '.join(loose)}."
@@ -516,6 +517,25 @@ def run_pip_audit(project: Path) -> dict[str, Any]:
         if notes:
             report["depquiet_notes"] = notes
         return report
+
+
+_NOT_ON_PYPI = re.compile(r"not found on PyPI\b.*\((?P<version>[^()\s]+)\)\s*$")
+
+
+def not_on_pypi(report: dict[str, Any]) -> list[tuple[str, str]]:
+    """The releases pip-audit skipped because PyPI does not have them, as (name, version).
+
+    pip-audit asks PyPI about each release and leaves out what it does not find, with a line
+    in its report and exit code 0. PyPI deletes a hijacked release, so those are left out;
+    so is a build from another index (``torch`` 2.3.1+cpu).
+    """
+    found = []
+    for dep in report.get("dependencies") or []:
+        reason = dep.get("skip_reason") if isinstance(dep, dict) else None
+        match = _NOT_ON_PYPI.search(reason) if isinstance(reason, str) else None
+        if match and isinstance(dep.get("name"), str):
+            found.append((dep["name"], match["version"]))
+    return found
 
 
 PYPI_JSON_URL = "https://pypi.org/pypi/{name}/{version}/json"
@@ -605,4 +625,4 @@ def run_pypi_advisories(project: Path) -> dict[str, Any]:
         more = f" and {len(missing) - 5} more" if len(missing) > 5 else ""
         shown = ", ".join(missing[:5]) + more
         notes.append(f"Not on PyPI, so not audited: {shown}.")
-    return {"dependencies": deps, "depquiet_notes": notes}
+    return {"dependencies": deps, "depquiet_notes": notes, "missing": missing}

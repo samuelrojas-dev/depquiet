@@ -35,6 +35,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import Severity, Vulnerability
 
 # Map Snyk packageManager to depquiet ecosystem
@@ -135,6 +136,7 @@ class SnykParser:
                     is_direct=is_direct,
                     depth=depth,
                     aliases=aliases,
+                    malware=malware.marked([cve], (entry.get("identifiers") or {}).get("CWE")),
                 )
             )
 

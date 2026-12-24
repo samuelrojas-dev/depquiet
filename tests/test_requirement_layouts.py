@@ -222,5 +222,5 @@ def test_fallback_audits_the_pins_and_names_the_ranges(tmp_path: Path) -> None:
     report = _run(tmp_path, fake)
     assert fake.calls[1]["lines"] == ["aiohttp==3.14.5"]
     [note] = report["depquiet_notes"]
-    assert "1 pinned versions" in note
+    assert "1 pinned version it lists" in note
     assert "having no exact version: certifi, urllib3." in note

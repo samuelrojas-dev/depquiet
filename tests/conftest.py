@@ -61,3 +61,14 @@ def _no_epss_lookups(request, monkeypatch):
         monkeypatch.setattr(
             "depquiet.filters.epss.EpssFilter._fetch_batch", lambda self, cves: None
         )
+
+
+@pytest.fixture(autouse=True)
+def _no_malware_lookups(request, monkeypatch):
+    """Scans in tests must not ask OSV.dev whether the locked releases are malware.
+
+    Tests of that opt in with ``@pytest.mark.malware_lookups`` and fake OSV.dev.
+    """
+    if request.node.get_closest_marker("malware_lookups") is None:
+        monkeypatch.setattr("depquiet.malware.unreported", lambda *a, **k: [])
+        monkeypatch.setattr("depquiet.malware.question", lambda vulns: None)

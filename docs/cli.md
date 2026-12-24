@@ -154,6 +154,21 @@ the package is UNKNOWN and the check fails: an unread license is not a permissiv
 Without a lockfile or pinned requirements, the report says the Python dependencies were
 not checked.
 
+## Malware in the git history (`depquiet history`)
+
+Did this project ever depend on a release that is malware? It reads every version of every lockfile,
+requirement file and `package.json` in the git history ([Malware](malware.md#was-it-ever-there-depquiet-history)).
+
+```bash
+depquiet history                      # this repository, with every branch and tag
+depquiet history ../other --since 2026-03-01
+depquiet history --branch-only        # only the branch that is checked out
+depquiet history --json
+```
+
+Exit codes: `0` none, `1` malware found, `2` it cannot tell (a shallow clone, no lockfile, or git or
+OSV.dev did not answer).
+
 ## Suppression file (`.depquiet-ignore`)
 
 Teams need a way to acknowledge accepted risk without disabling the tool. The `.depquiet-ignore` file provides per-CVE and per-package suppressions with accountability:

@@ -37,6 +37,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import Severity, Vulnerability, short_title
 
 
@@ -105,6 +106,7 @@ class TrivyParser:
                         url=url,
                         fix_version=fix_version,
                         is_direct=True,
+                        malware=malware.marked([cve], entry.get("CweIDs")),
                     )
                 )
 
