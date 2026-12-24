@@ -5,8 +5,9 @@
 depquiet is pre-1.0. Security fixes go into the latest 0.x release only, so upgrade to the
 newest version before reporting.
 
-Past problems, with the releases they affect, are in the [changelog](CHANGELOG.md) under
-*Security*.
+Past problems, with the releases they affect, are in the
+[published advisories](https://github.com/samuelrojas-dev/depquiet/security/advisories) and in the
+[changelog](CHANGELOG.md) under *Security*.
 
 ## Reporting a vulnerability
 

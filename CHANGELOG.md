@@ -48,12 +48,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Your next scan can show alerts that were always there and depquiet did not tell you about: see *Fixed*.
 
 ### Security
-- `depquiet --fix` could install a package from a stranger. For an alert that is not npm's, like one on
-  a Ruby gem or a Rust crate, it ran npm with the same name. `npm install rack@2.2.26` asks for whatever
-  somebody published on npm as `rack`; if npm has that name with that version, it goes into your project,
-  and npm 11 and older also run its install scripts (npm 12 does not, unless you allow them). A scan
-  without `--fix` never installs anything. Now npm runs only for a package the project already gets from
-  npm, and the other changes are listed for you to make. Nobody has reported a case.
+- `depquiet --fix` could install a package from a stranger
+  ([GHSA-c7g7-7g63-3xvg](https://github.com/samuelrojas-dev/depquiet/security/advisories/GHSA-c7g7-7g63-3xvg)).
+  For an alert that is not npm's, like one on a Ruby gem or a Rust crate, it ran npm with the same name.
+  `npm install rack@2.2.26` asks for whatever somebody published on npm as `rack`; if npm has that name
+  with that version, it goes into your project, and npm 11 and older also run its install scripts (npm
+  12 does not, unless you allow them). A scan without `--fix` never installs anything. Now npm runs only
+  for a package the project already gets from npm, and the other changes are listed for you to make.
+  Nobody has reported a case.
 
   It happened with:
   - another scanner's report (`--stdin --fix`), from 0.17.0 to 0.114.0
