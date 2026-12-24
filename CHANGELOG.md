@@ -43,6 +43,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.116.1] - 2026-12-24
+
+### Fixed
+- The README of 0.116.0 said that `pip-audit` answers "No known vulnerabilities found" when you pin a release
+  that PyPI removed as malware. That is its answer where the release is installed, for a `pylock.toml` and
+  for a requirements file with `--disable-pip`. With a plain `-r requirements.txt`, pip does not find the
+  release and pip-audit stops with an error. The code is the same as in 0.116.0.
+
 ## [0.116.0] - 2026-12-24
 
 Malware is not one more alert, and depquiet treated it as one. Your next scan can fail on a release that
