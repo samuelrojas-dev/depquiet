@@ -1,0 +1,93 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-vf95-55w6-qmrf",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-23T00:00:00Z",
+ "upstream": [
+  "GHSA-vf95-55w6-qmrf"
+ ],
+ "summary": "Corrected affected versions for GHSA-vf95-55w6-qmrf",
+ "details": "youki container escape and denial of service due to arbitrary write gadgets and procfs write redirects\n\nLists only the `youki` program. The code is in `libcontainer`, the library youki is built on, which other projects use without youki. Before 0.5.7 it writes the AppArmor profile after checking only that the path is somewhere under /proc, so the write can be sent to another file there. It matters if you run containers you do not trust.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13231.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "youki"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.5.7"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "libcontainer"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.5.7"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-vf95-55w6-qmrf"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13231"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/youki-dev/youki/commit/5886c91073b9be748bd8d5aed49c4a820548030a"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "youki"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.5.7"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-11-15T02:25:28Z"
+ }
+}

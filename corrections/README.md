@@ -7,16 +7,20 @@ does not match the registry. Each one here was found by the
 [range study](../benchmarks/range_check/README.md), checked by hand against the advisory's fix
 commit and the published releases, and sent to GitHub as a correction to its advisory database.
 
-`depquiet scan` checks your lockfiles against them on every run, offline, and names the
+`depquiet` checks your lockfiles against them on every run and names the
 release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
 longer reported, since the scanners already alert on them.
 
 ## Status (December 23, 2026)
 
-183 corrections: 23 merged, 6 closed, 154 open. Three of them add a PyPI package that ships the
+186 corrections: 23 merged, 6 closed, 157 open. Three of them add a PyPI package that ships the
 vulnerable Java code but that the advisory does not name: `pyspark` (GHSA-jwp6-cvj8-fw65, high),
 `apache-flink-libraries` (GHSA-2f54-v4hm-fx73, high) and `h2o` (GHSA-qmcv-hh7c-3m56). browser-use's
-GHSA-4vv7-w5fq-6r65 (high) names npm for a bug in the PyPI package. GitHub applied four on December 23:
+GHSA-4vv7-w5fq-6r65 (high) names npm for a bug in the PyPI package. Four more leave out a package that has
+the vulnerable code: Langflow's GHSA-8qpj-27x8-pwpq (critical) names only `langflow`, and the code is also in
+`lfx` and `langflow-base`; the three youki ones, GHSA-j26p-6wx7-f3pw, GHSA-vf95-55w6-qmrf and
+GHSA-4g74-7cff-xcv8 (high), name only the `youki` program, and the code is in `libcontainer`, the Rust
+library it is built on (Snyk already lists that one). GitHub applied four on December 23:
 joi's GHSA-6w3j-5fw6-r9vr and Black's GHSA-3936-cmfr-pm3m, both approved by a maintainer first,
 Grafana's GHSA-q53q-gxq9-mgrj and MinIO's GHSA-2pxw-r47w-4p8c. It applied three on December 22 (Scrapy's
 GHSA-h7wm-ph43-c39p, Coraza's GHSA-w253-m66g-rx24 and http4k's GHSA-p28p-j94q-pg32, after http4k

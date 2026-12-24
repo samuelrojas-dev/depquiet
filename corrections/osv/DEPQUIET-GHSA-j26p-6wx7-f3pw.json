@@ -1,0 +1,93 @@
+{
+ "schema_version": "1.7.0",
+ "id": "DEPQUIET-GHSA-j26p-6wx7-f3pw",
+ "modified": "2026-12-18T00:00:00Z",
+ "published": "2026-12-23T00:00:00Z",
+ "upstream": [
+  "GHSA-j26p-6wx7-f3pw"
+ ],
+ "summary": "Corrected affected versions for GHSA-j26p-6wx7-f3pw",
+ "details": "Youki: If /proc and /sys in the rootfs are symbolic links, they can potentially be exploited to gain access to the host root filesystem\n\nLists only the `youki` program. The code is in `libcontainer`, the library youki is built on, which other projects use without youki. Before 0.5.5 it mounts /proc and /sys without checking that they are not symbolic links in the container's image. It matters if you run images you do not trust.\n\nChecked by hand against the advisory's fix commit and the published releases. Correction proposed to GitHub: https://github.com/github/advisory-database/pull/13224.",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "youki"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.5.5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "ecosystem": "crates.io",
+    "name": "libcontainer"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "0"
+      },
+      {
+       "fixed": "0.5.5"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "type": "ADVISORY",
+   "url": "https://github.com/advisories/GHSA-j26p-6wx7-f3pw"
+  },
+  {
+   "type": "REPORT",
+   "url": "https://github.com/github/advisory-database/pull/13224"
+  },
+  {
+   "type": "FIX",
+   "url": "https://github.com/youki-dev/youki/commit/0d9b4f2aa5ceaf988f3eb568711d2acf0a4ace37"
+  }
+ ],
+ "database_specific": {
+  "status": "open",
+  "merged": null,
+  "confirmed_by_maintainer": false,
+  "severity": "HIGH",
+  "upstream_affected": [
+   {
+    "package": {
+     "ecosystem": "crates.io",
+     "name": "youki"
+    },
+    "ranges": [
+     {
+      "type": "ECOSYSTEM",
+      "events": [
+       {
+        "introduced": "0"
+       },
+       {
+        "fixed": "0.5.5"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "upstream_modified": "2025-08-14T19:37:22Z"
+ }
+}

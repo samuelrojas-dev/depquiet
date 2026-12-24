@@ -5,18 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.113.0] - 2026-12-23
-
-### Added
-- Every scan reports two more packages that carry the Langflow Python REPL remote code execution
-  (CVE-2026-10561, critical): `lfx` and `langflow-base` on PyPI. GitHub's advisory
-  GHSA-8qpj-27x8-pwpq names only `langflow`, but the Python Interpreter and Python REPL components
-  and the fix live in `lfx`, the Langflow executor: `lfx` 1.10.0 runs the user's Python with no
-  gate and 1.10.1 adds one, and `langflow-base` 0.10.0 depends on the unpatched `lfx` and is fixed
-  in 0.10.1. The two sibling Langflow advisories already name `lfx` and `langflow-base`, so a
-  direct install of either is unflagged for this one. The correction was sent to GitHub
-  ([#13211](https://github.com/github/advisory-database/pull/13211)); each release was read to see
-  which code it has.
+## [Unreleased]
 
 ### Added
 - `corrections/pr_audit.py`: checks that every open correction's pull request still says what its
@@ -53,6 +42,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Four corrections record their copy in the Go vulnerability database, which `govulncheck`
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
+
+## [0.114.0] - 2026-12-23
+
+### Added
+- Every scan reports three bugs in `libcontainer` that can let a container reach the host:
+  CVE-2025-54867 (before 0.5.5), CVE-2025-62161 and CVE-2025-62596 (before 0.5.7). It is the Rust
+  library the youki runtime is built on, and other projects use it on its own, but GitHub's
+  advisories name only `youki`, so OSV.dev does not report them. Snyk already does. The code was
+  checked in its 22 releases. The corrections were sent to GitHub
+  ([#13224](https://github.com/github/advisory-database/pull/13224),
+  [#13231](https://github.com/github/advisory-database/pull/13231) and
+  [#13232](https://github.com/github/advisory-database/pull/13232)). The last two also name
+  `libcgroups`, by mistake: it does not have these bugs, and depquiet does not report it.
+
+### Changed
+- The text above these corrections says that scanners *that use them* report the release clean.
+  Others, like Snyk, keep their own ranges.
+
+### Fixed
+- The 0.113.0 notes said that each release of `lfx` and `langflow-base` had been read. Only two of
+  each had. All the final ones have been checked now: `lfx` has the code with no check from 0.1.0 to
+  1.10.0, and `langflow-base` from 0.0.22 to 0.6.9 in its own copy and from 0.7.0 to 0.10.0 through
+  `lfx`. Its first nine releases, from April 2024, only name the tool in a configuration file.
+- The notes about the scripts in `corrections/` are back under *Unreleased*. The 0.113.0 release had
+  taken them as its own.
+
+## [0.113.0] - 2026-12-23
+
+### Added
+- Every scan reports two more packages that carry the Langflow Python REPL remote code execution
+  (CVE-2026-10561, critical): `lfx` and `langflow-base` on PyPI. GitHub's advisory
+  GHSA-8qpj-27x8-pwpq names only `langflow`, but the Python Interpreter and Python REPL components
+  and the fix live in `lfx`, the Langflow executor: `lfx` 1.10.0 runs the user's Python with no
+  gate and 1.10.1 adds one, and `langflow-base` 0.10.0 depends on the unpatched `lfx` and is fixed
+  in 0.10.1. The two sibling Langflow advisories already name `lfx` and `langflow-base`, so a
+  direct install of either is unflagged for this one. The correction was sent to GitHub
+  ([#13211](https://github.com/github/advisory-database/pull/13211)).
 
 ## [0.112.0] - 2026-12-23
 
