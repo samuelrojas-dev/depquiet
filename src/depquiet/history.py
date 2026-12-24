@@ -425,8 +425,8 @@ def read(path: Path, *, since: str = "", everywhere: bool = True) -> History:
             one.development = _development(one.path, text, release)
             hosts = malware.registries(one.path.rsplit("/", 1)[-1], text.decode("utf-8", "replace"))
             one.doubt = one.doubt or malware.private(known[release], hosts)
-        if known[release].every_release and _TEST_DATA.search(one.path):
-            one.doubt = one.doubt or (
+        if not one.doubt and _TEST_DATA.search(one.path) and _made_up(known[release], one):
+            one.doubt = (
                 f"Every public release of {one.package} is malware, but this file is the data of a "
                 "test, which probably made the name up."
             )
@@ -438,6 +438,10 @@ def read(path: Path, *, since: str = "", everywhere: bool = True) -> History:
             if row[1:3] in sure
         ]
     return report
+
+
+def _made_up(alert: Vulnerability, stay: Stay) -> bool:
+    return alert.every_release or malware.only_malware(stay.package, stay.ecosystem)
 
 
 def _before(

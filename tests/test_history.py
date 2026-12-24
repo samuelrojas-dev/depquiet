@@ -81,6 +81,8 @@ def known(monkeypatch: pytest.MonkeyPatch) -> dict[tuple[str, str, str], Vulnera
     monkeypatch.setattr(
         history, "_known_malware", lambda asked: {p: records[p] for p in asked if p in records}
     )
+    page = {"versions": {"0.0.1-security": {}, "1.14.0": {}}}  # a real package
+    monkeypatch.setattr(malware, "_ask", lambda _url, _body=None: page)
     return records
 
 
@@ -329,15 +331,21 @@ def test_a_private_package_with_the_name_of_malware(repo, known, capsys, host, c
 
 
 @pytest.mark.parametrize(
-    ("path", "every", "code"),
+    ("path", "every", "npm", "code"),
     [
-        ("tests__fixtures__update__lock", True, 0),  # Yarn's tests lock a "dep-b"
-        ("pkg-tests-fixtures__app__lock", True, 0),
-        ("tests__e2e__lock", True, 1),  # a project that a test installs
-        ("tests__fixtures__update__lock", False, 1),  # a hijacked release of a real package
+        ("tests__fixtures__update__lock", True, "1.14.0", 0),  # Yarn's tests lock a "dep-b"
+        ("pkg-tests-fixtures__app__lock", True, "1.14.0", 0),
+        ("tests__fixtures__update__lock", False, "0.0.1-security", 0),  # npm has nothing else
+        ("tests__fixtures__update__lock", False, None, 0),
+        ("tests__e2e__lock", True, None, 1),  # a project that a test installs
+        ("tests__fixtures__update__lock", False, "1.14.0", 1),  # hijacked: a real package
     ],
 )
-def test_a_name_that_a_test_made_up(repo, known, capsys, path, every, code) -> None:
+def test_a_name_that_a_test_made_up(
+    repo, known, monkeypatch, capsys, path, every, npm, code
+) -> None:
+    page = {"versions": {npm: {}}} if npm else None
+    monkeypatch.setattr(malware, "_ask", lambda _url, _body=None: page)
     known[BAD] = _alert(BAD, malware=True, every_release=every)
     repo.commit(DAY.format("01:00"), **{path: _lock("1.14.1")})
     found, text = _run(repo, capsys)
