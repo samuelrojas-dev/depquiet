@@ -112,8 +112,8 @@ def test_an_advisory_that_names_a_locked_package_is_left_to_that_name(
 def test_an_adobe_commerce_shop(
     tmp_path: Path, osv_has: dict[str, Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Adobe Commerce does not install Magento Open Source's package: it is built on it, with
-    the same version numbers (read in five public lockfiles)."""
+    """Adobe Commerce is built on Magento Open Source and has the same version numbers. Four of
+    five public lockfiles read have only its own package; the fifth has both."""
     osv_has[NAMED] = [_record("CVE-2024-34102", NAMED)]
     lock = {"packages": [{"name": "magento/product-enterprise-edition", "version": "2.4.7"}]}
     (tmp_path / "composer.lock").write_text(json.dumps(lock), encoding="utf-8")
