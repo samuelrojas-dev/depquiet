@@ -43,6 +43,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.116.0] - 2026-12-24
+
+Malware is not one more alert, and depquiet treated it as one. Your next scan can fail on a release that
+was always there: see *Security*.
+
+### Security
+- depquiet hid malware, in every release from 0.3.0 to 0.115.0:
+  - It filtered a hijacked release like any other alert. A project with `eslint-config-prettier` 10.1.7 as
+    a development dependency got "FILTERED: 2 alerts (100%)" and exit code 0, though `npm audit` reports it
+    as critical. That release runs when it is installed, whoever imports it.
+  - With pip-audit installed, a project that pins `litellm` 1.82.7, or another release that PyPI removed,
+    got "No vulnerabilities found". pip-audit skips what PyPI does not have, and depquiet did not say so.
+
+  Now malware comes first in every report and no filter, policy, baseline or package-wide ignore entry
+  hides it. If a scan told you that everything was fine, run `depquiet history`: it says whether any of
+  your past lockfiles had one of these releases.
+
+### Added
+- [`depquiet history`](docs/malware.md#was-it-ever-there-depquiet-history): did this project ever depend on
+  a release that is malware? It reads every version of every lockfile, requirement file and
+  `package.json` in the git history, on every branch, and says from when to when each malicious release
+  was there. A hijacked release is on the registry for hours, so by the time its advisory is out today's
+  lockfile is usually clean.
+- Every scan of npm or Python dependencies asks OSV.dev for known malware among all the locked releases,
+  also the ones in development requirement files. `npm audit` has no malware advisory for `posthog-js`
+  1.297.3 or `@nx/devkit` 21.5.0.
+- A malware report that something else contradicts goes to REVIEW with the reason, never filtered. npm
+  still serves 2,249 releases that the OpenSSF's database names as malware, and GitHub's advisory for
+  `@ensdomains/ens-contracts` is for every release, though only 1.6.1 was hijacked.
+- `malware` and `malware_doubt` in `--json` and in the MCP server's alerts, and a `malware` output in the
+  GitHub Action.
+- A [page about malware](docs/malware.md) and the [study behind it](research/2026-12-malware/README.md).
+
+### Changed
+- OSV.dev now receives the names and versions of all the npm and Python packages you lock, private ones
+  included; before, it did only when depquiet read the lockfile itself. `--offline` turns it off.
+
+### Fixed
+- The releases that pip-audit skips because PyPI does not have them are named in the report and looked up
+  on OSV.dev. `torch` 2.3.1+cpu, from PyTorch's own index, has 20 alerts that did not show.
+- The copies nested in an npm 6 `package-lock.json` are read. Yarn's aliases (`x@npm:real@1.0.0`) are
+  looked up by the package's real name, and a project's own workspaces, links and git dependencies are
+  not looked up as npm packages.
+
 ## [0.115.0] - 2026-12-23
 
 Your next scan can show alerts that were always there and depquiet did not tell you about: see *Fixed*.

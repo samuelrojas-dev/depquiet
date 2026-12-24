@@ -30,6 +30,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import Severity, Vulnerability
 
 _FIRST_FIX = re.compile(r">=\s*(\d[\w.+-]*)")
@@ -103,6 +104,8 @@ class PnpmAuditParser:
                     advisory_range=advisory_range,
                     component_notes=notes,
                     scanner_dev_only=dev_only,
+                    malware=malware.marked([cve], entry.get("cwe")),
+                    every_release=advisory_range.replace(" ", "") in malware.ANY_VERSION,
                 )
             )
         return vulns

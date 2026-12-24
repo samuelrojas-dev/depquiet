@@ -25,6 +25,18 @@ In a Python project you trust, open the directory containing `uv.lock` and run t
 uvx --with pip-audit depquiet --fix-plan
 ```
 
+**Is there malware in your lockfile? Was there ever?** On 22 December 2026 attackers published
+`pymilvus` 3.0.6. Pin it and run `pip-audit`: "No known vulnerabilities found", exit code 0. It is the
+same for all 104 malicious releases that PyPI removed from 61 projects that are alive: pip-audit asks
+PyPI, and PyPI no longer has them. `npm audit` has no malware advisory for 300 releases that npm
+removed, among them `posthog-js` 1.297.3 and `@nx/devkit` 21.5.0. depquiet looks up every release you
+lock, never filters malware, and reads your whole git history for it
+([how, and the numbers](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/malware.md)). Until 0.116.0 depquiet missed them too.
+
+```bash
+uvx depquiet history
+```
+
 The preview leaves your project files alone. A completed scan exits with code `1` when it finds an actionable alert.
 Add `--fix-evidence` to see, under each Python alert, whether your imports even load the
 code the advisory's fix changed ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md)).
@@ -400,6 +412,9 @@ imports. Every line is real command output ([how it's made](https://github.com/s
 
 depquiet would rather let a false positive through than dismiss a real vulnerability:
 
+- **Malware is never filtered.** A hijacked release runs when it is installed, also as a
+  development dependency nothing imports, so no filter, policy or baseline applies to it
+  ([Malware](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/malware.md)).
 - **Transitive dependencies are judged by their parents.** Your code never imports
   `path-to-regexp`; Express does. depquiet reads your manifests and lockfiles to find the
   direct dependencies that pull a package in, and keeps the alert if your code imports any
@@ -476,6 +491,7 @@ Read from each tool's documentation in November 2026; preview features change.
 |:--|:--|
 | [Fix plans](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-plans.md) | `--check-fixes`, `--fix-plan`, `--test`, `--raise-python-floor`, `--fix-filtered`, Poetry, `fix-pr`, `exclude-newer`, `--fix` |
 | [How triage works](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/triage.md) | signals, workspaces, reachability per language, direct vs. transitive |
+| [Malware](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/malware.md) | hijacked releases in your lockfiles, `depquiet history` for the ones that were there before, false alarms, and what other scanners say |
 | [Fix evidence](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md) | `--fix-evidence`: is the code an advisory's fix changed loaded by your imports (Python) |
 | [Check an advisory](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/advisory.md) | `depquiet advisory ID`: which published versions an advisory flags, and ranges that match nothing, fixes never published, Go versions no commit has |
 | [Range check](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/range-check.md) | `--range-check`: installed releases an advisory's range leaves out that still have the code its fix removes (Python, Cargo.lock, go.mod, composer.lock, Gemfile.lock, package-lock.json) |

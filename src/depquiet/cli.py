@@ -257,6 +257,52 @@ def org_main(argv: list[str]) -> int:
     return 1 if args.fail_on_findings and any(r.corrections for r in results) else 0
 
 
+def history_main(argv: list[str]) -> int:
+    """``depquiet history``: exit 1 for malware, 2 when it could not tell, 0 for none."""
+    from depquiet import history
+    from depquiet.scanners import ScanError
+
+    parser = argparse.ArgumentParser(
+        prog="depquiet history",
+        description=(
+            "Did this project ever depend on a release that is malware? Reads every version of "
+            "every lockfile and package.json in the git history, and says which known malicious "
+            "releases they named and from when to when. Runs nothing; sends package names and "
+            "versions to OSV.dev."
+        ),
+    )
+    parser.add_argument(
+        "path",
+        nargs="?",
+        type=Path,
+        default=Path(),
+        help="the repository (default: this directory)",
+    )
+    parser.add_argument(
+        "--since", default="", metavar="DATE", help="read only from this date on (2025-07-01)"
+    )
+    parser.add_argument(
+        "--branch-only",
+        action="store_true",
+        help="read only the branch that is checked out, not the other branches and tags",
+    )
+    parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    args = parser.parse_args(argv)
+    try:
+        report = history.read(args.path, since=args.since, everywhere=not args.branch_only)
+    except ScanError as exc:
+        print(f"depquiet history: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        json.dump(report.to_dict(), sys.stdout, indent=2)
+        print()
+    else:
+        print("\n".join(history.lines(report)))
+    if report.malware:
+        return 1
+    return 2 if report.shallow or not report.versions else 0
+
+
 def baseline_main(argv: list[str]) -> int:
     """Create an explicit v2 acceptance document from a completed saved scan."""
     from depquiet.baseline import create_baseline
@@ -653,6 +699,8 @@ def _main(argv: list[str] | None = None) -> int:
         return advisory_main(effective[1:])
     if effective and effective[0] == "org":
         return org_main(effective[1:])
+    if effective and effective[0] == "history":
+        return history_main(effective[1:])
     if effective and effective[0] == "mcp":
         # The MCP server (depquiet-mcp), as a subcommand too: registries run a
         # PyPI server as `uvx <package> ...`, which is the `depquiet` script.
@@ -683,6 +731,7 @@ other commands:
   depquiet baseline ...             record accepted findings (see depquiet baseline -h)
   depquiet stats --from-json F      counts by verdict, reason and severity
   depquiet org OWNER                what scanners miss across a GitHub organization's repos
+  depquiet history                  did this project ever depend on malware? reads all of git
   depquiet advisory <ID|FILE>       which published versions an advisory really flags
   depquiet init                     write a .depquiet.yaml for this project
   depquiet init --github            write the GitHub workflow that opens the fix PR
@@ -1754,6 +1803,8 @@ def _fails(action: list[TriageResult], fail_on: str | None) -> bool:
     threshold = _SEVERITY_RANK.get(fail_on, 1)
     unknown = 0
     for tr in action:
+        if tr.vuln.malware:
+            return True
         if not tr.vuln.severity_known:
             # pip-audit and uv audit give no severity: a placeholder must not
             # let a critical advisory through a "high" gate.
@@ -1807,6 +1858,7 @@ def _print_json(
             "review": len(result.review),
             "filtered": len(result.filtered),
             "filter_rate": round(result.filter_rate, 1),
+            "malware": len(result.malware),
         },
         "results": results_list,
     }
@@ -1830,6 +1882,8 @@ def _print_json(
             **({"application": tr.vuln.application} if tr.vuln.application else {}),
             **({"advisory_name": tr.vuln.advisory_name} if tr.vuln.advisory_name else {}),
             **({"manifest": tr.vuln.manifest} if tr.vuln.manifest else {}),
+            **({"malware": True} if tr.vuln.malware else {}),
+            **({"malware_doubt": tr.vuln.malware_doubt} if tr.vuln.malware_doubt else {}),
             "title": tr.vuln.title,
             "url": tr.vuln.url,
             "verdict": tr.verdict.value,

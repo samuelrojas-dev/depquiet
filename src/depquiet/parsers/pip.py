@@ -21,6 +21,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import Severity, Vulnerability, nearest_fix, short_title
 
 
@@ -94,6 +95,7 @@ class PipAuditParser:
                         is_direct=True,
                         severity_known=False,
                         aliases=sorted(ids - {cve}),
+                        malware=malware.marked(ids),
                     )
                 )
 

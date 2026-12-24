@@ -151,6 +151,7 @@ def test_action_preserves_operational_errors_and_valid_findings(
     else:
         assert outputs["total"] == "1"
         assert outputs["action"] == "1"
+        assert outputs["malware"] == "0"
         assert json.loads(Path(outputs["scan_file"]).read_text())["summary"]["action"] == 1
         assert "Warning:" in result.stderr
 

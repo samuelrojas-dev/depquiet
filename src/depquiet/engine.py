@@ -16,10 +16,11 @@ from __future__ import annotations
 import re
 import shutil
 from dataclasses import dataclass, replace
+from itertools import chain
 from pathlib import Path
 from typing import Any, Protocol
 
-from depquiet import applications
+from depquiet import applications, malware
 from depquiet.corrections import wrong_package
 from depquiet.cve_aliases import resolve_cve_aliases
 from depquiet.depgraph import OTHER_ECOSYSTEMS, DependencyGraph
@@ -37,12 +38,19 @@ from depquiet.models import (
     Verdict,
     Vulnerability,
     WorkspaceEvidence,
+    first_items,
 )
 from depquiet.parsers.dependabot import DependabotParser
 from depquiet.parsers.govulncheck import GovulncheckParser, is_govulncheck
 from depquiet.parsers.grype import GrypeParser
 from depquiet.parsers.npm import NpmAuditParser
-from depquiet.parsers.osv import OWN_LOCKFILES, OsvScanner, osv_alerts, other_lockfiles
+from depquiet.parsers.osv import (
+    OWN_LOCKFILES,
+    OsvScanner,
+    osv_alerts,
+    other_lockfiles,
+    parse_lockfiles,
+)
 from depquiet.parsers.pip import PipAuditParser
 from depquiet.parsers.pnpm import PnpmAuditParser
 from depquiet.parsers.sarif import SarifParser, code_findings
@@ -53,6 +61,7 @@ from depquiet.parsers.uv import UvAuditParser, adverse_note, is_uv_audit
 from depquiet.policy import Policy
 from depquiet.scanners import (
     ScanError,
+    not_on_pypi,
     run_npm_audit,
     run_pip_audit,
     run_pnpm_audit,
@@ -286,6 +295,7 @@ def scan(
     vulns: list[Vulnerability] = []
     scan_note = ""
     source = ""
+    complete = True
     if audit_json is not None:
         # Use provided JSON (piped input or testing)
         # Auto-detect format — check SBOMs first, then scanner outputs
@@ -343,7 +353,8 @@ def scan(
             scan_note = adverse_note(audit_json)
         elif isinstance(audit_json.get("dependencies"), list):
             pm = "pip"
-            vulns = PipAuditParser.parse(audit_json, project)
+            added, scan_note, complete = _beyond_pypi(audit_json, offline=skip_epss)
+            vulns = PipAuditParser.parse(audit_json, project) + added
         elif isinstance(audit_json.get("vulnerabilities"), dict):
             pm = "npm"
             vulns = NpmAuditParser.parse(audit_json, project)
@@ -369,7 +380,14 @@ def scan(
             else:
                 mine = _SCANNER_ECOSYSTEM.get(pm or "", "")
                 own = None if lockfiles is None else OWN_LOCKFILES.get(mine)
-                vulns, pm, scan_note = _run_scanner(pm, project, offline=skip_epss, own=own)
+                vulns, pm, scan_note, complete = _run_scanner(
+                    pm, project, offline=skip_epss, own=own
+                )
+                added, unasked = _unreported_malware(project, pm, vulns, own=own, offline=skip_epss)
+                vulns += added
+                if unasked:
+                    scan_note = " ".join(part for part in (scan_note, unasked) if part)
+                    complete = False
             if pm == "pypi":
                 pm, source = "pip", "pypi"
         except ScanError as e:
@@ -382,8 +400,15 @@ def scan(
                 note=str(e),
             )
 
+    for vuln in vulns:
+        vuln.malware = vuln.malware or malware.marked(vuln.ids, title=vuln.title)
+    if audit_json is None:
+        malware.excuse(project, vulns)
+    if not skip_epss:
+        malware.question(vulns)
+
     # In a run that merges ecosystems, what this one leaves out is scanned by another.
-    partial = bool(unscanned) and lockfiles is None
+    partial = (bool(unscanned) and lockfiles is None) or not complete
     apart = ""
     if (
         audit_json is None
@@ -454,12 +479,41 @@ def scan(
         # Names compare the way package managers do: ``Django`` in the config
         # must protect ``django`` from the scanner, and ``PyYAML`` ``pyyaml``.
         _always = {_flag_key(name) for name in always_flag or []}
-        if _flag_key(vuln.package) in _always:
+        kept = None
+        if vuln.malware:
+            # No filter reads what runs at install time: not who imports the package, not
+            # whether it ships, not a policy written for vulnerabilities.
+            evidence.observations.insert(0, malware.WHY)
+            kept = DecisionChange(
+                source="malware",
+                previous_verdict=None,
+                verdict=Verdict.ACTION,
+                rule_id=vuln.cve,
+                reason=malware.WHY,
+            )
+        elif _flag_key(vuln.package) in _always:
+            kept = DecisionChange(
+                source="always_flag",
+                previous_verdict=None,
+                verdict=Verdict.ACTION,
+                rule_id=vuln.package,
+                reason="Package is configured to always require action.",
+            )
+        elif vuln.malware_doubt:
+            evidence.observations.insert(0, vuln.malware_doubt)
+            kept = DecisionChange(
+                source="malware",
+                previous_verdict=None,
+                verdict=Verdict.REVIEW,
+                rule_id=vuln.cve,
+                reason=vuln.malware_doubt,
+            )
+        if kept:
             _epss = epss_filter.get_score(vuln.cve_id)
             results.append(
                 TriageResult(
                     vuln=vuln,
-                    verdict=Verdict.ACTION,
+                    verdict=kept.verdict,
                     reasons=[],
                     epss_score=_epss[0] if _epss else None,
                     epss_percentile=_epss[1] if _epss else None,
@@ -468,15 +522,7 @@ def scan(
                     introduced_by=[p for p in decision.introduced_by if not graph.is_local(p)],
                     own_parents=[p for p in decision.introduced_by if graph.is_local(p)],
                     evidence=evidence,
-                    decision_trace=[
-                        DecisionChange(
-                            source="always_flag",
-                            previous_verdict=None,
-                            verdict=Verdict.ACTION,
-                            rule_id=vuln.package,
-                            reason="Package is configured to always require action.",
-                        )
-                    ],
+                    decision_trace=[kept],
                 )
             )
             continue
@@ -680,7 +726,11 @@ def scan(
         Severity.INFO: 4,
     }
     results.sort(
-        key=lambda r: (order[r.verdict], rank[r.vuln.severity] if r.vuln.severity_known else 2)
+        key=lambda r: (
+            not r.vuln.malware,
+            order[r.verdict],
+            rank[r.vuln.severity] if r.vuln.severity_known else 2,
+        )
     )
 
     return ScanResult(
@@ -696,14 +746,61 @@ def scan(
     )
 
 
+def _unreported_malware(
+    project: Path,
+    pm: str,
+    vulns: list[Vulnerability],
+    *,
+    own: list[str] | None,
+    offline: bool,
+) -> tuple[list[Vulnerability], str]:
+    """The locked releases that are known malware and the scanner did not report, and a note
+    when that could not be looked up.
+
+    npm audit has GitHub's malware advisories; pip-audit has none, and no scanner reads the
+    development requirement files. What a scan through OSV.dev read was looked up already.
+    """
+    ecosystem = "python" if pm == "pypi" else _SCANNER_ECOSYSTEM.get(pm)
+    names = OWN_LOCKFILES[ecosystem] if ecosystem else own or list(chain(*OWN_LOCKFILES.values()))
+    asked = set(parse_lockfiles(project, only=own)) if pm == "osv" else set()
+    if pm == "uv":  # uv audit asks OSV.dev too
+        asked = set(malware.locked(project, ["uv.lock"]))
+    why = "--offline is set" if offline else "OSV.dev could not be reached"
+    if not offline and pm != "pypi":
+        try:
+            return malware.unreported(project, names, vulns, asked), ""
+        except ScanError as e:
+            why = str(e).rstrip(".")
+    if (ecosystem == "npm" and offline) or not malware.locked(project, names):
+        return [], ""
+    return [], f"The locked releases were not checked for known malware: {why}."
+
+
+def _beyond_pypi(report: dict[str, Any], *, offline: bool) -> tuple[list[Vulnerability], str, bool]:
+    """The alerts of the releases pip-audit skipped because PyPI does not have them, a note, and
+    whether every one of them was looked up."""
+    left = not_on_pypi(report)
+    if not left:
+        return [], "", True
+    named = first_items([f"{name} {version}" for name, version in left], 5)
+    does_not = f"PyPI does not have {named} (removed, or from another index)"
+    if offline:
+        return [], f"{does_not}: pip-audit skipped it, and --offline rules out OSV.dev.", False
+    try:
+        found = osv_alerts([(name, version, "PyPI") for name, version in left])
+    except ScanError as e:
+        return [], _sentence(f"{does_not}: pip-audit skipped it, and {e}"), False
+    return found, f"{does_not}, so pip-audit skipped it: looked up on OSV.dev.", True
+
+
 def _run_scanner(
     pm: str | None, project: Path, *, offline: bool, own: list[str] | None = None
-) -> tuple[list[Vulnerability], str, str]:
+) -> tuple[list[Vulnerability], str, str, bool]:
     """Run the detected scanner; fall back to OSV.dev lockfile scanning: of all the project's
     lockfiles, or of the scanner's ``own`` when other parts of the run read the rest.
 
-    Returns (vulnerabilities, scanner used, note). Raises ScanError when no
-    scanner could produce a report, so the caller reports "not scanned"
+    Returns (vulnerabilities, scanner used, note, whether it left nothing out). Raises
+    ScanError when no scanner could produce a report, so the caller reports "not scanned"
     instead of "no vulnerabilities".
     """
     runners = {
@@ -720,7 +817,11 @@ def _run_scanner(
             note = " ".join(n for n in extra if isinstance(n, str)) if extra else ""
             if pm == "uv":
                 note = " ".join(part for part in (note, adverse_note(report)) if part)
-            return parse(report, project), str(pm), note
+            vulns, more, complete = parse(report, project), "", True
+            if pm == "pip":
+                added, more, complete = _beyond_pypi(report, offline=offline)
+                vulns += added
+            return vulns, str(pm), " ".join(part for part in (note, more) if part), complete
         except ScanError as e:
             first = _sentence(f"{label}: {e}")
         # A uv project often has uv and no pip-audit: uv audit reads the same lock.
@@ -734,7 +835,7 @@ def _run_scanner(
                 report = run_uv_audit(project)
                 note = f"{first} Audited uv.lock with uv audit instead."
                 note = " ".join(part for part in (note, adverse_note(report)) if part)
-                return UvAuditParser.parse(report, project), "uv", note
+                return UvAuditParser.parse(report, project), "uv", note, True
             except ScanError as e:
                 first = _sentence(f"{first} uv audit: {e}")
         if own is None:
@@ -753,7 +854,7 @@ def _run_scanner(
             if pm not in ("pip", "uv"):
                 raise ScanError(first) from None
         else:
-            return vulns, "osv", f"{first} Scanned lockfiles with OSV.dev instead."
+            return vulns, "osv", f"{first} Scanned lockfiles with OSV.dev instead.", True
         # pip-audit reads PyPI by default; PyPI is often reachable where OSV.dev
         # is not (a proxy that allows package registries only).
         try:
@@ -763,9 +864,9 @@ def _run_scanner(
         extra = " ".join(n for n in report.get("depquiet_notes", []) if isinstance(n, str))
         note = f"{first} Looked up the locked versions in PyPI's advisory data instead."
         note = " ".join(part for part in (note, extra) if part)
-        return PipAuditParser.parse(report, project), "pypi", note
+        return PipAuditParser.parse(report, project), "pypi", note, not report.get("missing")
     if pm == "osv":
-        return OsvScanner.scan_checked(project), "osv", ""
+        return OsvScanner.scan_checked(project), "osv", "", True
     raise ScanError(f"no scanner available for {pm or 'this project'}.")
 
 

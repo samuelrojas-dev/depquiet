@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import ScanResult, TriageResult, Verdict
 
 # GitHub annotation_level values
@@ -172,7 +173,10 @@ def _finding_to_annotation(
 ) -> Annotation:
     """Convert a single TriageResult to a GitHub annotation."""
     vuln = tr.vuln
-    if vuln.severity_known:
+    bad = vuln.malware and tr.verdict == Verdict.ACTION
+    if bad:
+        level = "failure"
+    elif vuln.severity_known:
         level = _LEVEL_MAP.get(vuln.severity.value, "warning")
     else:
         # No severity from the scanner: an ACTION item must not drop to a
@@ -190,12 +194,18 @@ def _finding_to_annotation(
 
     # Build title
     verdict_label = "ACTION" if tr.verdict == Verdict.ACTION else "REVIEW"
+    if bad:
+        verdict_label = "MALWARE"
     title = f"[{verdict_label}] {vuln.cve}: {vuln.package}@{vuln.version}"
 
     # Build message
     message_parts: list[str] = []
     if vuln.title:
         message_parts.append(vuln.title)
+    if bad:
+        message_parts.append(malware.ADVICE)
+    elif vuln.malware_doubt:
+        message_parts.append(f"Malware? {vuln.malware_doubt}")
 
     message_parts.append(
         f"Severity: {vuln.severity.value.upper()}"

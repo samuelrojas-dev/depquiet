@@ -27,6 +27,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import Severity, Vulnerability
 
 
@@ -161,6 +162,8 @@ class NpmAuditParser:
                         components=components,
                         component_notes=component_notes,
                         component_resolution_complete=resolution_complete,
+                        malware=malware.marked([cve], entry.get("cwe"), title),
+                        every_release=advisory_range.replace(" ", "") in malware.ANY_VERSION,
                     )
                 )
 

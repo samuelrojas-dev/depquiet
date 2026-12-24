@@ -39,7 +39,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from depquiet import applications
+from depquiet import applications, malware
 from depquiet.models import Severity, Vulnerability, short_title
 from depquiet.scanners import ScanError, is_tooling_requirements, requirement_files
 
@@ -66,45 +66,46 @@ _ECOSYSTEM_PUB = "Pub"
 PackageInfo = tuple[str, str, str]  # (name, version, ecosystem)
 
 
+def _from_npm(info: dict[str, Any]) -> bool:
+    """Whether a package-lock entry is a release from a registry: a folder, a git repository or
+    the project's own workspace is not the npm package of that name."""
+    source = str(info.get("resolved") or info.get("version") or "")
+    return not info.get("link") and not source.startswith(("file:", "git", "ssh:", "github:"))
+
+
 def _parse_package_lock(path: Path) -> list[PackageInfo]:
-    """Parse npm package-lock.json (v2/v3 format with 'packages')."""
-    data = json.loads(path.read_text())
-    results: list[PackageInfo] = []
-    seen: set[str] = set()
+    """Parse npm package-lock.json: ``packages`` (versions 2 and 3), or the nested
+    ``dependencies`` of version 1."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    found: dict[PackageInfo, None] = {}
 
-    # v2/v3 format
-    packages = data.get("packages", {})
-    for key, info in packages.items():
-        if not key:  # root package
-            continue
-        name = info.get("name", "")
-        if not name:
-            # Extract name from key: "node_modules/lodash" or
-            # "node_modules/@scope/name"
-            parts = key.split("node_modules/")
-            name = parts[-1] if parts else ""
-        version = info.get("version", "")
-        if name and version:
-            k = f"{name}@{version}"
-            if k not in seen:
-                seen.add(k)
-                results.append((name, version, _ECOSYSTEM_NPM))
+    for key, info in data.get("packages", {}).items():
+        if "node_modules/" not in key or not _from_npm(info):
+            continue  # the project itself and its workspaces
+        # "node_modules/lodash" or "node_modules/a/node_modules/@scope/name"; under an alias
+        # the entry has the real name.
+        name = info.get("name") or key.rsplit("node_modules/", 1)[1]
+        if name and info.get("version"):
+            found[(name, info["version"], _ECOSYSTEM_NPM)] = None
 
-    # v1 format fallback
-    if not results:
-        deps = data.get("dependencies", {})
-        for name, info in deps.items():
-            version = info.get("version", "")
-            if version:
-                k = f"{name}@{version}"
-                if k not in seen:
-                    seen.add(k)
-                    results.append((name, version, _ECOSYSTEM_NPM))
+    if not data.get("packages"):
+        levels = [data.get("dependencies", {})]
+        while levels:
+            for name, info in levels.pop().items():
+                version = str(info.get("version") or "")
+                if version.startswith("npm:"):  # an alias: "npm:lodash@4.17.20"
+                    name, version = version.removeprefix("npm:").rsplit("@", 1)
+                if version and _from_npm(info):
+                    found[(name, version, _ECOSYSTEM_NPM)] = None
+                levels.append(info.get("dependencies") or {})
 
-    return results
+    return list(found)
 
 
 _YARN_REAL_NAME = re.compile(r"^((?:@[^/@\s]+/)?[^/@\s]+)@npm:")
+# ``eslint-v7@npm:eslint@^7.7.0``: the project's own name for a package, then the real one.
+_YARN_ALIAS = re.compile(r"^(?:@[^/@\s]+/)?[^/@\s]+@npm:((?:@[^/@\s]+/)?[^/@\s\d^~*<>=][^/@\s]*)@")
+_YARN_LOCAL = re.compile(r"@(?:link|file|portal|workspace|exec|git\+?\w*|https?):")
 
 
 def _parse_yarn_lock(path: Path) -> list[PackageInfo]:
@@ -125,8 +126,13 @@ def _parse_yarn_lock(path: Path) -> list[PackageInfo]:
             flush()
             # Header: ``lodash@^4.17.20:`` or ``"@scope/pkg@npm:^1.0.0, @scope/pkg@npm:^1.1.0":``
             header = line.rstrip(":").strip("\"'")
+            alias = _YARN_ALIAS.match(header)
             at = header.find("@", 1)
             name, version = (header[:at] if at > 0 else header), ""
+            if alias:
+                name = alias[1]
+            elif _YARN_LOCAL.search(header.split(",")[0]):
+                name = ""  # a folder, a git repository or a file: not npm's package of that name
         elif line.startswith(("  version ", "  version:")) and name:
             version = line.split('"')[1] if '"' in line else line.split()[-1]
         elif line.startswith("  resolution:") and name:
@@ -692,8 +698,11 @@ def _osv_request(req: urllib.request.Request, timeout: int) -> dict[str, Any]:
     return data
 
 
-def query_osv_batch(packages: list[PackageInfo], timeout: int = 30) -> dict[str, Any]:
-    """Query package versions and hydrate every advisory with its full record.
+def query_osv_batch(
+    packages: list[PackageInfo], timeout: int = 30, prefix: str = ""
+) -> dict[str, Any]:
+    """Query package versions and hydrate every advisory with its full record, or only those
+    whose id starts with ``prefix``.
 
     ``querybatch`` only returns advisory IDs and modification timestamps. The
     detail endpoint supplies severity, aliases, fixes and descriptions needed
@@ -727,14 +736,10 @@ def query_osv_batch(packages: list[PackageInfo], timeout: int = 30) -> dict[str,
                     vuln_id = stub.get("id") if isinstance(stub, dict) else None
                     if not isinstance(vuln_id, str) or not vuln_id:
                         raise ScanError("OSV.dev returned an advisory without an ID.")
+                    if not vuln_id.startswith(prefix):
+                        continue
                     if vuln_id not in details:
-                        detail_req = urllib.request.Request(
-                            _OSV_VULN_URL + urllib.parse.quote(vuln_id, safe="")
-                        )
-                        detail = _osv_request(detail_req, timeout)
-                        if detail.get("id") != vuln_id:
-                            raise ScanError(f"OSV.dev returned an invalid record for {vuln_id}.")
-                        details[vuln_id] = detail
+                        details[vuln_id] = osv_record(vuln_id, timeout)
                     all_results[index]["vulns"].append(details[vuln_id])
                 token = result.get("next_page_token")
                 if token:
@@ -744,6 +749,48 @@ def query_osv_batch(packages: list[PackageInfo], timeout: int = 30) -> dict[str,
                     next_pending.append((index, {**query, "page_token": token}))
             pending = next_pending
     return {"results": all_results}
+
+
+def osv_record(vuln_id: str, timeout: int = 30) -> dict[str, Any]:
+    """OSV.dev's full record of one advisory."""
+    url = _OSV_VULN_URL + urllib.parse.quote(vuln_id, safe="")
+    record = _osv_request(urllib.request.Request(url), timeout)
+    if record.get("id") != vuln_id:
+        raise ScanError(f"OSV.dev returned an invalid record for {vuln_id}.")
+    return record
+
+
+def osv_ids(packages: list[PackageInfo], timeout: int = 60) -> list[list[str]]:
+    """The ids OSV.dev has for each package, without reading the records. A package without a
+    version gets the ids of all its releases."""
+    found: list[list[str]] = [[] for _ in packages]
+    pending: list[tuple[int, str]] = [(i, "") for i in range(len(packages))]
+    while pending:
+        batch, pending = pending[:1000], pending[1000:]
+        queries = []
+        for i, token in batch:
+            name, version, ecosystem = packages[i]
+            query: dict[str, Any] = {"package": {"name": name, "ecosystem": ecosystem}}
+            if version:
+                query["version"] = version
+            if token:
+                query["page_token"] = token
+            queries.append(query)
+        req = urllib.request.Request(
+            _OSV_BATCH_URL,
+            data=json.dumps({"queries": queries}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        results = _osv_request(req, timeout).get("results")
+        if not isinstance(results, list) or len(results) != len(batch):
+            raise ScanError("OSV.dev returned an incomplete batch response.")
+        for (i, token), result in zip(batch, results, strict=True):
+            found[i] += [str(stub.get("id")) for stub in result.get("vulns") or []]
+            more = result.get("next_page_token")
+            if more and more != token:
+                pending.append((i, more))
+    return found
 
 
 def parse_osv_response(
@@ -784,6 +831,14 @@ def parse_osv_response(
 
             measured = _osv_severity(osv_vuln)
             fix_version = _extract_fix_version(osv_vuln, pkg_name, pkg_version)
+            named = [vuln_id, *osv_vuln.get("aliases", [])]
+            bad = malware.marked(named, malware.weaknesses(osv_vuln), summary)
+            if bad and malware.placeholder(pkg_version):
+                continue
+            if bad and measured is None:
+                # The malicious-packages database gives no severity; GitHub's advisories for
+                # the same releases say critical.
+                measured = Severity.CRITICAL
 
             # URL: prefer the first reference of type WEB or ADVISORY
             url = ""
@@ -795,6 +850,8 @@ def parse_osv_response(
             if not url:
                 refs = osv_vuln.get("references", [])
                 url = refs[0].get("url", "") if refs else ""
+            if vuln_id.startswith(malware.PREFIX):
+                url = f"https://osv.dev/vulnerability/{vuln_id}"
 
             found[key] = Vulnerability(
                 cve=cve,
@@ -807,6 +864,9 @@ def parse_osv_response(
                 is_direct=True,
                 severity_known=measured is not None,
                 outside_range=outside,
+                malware=bad,
+                every_release=bad and malware.every_release(osv_vuln, pkg_name),
+                aliases=[i for i in named if i != cve] if bad else [],
             )
 
     return list(found.values())

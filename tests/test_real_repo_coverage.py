@@ -293,7 +293,7 @@ def test_chosen_scanner_reports_the_other_ecosystem_as_not_scanned(
 
     def fake(pm, project, *, offline, own=None):
         seen.append(pm)
-        return [], str(pm), ""
+        return [], str(pm), "", True
 
     monkeypatch.setattr(engine, "_run_scanner", fake)
     chosen = scan(tmp_path, skip_epss=True, scanner="pip")

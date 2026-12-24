@@ -90,7 +90,7 @@ def scanners(monkeypatch: pytest.MonkeyPatch) -> list[str]:
         seen.append(pm)
         if isinstance(REPORTS.get(pm), ScanError):
             raise REPORTS[pm]  # type: ignore[misc]
-        return [_vuln(v.package, v.cve) for v in REPORTS.get(pm, [])], pm, ""
+        return [_vuln(v.package, v.cve) for v in REPORTS.get(pm, [])], pm, "", True
 
     monkeypatch.setattr(engine, "_run_scanner", fake)
     return seen

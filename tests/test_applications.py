@@ -316,7 +316,7 @@ def test_next_to_npm_the_application_is_checked_too(
     tmp_path: Path, osv_has: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """BookStack keeps a package-lock.json for its editor and its own version in ``version``."""
-    monkeypatch.setattr(engine, "_run_scanner", lambda pm, _project, **_k: ([], pm, ""))
+    monkeypatch.setattr(engine, "_run_scanner", lambda pm, _project, **_k: ([], pm, "", True))
     (tmp_path / "package-lock.json").write_text('{"packages": {}}', encoding="utf-8")
     (tmp_path / "package.json").write_text("{}", encoding="utf-8")
     (tmp_path / "composer.json").write_text('{"name": "bookstackapp/bookstack"}', encoding="utf-8")

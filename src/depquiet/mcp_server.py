@@ -32,6 +32,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
+
 # Per alert, what an agent needs to decide and act; the CLI's --json has more
 # (evidence, decision trace), which costs context without changing the answer.
 _ALERT_FIELDS = (
@@ -41,6 +43,8 @@ _ALERT_FIELDS = (
     "version",
     "severity",
     "verdict",
+    "malware",
+    "malware_doubt",
     "reasons",
     "fix_version",
     "fix_package",
@@ -112,7 +116,9 @@ def triage_alerts(path: str, offline: bool = False, fix_evidence: bool = False) 
         "alerts": alerts,
         "notes": stderr or None,
         "next": (
-            "plan_fixes gives the verified change that closes the action alerts."
+            f"Tell the user about the malware before anything else. {malware.ADVICE}"
+            if any(r.get("malware") for r in results)
+            else "plan_fixes gives the verified change that closes the action alerts."
             if counts.get("action")
             else None
         ),

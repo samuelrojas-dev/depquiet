@@ -54,6 +54,16 @@ def test_triage_returns_trimmed_alerts(tmp_path, monkeypatch) -> None:
     assert "plan_fixes" in out["next"]
 
 
+def test_malware_comes_before_any_fix(tmp_path, monkeypatch) -> None:
+    vuln = {"id": "MAL-2026-22228", "fix_versions": [], "aliases": [], "description": ""}
+    package = {"name": "pymilvus", "version": "3.0.6", "vulns": [vuln]}
+    _stdin(monkeypatch, {"dependencies": [package]})
+    out = triage_alerts(str(_project(tmp_path)))
+    assert (out["counts"], out["alerts"][0]["malware"]) == ({"action": 1}, True)
+    assert "treat every computer and CI job that installed it as compromised" in out["next"]
+    assert "plan_fixes" not in out["next"]
+
+
 def test_a_missing_folder_is_an_error(tmp_path) -> None:
     out = triage_alerts(str(tmp_path / "nope"))
     assert out == {

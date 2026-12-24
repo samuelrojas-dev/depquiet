@@ -64,6 +64,13 @@ class Alert(TypedDict, total=False):
     version: Annotated[str, Field(description="The locked version that is vulnerable.")]
     severity: str
     verdict: Annotated[str, Field(description="action, review or filtered.")]
+    malware: Annotated[
+        bool,
+        Field(description="This release is known malware: it can run as soon as it is installed."),
+    ]
+    malware_doubt: Annotated[
+        str, Field(description="Why a report that this release is malware may be a false alarm.")
+    ]
     reasons: Annotated[list[str], Field(description="Why the alert got that verdict.")]
     fix_version: Annotated[str, Field(description="First version with the fix.")]
     fix_package: Annotated[

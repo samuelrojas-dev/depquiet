@@ -17,6 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from depquiet import malware
 from depquiet.models import Severity, Vulnerability, short_title
 
 # Map GitHub ecosystem names to depquiet package-manager names
@@ -104,6 +105,10 @@ class DependabotParser:
                     is_direct=True,
                     is_dev=is_dev,
                     aliases=[g for g in [advisory.get("ghsa_id") or ""] if g and g != cve_id],
+                    malware=malware.marked(
+                        [cve_id],
+                        [c["cwe_id"] for c in advisory.get("cwes") or [] if "cwe_id" in c],
+                    ),
                 )
             )
 

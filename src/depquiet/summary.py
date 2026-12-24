@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from depquiet import malware
 from depquiet.corrections import Correction
 from depquiet.fixcheck import FixCheck
 from depquiet.models import FilterReason, ScanResult, epss_percent
@@ -34,7 +35,10 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
     filter_rate = result.filter_rate
 
     # Title with status badge
-    if not result.results and missed:
+    bad = malware.releases(r.vuln for r in result.malware)
+    if bad:
+        lines.append(f"## 🦠 depquiet — Malware in your dependencies: {', '.join(bad)}")
+    elif not result.results and missed:
         lines.append(f"## ⚠️ depquiet — {missed} your scanner does not report")
     elif not result.results and result.partial:
         lines.append("## ⚠️ depquiet — No alerts, but not everything was scanned")
@@ -68,13 +72,25 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
     lines.append("Priorities guide triage. Product impact remains under investigation.")
     lines.append("")
 
+    if bad:
+        lines.append("### 🦠 Malware")
+        lines.append("")
+        for name, vulns in bad.items():
+            ids = ", ".join(f"[{v.cve}]({_md_url(v.url)})" if v.url else v.cve for v in vulns)
+            lines.append(f"- `{name}`: {ids}")
+        lines.append("")
+        lines.append(malware.ADVICE)
+        lines.append("")
+
     # Action items table
-    if result.action:
+    if any(not r.vuln.malware for r in result.action):
         lines.append("### 🔴 Action required")
         lines.append("")
         lines.append("| CVE | Package | Severity | EPSS | Fix |")
         lines.append("|-----|---------|----------|------|-----|")
         for r in result.action:
+            if r.vuln.malware:
+                continue
             epss = epss_percent(r.epss_score) if r.epss_score is not None else "—"
             fix = f"`{r.vuln.fix_label}`" if r.vuln.fix_version else "—"
             sev = _severity_badge(r.vuln.severity_label)
@@ -103,6 +119,10 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
             if r.vuln.url:
                 cve = f"[{r.vuln.cve}]({_md_url(r.vuln.url)})"
             lines.append(f"| {cve} | `{r.vuln.package}` | {sev} | {epss} |")
+        doubts = {r.vuln.package: r.vuln.malware_doubt for r in result.review}
+        if any(doubts.values()):
+            lines.append("")
+            lines += [f"- `{name}`, malware? {why}" for name, why in doubts.items() if why]
         if len(result.review) > 5:
             lines.append("")
             lines.append("</details>")

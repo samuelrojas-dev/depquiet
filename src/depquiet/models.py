@@ -210,6 +210,13 @@ class Vulnerability:
     # advisories use for it, when the project's lockfile does not hold that name.
     application: str = ""
     advisory_name: str = ""
+    # The advisory is about malicious code in the release (see ``malware``): never filtered.
+    malware: bool = False
+    # Every public release of the package is malware: it never was anything else.
+    every_release: bool = False
+    # What contradicts the report that this is malware (see ``malware.excuse`` and
+    # ``malware.question``): ``malware`` is False then, and the alert goes to REVIEW.
+    malware_doubt: str = ""
     # The project's file that holds this version ("composer.lock"), for an alert from OSV.dev.
     manifest: str = ""
     components: list[ComponentEvidence] = field(default_factory=list)
@@ -424,6 +431,11 @@ class ScanResult:
     @property
     def action(self) -> list[TriageResult]:
         return [r for r in self.results if r.verdict == Verdict.ACTION]
+
+    @property
+    def malware(self) -> list[TriageResult]:
+        """The ACTION alerts about malicious code, which every report puts first."""
+        return [r for r in self.action if r.vuln.malware]
 
     @property
     def review(self) -> list[TriageResult]:

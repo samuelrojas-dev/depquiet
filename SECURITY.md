@@ -42,6 +42,7 @@ from the project or its dependencies:
 | `--fix-plan --apply`, the Action's `fix-pr` | `uv lock --upgrade-package` on the project | Yes: uv can run build hooks |
 | `--fix-plan` on a Poetry project (also with `--apply`, `fix-pr`) | `poetry update --lock`, on temporary copies and then on the project | Yes: Poetry can build a package to read its metadata |
 | `--fix` | `uv lock --upgrade-package`, or `npm install pkg@version` for a package the project already gets from npm; nothing for other ecosystems | Yes: npm 11 and older run install scripts; npm 12 only the ones you allow |
+| `depquiet history` | `git log`, `git cat-file` and other commands that read the repository; in a partial clone, `git fetch` for the old lockfiles it lacks | No |
 | Any scan of a git clone | `git remote get-url origin` and, for a [known application](docs/applications.md), `git describe --tags` | No |
 
 Run those modes on code you trust, as you would `pip install` or `npm install`. In CI,
@@ -58,7 +59,8 @@ off every request depquiet makes itself:
 |---|---|---|
 | `api.first.org` (EPSS) | by default | CVE ids |
 | `www.cisa.gov` (KEV catalog) | `--kev` | nothing (the catalog is downloaded) |
-| `api.osv.dev` | lockfiles that depquiet looks up itself; advisories reported without a CVE id (npm audit); a [known PHP application](docs/applications.md) | package names and versions; advisory ids; the application's public name and version |
+| `api.osv.dev` | every scan of npm or Python dependencies, to find [known malware](docs/malware.md); lockfiles that depquiet looks up itself; `depquiet history`; advisories reported without a CVE id (npm audit); a [known PHP application](docs/applications.md) | names and versions of the locked packages, private ones included; for `history`, the names in every past lockfile, and versions only of packages that ever had a malicious release; advisory ids; the application's public name and version |
+| `registry.npmjs.org`, `pypi.org` | a release is reported as malware | the name and version of that release |
 | `pypi.org` | `--license` | package names and versions |
 
 The scanners depquiet starts (pip-audit, npm, uv, Trivy) reach their own registries and
