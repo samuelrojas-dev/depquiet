@@ -5,6 +5,9 @@
 depquiet is pre-1.0. Security fixes go into the latest 0.x release only, so upgrade to the
 newest version before reporting.
 
+Past problems, with the releases they affect, are in the [changelog](CHANGELOG.md) under
+*Security*.
+
 ## Reporting a vulnerability
 
 Please report it privately. **Do not open a public issue.**
@@ -37,7 +40,7 @@ from the project or its dependencies:
 | `--check-fixes`, `--fix-plan` | `uv lock --dry-run` (on a temporary copy for `--fix-plan`) | Yes: uv can run build hooks |
 | `--fix-plan --apply`, the Action's `fix-pr` | `uv lock --upgrade-package` on the project | Yes: uv can run build hooks |
 | `--fix-plan` on a Poetry project (also with `--apply`, `fix-pr`) | `poetry update --lock`, on temporary copies and then on the project | Yes: Poetry can build a package to read its metadata |
-| `--fix` | `uv lock --upgrade-package`, or `npm install pkg@version` for a package the project already gets from npm; nothing for other ecosystems | Yes: npm runs install scripts |
+| `--fix` | `uv lock --upgrade-package`, or `npm install pkg@version` for a package the project already gets from npm; nothing for other ecosystems | Yes: npm 11 and older run install scripts; npm 12 only the ones you allow |
 | Any scan of a git clone | `git remote get-url origin` and, for a [known application](docs/applications.md), `git describe --tags` | No |
 
 Run those modes on code you trust, as you would `pip install` or `npm install`. In CI,
