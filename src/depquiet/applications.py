@@ -44,10 +44,17 @@ class Application:
     # What to know before acting on an alert, and before trusting that there is none.
     note: str = ""
     coverage: str = ""
+    # What the locked package is to the one the advisories name.
+    relation: str = "the same release under another name"
 
     @property
     def title(self) -> str:
         return f"{self.product} {self.version}"
+
+    @property
+    def released(self) -> bool:
+        """Whether an advisory's range says something about this version: not of ``dev-main``."""
+        return bool(version_of(self.version))
 
     def to_dict(self, alerts: int) -> dict[str, Any]:
         return {
@@ -56,6 +63,7 @@ class Application:
             "package": self.package,
             "advisory_names": list(self.named),
             "file": self.file,
+            "checked": self.released,
             "alerts": alerts,
         }
 
@@ -80,9 +88,11 @@ def among(packages: list[tuple[str, str, str]]) -> list[Application]:
 def _application(
     row: dict[str, Any], version: str, *, package: str = "", file: str = ""
 ) -> Application:
-    named = tuple(row["named"])
-    notes = row.get("note", ""), row.get("coverage", "")
-    return Application(row["product"], version, package or named[0], named, file, *notes)
+    named, product = tuple(row["named"]), row["product"]
+    # Kimai's advisories use its old name and its new one: show the one it has now.
+    shown = package or (product if product in named else named[0])
+    more = {key: row[key] for key in ("note", "coverage", "relation") if key in row}
+    return Application(product, version, shown, named, file, **more)
 
 
 def _read(path: Path) -> str:
@@ -160,7 +170,7 @@ def unread(project: Path) -> str:
     return (
         f"This is a clone of {row['product']}, and its commit has no release tag, so depquiet "
         "cannot tell which release it is. The application itself was not checked: its advisories "
-        f"name {row['named'][0]}, which no lockfile lists."
+        f"name {' and '.join(row['named'])}, which no lockfile lists."
     )
 
 
@@ -171,7 +181,7 @@ def not_in_report(apps: list[Application]) -> list[str]:
         + (
             f"no lockfile lists the application itself (version read in {app.file})."
             if app.file
-            else f"your lockfile has the same release as {app.package}."
+            else f"your lockfile has {app.package}, {app.relation}."
         )
         + " The report you gave depquiet may leave them out: run depquiet without --stdin to check."
         for app in apps
@@ -179,16 +189,17 @@ def not_in_report(apps: list[Application]) -> list[str]:
 
 
 def distinct(apps: list[Application]) -> list[Application]:
-    """Each application once: a Composer project can both lock Mautic and hold its files."""
-    seen: dict[str, Application] = {}
+    """Each application once. A Composer project can both lock Mautic and hold its files, and
+    an Adobe Commerce shop can lock Magento Open Source too."""
+    seen: dict[tuple[str, ...], Application] = {}
     for app in apps:
-        seen.setdefault(app.product, app)
+        seen.setdefault(app.named, app)
     return list(seen.values())
 
 
 def why(vuln: Vulnerability) -> str:
     """Why other scanners do not report this alert, for its evidence."""
-    if vuln.package == vuln.advisory_name:
+    if vuln.package not in {row["package"] for row in load()["installed"]}:
         return (
             f"This alert is about {vuln.application} itself. A lockfile lists what the project "
             "depends on, not the project, so a scanner that reads lockfiles does not report it."
@@ -208,7 +219,9 @@ def lines(apps: list[Application], alerts: dict[str, int]) -> list[str]:
         count, them = ("1 alert", "it") if n == 1 else (f"{n} alerts", "them")
         itself = f"{app.title} itself (version read in {app.file})"
         named = " or ".join(app.named)
-        if not n:
+        if not app.released:
+            text = f"{app.title}: not checked, this version is not a release of {named}."
+        elif not n:
             # Not "no known vulnerabilities": GitHub has no MediaWiki advisory since 2023.
             text = (
                 f"{itself if app.file else app.title}: no advisory that names {named} covers this "
@@ -222,8 +235,8 @@ def lines(apps: list[Application], alerts: dict[str, int]) -> list[str]:
         else:
             text = (
                 f"{app.title}: {count} under the name its advisories use, {named}. Your lockfile "
-                f"has {app.package}, the same release under another name, so a scanner that looks "
-                f"that one up in GitHub's or OSV.dev's data misses {them}."
+                f"has {app.package}, {app.relation}, so a scanner that looks that one up in "
+                f"GitHub's or OSV.dev's data misses {them}."
             )
         out.append(" ".join(filter(None, (text, app.note if n else "", app.coverage))))
     return out

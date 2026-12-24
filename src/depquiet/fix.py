@@ -98,6 +98,7 @@ def apply_fixes(
     """
     report = FixReport()
     pm = scan_result.package_manager
+    from_npm = _from_npm(project)
 
     for group in _groups(scan_result):
         tr = max(group, key=lambda t: version_key(t.vuln.fix_version))
@@ -108,7 +109,7 @@ def apply_fixes(
         from_ver = tr.vuln.version
         cve = first_items([t.vuln.cve for t in group], 3)
 
-        manager = _runner(tr.vuln.package_manager or pm, pkg, project)
+        manager = _runner(tr.vuln.package_manager or pm, pkg, project, from_npm)
         if not manager:
             report.manual.extend(
                 FixResult(
@@ -182,7 +183,7 @@ def apply_fixes(
     return report
 
 
-def _runner(manager: str, package: str, project: Path) -> str:
+def _runner(manager: str, package: str, project: Path, from_npm: set[str]) -> str:
     """The tool that can apply this fix here, ``uv`` or ``npm``; "" for a fix made by hand.
 
     A name means nothing outside its registry. From 0.17 to 0.114 every other alert ended in
@@ -192,7 +193,7 @@ def _runner(manager: str, package: str, project: Path) -> str:
     """
     if manager in ("pip", "uv"):
         return "uv" if (project / "uv.lock").is_file() else ""
-    return "npm" if manager == "npm" and package in _from_npm(project) else ""
+    return "npm" if manager == "npm" and package in from_npm else ""
 
 
 def _from_npm(project: Path) -> set[str]:
@@ -291,10 +292,11 @@ def print_fix_report(report: FixReport, *, dry_run: bool = False) -> None:
             print(f"   {r.cve}  {r.package}: {r.message}", file=sys.stderr)
 
     if report.manual:
+        count = len(report.manual)
         print(
-            f"\n{prefix}✋ {len(report.manual)} advisories in "
-            f"{len({m.package for m in report.manual})} packages to fix by hand "
-            "(depquiet edits no requirement files):",
+            f"\n{prefix}✋ {count} {'advisory' if count == 1 else 'advisories'} in "
+            f"{_n(len({m.package for m in report.manual}), 'package')} to fix by hand "
+            "(depquiet edits no requirement files, and runs only npm and uv):",
             file=sys.stderr,
         )
         for line in _manual_lines(report.manual):

@@ -151,6 +151,10 @@ MLflow (#9154); the others were sent by the study.
   which releases only the correction covers. A merged or closed correction carries OSV's
   `withdrawn` field, dated the day it ended, so a tool reading the feed stops alerting on it.
 - `osv/all.zip`: the same records in one archive, the layout OSV.dev uses for its exports.
+- `applications.py`: PHP applications whose advisories name something no lockfile holds
+  ([docs](../docs/applications.md)). It counts those advisories, builds the list of
+  repositories depquiet recognizes, and checks that each application still writes its version
+  where depquiet reads it. The weekly *applications* workflow runs it.
 - `registry_names.py`: compares each recent GitHub advisory with its package's registry
   (PyPI, npm, crates.io, RubyGems) and lists the ones whose range flags every release
   although it names a fix, flags none because it starts above every release, or names a

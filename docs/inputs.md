@@ -68,7 +68,7 @@ unscoped legacy reports retain their existing identities.
 
 ## Standalone scanning with OSV.dev
 
-When no scanner output is piped in and no native package manager is detected, depquiet falls back to **lockfile scanning via [OSV.dev](https://osv.dev)** — Google's open, free vulnerability database. Just run `depquiet` in any project with a lockfile:
+Lockfiles that no native scanner reads are looked up in [OSV.dev](https://osv.dev), Google's open, free vulnerability database. Just run `depquiet` in any project with a lockfile:
 
 | Lockfile | Ecosystem |
 |---|---|
@@ -81,6 +81,15 @@ When no scanner output is piped in and no native package manager is detected, de
 | `composer.lock` | Packagist (PHP) |
 | `packages.lock.json` | NuGet (C#) |
 | `gradle.lockfile` | Maven (Gradle) |
+
+A project with several ecosystems is scanned for all of them in one run: `npm audit` for
+`package-lock.json`, `pip-audit` for Python, and OSV.dev for the rest. If a part could not be
+scanned, the report names it and does not call the project clean (`"partial": true` in the JSON).
+Up to 0.114 a `composer.lock`, `Gemfile.lock`, `go.sum`, `Cargo.lock` or another of these next to
+npm or Python dependencies was left out without a word, and so was a `yarn.lock` next to Python.
+
+A PHP application can be installed under another name than the one its advisories use, or not be in
+its lockfile at all. depquiet looks those up too: [PHP applications](applications.md).
 
 Multiple lockfiles in the same project are merged and deduplicated. OSV.dev queries
 are batched in groups of up to 1000 packages, then each distinct advisory is fetched

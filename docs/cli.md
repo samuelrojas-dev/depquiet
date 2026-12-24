@@ -35,8 +35,8 @@ depquiet --range-check
 # Is Dependabot already fixing these, or has it stopped? (reads dependabot.yml and the repo's PRs)
 GITHUB_TOKEN=... depquiet --dependabot-check
 
-# A repo with both package-lock.json and uv.lock: both are scanned by default.
-# To scan only one:
+# A repo with package-lock.json, uv.lock, composer.lock, Gemfile.lock...: all are scanned
+# by default. To scan only one (the report names what it leaves out):
 depquiet --scanner pip
 
 # SARIF output for GitHub Code Scanning
@@ -57,7 +57,8 @@ depquiet --epss-threshold 0.05
 depquiet --config ./ci-config.yaml
 
 # Fix the ACTION alerts: in uv, Poetry and npm projects this applies the
-# verified fix plan (the same as --fix-plan --apply)
+# verified fix plan (the same as --fix-plan --apply). It lists the changes for other
+# ecosystems and runs nothing for them.
 depquiet --fix
 
 # See the plan --fix would apply, without changing anything

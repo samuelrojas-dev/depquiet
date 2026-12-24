@@ -52,6 +52,11 @@ in the Electron you lock, 59 of them in no advisory that names it, the same bugs
 [the browser your Playwright or Puppeteer installs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/browsers.md), and
 [exploited code in 23 packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) whose advisory names another one, such as
 `spring-cloud-gateway-server`.
+And it checks [PHP applications by the name their advisories use](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md). One in four
+PHP advisories names an application no lockfile is expected to hold: a shop on Magento 2.4.7 locks it under
+another name, so OSV.dev answers 0 alerts for it, and 100 under the right one, two of them used in mass
+attacks. It is the same for Adobe Commerce, Mautic and Concrete CMS, and for Moodle, Grav, Snipe-IT and
+others, whose own lockfile never lists them.
 It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
 30 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
 `github.com/foo/bar/v2`, so Dependabot reports those releases clean (argo-cd, nats-server,
@@ -482,6 +487,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Exploited Chromium bugs in Electron](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md) | the ones `npm audit` does not report for the release you lock, and the release that fixes them |
 | [The browser your Playwright or Puppeteer installs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/browsers.md) | its bugs used in real attacks, unless only your tests use it |
 | [Exploited code under another name](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) | packages that hold the code of an exploited vulnerability whose advisory names another package |
+| [PHP applications](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md) | Magento, Moodle, Mautic and others, checked by the name their advisories use, which no lockfile holds |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |

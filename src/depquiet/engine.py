@@ -22,7 +22,7 @@ from typing import Any, Protocol
 from depquiet import applications
 from depquiet.corrections import wrong_package
 from depquiet.cve_aliases import resolve_cve_aliases
-from depquiet.depgraph import DependencyGraph
+from depquiet.depgraph import OTHER_ECOSYSTEMS, DependencyGraph
 from depquiet.filters.devdep import DevDepFilter
 from depquiet.filters.epss import EpssFilter
 from depquiet.filters.reachability import ReachabilityDecision, ReachabilityFilter
@@ -42,7 +42,7 @@ from depquiet.parsers.dependabot import DependabotParser
 from depquiet.parsers.govulncheck import GovulncheckParser, is_govulncheck
 from depquiet.parsers.grype import GrypeParser
 from depquiet.parsers.npm import NpmAuditParser
-from depquiet.parsers.osv import OsvScanner, osv_alerts, other_lockfiles
+from depquiet.parsers.osv import OWN_LOCKFILES, OsvScanner, osv_alerts, other_lockfiles
 from depquiet.parsers.pip import PipAuditParser
 from depquiet.parsers.pnpm import PnpmAuditParser
 from depquiet.parsers.sarif import SarifParser, code_findings
@@ -59,18 +59,6 @@ from depquiet.scanners import (
     run_pypi_advisories,
     run_uv_audit,
 )
-
-
-def _osv_batch_query(
-    packages: list[tuple[str, str, str]],
-) -> list[Vulnerability]:
-    """Query OSV.dev for vulnerabilities matching SBOM packages."""
-    if not packages:
-        return []
-    try:
-        return osv_alerts(packages)
-    except (OSError, ValueError) as e:
-        raise ScanError(f"could not query OSV.dev for the SBOM ({e}).") from e
 
 
 class _Parser(Protocol):
@@ -116,7 +104,7 @@ def _unscanned_note(project: Path, pm: str | None, lockfiles: list[str]) -> str:
     Python service has two dependency sets, and a clean npm report says
     nothing about the other. ``lockfiles``: the ones no native scanner reads.
     """
-    if pm not in _NATIVE_SCANNERS:
+    if pm not in _SCANNER_ECOSYSTEM:
         return ""
     left = ""
     if lockfiles:
@@ -128,10 +116,9 @@ def _unscanned_note(project: Path, pm: str | None, lockfiles: list[str]) -> str:
     ]
     if not others:
         return left
-    labels = {"npm": "npm", "pnpm": "pnpm", "pip": "Python"}
     declared = (
-        f"Only {labels[pm]} dependencies were scanned. This project also declares "
-        + " and ".join(labels[name] for name in others)
+        f"Only {_LABELS[pm]} dependencies were scanned. This project also declares "
+        + " and ".join(_LABELS[name] for name in others)
         + " dependencies; scan them with "
         + " / ".join(f"--scanner {name}" for name in others)
         + "."
@@ -250,7 +237,7 @@ def scan(
     # until 0.115 they were skipped without a word next to npm or Python.
     if scanner is None and audit_json is None:
         found = _native_scanners(project)
-        others = other_lockfiles(project)
+        others = other_lockfiles(project, {_SCANNER_ECOSYSTEM[name] for name in found})
         if found and (others or applications.at(project)):
             found.append("osv")
         if len(found) > 1:
@@ -267,7 +254,10 @@ def scan(
 
     # Step 1: Detect and parse
     pm = scanner or detect_package_manager(project)
-    left = other_lockfiles(project) if lockfiles is None else []
+    left: list[str] = []
+    if lockfiles is None and pm in _SCANNER_ECOSYSTEM:
+        read = {_SCANNER_ECOSYSTEM[name] for name in (pm, *_native_scanners(project))}
+        left = other_lockfiles(project, read)
     unscanned = "" if audit_json is not None else _unscanned_note(project, pm, left)
     if pm is None and audit_json is None:
         # No native scanner detected — try OSV.dev lockfile scanning
@@ -318,7 +308,7 @@ def scan(
                 if not packages:
                     return ScanResult(str(project), pm, 0, [], scanned=False, note=scan_note)
                 try:
-                    vulns = _osv_batch_query(packages)
+                    vulns = osv_alerts(packages)
                 except ScanError as e:
                     return ScanResult(str(project), pm, 0, [], scanned=False, note=str(e))
         elif "runs" in audit_json and (
@@ -377,7 +367,9 @@ def scan(
                     raise ScanError("that needs OSV.dev, and --offline is set.")
                 vulns = OsvScanner.scan_checked(project, only=lockfiles)
             else:
-                vulns, pm, scan_note = _run_scanner(pm, project, offline=skip_epss)
+                mine = _SCANNER_ECOSYSTEM.get(pm or "", "")
+                own = None if lockfiles is None else OWN_LOCKFILES.get(mine)
+                vulns, pm, scan_note = _run_scanner(pm, project, offline=skip_epss, own=own)
             if pm == "pypi":
                 pm, source = "pip", "pypi"
         except ScanError as e:
@@ -392,10 +384,16 @@ def scan(
 
     # In a run that merges ecosystems, what this one leaves out is scanned by another.
     partial = bool(unscanned) and lockfiles is None
-    if pm == "osv" and applications.at(project) and not (project / "composer.lock").exists():
+    apart = ""
+    if (
+        audit_json is None
+        and (scanner or pm) == "osv"
+        and not (project / "composer.lock").exists()
+        and applications.at(project)
+    ):
         partial = True
-        scan_note = "There is no composer.lock, so what the application depends on was not checked."
-    scan_note = " ".join(part for part in (scan_note, unscanned) if part)
+        apart = "There is no composer.lock, so what the application depends on was not checked."
+    scan_note = " ".join(part for part in (scan_note, apart, unscanned) if part)
     if not vulns:
         return ScanResult(
             project_path=str(project),
@@ -411,10 +409,12 @@ def scan(
     # A native scanner reports one ecosystem; paths through another ecosystem's
     # lockfile say nothing about its packages. Multi-ecosystem inputs (SBOM,
     # Trivy, OSV) keep the merged graph.
-    # Next to npm or Python, OSV.dev is asked about the rest: the crate ``time`` is not the
-    # npm package of that name.
-    apart = pm == "osv" and lockfiles is not None
-    ecosystem = "other" if apart else _SCANNER_ECOSYSTEM.get(pm or "")
+    # So does each part of a run that merges ecosystems, where "osv" is what the native
+    # scanners leave: the crate ``time`` is not the npm package of that name.
+    ecosystem: str | frozenset[str] | None = _SCANNER_ECOSYSTEM.get(pm or "")
+    if lockfiles is not None:
+        rest = OTHER_ECOSYSTEMS | ({"npm"} if "yarn.lock" in lockfiles else set())
+        ecosystem = _SCANNER_ECOSYSTEM.get(scanner or "", rest)
     graph = DependencyGraph.from_project(project, ecosystem=ecosystem)
     contexts = _project_contexts(project, graph)
     maybe_python = _SCANNER_ECOSYSTEM.get(pm or "", "python") == "python"
@@ -697,9 +697,10 @@ def scan(
 
 
 def _run_scanner(
-    pm: str | None, project: Path, *, offline: bool
+    pm: str | None, project: Path, *, offline: bool, own: list[str] | None = None
 ) -> tuple[list[Vulnerability], str, str]:
-    """Run the detected scanner; fall back to OSV.dev lockfile scanning.
+    """Run the detected scanner; fall back to OSV.dev lockfile scanning: of all the project's
+    lockfiles, or of the scanner's ``own`` when other parts of the run read the rest.
 
     Returns (vulnerabilities, scanner used, note). Raises ScanError when no
     scanner could produce a report, so the caller reports "not scanned"
@@ -736,13 +737,17 @@ def _run_scanner(
                 return UvAuditParser.parse(report, project), "uv", note
             except ScanError as e:
                 first = _sentence(f"{first} uv audit: {e}")
-        if offline or not OsvScanner.detect(project):
+        if own is None:
+            readable = OsvScanner.detect(project)
+        else:
+            readable = any((project / name).exists() for name in own)
+        if offline or not readable:
             hint = " OSV.dev fallback is disabled by --offline." if offline else ""
             raise ScanError(
                 f"{first}{hint} You can also pipe a scanner's JSON in with --stdin."
             ) from None
         try:
-            vulns = OsvScanner.scan_checked(project)
+            vulns = OsvScanner.scan_checked(project, own, application=own is None)
         except ScanError as e:
             first = _sentence(f"{first} OSV.dev fallback failed too: {e}")
             if pm not in ("pip", "uv"):

@@ -11,9 +11,10 @@ install its code under another name. A scanner that matches a lockfile's names r
   is built here from Packagist's metadata.
 
 Usage:
-  python corrections/applications.py check
+  python corrections/applications.py check [--history]
       The files give back the version of each application's newest releases, and each pair of
       names has the same releases. Exit 1 when one does not: that row would be wrong.
+      --history also reads some 25 releases across each application's life, and counts them.
   python corrections/applications.py study ADVISORY_DATABASE_DIR [--write]
       The counts in docs/applications.md. --write rebuilds ``cloned``.
 
@@ -99,23 +100,48 @@ def newest_tags(names: Iterable[str], pattern: str, count: int = RELEASES) -> di
 # ------------------------------------------------------------------- check
 
 
+def releases_of(row: dict[str, Any], count: int = RELEASES) -> dict[str, str]:
+    refs = [ref.removeprefix("refs/tags/") for _, ref in _remote(row["repo"], "--tags", "--refs")]
+    return newest_tags(refs, row["tags"], count)
+
+
+def version_at(row: dict[str, Any], tag: str) -> str:
+    """The version the application's own file states in the release ``tag``."""
+    for name in row["files"]:
+        raw = _fetch(f"https://raw.githubusercontent.com/{row['repo']}/{tag}/{name}")
+        if version := version_in(row, (raw or b"").decode("utf-8", "replace")):
+            return version
+    return ""
+
+
 def check_file(row: dict[str, Any]) -> list[str]:
     """What is wrong with an ``itself`` row, read at the application's newest releases.
 
     One of them may be the application's own slip: the file of Concrete CMS 9.5.6 says 9.5.5."""
-    refs = [ref.removeprefix("refs/tags/") for _, ref in _remote(row["repo"], "--tags", "--refs")]
-    tags = newest_tags(refs, row["tags"])
+    tags = releases_of(row)
     if not tags:
         return [f"{row['product']}: no release tag like {row['tags']} in {row['repo']}"]
     wrong = []
     for tag, version in tags.items():
-        got = ""
-        for name in row["files"]:
-            raw = _fetch(f"https://raw.githubusercontent.com/{row['repo']}/{tag}/{name}")
-            got = got or version_in(row, (raw or b"").decode("utf-8", "replace"))
+        got = version_at(row, tag)
         if vkey(got) != vkey(version):
             wrong.append(f"{row['product']} {version}: the version file says {got or 'nothing'}")
     return wrong if len(wrong) > 1 else []
+
+
+def history(row: dict[str, Any]) -> tuple[int, list[str], int]:
+    """Of some 25 releases across its life: read right, read wrong (which), not read."""
+    tags = list(releases_of(row, 10**6).items())
+    right, wrong, unread = 0, [], 0
+    for tag, version in tags[:: max(1, len(tags) // 24)]:
+        got = version_at(row, tag)
+        if not got:
+            unread += 1
+        elif vkey(got) == vkey(version):
+            right += 1
+        else:
+            wrong.append(f"{version} says {got}")
+    return right, wrong, unread
 
 
 def check_pair(row: dict[str, Any]) -> list[str]:
@@ -234,7 +260,8 @@ def save(data: dict[str, Any]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     todo = parser.add_subparsers(dest="todo", required=True)
-    todo.add_parser("check")
+    rows = todo.add_parser("check")
+    rows.add_argument("--history", action="store_true")
     counts = todo.add_parser("study")
     counts.add_argument("database", type=Path)
     counts.add_argument("--write", action="store_true")
@@ -243,11 +270,18 @@ def main() -> int:
     if args.todo == "study":
         study(args.database, data, args.write)
         return 0
+    if args.history:
+        with ThreadPoolExecutor(8) as pool:
+            for row, (right, slips, unread) in zip(
+                data["itself"], pool.map(history, data["itself"]), strict=True
+            ):
+                print(
+                    f"{row['product']}: {right} read right, {unread} not read, {slips or 0} wrong"
+                )
     wrong = check(data)
     for line in wrong:
         print(f"- {line}")
-    rows = len(data["itself"]) + len(data["installed"])
-    print(f"{rows} applications checked, {len(wrong)} problems")
+    print(f"{len(data['itself']) + len(data['installed'])} rows checked, {len(wrong)} problems")
     return 1 if wrong else 0
 
 

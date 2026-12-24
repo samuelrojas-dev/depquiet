@@ -434,18 +434,11 @@ _LOCKFILE_PARSERS: list[tuple[str, Any]] = [
 ]
 
 
-# npm audit, pnpm audit, pip-audit and uv audit read these; OSV.dev is asked about the rest.
-_NATIVE_LOCKFILES = frozenset(
-    {
-        "uv.lock",
-        "poetry.lock",
-        "package-lock.json",
-        "yarn.lock",
-        "pnpm-lock.yaml",
-        "Pipfile.lock",
-        "requirements.txt",
-    }
-)
+# What a native scanner's run covers, npm audit's or pnpm audit's, pip-audit's or uv audit's.
+OWN_LOCKFILES = {
+    "npm": ["package-lock.json", "yarn.lock", "pnpm-lock.yaml"],
+    "python": ["uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt"],
+}
 
 
 # The file to point at for each ecosystem's alerts: the first one the project has.
@@ -467,14 +460,12 @@ def _holder(project: Path, ecosystem: str) -> str:
     return next((name for name in names if (project / name).exists()), "")
 
 
-def other_lockfiles(project: Path) -> list[str]:
-    """The project's lockfiles that no native scanner reads: ``composer.lock``,
-    ``Gemfile.lock``, ``go.sum``, ``Cargo.lock``..."""
-    return [
-        name
-        for name, _ in _LOCKFILE_PARSERS
-        if name not in _NATIVE_LOCKFILES and (project / name).exists()
-    ]
+def other_lockfiles(project: Path, covered: set[str]) -> list[str]:
+    """The project's lockfiles that the native scanners of the ``covered`` ecosystems ("npm",
+    "python") do not read: ``composer.lock``, ``Gemfile.lock``, ``go.sum``, ``Cargo.lock``, and
+    ``yarn.lock`` where neither npm nor pnpm runs."""
+    read = {name for ecosystem in covered for name in OWN_LOCKFILES[ecosystem]}
+    return [name for name, _ in _LOCKFILE_PARSERS if name not in read and (project / name).exists()]
 
 
 def requirement_variants(project: Path) -> list[Path]:
@@ -832,7 +823,7 @@ def osv_alerts(
             batch = packages[i : i + 1000]
             vulns.extend(parse_osv_response(query_osv_batch(batch), batch))
         for app in applications.distinct([*applications.among(packages), *(apps or [])]):
-            for named in app.named:
+            for named in app.named if app.released else ():
                 asked = [(named, app.version, _ECOSYSTEM_PACKAGIST)]
                 vulns.extend(_application_alerts(app, asked, packages, vulns))
     except (OSError, json.JSONDecodeError, urllib.error.URLError) as e:
@@ -854,7 +845,7 @@ def _application_alerts(
     seen = {v.cve for v in reported}
     kept = [
         record
-        for record in query_osv_batch(asked)["results"][0]["vulns"]
+        for record in query_osv_batch(asked)["results"][0].get("vulns", [])
         if not locked
         & {a.get("package", {}).get("name", "").lower() for a in record.get("affected", [])}
     ]
@@ -883,20 +874,28 @@ class OsvScanner:
         return []
 
     @classmethod
-    def scan_checked(cls, project: Path, only: list[str] | None = None) -> list[Vulnerability]:
+    def scan_checked(
+        cls, project: Path, only: list[str] | None = None, *, application: bool = True
+    ) -> list[Vulnerability]:
         """Like :meth:`scan`, but raise ScanError if any OSV.dev query fails.
 
         A partial or failed lookup must not read as "no vulnerabilities". ``only`` names the
-        lockfiles to read, when the native scanners read the others.
+        lockfiles to read, when other scanners read the rest; ``application``, whether to look
+        up the application the project is, which one of them does.
         """
         unreadable: list[str] = []
         packages = parse_lockfiles(project, unreadable, only)
         if unreadable:
             # Scanning the lockfiles that did parse would look like a full report.
             raise ScanError("could not read " + "; ".join(unreadable) + ".")
-        apps = applications.at(project)
+        apps = applications.at(project) if application else []
         if not packages and not apps:
-            raise ScanError("found lockfiles but could not read any packages from them.")
+            held = " and ".join(name for name in only or [] if (project / name).exists())
+            raise ScanError(
+                f"{held} gives no exact version."
+                if held
+                else "found lockfiles but could not read any packages from them."
+            )
         alerts = osv_alerts(packages, apps)
         holders = {(name, version): _holder(project, eco) for name, version, eco in packages}
         files = {app.title: app.file for app in apps if (project / app.file).is_file()}

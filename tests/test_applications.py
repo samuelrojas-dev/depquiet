@@ -109,6 +109,26 @@ def test_an_advisory_that_names_a_locked_package_is_left_to_that_name(
     assert found == [("CVE-3", ""), ("CVE-4", "Magento Open Source 2.4.7")]
 
 
+def test_an_adobe_commerce_shop(
+    tmp_path: Path, osv_has: dict[str, Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Adobe Commerce does not install Magento Open Source's package: it is built on it, with
+    the same version numbers (read in five public lockfiles)."""
+    osv_has[NAMED] = [_record("CVE-2024-34102", NAMED)]
+    lock = {"packages": [{"name": "magento/product-enterprise-edition", "version": "2.4.7"}]}
+    (tmp_path / "composer.lock").write_text(json.dumps(lock), encoding="utf-8")
+    assert main(["--path", str(tmp_path), "--no-corrections"]) == 1
+    text = " ".join("".join(capsys.readouterr()).split())
+    assert f"Adobe Commerce 2.4.7: 1 alert under the name its advisories use, {NAMED}" in text
+    assert "magento/product-enterprise-edition, built on the same release, so" in text
+    # Some lock both: one set of alerts, and one line.
+    lock["packages"].insert(0, {"name": SHOP, "version": "2.4.7"})
+    (tmp_path / "composer.lock").write_text(json.dumps(lock), encoding="utf-8")
+    assert [r.vuln.package for r in scan(tmp_path).results] == [SHOP]
+    main(["--path", str(tmp_path), "--no-corrections"])
+    assert "Adobe Commerce" not in "".join(capsys.readouterr())
+
+
 def test_the_report_says_why_other_scanners_are_silent(
     tmp_path: Path, osv_has: dict[str, Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -137,6 +157,7 @@ def test_json_keeps_what_explain_needs(
             "package": SHOP,
             "advisory_names": [NAMED],
             "file": "",
+            "checked": True,
             "alerts": 1,
         }
     ]
@@ -153,6 +174,19 @@ def test_a_clean_application_is_said_to_be_checked(
     text = " ".join("".join(capsys.readouterr()).split())
     assert f"Magento Open Source 2.4.7: no advisory that names {NAMED} covers this" in text
     assert "Adobe" not in text
+
+
+@pytest.mark.parametrize("version", ["dev-main", "5.2.x-dev"])
+def test_a_development_version_is_said_to_be_unchecked(
+    tmp_path: Path, osv_has: dict[str, Any], capsys: pytest.CaptureFixture[str], version: str
+) -> None:
+    lock = {"packages": [{"name": "mautic/core-lib", "version": version}]}
+    (tmp_path / "composer.lock").write_text(json.dumps(lock), encoding="utf-8")
+    osv_has["mautic/core"] = [_record("CVE-1", "mautic/core")]
+    assert main(["--path", str(tmp_path), "--no-corrections"]) == 0
+    assert "mautic/core" not in {name for name, _, _ in osv_has["asked"]}
+    text = " ".join("".join(capsys.readouterr()).split())
+    assert f"Mautic {version}: not checked, this version is not a release of mautic/core." in text
 
 
 def test_an_sbom_that_lists_the_locked_name(tmp_path: Path, osv_has: dict[str, Any]) -> None:
@@ -341,12 +375,30 @@ def test_a_clone_between_releases_is_said_to_be_unchecked(
 ) -> None:
     _git(clone, "remote", "add", "origin", "https://github.com/kimai/kimai")
     assert applications.at(clone) == []
-    assert "its advisories name kevinpapst/kimai2" in applications.unread(clone)
+    assert "name kevinpapst/kimai2 and kimai/kimai, which" in applications.unread(clone)
     lock = {"packages": [{"name": "a/b", "version": "1.0"}]}
     (clone / "composer.lock").write_text(json.dumps(lock), encoding="utf-8")
     assert main(["--path", str(clone), "--no-corrections"]) == 0
     text = " ".join("".join(capsys.readouterr()).split())
     assert "The application itself was not checked" in text
+
+
+def test_an_application_whose_advisories_use_two_names(
+    clone: Path, osv_has: dict[str, Any]
+) -> None:
+    _git(clone, "remote", "add", "origin", "https://github.com/kimai/kimai")
+    _git(clone, "tag", "2.15.0")
+    old, new = "kevinpapst/kimai2", "kimai/kimai"
+    osv_has[old] = [_record("CVE-1", old, fixed="2.16.0"), _record("CVE-2", old, new, fixed="2.17")]
+    osv_has[new] = [_record("CVE-2", old, new, fixed="2.17"), _record("CVE-3", new, fixed="2.18")]
+    results = scan(clone).results
+    assert sorted((r.vuln.cve, r.vuln.package, r.vuln.advisory_name) for r in results) == [
+        ("CVE-1", new, old),
+        ("CVE-2", new, old),
+        ("CVE-3", new, new),
+    ]
+    for r in results:
+        assert r.evidence is not None and "itself" in r.evidence.observations[0]
 
 
 @pytest.mark.parametrize("url", ["https://github.com/me/shop", "https://git.example.com/a/b", ""])
@@ -379,7 +431,7 @@ def test_the_version_a_tag_names(tag: str, version: str) -> None:
 
 
 def test_a_patch_release_comes_after_its_release() -> None:
-    """Magento 2.4.7 used to be sent to 2.4.8-p3, "a pre-release", instead of 2.4.7-p8."""
+    """Before 0.115, 2.4.7 would have been sent to 2.4.8-p3, "a pre-release"."""
     ranges = [("2.4.8-beta1", "2.4.8-p3"), ("2.4.7-beta1", "2.4.7-p8"), ("0", "2.4.6-p13")]
     record = {
         "affected": [

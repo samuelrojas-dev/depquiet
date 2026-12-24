@@ -37,7 +37,8 @@ from the project or its dependencies:
 | `--check-fixes`, `--fix-plan` | `uv lock --dry-run` (on a temporary copy for `--fix-plan`) | Yes: uv can run build hooks |
 | `--fix-plan --apply`, the Action's `fix-pr` | `uv lock --upgrade-package` on the project | Yes: uv can run build hooks |
 | `--fix-plan` on a Poetry project (also with `--apply`, `fix-pr`) | `poetry update --lock`, on temporary copies and then on the project | Yes: Poetry can build a package to read its metadata |
-| `--fix` | `uv lock --upgrade-package`, or `npm install pkg@version` | Yes: npm runs install scripts |
+| `--fix` | `uv lock --upgrade-package`, or `npm install pkg@version` for a package the project already gets from npm; nothing for other ecosystems | Yes: npm runs install scripts |
+| Any scan of a git clone | `git remote get-url origin` and, for a [known application](docs/applications.md), `git describe --tags` | No |
 
 Run those modes on code you trust, as you would `pip install` or `npm install`. In CI,
 treat a pull request from a fork accordingly; the Action's `fix-pr` refuses to run on pull
@@ -53,7 +54,7 @@ off every request depquiet makes itself:
 |---|---|---|
 | `api.first.org` (EPSS) | by default | CVE ids |
 | `www.cisa.gov` (KEV catalog) | `--kev` | nothing (the catalog is downloaded) |
-| `api.osv.dev` | lockfiles that depquiet looks up itself; advisories reported without a CVE id (npm audit) | package names and versions; advisory ids |
+| `api.osv.dev` | lockfiles that depquiet looks up itself; advisories reported without a CVE id (npm audit); a [known PHP application](docs/applications.md) | package names and versions; advisory ids; the application's public name and version |
 | `pypi.org` | `--license` | package names and versions |
 
 The scanners depquiet starts (pip-audit, npm, uv, Trivy) reach their own registries and

@@ -43,6 +43,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.115.0] - 2026-12-23
+
+Your next scan can show alerts that were always there and depquiet did not tell you about: see *Fixed*.
+
+### Security
+- `depquiet --fix` could install a package from a stranger. For an alert that is not npm's, like one on
+  a Ruby gem or a Rust crate, it ran npm with the same name: `npm install rack@2.2.26` gets whatever
+  somebody published on npm as `rack`, and runs its install scripts. It happened in projects with no npm
+  or Python dependencies, or with another scanner's report (`--stdin --fix`), in every release from
+  0.17.0 to 0.114.0. A scan without `--fix` never installs anything. Now npm runs only for a package the
+  project already gets from npm, and the other changes are listed for you to make. Nobody has reported a
+  case. If you ran `--fix` on a Ruby, Rust, .NET or Dart project, look in `package.json` and
+  `node_modules` for packages you do not know.
+
+### Fixed
+- Next to npm or Python dependencies, a `composer.lock`, `Gemfile.lock`, `go.sum`, `Cargo.lock`,
+  `pubspec.lock`, `packages.lock.json` or `gradle.lockfile` was not scanned, and nothing said so: a
+  project with 39 alerts in its `Gemfile.lock` and a clean `package-lock.json` got "No vulnerabilities
+  found". So was a `yarn.lock` next to Python. This was so since 0.17.0. All of them are scanned in one
+  run now, through OSV.dev. With `--offline` or `--scanner npm`, the report names what it leaves out.
+- In a project with npm and Python, and without pip-audit, the Python part read every lockfile: npm's
+  alerts came twice, or Python was said to be scanned when it has no lockfile. Each part reads its own.
+- A report that leaves something out does not call the project clean, in the terminal, in the pull
+  request summary or in the HTML report. The JSON has `partial`.
+- `2.4.7-p8` is Composer's name for a patch that comes after 2.4.7. It was called a pre-release, and
+  passed over when choosing the release to move to.
+- In a pnpm or Yarn project, `--fix` ran npm, which writes a `package-lock.json` of its own. It lists the
+  changes now.
+- When some of a package's alerts list no fixed release, "update to" says how many.
+- In SARIF and in annotations, an alert from OSV.dev points to its own lockfile, not to `package.json`.
+- A fix plan takes only the alerts of the lockfile it changes. A crate can have the name of a Python
+  package.
+
+### Added
+- PHP applications are checked by the name their advisories use. A shop on Magento 2.4.7 locks
+  `magento/product-community-edition`, and its advisories name `magento/community-edition`: OSV.dev
+  has 0 alerts for the first and 100 for the second, among them CVE-2024-34102 and CVE-2025-54236, used
+  in mass attacks. It is the same for Adobe Commerce, Mautic, Concrete CMS, October CMS and Winter CMS.
+  Others, like Moodle, are never in their own lockfile: depquiet reads the version that 21 of them write
+  in one of their files, or the release tag of a clone for the rest. One in four of GitHub's advisories
+  for PHP (1,652 of 6,580, 211 of them critical) names only applications not found installed in any
+  public lockfile read. [The study and its limits](docs/applications.md).
+- `corrections/applications.py` and a weekly workflow check that each of those files still gives the
+  version of the application's newest releases.
+
 ## [0.114.0] - 2026-12-23
 
 ### Added

@@ -2,6 +2,7 @@
  "about": "Applications whose advisories name something their lockfile does not hold. Checked by corrections/applications.py; see docs/applications.md.",
  "installed": [
   {"product": "Magento Open Source", "package": "magento/product-community-edition", "named": ["magento/community-edition"], "note": "Adobe also publishes separate patches that do not change the version number: if you applied one, check its alert before acting."},
+  {"product": "Adobe Commerce", "package": "magento/product-enterprise-edition", "named": ["magento/community-edition"], "relation": "built on the same release", "note": "Adobe also publishes separate patches that do not change the version number: if you applied one, check its alert before acting."},
   {"product": "Concrete CMS", "package": "concrete5/core", "named": ["concrete5/concrete5"]},
   {"product": "Mautic", "package": "mautic/core-lib", "named": ["mautic/core"]},
   {"product": "October CMS", "package": "october/system", "named": ["october/october"]},

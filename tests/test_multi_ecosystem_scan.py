@@ -86,11 +86,11 @@ REPORTS = {
 def scanners(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     seen: list[str] = []
 
-    def fake(pm: str, project: Path, *, offline: bool):
+    def fake(pm: str, project: Path, *, offline: bool, own: list[str] | None = None):
         seen.append(pm)
         if isinstance(REPORTS.get(pm), ScanError):
             raise REPORTS[pm]  # type: ignore[misc]
-        return [_vuln(v.package, v.cve) for v in REPORTS[pm]], pm, ""
+        return [_vuln(v.package, v.cve) for v in REPORTS.get(pm, [])], pm, ""
 
     monkeypatch.setattr(engine, "_run_scanner", fake)
     return seen
@@ -216,8 +216,8 @@ LOCKFILES = {
 
 def _record(name: str, ecosystem: str, *also: str) -> dict[str, Any]:
     return {
-        "id": "GHSA-other",
-        "aliases": ["CVE-2024-1"],
+        "id": f"GHSA-{name}",
+        "aliases": [f"CVE-{name}"],
         "summary": "Synthetic",
         "database_specific": {"severity": "HIGH"},
         "affected": [
@@ -301,6 +301,39 @@ def test_each_alert_points_to_its_own_file(
     assert where == {"web-lib": "web.js", "bundler": "package.json", "rack": "Gemfile.lock"}
 
 
+def test_a_yarn_lockfile_next_to_python(
+    tmp_path: Path, scanners: list[str], asked: list[tuple[str, str, str]]
+) -> None:
+    """A Django site with its front end in Yarn: ``npm audit`` cannot read yarn.lock, and next
+    to Python nothing else did, without a word."""
+    project = _project(tmp_path)
+    (project / "package-lock.json").unlink()
+    (project / "yarn.lock").write_text(
+        '# yarn lockfile v1\n\n\nweb-lib@1:\n  version "1.0.0"\n\nbundler@1:\n  version "1.0.0"\n',
+        encoding="utf-8",
+    )
+    result = scan(project)
+    assert result.package_manager == "pip+osv"
+    by = {r.vuln.package: r for r in result.results}
+    assert set(by) == {"api-lib", "linter", "web-lib", "bundler"}
+    # package.json still says which of them only builds the site.
+    assert by["web-lib"].verdict == Verdict.ACTION
+    assert FilterReason.DEV_DEPENDENCY in by["bundler"].reasons
+    assert by["web-lib"].vuln.manifest == "yarn.lock"
+    alone = scan(project, scanner="uv", skip_epss=True)
+    assert alone.partial
+    assert alone.note == "yarn.lock was not scanned: leave out --scanner to scan everything."
+
+
+@pytest.mark.parametrize(("scanner", "label"), [("uv", "Python"), ("npm", "npm")])
+def test_a_chosen_scanner_never_calls_the_project_clean(
+    tmp_path: Path, scanners: list[str], monkeypatch: pytest.MonkeyPatch, scanner: str, label: str
+) -> None:
+    monkeypatch.setitem(REPORTS, scanner, [])
+    result = scan(_project(tmp_path), scanner=scanner, skip_epss=True)
+    assert result.partial and result.note.startswith(f"Only {label} dependencies were scanned.")
+
+
 def test_offline_names_what_was_left_out(
     tmp_path: Path, scanners: list[str], asked: list[tuple[str, str, str]]
 ) -> None:
@@ -345,6 +378,46 @@ def test_a_failed_lookup_keeps_npms_alerts_and_says_so(
     assert "All clear" not in render_html(result)
     print_scan_result(result)
     assert "No vulnerabilities found" not in capsys.readouterr().out
+
+
+def test_without_pip_audit_each_lockfile_is_still_read_once(
+    tmp_path: Path, asked: list[tuple[str, str, str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """LibreNMS has npm, Python and PHP. With pip-audit missing, OSV.dev is asked about the
+    Python lockfile: it was asked about all of them, and npm's alerts came twice."""
+
+    def missing(_project: Path) -> Any:
+        raise ScanError("pip-audit is not installed.")
+
+    monkeypatch.setattr(engine, "run_npm_audit", lambda _project: {"vulnerabilities": {}})
+    monkeypatch.setattr(engine, "run_pip_audit", missing)
+    monkeypatch.setattr(engine.shutil, "which", lambda _name: None)
+    project = _project(tmp_path)
+    (project / "poetry.lock").write_text(
+        '[[package]]\nname = "api-lib"\nversion = "1.0.0"\n', encoding="utf-8"
+    )
+    (project / "composer.lock").write_text(LOCKFILES["composer.lock"][0], encoding="utf-8")
+    (project / "LibreNMS" / "Util").mkdir(parents=True)
+    (project / "LibreNMS" / "Util" / "Version.php").write_text("const VERSION = '24.1.0'")
+    result = scan(project)
+    found = sorted((r.vuln.package_manager, r.vuln.package) for r in result.results)
+    assert found == [("osv", "a/b"), ("osv", "librenms/librenms"), ("pip", "api-lib")]
+    assert len(asked) == len(set(asked)) == 3
+    assert "Scanned lockfiles with OSV.dev instead" in result.note and not result.partial
+    # With no Python lockfile there is nothing to ask OSV.dev, and the report says so. It used
+    # to read package-lock.json and say that Python was scanned.
+    (project / "poetry.lock").unlink()
+    result = scan(project)
+    assert result.note.startswith("Python dependencies were not scanned: pip-audit:")
+    assert result.partial and "pip" not in result.package_manager
+    (project / "requirements.txt").write_text("redis>=4.0\n", encoding="utf-8")
+    assert "requirements.txt gives no exact version" in scan(project).note
+    # What each part has to say is kept.
+    (project / "requirements.txt").write_text("redis==4.0\n", encoding="utf-8")
+    (project / "composer.lock").unlink()
+    note = scan(project).note
+    assert note.count("There is no composer.lock") == 1
+    assert "Scanned lockfiles with OSV.dev instead." in note
 
 
 def test_npm_findings_keep_their_identity(
