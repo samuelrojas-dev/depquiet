@@ -844,8 +844,8 @@ def correction_lines(found: list[Correction]) -> list[str]:
     if ranges:
         lines += [
             f"Advisory ranges that leave out a release you lock ({len(ranges)}): scanners "
-            "report these releases clean. Each was checked by hand against the advisory's fix "
-            "commit.",
+            "that use them report these releases clean. Each was checked by hand against the "
+            "advisory's fix commit.",
             *(c.line() for c in ranges),
         ]
     if paths:

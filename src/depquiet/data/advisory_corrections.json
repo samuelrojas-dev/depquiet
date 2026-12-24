@@ -13685,7 +13685,7 @@
    "id": "GHSA-8qpj-27x8-pwpq",
    "status": "open",
    "severity": "CRITICAL",
-   "note": "Lists only PyPI langflow. The Python Interpreter / Python REPL components and the fix live in the separately published lfx (the Langflow Executor): lfx 1.10.0 runs user Python with no gate, and 1.10.1 adds ensure_code_execution_enabled() in lfx/utils/python_repl_security.py, called from components/tools/python_repl.py and components/utilities/python_repl_core.py with a comment citing GHSA-8qpj-27x8-pwpq. langflow-base 0.10.0 depends on lfx~=1.10.0 and is fixed in 0.10.1 (lfx~=1.10.1). The sibling advisories GHSA-j8f7-x8jm-wmm4 and GHSA-w794-rj3p-xv45 already list lfx and langflow-base beside langflow, so a direct lfx or langflow-base install is unflagged for this RCE. It matters if you run the Python Interpreter or Python REPL component.",
+   "note": "Lists only PyPI's `langflow`. The Python REPL component is also in `lfx`, published on its own: every release before 1.10.1 runs the code with no check, and 1.10.1 adds one. `langflow-base` has it too: its own copy up to 0.6.9, and the one in `lfx` from 0.7.0 to 0.10.0. Two other Langflow advisories (GHSA-j8f7-x8jm-wmm4 and GHSA-w794-rj3p-xv45) already list the three packages. It matters if you run the Python Interpreter or Python REPL component.",
    "correction": "https://github.com/github/advisory-database/pull/13211",
    "confirmed_by_maintainer": false,
    "affected": [
@@ -13762,6 +13762,213 @@
         },
         {
          "fixed": "1.10.1"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-j26p-6wx7-f3pw",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Lists only the `youki` program. The code is in `libcontainer`, the library youki is built on, which other projects use without youki. Before 0.5.5 it mounts /proc and /sys without checking that they are not symbolic links in the container's image. It matters if you run images you do not trust.",
+   "correction": "https://github.com/github/advisory-database/pull/13224",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "youki"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.5"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "libcontainer"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.5"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "youki"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.5"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-vf95-55w6-qmrf",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Lists only the `youki` program. The code is in `libcontainer`, the library youki is built on, which other projects use without youki. Before 0.5.7 it writes the AppArmor profile after checking only that the path is somewhere under /proc, so the write can be sent to another file there. It matters if you run containers you do not trust.",
+   "correction": "https://github.com/github/advisory-database/pull/13231",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "youki"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "libcontainer"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "youki"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.7"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GHSA-4g74-7cff-xcv8",
+   "status": "open",
+   "severity": "HIGH",
+   "note": "Lists only the `youki` program. The code is in `libcontainer`, the library youki is built on, which other projects use without youki. Before 0.5.7 it hides files by mounting the container's /dev/null over them without checking that it is the real one, so a link there can bring in a file of the host. It matters if you run containers you do not trust.",
+   "correction": "https://github.com/github/advisory-database/pull/13232",
+   "confirmed_by_maintainer": false,
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "youki"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "libcontainer"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.7"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream_affected": [
+    {
+     "package": {
+      "ecosystem": "crates.io",
+      "name": "youki"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.5.7"
         }
        ]
       }
