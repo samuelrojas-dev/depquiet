@@ -88,11 +88,20 @@ release is not affected.
 
 ## Others who saw it
 
-Magento's case was known:
-[gtstudio/magento-security-audit](https://packagist.org/packages/gtstudio/magento-security-audit), among
-others, compares a shop with Adobe's list of releases because `composer audit` does not cover it. The
-FriendsOfPHP database, which `composer audit` also reads, has 133 entries under the locked name: all but
-one are from 2019 or before, and the other is CosmicSting. We found no count of the rest of PHP.
+Magento's case was known before this:
+
+- A request to GitHub in February 2025
+  ([#5245](https://github.com/github/advisory-database/issues/5245)) ended with a second name in 162 of
+  the 362 advisories: `magento/project-community-edition`. That is the template a shop starts from. No
+  lockfile lists it, and no range for it goes past 2.0.2, from 2016. Four advisories have the name shops
+  do lock, `magento/product-community-edition`, all for bugs of 2019.
+- [gtstudio/magento-security-audit](https://packagist.org/packages/gtstudio/magento-security-audit)
+  compares a shop with Adobe's list of releases, because `composer audit` does not cover it.
+- [AppThreat's vulnerability-db](https://github.com/AppThreat/vulnerability-db/issues/349) got a report of
+  the same gap on December 22, 2026, and closed it as completed that day.
+
+The FriendsOfPHP database, which `composer audit` also reads, has 133 entries under the locked name: all
+but one are from 2019 or before, and the other is CosmicSting. We found no count for the rest of PHP.
 
 ## How it is checked
 
