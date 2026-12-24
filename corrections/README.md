@@ -13,7 +13,7 @@ longer reported, since the scanners already alert on them.
 
 ## Status (December 23, 2026)
 
-182 corrections: 23 merged, 6 closed, 153 open. Three of them add a PyPI package that ships the
+183 corrections: 23 merged, 6 closed, 154 open. Three of them add a PyPI package that ships the
 vulnerable Java code but that the advisory does not name: `pyspark` (GHSA-jwp6-cvj8-fw65, high),
 `apache-flink-libraries` (GHSA-2f54-v4hm-fx73, high) and `h2o` (GHSA-qmcv-hh7c-3m56). browser-use's
 GHSA-4vv7-w5fq-6r65 (high) names npm for a bug in the PyPI package. GitHub applied four on December 23:

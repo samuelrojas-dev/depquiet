@@ -15542,6 +15542,105 @@
      }
     ]
    }
+  },
+  {
+   "id": "GHSA-8qpj-27x8-pwpq",
+   "path": "2026/10/GHSA-8qpj-27x8-pwpq/GHSA-8qpj-27x8-pwpq.json",
+   "found": "2026-12-23",
+   "correction": "https://github.com/github/advisory-database/pull/13211",
+   "status": "open",
+   "merged": null,
+   "confirmed_by_maintainer": false,
+   "severity": "CRITICAL",
+   "summary": "Langflow PythonREPL unsandboxed code execution (RCE) is listed only for langflow, not the lfx executor or langflow-base that carry it",
+   "note": "Lists only PyPI langflow. The Python Interpreter / Python REPL components and the fix live in the separately published lfx (the Langflow Executor): lfx 1.10.0 runs user Python with no gate, and 1.10.1 adds ensure_code_execution_enabled() in lfx/utils/python_repl_security.py, called from components/tools/python_repl.py and components/utilities/python_repl_core.py with a comment citing GHSA-8qpj-27x8-pwpq. langflow-base 0.10.0 depends on lfx~=1.10.0 and is fixed in 0.10.1 (lfx~=1.10.1). The sibling advisories GHSA-j8f7-x8jm-wmm4 and GHSA-w794-rj3p-xv45 already list lfx and langflow-base beside langflow, so a direct lfx or langflow-base install is unflagged for this RCE. It matters if you run the Python Interpreter or Python REPL component.",
+   "fix_commits": [
+    "https://github.com/langflow-ai/langflow/pull/13700",
+    "https://github.com/langflow-ai/langflow/commit/2754c84aad1306f463db1c3bbb3e8ffbe85da77d"
+   ],
+   "affected": [
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "langflow"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.10.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "lfx"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.10.1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "package": {
+      "ecosystem": "PyPI",
+      "name": "langflow-base"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "0.10.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "upstream": {
+    "modified": "2026-10-15T14:56:15Z",
+    "affected": [
+     {
+      "package": {
+       "ecosystem": "PyPI",
+       "name": "langflow"
+      },
+      "ranges": [
+       {
+        "type": "ECOSYSTEM",
+        "events": [
+         {
+          "introduced": "0"
+         },
+         {
+          "fixed": "1.10.1"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
