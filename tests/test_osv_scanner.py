@@ -12,7 +12,6 @@ from depquiet.models import Severity, Vulnerability
 from depquiet.parsers.osv import (
     OsvScanner,
     _extract_fix_version,
-    _osv_severity,
     _parse_cargo_lock,
     _parse_composer_lock,
     _parse_gemfile_lock,
@@ -24,6 +23,7 @@ from depquiet.parsers.osv import (
     _parse_requirements_txt,
     _parse_yarn_lock,
     detect_lockfiles,
+    osv_severity,
     parse_lockfiles,
     parse_osv_response,
 )
@@ -413,27 +413,27 @@ class TestParseLockfiles:
 class TestOsvSeverity:
     def test_database_specific_severity(self) -> None:
         vuln = {"database_specific": {"severity": "HIGH"}}
-        assert _osv_severity(vuln) == Severity.HIGH
+        assert osv_severity(vuln) == Severity.HIGH
 
     def test_cvss_numeric_score(self) -> None:
         vuln = {"severity": [{"score": "9.8"}]}
-        assert _osv_severity(vuln) == Severity.CRITICAL
+        assert osv_severity(vuln) == Severity.CRITICAL
 
     def test_cvss_high(self) -> None:
         vuln = {"severity": [{"score": "7.5"}]}
-        assert _osv_severity(vuln) == Severity.HIGH
+        assert osv_severity(vuln) == Severity.HIGH
 
     def test_cvss_moderate(self) -> None:
         vuln = {"severity": [{"score": "5.0"}]}
-        assert _osv_severity(vuln) == Severity.MODERATE
+        assert osv_severity(vuln) == Severity.MODERATE
 
     def test_cvss_low(self) -> None:
         vuln = {"severity": [{"score": "2.0"}]}
-        assert _osv_severity(vuln) == Severity.LOW
+        assert osv_severity(vuln) == Severity.LOW
 
     def test_no_severity_is_unknown(self) -> None:
         # No severity in the advisory: unknown, not a made-up "moderate".
-        assert _osv_severity({}) is None
+        assert osv_severity({}) is None
 
 
 class TestExtractFixVersion:

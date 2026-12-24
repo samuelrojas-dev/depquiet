@@ -62,7 +62,7 @@ from depquiet.html_report import write_html
 from depquiet.ignore import apply_ignores, load_ignore, print_ignore_warnings
 from depquiet.kev import KevCatalog, apply_kev, fetch_kev_catalog, load_kev_from_file
 from depquiet.license import LicenseReport, print_license_report, scan_licenses
-from depquiet.models import ScanResult, TriageResult
+from depquiet.models import ScanResult, TriageResult, package_key
 from depquiet.npmplan import build_npm_plan, is_npm_project
 from depquiet.open_ranges import OpenRange, open_range_lines
 from depquiet.open_ranges import check as check_open_ranges
@@ -1348,6 +1348,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         corrections = without_test_browsers(check_corrections(locked), args.path, locked)
         corrections = with_go_imports(corrections, args.path)
         notices.extend(correction_lines(corrections))
+        result.alerted |= {package_key(c.package, c.ecosystem) for c in corrections}
 
     open_ranges: list[OpenRange] | None = None
     if args.open_ranges:
@@ -1852,6 +1853,9 @@ def _print_json(
         "note": result.note,
         # Whether KEV was checked: without it, no "kev" entry means unknown.
         "kev_checked": result.kev_checked,
+        # Null when the input does not list the packages (a piped npm, Trivy or SARIF report).
+        "packages": result.counts,
+        "not_checked": [one.to_dict() for one in result.not_checked],
         "summary": {
             "total": len(result.results),
             "action": len(result.action),
@@ -1884,6 +1888,8 @@ def _print_json(
             **({"manifest": tr.vuln.manifest} if tr.vuln.manifest else {}),
             **({"malware": True} if tr.vuln.malware else {}),
             **({"malware_doubt": tr.vuln.malware_doubt} if tr.vuln.malware_doubt else {}),
+            **({"locked_from": tr.vuln.locked_from} if tr.vuln.locked_from else {}),
+            **({"from_fork": True} if tr.vuln.from_fork else {}),
             "title": tr.vuln.title,
             "url": tr.vuln.url,
             "verdict": tr.verdict.value,

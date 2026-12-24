@@ -62,6 +62,21 @@ class PackageReport:
     problems: list[Problem] = field(default_factory=list)
     unread: str = ""
 
+    @property
+    def unknown(self) -> int:
+        """Published versions the range says nothing about: their number cannot be put in order,
+        or a bound of the range has no real place in it."""
+        if any(p.code in ("date-without-commit", "wrong-go-version") for p in self.problems):
+            return (self.published or 0) - self.flagged
+        return self.unordered
+
+    @property
+    def unaffected(self) -> int:
+        return (self.published or 0) - self.flagged - self.unknown
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**asdict(self), "unaffected": self.unaffected, "unknown": self.unknown}
+
 
 @dataclass
 class AdvisoryReport:
@@ -79,7 +94,12 @@ class AdvisoryReport:
         return sum(1 for p in self.packages if p.unread)
 
     def to_dict(self) -> dict[str, Any]:
-        return {**asdict(self), "problems": self.problems, "unread": self.unread}
+        return {
+            **asdict(self),
+            "packages": [p.to_dict() for p in self.packages],
+            "problems": self.problems,
+            "unread": self.unread,
+        }
 
 
 def fetch(url: str) -> bytes | None:
@@ -485,17 +505,20 @@ def format_report(report: AdvisoryReport) -> str:
             continue
         for problem in p.problems:
             lines.append(f"    ✗ {problem.message}")
+        if p.published:
+            lines.append(
+                f"    Published versions: {p.flagged} affected, {p.unaffected} not affected, "
+                f"{p.unknown} unknown."
+            )
         if p.flagged:
             span = p.lowest_flagged
             if p.highest_flagged != span:
                 span += f" to {p.highest_flagged}"
-            lines.append(f"    Flags {p.flagged} of {p.published} published versions: {span}.")
+            lines.append(f"    Affected: {span}.")
             if p.below:
                 lines.append(
                     f"    Leaves out {p.below} and older: worth checking that they lack the bug."
                 )
-        if p.unordered:
-            lines.append(f"    Not compared, their numbers cannot be ordered: {p.unordered}.")
         if p.newest:
             state = "flagged" if p.newest_flagged else "not flagged"
             lines.append(f"    The newest version, {p.newest}, is {state}.")

@@ -16,7 +16,7 @@ from depquiet.engine import scan
 from depquiet.models import Severity
 from depquiet.parsers.osv import (
     _cvss3_base_score,
-    _osv_severity,
+    osv_severity,
     parse_osv_response,
     query_osv_batch,
 )
@@ -186,7 +186,7 @@ def test_large_inventory_is_batched_without_omitting_packages() -> None:
 )
 def test_cvss3_vectors_retain_base_severity(vector: str, score: float, severity: Severity) -> None:
     assert _cvss3_base_score(vector) == score
-    assert _osv_severity({"severity": [{"type": "CVSS_V3", "score": vector}]}) == severity
+    assert osv_severity({"severity": [{"type": "CVSS_V3", "score": vector}]}) == severity
 
 
 def test_cvss3_metric_order_and_temporal_metrics_do_not_lower_base() -> None:
@@ -196,7 +196,7 @@ def test_cvss3_metric_order_and_temporal_metrics_do_not_lower_base() -> None:
 
 def test_unknown_vector_without_declared_severity_does_not_silently_become_moderate() -> None:
     """Unknown, not moderate, and not the end of the scan (textual, 2026-11-27)."""
-    assert _osv_severity({"severity": [{"type": "CVSS_V4", "score": "CVSS:4.0/AV:N/AC:L"}]}) is None
+    assert osv_severity({"severity": [{"type": "CVSS_V4", "score": "CVSS:4.0/AV:N/AC:L"}]}) is None
 
 
 def test_an_advisory_with_an_unscorable_vector_is_kept_as_unknown_severity() -> None:
@@ -226,7 +226,7 @@ def test_an_advisory_with_an_unscorable_vector_is_kept_as_unknown_severity() -> 
 
 def test_declared_severity_supported_without_scoring_unknown_vector() -> None:
     assert (
-        _osv_severity(
+        osv_severity(
             {
                 "database_specific": {"severity": "CRITICAL"},
                 "severity": [{"type": "CVSS_V4", "score": "CVSS:4.0/AV:N/AC:L"}],

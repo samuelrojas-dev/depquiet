@@ -39,11 +39,12 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from depquiet import applications, malware
+from depquiet import applications, elsewhere, malware
 from depquiet.models import Severity, Vulnerability, short_title
 from depquiet.scanners import ScanError, is_tooling_requirements, requirement_files
 
 _OSV_BATCH_URL = "https://api.osv.dev/v1/querybatch"
+_OSV_QUERY_URL = "https://api.osv.dev/v1/query"
 _OSV_VULN_URL = "https://api.osv.dev/v1/vulns/"
 
 # Ecosystem names as OSV.dev expects them
@@ -112,7 +113,7 @@ def _parse_yarn_lock(path: Path) -> list[PackageInfo]:
     """Parse yarn.lock: Yarn 1 (``version "1.2.3"``) and Berry (``version: 1.2.3``)."""
     results: list[PackageInfo] = []
     seen: set[str] = set()
-    name = version = ""
+    name = version = spec = ""
 
     def flush() -> None:
         # Berry lists the project's own workspaces with a placeholder version.
@@ -129,12 +130,16 @@ def _parse_yarn_lock(path: Path) -> list[PackageInfo]:
             alias = _YARN_ALIAS.match(header)
             at = header.find("@", 1)
             name, version = (header[:at] if at > 0 else header), ""
+            spec = header[at + 1 :].split(",")[0]
             if alias:
                 name = alias[1]
             elif _YARN_LOCAL.search(header.split(",")[0]):
                 name = ""  # a folder, a git repository or a file: not npm's package of that name
         elif line.startswith(("  version ", "  version:")) and name:
             version = line.split('"')[1] if '"' in line else line.split()[-1]
+        elif line.startswith("  resolved ") and name:
+            if elsewhere.yarn_source(spec, line.split('"')[1] if '"' in line else line.split()[-1]):
+                name = ""  # ``owner/repo#v1.2.3``: GitHub, though the header does not say it
         elif line.startswith("  resolution:") and name:
             # Berry names the installed package here. Under an alias
             # (``"x-cjs@npm:x@^4"``) the header carries only the alias.
@@ -195,12 +200,11 @@ def _go_mod_version(text: str) -> tuple[int, int] | None:
     return None
 
 
-def _go_mod_selected(text: str) -> tuple[dict[str, str], set[str]]:
-    """Module -> version that ``go.mod`` builds with: its ``require`` lines, after its
-    ``replace`` lines (a replacement by a local directory drops the module), and every module
-    its ``require`` lines name, kept or dropped."""
+def _go_mod_lines(text: str) -> tuple[dict[str, str], dict[str, tuple[str, str]], str]:
+    """What ``go.mod`` requires, what it replaces each module with, and its own module path."""
     require: dict[str, str] = {}
-    replace: dict[str, tuple[str, str] | None] = {}
+    replace: dict[str, tuple[str, str]] = {}
+    own = ""
     block = ""
     for raw in text.splitlines():
         line = raw.split("//", 1)[0].strip()
@@ -220,19 +224,52 @@ def _go_mod_selected(text: str) -> tuple[dict[str, str], set[str]]:
             block_now = block
         if block_now == "require" and len(words) >= 2:
             require[words[0]] = words[1]
+        elif block_now == "module" and words:
+            own = words[0].strip('"')
         elif block_now == "replace" and "=>" in words:
             left, right = words[: words.index("=>")], words[words.index("=>") + 1 :]
-            local = not right or right[0].startswith((".", "/"))
-            replace[left[0]] = None if local else (right[0], right[1] if len(right) > 1 else "")
+            replace[left[0]] = (right[0] if right else ".", right[1] if len(right) > 1 else "")
+    return require, replace, own
+
+
+def _go_mod_selected(text: str) -> tuple[dict[str, str], set[str]]:
+    """Module -> version that ``go.mod`` builds with: its ``require`` lines, after its
+    ``replace`` lines (a replacement by a local directory drops the module), and every module
+    its ``require`` lines name, kept or dropped."""
+    require, replace, _ = _go_mod_lines(text)
     out: dict[str, str] = {}
     for module, version in require.items():
         if module in replace:
-            new = replace[module]
-            if new is None:
+            target, chosen = replace[module]
+            if target.startswith((".", "/")):
                 continue  # built from a local directory: no released version
-            module, version = new[0], new[1] or version
+            module, version = target, chosen or version
         out[module] = version
     return out, set(require)
+
+
+def go_mod_replaced(text: str) -> list[tuple[str, str, str, str]]:
+    """The modules ``go.mod`` builds from a fork or a folder: (module, the version it requires,
+    fork or folder, the fork's version). Not the ones of the project's own repository."""
+    require, replace, own = _go_mod_lines(text)
+    parts = own.split("/") if own else ["?"]
+    # ``github.com/owner/repo``; a host of one's own (``go.etcd.io``) has a single owner.
+    forge = parts[0] in ("github.com", "gitlab.com", "bitbucket.org", "codeberg.org")
+    owner, home = "/".join(parts[: 2 if forge else 1]), "/".join(parts[: 3 if forge else 1])
+    out = []
+    for module, version in require.items():
+        target, chosen = replace.get(module, ("", ""))
+        # What a module that was never released is required at: the project's own.
+        unreleased = version in ("v0.0.0", "v0.0.0-00010101000000-000000000000")
+        folder = target.startswith((".", "/"))
+        if not target or target == module or (folder and unreleased):
+            continue
+        if folder and set(target.split("/")) <= {"..", ".", ""}:
+            continue  # the project is inside it: an example of that module
+        # A folder with a module of the same owner is the next folder of the same repository.
+        if not f"{module}/".startswith(f"{owner if folder else home}/"):
+            out.append((module, "" if unreleased else version, target, chosen))
+    return out
 
 
 def _parse_go_sum(path: Path) -> list[PackageInfo]:
@@ -300,7 +337,7 @@ def _parse_cargo_lock(path: Path) -> list[PackageInfo]:
     """Parse Cargo.lock with tomllib.
 
     Real lockfiles start with a bare ``version = 3`` (or 4) line, so only the
-    ``[[package]]`` tables are read.
+    ``[[package]]`` tables are read. A crate from git is not crates.io's crate of that name.
     """
     results: list[PackageInfo] = []
     seen: set[str] = set()
@@ -309,6 +346,8 @@ def _parse_cargo_lock(path: Path) -> list[PackageInfo]:
         name = pkg.get("name")
         version = pkg.get("version")
         if not isinstance(name, str) or not isinstance(version, str):
+            continue
+        if str(pkg.get("source") or "").startswith("git+"):
             continue
         k = f"{name}@{version}"
         if k not in seen:
@@ -516,12 +555,17 @@ def parse_runtimes(project: Path) -> list[PackageInfo]:
 
 
 def parse_lockfiles(
-    project: Path, unreadable: list[str] | None = None, only: list[str] | None = None
+    project: Path,
+    unreadable: list[str] | None = None,
+    only: list[str] | None = None,
+    *,
+    released: bool = False,
 ) -> list[PackageInfo]:
     """Parse all lockfiles in a project, or those named in ``only``, deduplicated.
 
-    A lockfile that cannot be parsed is skipped; its name is appended to
-    ``unreadable`` so the caller can refuse to present the rest as a full scan.
+    A package from git, a URL or a file counts by its version number, unless ``released`` asks
+    only for what a registry published. A lockfile that cannot be parsed is skipped; its name
+    is appended to ``unreadable`` so the caller can refuse to present the rest as a full scan.
     """
     all_packages: list[PackageInfo] = []
     seen: set[str] = set()
@@ -547,7 +591,8 @@ def parse_lockfiles(
                     seen.add(key)
                     all_packages.append(pkg)
 
-    return all_packages
+    others = [] if released else elsewhere.numbered(elsewhere.read(project, only))
+    return all_packages + [p for p in others if f"{p[2]}:{p[0]}@{p[1]}" not in seen]
 
 
 # ---------------------------------------------------------------------------
@@ -598,7 +643,7 @@ def _cvss3_base_score(vector: str) -> float | None:
     return ((scaled + 9999) // 10000) / 10
 
 
-def _osv_severity(vuln_data: dict[str, Any]) -> Severity | None:
+def osv_severity(vuln_data: dict[str, Any]) -> Severity | None:
     """Extract severity from OSV vulnerability data; None when it gives none."""
     # database_specific may have severity
     db_specific = vuln_data.get("database_specific", {})
@@ -793,6 +838,29 @@ def osv_ids(packages: list[PackageInfo], timeout: int = 60) -> list[list[str]]:
     return found
 
 
+def osv_records(name: str, ecosystem: str, timeout: int = 60) -> list[dict[str, Any]]:
+    """OSV.dev's full record of every advisory about a package, whatever the release."""
+    found: list[dict[str, Any]] = []
+    query: dict[str, Any] = {"package": {"name": name, "ecosystem": ecosystem}}
+    tokens: set[str] = set()
+    while True:
+        req = urllib.request.Request(
+            _OSV_QUERY_URL,
+            data=json.dumps(query).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        answer = _osv_request(req, timeout)
+        found += [r for r in answer.get("vulns") or [] if isinstance(r, dict) and r.get("id")]
+        token = answer.get("next_page_token")
+        if not token:
+            return found
+        if token in tokens:
+            raise ScanError("OSV.dev returned an invalid pagination token.")
+        tokens.add(token)
+        query["page_token"] = token
+
+
 def parse_osv_response(
     response: dict[str, Any],
     packages: list[PackageInfo],
@@ -829,7 +897,7 @@ def parse_osv_response(
             details = osv_vuln.get("details", "")
             title = summary or short_title(details, 200) or cve
 
-            measured = _osv_severity(osv_vuln)
+            measured = osv_severity(osv_vuln)
             fix_version = _extract_fix_version(osv_vuln, pkg_name, pkg_version)
             named = [vuln_id, *osv_vuln.get("aliases", [])]
             bad = malware.marked(named, malware.weaknesses(osv_vuln), summary)
@@ -957,6 +1025,11 @@ class OsvScanner:
                 else "found lockfiles but could not read any packages from them."
             )
         alerts = osv_alerts(packages, apps)
+        # Malware is in a registry's release. A repository of that name is something else.
+        apart = {p[:2] for p in packages} - {
+            p[:2] for p in parse_lockfiles(project, only=only, released=True)
+        }
+        alerts = [a for a in alerts if not (a.malware and (a.package, a.version) in apart)]
         holders = {(name, version): _holder(project, eco) for name, version, eco in packages}
         files = {app.title: app.file for app in apps if (project / app.file).is_file()}
         for vuln in alerts:

@@ -254,7 +254,7 @@ class TestPipAuditTarget:
             patch("depquiet.scanners.shutil.which", return_value="/usr/bin/pip-audit"),
             patch("depquiet.scanners.subprocess.run", side_effect=fake_run),
         ):
-            assert run_pip_audit(tmp_path) == {"dependencies": []}
+            assert run_pip_audit(tmp_path)["dependencies"] == []
 
     @pytest.mark.parametrize("manifest", ["requirements.txt", "pyproject.toml"])
     def test_relative_project_path_targets_project_once(
@@ -276,7 +276,7 @@ class TestPipAuditTarget:
             patch("depquiet.scanners.shutil.which", return_value="pip-audit.exe"),
             patch("depquiet.scanners.subprocess.run", side_effect=fake_run),
         ):
-            assert run_pip_audit(Path("project")) == {"dependencies": []}
+            assert run_pip_audit(Path("project"))["dependencies"] == []
 
     def test_pip_audit_error_raises(self, tmp_path: Path) -> None:
         (tmp_path / "requirements.txt").write_text("django>=4\n")

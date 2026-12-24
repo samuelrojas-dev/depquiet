@@ -164,6 +164,9 @@ outputs:
   malware:
     description: "Number of alerts, among those that need action, for releases that are known malware"
     value: ${{ steps.run.outputs.malware }}
+  not-checked:
+    description: "Number of locked packages with no release to compare with their advisories (a fork, a branch, a commit)"
+    value: ${{ steps.run.outputs.not_checked }}
   sarif-file:
     description: "Path to SARIF file (if generated)"
     value: ${{ steps.run.outputs.sarif_file }}
@@ -418,6 +421,7 @@ runs:
         for key in ("total", "filtered", "action", "review"):
             print("{}={}".format(key, data["summary"][key]))
         print("malware={}".format(data["summary"].get("malware", 0)))
+        print("not_checked={}".format(len(data.get("not_checked") or [])))
         ' "$SCAN_FILE" >> "$GITHUB_OUTPUT"
         echo "scan_file=$SCAN_FILE" >> "$GITHUB_OUTPUT"
         if [ "$INPUT_ANNOTATIONS" = "true" ]; then

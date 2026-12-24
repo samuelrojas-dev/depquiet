@@ -113,6 +113,8 @@ def triage_alerts(path: str, offline: bool = False, fix_evidence: bool = False) 
         "project": str(project),
         "total": len(results),
         "counts": counts,
+        "packages": data.get("packages"),
+        "not_checked": data.get("not_checked") or [],
         "alerts": alerts,
         "notes": stderr or None,
         "next": (

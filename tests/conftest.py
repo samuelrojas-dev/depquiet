@@ -72,3 +72,15 @@ def _no_malware_lookups(request, monkeypatch):
     if request.node.get_closest_marker("malware_lookups") is None:
         monkeypatch.setattr("depquiet.malware.unreported", lambda *a, **k: [])
         monkeypatch.setattr("depquiet.malware.question", lambda vulns: None)
+
+
+@pytest.fixture(autouse=True)
+def _no_elsewhere_lookups(request, monkeypatch):
+    """Scans in tests must not ask OSV.dev, or a registry, about what comes from git or a fork.
+
+    Tests of that opt in with ``@pytest.mark.elsewhere_lookups`` and fake the answers.
+    """
+    if request.node.get_closest_marker("elsewhere_lookups") is None:
+        monkeypatch.setattr("depquiet.elsewhere.unknown", lambda *a, **k: [])
+        monkeypatch.setattr("depquiet.elsewhere.is_fork", lambda *a, **k: False)
+        monkeypatch.setattr("depquiet.elsewhere.name_them", lambda found, *a, **k: found)

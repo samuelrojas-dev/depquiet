@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any
 
@@ -217,6 +217,12 @@ class Vulnerability:
     # What contradicts the report that this is malware (see ``malware.excuse`` and
     # ``malware.question``): ``malware`` is False then, and the alert goes to REVIEW.
     malware_doubt: str = ""
+    # Where the project takes it from ("git, github.com/pallets/jinja at d9de4bb215fd"), when
+    # that is not a registry: the alert compares the version number the lockfile gives.
+    locked_from: str = ""
+    # That is another repository than the one the registry names: a fork can have the fix, and
+    # keep the version number it started from, so the alert goes to REVIEW.
+    from_fork: bool = False
     # The project's file that holds this version ("composer.lock"), for an alert from OSV.dev.
     manifest: str = ""
     components: list[ComponentEvidence] = field(default_factory=list)
@@ -399,6 +405,46 @@ class TriageResult:
         return ", ".join(r.value.replace("_", " ") for r in self.reasons)
 
 
+def package_key(name: str, ecosystem: str) -> tuple[str, str]:
+    """How a package is counted: PyPI's names are the same with ``_``, ``.`` or ``-``."""
+    name = name.lower()
+    return ecosystem, re.sub(r"[-_.]+", "-", name) if ecosystem == "PyPI" else name
+
+
+@dataclass(frozen=True)
+class NotChecked:
+    """A locked package that an advisory may be about, with no version number to compare."""
+
+    package: str
+    version: str  # what the lockfile gives instead: "dev-main", or the release a fork replaces
+    ecosystem: str
+    lockfile: str
+    why: str
+    advisories: tuple[str, ...] = ()
+    severity: str = ""  # the worst of those advisories
+    fork: str = ""  # go.mod: the module that is built instead of ``package``
+
+    @property
+    def key(self) -> tuple[str, str]:
+        """The locked package, as in ``ScanResult.packages``: go.sum locks the fork."""
+        return package_key(self.fork or self.package, self.ecosystem)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**asdict(self), "advisories": list(self.advisories)}
+
+    def text(self, shown: int = 3) -> str:
+        return f"{self.why} {first_items(list(self.advisories), shown)}".strip()
+
+    def links(self) -> dict[str, str]:
+        """Each advisory and the page that describes it."""
+        return {
+            one: f"https://github.com/advisories/{one}"
+            if one.startswith("GHSA-")
+            else f"https://osv.dev/vulnerability/{one}"
+            for one in self.advisories
+        }
+
+
 @dataclass
 class ScanResult:
     """Aggregate result of a full scan."""
@@ -427,6 +473,38 @@ class ScanResult:
     # What produced the alerts when the package manager's name would misstate it:
     # "pypi" when depquiet looked the pins up on PyPI itself, without pip-audit.
     source: str = ""
+    # Every locked package this scan looked at, as (ecosystem, name), and the ones with an
+    # alert. Empty when the input does not say (a piped npm, Trivy or SARIF report).
+    packages: set[tuple[str, str]] = field(default_factory=set)
+    alerted: set[tuple[str, str]] = field(default_factory=set)
+    not_checked: list[NotChecked] = field(default_factory=list)
+
+    @property
+    def counts(self) -> dict[str, int] | None:
+        """How many of the locked packages have alerts, have none, and could not be compared.
+
+        One at a branch can have an alert and lack other fixes too: it is in both counts.
+        """
+        if not self.packages:
+            return None
+        left = {one.key for one in self.not_checked}
+        return {
+            "locked": len(self.packages | left),
+            "with_alerts": len(self.packages & self.alerted),
+            "without_alerts": len(self.packages - self.alerted - left),
+            "not_checked": len(left),
+        }
+
+    @property
+    def counts_text(self) -> str:
+        """``412 locked packages: 5 with alerts, 404 without, 3 not checked``, or ""."""
+        if (n := self.counts) is None:
+            return ""
+        return (
+            f"{n['locked']} locked package{'' if n['locked'] == 1 else 's'}: "
+            f"{n['with_alerts']} with alerts, {n['without_alerts']} without, "
+            f"{n['not_checked']} not checked"
+        )
 
     @property
     def action(self) -> list[TriageResult]:

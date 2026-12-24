@@ -87,11 +87,17 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
     if not result.results and missed:
         print(f"\n{_c(_YELLOW, '⚠️')}  The scanner reports nothing, but it misses {missed}, below.")
         return
+    counts = result.counts
     if not result.results and result.partial:
-        print(f"\n{_c(_YELLOW, '⚠️')}  No alerts in what was scanned.")
+        what = "what was scanned"
+        if counts and result.not_checked:
+            what = f"the {_count(counts['without_alerts'], 'package')} that could be compared"
+        print(f"\n{_c(_YELLOW, '⚠️')}  No alerts in {what}.")
+        _print_not_checked(result)
         return
     if not result.results:
-        print(f"\n{_c(_GREEN, '✅')} No vulnerabilities found.")
+        where = f" in {_count(counts['locked'], 'locked package')}" if counts else ""
+        print(f"\n{_c(_GREEN, '✅')} No vulnerabilities found{where}.")
         return
 
     total = len(result.results)
@@ -154,6 +160,9 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
             if r.vuln.malware_doubt:
                 for line in textwrap.wrap(f"Malware? {r.vuln.malware_doubt}", 95):
                     print(f"     {_c(_DIM, line)}")
+            if r.vuln.from_fork:
+                origin = f"from {r.vuln.locked_from}: a fork, which may have the fix"
+                print(f"     {_c(_DIM, origin)}")
             _print_fix_evidence(r)
 
     # Action required
@@ -198,6 +207,8 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
             if r.fix_check is not None:
                 _print_fix_check(r.fix_check)
 
+    _print_not_checked(result)
+
     # Summary line
     print()
     parts = []
@@ -211,6 +222,8 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
         parts.append(_c(_GREEN, f"{len(filtered)} filtered"))
 
     print(f"Total: {_count(total, 'alert')} — {' | '.join(parts)}")
+    if counts:
+        print(result.counts_text)
     called = [r for r in result.results if r.evidence and r.evidence.analysis == "govulncheck"]
     if called and len(called) == len(result.results):
         print(
@@ -223,6 +236,26 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
             "not from whether your code calls the vulnerable function."
         )
     print()
+
+
+def _print_not_checked(result: ScanResult) -> None:
+    """The packages that no scanner can compare, with the advisories to read by hand."""
+    if not result.not_checked:
+        return
+    print()
+    heading = f"NOT CHECKED: {_count(len({one.key for one in result.not_checked}), 'package')}"
+    print(f"{_c(_YELLOW, '❔')} {_c(_BOLD, heading)}, with no release to compare")
+    for one in result.not_checked[:_NOT_CHECKED_SHOWN]:
+        severity = f"  {one.severity}" if one.severity else ""
+        print(f"   {_c(_YELLOW, '•')} {one.package}{severity}")
+        for line in textwrap.wrap(one.text(), 95, break_long_words=False, break_on_hyphens=False):
+            print(f"     {_c(_DIM, line)}")
+    if len(result.not_checked) > _NOT_CHECKED_SHOWN:
+        rest = len(result.not_checked) - _NOT_CHECKED_SHOWN
+        print(f"   {_c(_DIM, f'... and {rest} more (--json lists them all)')}")
+
+
+_NOT_CHECKED_SHOWN = 10
 
 
 def _print_malware(rows: list[Any]) -> None:
@@ -268,6 +301,8 @@ def _print_by_package(action: list[Any]) -> None:
         kev_str = f"  {_c(_RED, 'KNOWN EXPLOITED: ' + ', '.join(kev))}" if kev else ""
         print(f"   {_c(_RED, '•')} {package}  {noun}{fix_str}{kev_str}")
         print(f"     {_c(_DIM, first_items(ids, 4))}")
+        for origin in sorted({r.vuln.locked_from for r in rows if r.vuln.locked_from}):
+            print(f"     {_c(_DIM, f'from {origin}: update it there')}")
         transitive = [r for r in rows if r.dependency_type == "transitive"]
         parents = sorted({p for r in transitive for p in r.introduced_by or []})
         own = sorted({p for r in transitive for p in r.own_parents or []})

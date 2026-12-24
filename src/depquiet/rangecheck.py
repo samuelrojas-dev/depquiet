@@ -915,7 +915,7 @@ def collect(
     unreadable: list[str] = []
     locked = [
         (name, version)
-        for name, version, eco in parse_lockfiles(project, unreadable)
+        for name, version, eco in parse_lockfiles(project, unreadable, released=True)
         if eco == "PyPI"
     ]
     if unreadable:
