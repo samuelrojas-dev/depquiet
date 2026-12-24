@@ -104,6 +104,19 @@ class Alert(TypedDict, total=False):
     ]
 
 
+class NotChecked(TypedDict, total=False):
+    """A locked package with no release that an advisory can be compared with."""
+
+    package: str
+    version: Annotated[str, Field(description="A branch, or the version of a fork.")]
+    ecosystem: str
+    lockfile: str
+    why: Annotated[str, Field(description="Where it comes from, and what could not be told.")]
+    advisories: Annotated[list[str], Field(description="The advisories whose fix it may lack.")]
+    severity: Annotated[str, Field(description="The worst of those advisories.")]
+    fork: Annotated[str, Field(description="The module that go.mod builds instead of package.")]
+
+
 class TriageResult(TypedDict):
     ok: Annotated[bool, Field(description="false when the scan could not run; see error.")]
     error: NotRequired[str]
@@ -111,6 +124,18 @@ class TriageResult(TypedDict):
     project: NotRequired[str]
     total: NotRequired[Annotated[int, Field(description="Number of alerts.")]]
     counts: NotRequired[Annotated[dict[str, int], Field(description="Alerts per verdict.")]]
+    packages: NotRequired[
+        Annotated[
+            dict[str, int] | None,
+            Field(
+                description=(
+                    "How many locked packages have alerts, have none, and could not be checked. "
+                    "Do not call the project clean while not_checked is above 0."
+                )
+            ),
+        ]
+    ]
+    not_checked: NotRequired[list[NotChecked]]
     alerts: NotRequired[list[Alert]]
     notes: NotRequired[Annotated[str | None, Field(description="Scanner warnings, if any.")]]
     next: NotRequired[

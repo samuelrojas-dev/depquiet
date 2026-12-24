@@ -23,6 +23,9 @@ with ratings) to gate on it.
 - `3` — depquiet itself failed: an unexpected error, which is a bug. It prints one line to
   report and never counts as a clean scan; `DEPQUIET_DEBUG=1` shows the traceback.
 
+A package that [could not be compared](not-checked.md) with its advisories is listed, and does not change
+the exit code. To stop a build on one, read `not-checked` from the Action or `packages` from `--json`.
+
 ## Set it up in one command (`depquiet init --github`)
 
 ```bash
@@ -93,7 +96,8 @@ read-only.
 
 **Action inputs:** `path`, `scanner`, `epss-threshold`, `offline`, `sarif`, `templates`, `policy`, `sbom`, `sbom-format`, `from-sbom`, `ignore`, `license`, `baseline`, `kev`, `kev-file`, `html`, `annotations`, `vex`, `diff-base`, `pr-comment`, `check-fixes`, `fix-evidence`, `range-check`, `dependabot-check`, `fail-on-action`, `fail-on`, `python-version`, `install-pip-audit`, `fix-pr`, `fix-pr-test`, `fix-pr-branch`, `fix-pr-token`.
 
-**Action outputs:** `total`, `action`, `review`, `filtered`, `malware` (alert counts), `sarif-file` and
+**Action outputs:** `total`, `action`, `review`, `filtered`, `malware` (alert counts), `not-checked` (locked
+packages that [no advisory could be compared with](not-checked.md)), `sarif-file` and
 `sbom-file` (paths, when generated), `diff-new` and `diff-fixed` (when `diff-base` is set),
 `fix-pr-url` (when `fix-pr` opened or updated a pull request).
 

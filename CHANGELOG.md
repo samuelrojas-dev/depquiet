@@ -43,6 +43,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.117.0] - 2026-12-24
+
+Your next scan can show alerts that were always there: see *Security*.
+
+### Security
+- depquiet left out, without a word, packages that a lockfile takes from git, a URL, a file or a folder. A
+  project with rack 2.2.3 from GitHub, which has 39 known vulnerabilities, got "No vulnerabilities found" and
+  exit code 0. It happened with `poetry.lock`, `uv.lock` and `Pipfile.lock` in every release up to 0.116.1,
+  with `Gemfile.lock` since 0.75.0, with compiled requirement files since 0.34.0 and with `yarn.lock` in 0.116.0
+  and 0.116.1 ([the whole list](docs/not-checked.md#before-01170)). They are compared now by the version number
+  that the lockfile gives, and the alert says where the package comes from.
+
+### Added
+- Every scan ends with three counts: how many locked packages have alerts, how many have none, and how many
+  could not be checked. A clean scan says how many packages it looked at. The idea is Alex Shev's.
+- [What could not be checked](docs/not-checked.md) is listed: a fork or a folder in `go.mod`, a branch in
+  `composer.lock`, a commit in `requirements.txt` or `Pipfile.lock`. They have no release to compare, so
+  depquiet names the advisories whose fix they may lack. The exit code does not change, and the project is
+  not called clean. For a fork in `go.mod`, `govulncheck` and `osv-scanner` say nothing.
+- `packages` and `not_checked` in `--json` and in the MCP server's answer, `locked_from` and `from_fork` in an
+  alert, both sections in the job summary and the HTML report, and a `not-checked` output in the GitHub Action.
+- `depquiet advisory` says how many published versions are affected, how many are not, and how many are unknown.
+- [A study of 1,704 popular projects](research/2026-12-not-checked/README.md): 434 lock a package from outside a
+  registry, and in 16 it may lack the fix of a known vulnerability.
+
+### Changed
+- The alert of a package from a fork goes to REVIEW: a fork can have the fix and keep the old version number.
+  A fork is a repository that is not the one npm, PyPI, RubyGems or crates.io names for the package.
+- `partial` in `--json` is also true when something could not be checked.
+
 ## [0.116.1] - 2026-12-24
 
 ### Fixed

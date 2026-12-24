@@ -50,6 +50,9 @@ depquiet --sbom sbom.spdx.json               # SPDX 2.3 JSON
 # JSON output for scripting
 depquiet --json
 
+# How many locked packages have alerts, have none, or could not be checked
+depquiet --json | jq .packages
+
 # Also filter alerts with EPSS below 5% (off by default)
 depquiet --epss-threshold 0.05
 

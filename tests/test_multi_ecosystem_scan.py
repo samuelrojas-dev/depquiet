@@ -86,7 +86,7 @@ REPORTS = {
 def scanners(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     seen: list[str] = []
 
-    def fake(pm: str, project: Path, *, offline: bool, own: list[str] | None = None):
+    def fake(pm: str, project: Path, *, offline: bool, own: list[str] | None = None, **_: object):
         seen.append(pm)
         if isinstance(REPORTS.get(pm), ScanError):
             raise REPORTS[pm]  # type: ignore[misc]

@@ -54,8 +54,10 @@ def render_html(result: ScanResult) -> str:
         found = ", ".join(malware.releases(tr.vuln for tr in result.malware))
         status = "Malware in your dependencies"
         context = f"<p>🦠 <strong>Malware: {_esc(found)}.</strong> {_esc(malware.ADVICE)}</p>"
-    if result.scanned and result.partial:
+    if result.scanned and result.partial and result.note:
         context += f"<p>{_esc(result.note)}</p>"
+    if result.counts_text:
+        context += f"<p>{_esc(result.counts_text)}.</p>"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -110,6 +112,8 @@ def render_html(result: ScanResult) -> str:
 
 {_build_action_section(result)}
 
+{_build_not_checked_section(result)}
+
 {_build_review_section(result)}
 
 {_build_filtered_section(result, reason_rows)}
@@ -154,6 +158,27 @@ _SEVERITY_ORDER = ["critical", "high", "moderate", "low", "info", "unknown"]
 def _esc(text: str) -> str:
     """HTML-escape a string."""
     return html.escape(text, quote=True)
+
+
+def _build_not_checked_section(result: ScanResult) -> str:
+    """The locked packages with no release that an advisory can be compared with."""
+    if not result.not_checked:
+        return ""
+    rows = ""
+    for one in result.not_checked:
+        links = ", ".join(
+            f'<a href="{_esc(url)}">{_esc(name)}</a>' for name, url in one.links().items()
+        )
+        severity = f" ({_esc(one.severity)})" if one.severity else ""
+        rows += (
+            f"<li><strong>{_esc(one.package)}</strong>{severity}: {_esc(one.why)} {links}</li>\n"
+        )
+    return f"""<section class="findings">
+  <h2>Not checked</h2>
+  <p>These packages have no release to compare. Read these advisories by hand.</p>
+  <ul>
+{rows}  </ul>
+</section>"""
 
 
 def _build_findings_json(result: ScanResult) -> str:
@@ -508,7 +533,9 @@ header {
 .legend-count { color: var(--fg-muted); }
 
 /* Findings */
+.container > p { margin-bottom: 12px; }
 .findings { margin-bottom: 28px; }
+.findings ul { margin-top: 8px; padding-left: 20px; }
 .findings h2 {
   font-size: 1.1rem;
   margin-bottom: 12px;

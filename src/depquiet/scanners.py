@@ -23,6 +23,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from depquiet import elsewhere
+
 
 class ScanError(Exception):
     """The scanner couldn't produce a report. The message says why and what to do."""
@@ -112,10 +114,11 @@ def run_pnpm_audit(project: Path) -> dict[str, Any]:
     return data
 
 
-def lock_pins(lockfile: Path) -> tuple[list[str], list[str]]:
+def lock_pins(lockfile: Path, *, every: bool = False) -> tuple[list[str], list[str]]:
     """``name==version`` for every registry package in a uv.lock / poetry.lock.
 
-    Local, path and git packages are skipped (nothing to look up). When a
+    With ``every``, also for the packages locked from git, a URL, a file or a folder, by the
+    version number the lockfile gives them (see ``elsewhere``). When a
     lockfile pins one name to several versions (platform markers, e.g. torch
     cpu/cuda), pip-audit rejects the duplicates, so the first pins and additional
     variants are returned separately. Callers must audit both lists.
@@ -124,13 +127,19 @@ def lock_pins(lockfile: Path) -> tuple[list[str], list[str]]:
     pins: dict[str, str] = {}
     variants: list[str] = []
     seen: set[str] = set()
+    found: list[tuple[str, str]] = []
     for pkg in data.get("package") or []:
         source = pkg.get("source") or {}
         if any(k in source for k in ("virtual", "editable", "directory", "path", "git")):
             continue
         if source.get("type") in ("directory", "git", "file", "url"):
             continue
-        name, version = re.sub(r"[-_.]+", "-", pkg["name"]).lower(), pkg["version"]
+        found.append((pkg["name"], pkg["version"]))
+    if every:
+        others = elsewhere.read(lockfile.parent, [lockfile.name])
+        found += [(name, version) for name, version, _ in elsewhere.numbered(others)]
+    for raw, version in found:
+        name = re.sub(r"[-_.]+", "-", raw).lower()
         pin = f"{name}=={version}"
         if pin in seen:
             continue
@@ -266,6 +275,8 @@ class _RequirementPlan:
     # Requirements in a resolved file that are not exact pins, by file.
     unpinned: dict[Path, list[str]] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    # Every file that was read, the ones it includes too.
+    read: list[Path] = field(default_factory=list)
 
 
 def is_compiled_requirements(path: Path) -> bool:
@@ -300,6 +311,7 @@ def _plan_requirements(project: Path) -> _RequirementPlan:
             parsed = pinned_requirements(path)
         except (OSError, UnicodeDecodeError):
             parsed = None
+        plan.read.append(path)
         if parsed is not None:
             queue += [p for p in parsed[1] if p.is_relative_to(project)]
         if parsed is not None and is_compiled_requirements(path):
@@ -334,6 +346,18 @@ def _plan_requirements(project: Path) -> _RequirementPlan:
         plan.notes.append(f"Not audited, because not fully pinned: {names(left_out)}.")
     plan.pins = list(dict.fromkeys(plan.pins))
     return plan
+
+
+def requirement_lines(project: Path) -> list[tuple[str, str]]:
+    """Each line of the requirement files that an audit of the project reads, and its file."""
+    found = []
+    for path in _plan_requirements(project).read:
+        name = path.relative_to(project).as_posix() if path.is_relative_to(project) else path.name
+        try:
+            found += [(name, line) for line in _requirement_lines(path)]
+        except (OSError, UnicodeDecodeError):
+            continue
+    return found
 
 
 def _pin_batches(pins: list[str]) -> list[list[str]]:
@@ -415,6 +439,7 @@ def run_pip_audit(project: Path) -> dict[str, Any]:
         targets: list[tuple[list[str], list[str]]] = []
         notes: list[str] = []
         loose_by_file: dict[str, list[str]] = {}
+        resolved = False  # pip read every line, so the report names what each address gave
         counter = 0
 
         def pin_targets(pins: list[str]) -> list[list[str]]:
@@ -432,18 +457,19 @@ def run_pip_audit(project: Path) -> dict[str, Any]:
         )
         if lock is not None:
             try:
-                pins, variants = lock_pins(lock)
+                pins, variants = lock_pins(lock, every=True)
             except (ValueError, KeyError, OSError) as e:
                 raise ScanError(f"could not read {lock.name}: {e}") from e
             targets = [(args, []) for args in pin_targets(pins + variants)]
             if not targets:
-                raise ScanError(f"found no registry packages to audit in {lock.name}.")
+                raise ScanError(f"found no packages with a version to audit in {lock.name}.")
         elif requirement_files(project):
             plan = _plan_requirements(project)
             notes = plan.notes
             targets = [(args, []) for args in pin_targets(plan.pins)]
             targets += [(["-r", str(path)], fallback) for path, fallback in plan.resolve]
             loose_by_file = {str(path): names for path, names in plan.unpinned.items()}
+            resolved = not plan.pins
             if not targets:
                 raise ScanError("the requirement files list no registry packages to audit.")
         elif (project / "pyproject.toml").exists():
@@ -494,6 +520,7 @@ def run_pip_audit(project: Path) -> dict[str, Any]:
                 # pip could not resolve the file (a build dependency, a
                 # conflict, a private index). Its exact pins can still be
                 # looked up; what they pull in without listing cannot.
+                resolved = False
                 parts = [audit(pinned) for pinned in pin_targets(fallback)]
                 loose = loose_by_file.get(args[1], [])
                 notes.append(
@@ -516,6 +543,8 @@ def run_pip_audit(project: Path) -> dict[str, Any]:
             report = {"dependencies": []}
         if notes:
             report["depquiet_notes"] = notes
+        if resolved:
+            report["depquiet_resolved"] = True
         return report
 
 
@@ -578,7 +607,7 @@ def run_pypi_advisories(project: Path) -> dict[str, Any]:
     lock = next((project / n for n in ("uv.lock", "poetry.lock") if (project / n).exists()), None)
     if lock is not None:
         try:
-            pins, variants = lock_pins(lock)
+            pins, variants = lock_pins(lock, every=True)
         except (ValueError, KeyError, OSError) as e:
             raise ScanError(f"could not read {lock.name}: {e}") from e
         pins += variants

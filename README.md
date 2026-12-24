@@ -76,6 +76,11 @@ It also catches [Go advisories that name the wrong module path](https://github.c
 centrifugo, traefik and others), and 19 name a package instead of its module
 (`golang.org/x/net/html`, `go-chi/chi/v5/middleware`, OpenTelemetry's `baggage`). For 4 of the
 first, no database names the right module. Corrections for 35 are at GitHub so far: six applied by GitHub (OpenList, chi, Zarf, juju/utils, Argo CD and Git LFS), three approved by the package's maintainer (OpenList, Zarf and Juju).
+And [it says what it could not check](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md). When
+`go.mod` replaces a module with a fork, `govulncheck` looks for the fork's name, which no advisory has, and answers
+"No vulnerabilities found" even if the fork has the vulnerable code. depquiet lists the fork with the advisories
+whose fix it may lack, and ends every scan with three counts: packages with alerts, without, and not checked. Of 1,704
+popular projects, 12 build a fork that may lack a fix ([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-not-checked/README.md)).
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
 I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer
@@ -506,6 +511,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Exploited code under another name](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) | packages that hold the code of an exploited vulnerability whose advisory names another package |
 | [PHP applications](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md) | Magento, Moodle, Mautic and others, checked by the name their advisories use, which no lockfile holds |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
+| [What could not be checked](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md) | packages from git, a URL, a branch or a fork: how they are compared, which are listed as not checked, and what other scanners say |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |
 | [CI integration](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/ci.md) | the GitHub Action, its inputs and outputs, exit codes |

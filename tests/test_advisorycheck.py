@@ -59,7 +59,8 @@ def test_a_sound_advisory_says_what_it_flags_and_what_it_leaves_out():
     assert package.below == "1.0.0"
     assert (package.newest, package.newest_flagged) == ("3.1.0", False)
     text = ac.format_report(report)
-    assert "Flags 2 of 4 published versions: 2.0.0 to 3.0.0." in text
+    assert "Published versions: 2 affected, 2 not affected, 0 unknown." in text
+    assert "Affected: 2.0.0 to 3.0.0." in text
     assert "Leaves out 1.0.0 and older" in text
 
 
@@ -101,7 +102,20 @@ def test_a_version_that_cannot_be_ordered_stops_the_claim_that_nothing_matches()
     record = osv("npm", "left", {"introduced": "4.0.0"})
     report = ac.check(record, registry(npm("1.0.0", "not a version")))
     assert codes(report) == []
-    assert "Not compared, their numbers cannot be ordered: 1." in ac.format_report(report)
+    assert "0 affected, 1 not affected, 1 unknown." in ac.format_report(report)
+    assert report.to_dict()["packages"][0]["unknown"] == 1
+
+
+def test_a_bound_that_is_no_go_version_leaves_the_rest_unknown():
+    """ "Not affected" would be a guess: the range was never compared with anything real."""
+    record = osv("Go", "x.org/m", {"introduced": "0"}, {"fixed": "1.2.0-0.202303200735"})
+    proxy = {
+        "https://proxy.golang.org/x.org/m/@v/list": "v1.1.0\nv1.3.0\n",
+        "https://proxy.golang.org/x.org/m/@latest": {"Version": "v1.3.0"},
+    }
+    (package,) = ac.check(record, registry(proxy)).packages
+    assert "date-without-commit" in [p.code for p in package.problems]
+    assert (package.flagged, package.unaffected, package.unknown) == (1, 0, 1)
 
 
 def test_cargo_build_metadata_is_ignored():

@@ -12,7 +12,7 @@ from pathlib import Path
 from depquiet import malware
 from depquiet.corrections import Correction
 from depquiet.fixcheck import FixCheck
-from depquiet.models import FilterReason, ScanResult, epss_percent
+from depquiet.models import FilterReason, ScanResult, epss_percent, first_items
 from depquiet.rangecheck import Missed
 
 _SHOWN = 10  # rows for one package and release in the corrections table
@@ -59,14 +59,18 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
         f"**{action_count}** action"
     )
     lines.append("")
+    if result.counts_text:
+        lines.append(f"{result.counts_text}.")
+        lines.append("")
 
-    if result.partial:
+    if result.partial and result.note:
         lines.append(f"⚠️ {result.note}")
         lines.append("")
 
     if not result.results:
         clean = "" if result.partial else "No vulnerabilities found. 🎉"
-        lines.append("The scanner reports nothing." if missed else clean)
+        lines += [text for text in ("The scanner reports nothing." if missed else clean,) if text]
+        lines += _not_checked(result)
         return "\n".join(lines).rstrip("\n")
 
     lines.append("Priorities guide triage. Product impact remains under investigation.")
@@ -101,6 +105,7 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
         lines.append("")
 
     lines.extend(_fix_checks(result))
+    lines.extend(_not_checked(result))
 
     # Review items table (collapsed if >5)
     if result.review:
@@ -165,6 +170,26 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
     )
 
     return "\n".join(lines)
+
+
+def _not_checked(result: ScanResult) -> list[str]:
+    """The locked packages with no release that an advisory can be compared with."""
+    if not result.not_checked:
+        return []
+    lines = [
+        "### ❔ Not checked",
+        "",
+        "These packages have no release to compare. Read these advisories by hand.",
+        "",
+        "| Package | Why | Advisories |",
+        "|---------|-----|------------|",
+    ]
+    for one in result.not_checked:
+        links = [f"[{name}]({url})" for name, url in one.links().items()]
+        severity = f" ({one.severity})" if one.severity else ""
+        shown = first_items(links, _SHOWN) or "—"
+        lines.append(f"| `{_cell(one.package)}`{severity} | {_cell(one.why)} | {shown} |")
+    return [*lines, ""]
 
 
 def _fix_checks(result: ScanResult) -> list[str]:

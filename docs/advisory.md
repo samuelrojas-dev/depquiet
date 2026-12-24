@@ -36,8 +36,20 @@ real attacks, was merged on December 23, and OSV.dev has reported it since then.
 | `end-lost` | GitHub ends the range ("below 4.0.0, no patched version") but its OSV record has no end, so OSV.dev flags every later release, the fixed ones included |
 | `fix-still-flagged` | The version named as fixed is inside another range of the same advisory |
 
-It also prints how many published versions are flagged, from which to which, the newest one the
-range leaves out below it, and whether the newest version of all is flagged.
+It also says what the range does with every published version:
+
+```
+GHSA-q9hv-hpm4-hj6x CIRCL has an incorrect calculation in secp384r1 CombinedMult
+
+  Go github.com/cloudflare/circl: < 1.6.3
+    Published versions: 18 affected, 3 not affected, 0 unknown.
+    Affected: 1.0.0 to 1.6.2.
+    The newest version, 1.6.5, is not flagged.
+```
+
+A version is unknown when its number cannot be put in order, or when the range has a bound that is no
+real version (`date-without-commit`, `wrong-go-version`): then nothing says that the others are safe.
+When the range starts late, it also names the newest version it leaves out below it.
 
 Exit code: `0` nothing wrong, `1` a problem was found, `2` something could not be checked.
 

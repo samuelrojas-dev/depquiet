@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "depquiet"
-version = "0.116.1"
+version = "0.117.0"
 description = "Tells you what to change to close your dependency alerts, verified with your resolver, and which alerts never reach production. uv, Poetry, pip-audit, npm, pnpm, Yarn."
 readme = "README.md"
 license = "MIT"
@@ -91,6 +91,7 @@ markers = [
     "python_lookups: let fix plans call _release_pythons (PyPI is faked in the test)",
     "epss_lookups: let EpssFilter call FIRST.org (HTTP is faked in the test)",
     "malware_lookups: let scans ask OSV.dev for known malware (it is faked in the test)",
+    "elsewhere_lookups: let scans ask OSV.dev about packages from git or a fork (it is faked)",
 ]
 
 [tool.ruff]
