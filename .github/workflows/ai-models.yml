@@ -1,0 +1,30 @@
+# Weekly: do the newest `openai` and `anthropic` packages name a model with a last day that
+# `depquiet models` does not know, or with another day (corrections/ai_models.py)? Downloads both
+# from PyPI and reads their text; runs nothing from them.
+name: ai models
+
+on:
+  schedule:
+    - cron: "37 15 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # with pipefail: a check that fails before "| tee" fails the job
+
+jobs:
+  ai-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Compare the days with the ones the makers publish
+        run: python corrections/ai_models.py | tee -a "$GITHUB_STEP_SUMMARY"

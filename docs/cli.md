@@ -172,6 +172,21 @@ depquiet history --json
 Exit codes: `0` none, `1` malware found, `2` it cannot tell (a shallow clone, no lockfile, or git or
 OSV.dev did not answer).
 
+## AI models that are switched off (`depquiet models`)
+
+Which AI models does this project ask for, and until when do they work? It reads your files and the
+Python packages you installed, which choose a model too when you do not ([AI models](models.md)).
+
+```bash
+depquiet models                       # this project, and its .venv or the active environment
+depquiet models --within 0            # only what is off today (default: the next 90 days too)
+depquiet models --exclude 'docs/*' --all
+depquiet models --json
+```
+
+Exit codes: `0` nothing that your code asks for, `1` your code asks for one, by its name or by leaving
+the choice to a package, `2` there is no such project or environment.
+
 ## Suppression file (`.depquiet-ignore`)
 
 Teams need a way to acknowledge accepted risk without disabling the tool. The `.depquiet-ignore` file provides per-CVE and per-package suppressions with accountability:

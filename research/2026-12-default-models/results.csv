@@ -1,0 +1,34 @@
+package,call,asks_for,last_day,depquiet_models_says
+langchain-openai 1.8.11,ChatOpenAI(),gpt-3.5-turbo,2026-10-23,your code leaves it to the package
+llama-index 0.14.26,index.as_query_engine().query(),text-embedding-ada-002,,
+llama-index 0.14.26,index.as_query_engine().query(),gpt-3.5-turbo,2026-10-23,a package has it as a default (--all)
+llama-index-llms-openai 0.9.1,OpenAI(),gpt-3.5-turbo,2026-10-23,your code leaves it to the package
+mem0ai 2.2.1,Memory(),text-embedding-3-small,,
+mem0ai 2.2.1,Memory(),gpt-5-mini,2026-12-11,a package has it as a default
+mlflow 3.19.0,"answer_similarity(), Safety(), Correctness()",gpt-4,2026-10-23,a package has it as a default
+mlflow 3.19.0,"answer_similarity(), Safety(), Correctness()",gpt-4.1-mini,2027-01-14,a package has it as a default
+google-adk 2.17.1,"AnthropicLlm(), OpenAILlm(), OpenAIResponsesLlm()",claude-sonnet-4-20250514,2026-06-15,your code leaves it to the package
+google-adk 2.17.1,"AnthropicLlm(), OpenAILlm(), OpenAIResponsesLlm()",gpt-4o,2027-01-14,your code leaves it to the package
+google-adk 2.17.1,"AnthropicLlm(), OpenAILlm(), OpenAIResponsesLlm()",gpt-5,2026-12-11,your code leaves it to the package
+strands-agents-tools 0.9.0,create_model(),o4-mini,2026-10-23,a package has it as a default
+smolagents 1.26.2,LiteLLMModel(),claude-3-5-sonnet-20240620,2025-10-28,your code leaves it to the package
+aider-chat 0.86.2,"aider, with only an Anthropic key",claude-sonnet-4-5,2026-11-30,nothing
+vanna 2.0.2,OpenAILlmService(),gpt-5,2026-12-11,a package has it as a default
+neo4j-graphrag 1.24.0,GeminiLLM(),gemini-2.0-flash,2026-06-01,your code leaves it to the package
+prompty 2.1.2,a prompt that names no model,gpt-4,2026-10-23,a package has it as a default
+meilisearch 0.43.2,client.create_chat_completion(),gpt-3.5-turbo,2026-10-23,your code leaves it to the package
+django-rosetta 0.10.4,translate_by_openai(),gpt-3.5-turbo-instruct,2026-09-28,a package has it as a default
+deep-translator 1.11.4,ChatGptTranslator(),gpt-3.5-turbo,2026-10-23,your code leaves it to the package
+crewai-tools 1.15.54,DallETool(),dall-e-3,2026-05-12,your code leaves it to the package
+livekit-plugins-openai 1.9.7,openai.LLM(),gpt-4.1,2027-01-14,your code leaves it to the package
+pipecat-ai 1.19.0,OpenAILLMService(),gpt-4.1,2027-01-14,your code leaves it to the package
+langsmith 0.18.3,LLMEvaluator(),gpt-4o,2027-01-14,your code leaves it to the package
+chonkie 1.7.0,OpenAIGenie(),gpt-4.1,2027-01-14,your code leaves it to the package
+graphifyy 0.9.133,graphify extract --backend openai,gpt-4.1-mini,2027-01-14,a package has it as a default (--all)
+SpeechRecognition 3.18.1,recognizer.recognize_openai(),whisper-1,2027-02-26,a package has it as a default
+haystack-ai 3.6.0,OpenAIChatGenerator(),gpt-5.6-terra,,
+crewai 1.15.54,Agent(),gpt-6-luna,,
+openai-agents 0.30.0,Agent(),gpt-5.6-luna,,
+agno 3.3.6,Agent(),gpt-5.4,,
+deepeval 4.3.7,AnswerRelevancyMetric(),gpt-5.4,,
+langextract 1.7.3,extract(),gemini-3.5-flash,,

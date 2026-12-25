@@ -32,6 +32,19 @@ Until 0.116.0 depquiet missed them too.
 uvx depquiet history
 ```
 
+**Which AI models does your project ask for, and until when do they work?** On 14 January 2027 OpenAI
+switches off `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini`. Your code can ask for one that is gone
+without naming it, because the packages you installed choose a model when you do not: `ChatOpenAI()` of
+langchain-openai 1.8.11 asks for `gpt-3.5-turbo`, off since 23 October. Of the 15,000 most downloaded Python
+packages, 128 have a default that is off or goes in January
+([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/README.md)).
+depquiet reads your files and those packages, and runs nothing
+([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/models.md)).
+
+```bash
+uvx depquiet models
+```
+
 In a Python project you trust, open the directory containing `uv.lock` and preview the fix plan.
 
 ```bash
@@ -516,6 +529,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [PHP applications](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md) | Magento, Moodle, Mautic and others, checked by the name their advisories use, which no lockfile holds |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [What could not be checked](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md) | packages from git, a URL, a branch or a fork: how their code is compared with the fix, how often that is right, which are listed as not checked, and what other scanners say |
+| [AI models that are switched off](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/models.md) | `depquiet models`: the models that your code asks for, and the ones that your packages choose when you do not |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |
 | [CI integration](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/ci.md) | the GitHub Action, its inputs and outputs, exit codes |
