@@ -5,7 +5,7 @@ which of your packages ask for an AI model that is switched off, or soon will be
 page has its data inside and asks nobody for anything.
 
 ```bash
-pip install .
+pip install . packaging
 python site/build.py --out dist      # index.html, ai-models.ics, data.json and card.png
 python site/build.py --again         # first reads the packages that have a new version, about 1 minute
 ```
