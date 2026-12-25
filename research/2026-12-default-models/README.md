@@ -75,8 +75,29 @@ uvx depquiet models
 | [langextract](https://pypi.org/project/langextract/) 1.7.3 | `extract()` | `gemini-3.5-flash` |
 
 The version is the newest one on 24 December, and the programs are in [`programs/`](programs). All of them let you choose
-another model. If one has changed since, please [open an issue](https://github.com/samuelrojas-dev/depquiet/issues) and I
-will write it here.
+another model.
+
+## Who is changing it
+
+On 25 December I looked at the code in the repository of each of the 22 that have a last day, and at its open pull
+requests:
+
+- **Changed there, and not released yet:** mem0ai, and mlflow's `Safety()` and `Correctness()`. Both ask for `gpt-6-luna`
+  now.
+- **Somebody proposes it:** google-adk, only for `OpenAIResponsesLlm`
+  ([#8598](https://github.com/google/adk-python/pull/8598)), crewai-tools
+  ([#10106](https://github.com/crewAIInc/crewAI/pull/10106)), neo4j-graphrag
+  ([#698](https://github.com/neo4j/neo4j-graphrag-python/pull/698)), meilisearch
+  ([#1299](https://github.com/meilisearch/meilisearch-python/pull/1299)), deep-translator
+  ([#317](https://github.com/nidhaloff/deep_translator/pull/317)), livekit-plugins-openai
+  ([#9417](https://github.com/livekit/agents/pull/9417)) and graphifyy
+  ([#5954](https://github.com/Graphify-Labs/graphify/pull/5954)).
+- **I found no change:** langchain-openai, llama-index, mlflow's `answer_similarity()`, google-adk's `AnthropicLlm` and
+  `OpenAILlm`, smolagents, strands-agents-tools, aider-chat, vanna, prompty, django-rosetta, chonkie, langsmith, pipecat-ai
+  and SpeechRecognition.
+
+I did not look at their issues. If one has changed since, please
+[open an issue](https://github.com/samuelrojas-dev/depquiet/issues) and I will write it here.
 
 ## In the most downloaded packages
 
@@ -105,7 +126,9 @@ has its own dates. About a dozen send the name to a service of the same company,
 
 [`run.py`](run.py) installs each package in a new environment and runs its program against a stand-in for the APIs of
 OpenAI, Anthropic and Google on the same computer, which writes down the model of each call. Like the real APIs, it
-answers 404 for a model that is off. No call left for an AI provider, and no key was used.
+answers 404 for a model that is off (this is [what OpenAI's
+says](https://community.deeplearning.ai/t/l1-router-engine-notebook-model-has-been-deprecated/896470) for
+`gpt-3.5-turbo`). No call left for an AI provider, and no key was used.
 
 Then `depquiet models` read the same programs without running them. Of the 25 models with a last day, it was sure of 14,
 gave 10 as a default of a package, and missed one, of a program that is run and not imported. It was sure of nothing that
@@ -121,7 +144,10 @@ in [`results.csv`](results.csv).
 
 ## What was known
 
-That libraries do this is not new. [An article](https://ortamarco.me/en/blog/what-breaks-openai-gpt-4-shutdown-october-23/)
-listed the defaults of LangChain and LlamaIndex before the shutdown of October, and there are several tools that look for
-old models in your own code ([some of them](../../docs/models.md#other-tools)). I found none that reads the packages that
-you install, and no count like this one. If you know one, tell me and I will link it.
+That libraries do this is not new. Before the shutdown of October,
+[one article](https://ortamarco.me/en/blog/what-breaks-openai-gpt-4-shutdown-october-23/) listed the defaults of LangChain
+and LlamaIndex, and
+[another](https://pub.towardsai.net/langchain-and-llamaindex-still-default-to-gpt-3-5-turbo-openai-turns-it-off-in-16-days-e28456aa7892)
+made seven calls with those and other libraries: four asked for a model that was gone or about to go. There are also
+several tools that look for old models in your own code ([some of them](../../docs/models.md#other-tools)). I found none
+that reads the packages that you install, and no count like this one. If you know one, tell me and I will link it.
