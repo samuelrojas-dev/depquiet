@@ -201,6 +201,7 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Callable[...,
         return done.stdout.strip()
 
     git("init", "-q")
+    git("config", "core.autocrlf", "false")  # on Windows git changes the ends of the lines
     git("config", "uploadpack.allowFilter", "true")
     git("config", "uploadpack.allowAnySHA1InWant", "true")
     settings = {
