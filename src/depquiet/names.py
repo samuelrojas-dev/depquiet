@@ -72,7 +72,7 @@ class Missing:
 class Held:
     """A dependency whose newest release asks for such a name."""
 
-    package: str  # "acme-reports[pdf]"
+    package: str  # "acme-office[slides]"
     through: tuple[str, ...]  # how the project gets to it
     where: str
     newest: str

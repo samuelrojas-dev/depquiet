@@ -27,11 +27,11 @@ It needs nothing installed. With invented packages:
 
 ```
 The newest release asks for a name that PyPI does not have, so you get an older one:
-  acme-reports[pdf]  requirements.txt:2
+  acme-office[slides]  requirements.txt:2
       through acme-web
-      5.2 asks for acme-bidi, and nobody has that name on PyPI. The newest one that does not is
-      4.3.1 of 12 February 2025, 4 releases back: pip and uv give you that one or an older one,
-      without saying why. It has no extra called pdf.
+      3.4 asks for acme-fonts, and nobody has that name on PyPI. The newest one that does not is 2.9
+      of 3 June 2024, 6 releases back: pip and uv give you that one or an older one, without saying
+      why. It has no extra called slides.
 
 Your project asks for names that PyPI does not have:
   acme-billing  requirements.txt:3
@@ -68,7 +68,7 @@ PyPI** (quarantine) because somebody reported it. The report says which.
 ## What to do
 
 - **A dependency asks for it.** Tell its maintainers. Until they fix it, ask for the version that you need
-  (`acme-reports[pdf]>=5`): then the installation fails, and you do not get an old release without knowing.
+  (`acme-office[slides]>=3`): then the installation fails, and you do not get an old release without knowing.
 - **It comes from your own index.** Do not let PyPI take part. In pip, use `--index-url` with an index that has everything,
   not `--extra-index-url`. In uv, name the index in `tool.uv.sources` and give it `explicit = true`. In Poetry, give the
   dependency its `source`.

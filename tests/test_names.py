@@ -86,12 +86,12 @@ def index(monkeypatch: pytest.MonkeyPatch) -> Index:
 
 @pytest.fixture
 def reports(index: Index) -> Index:
-    """``acme-reports[pdf]``: since 2.0 it asks for acme-bidi, which nobody has."""
-    index.add("acme-reports", "1.8", day="2025-01-10", extras="fast")
-    index.add("acme-reports", "1.9", day="2025-02-12", extras="fast")
-    bidi = 'acme-bidi>=1; extra == "pdf"'
-    index.add("acme-reports", "2.0", bidi, day="2025-04-17", extras="fast pdf")
-    index.add("acme-reports", "2.1", "acme-core", bidi, day="2026-12-01", extras="fast pdf")
+    """``acme-office[slides]``: since 2.0 it asks for acme-fonts, which nobody has."""
+    index.add("acme-office", "1.8", day="2024-03-05", extras="fast")
+    index.add("acme-office", "1.9", day="2024-06-03", extras="fast")
+    fonts = 'acme-fonts>=1; extra == "slides"'
+    index.add("acme-office", "2.0", fonts, day="2024-09-20", extras="fast slides")
+    index.add("acme-office", "2.1", "acme-core", fonts, day="2026-11-02", extras="fast slides")
     index.add("acme-core")
     return index
 
@@ -118,39 +118,39 @@ def text(root: Path) -> str:
 
 
 def test_the_newest_release_asks_for_a_name_that_nobody_has(reports: Index, tmp_path: Path) -> None:
-    write(tmp_path, requirements="requests\nacme-reports[pdf]>=1\n")
+    write(tmp_path, requirements="requests\nacme-office[slides]>=1\n")
     reports.add("requests")
     report = names.read(tmp_path)
     [held] = report.held
-    assert (held.package, held.where) == ("acme-reports[pdf]", "requirements.txt:2")
-    assert (held.newest, held.first, str(held.since)) == ("2.1", "2.0", "2025-04-17")
-    assert (held.instead, str(held.day), held.back) == ("1.9", "2025-02-12", 2)
-    assert held.lost == ("pdf",)
-    assert [m.name for m in held.missing] == ["acme-bidi"]
+    assert (held.package, held.where) == ("acme-office[slides]", "requirements.txt:2")
+    assert (held.newest, held.first, str(held.since)) == ("2.1", "2.0", "2024-09-20")
+    assert (held.instead, str(held.day), held.back) == ("1.9", "2024-06-03", 2)
+    assert held.lost == ("slides",)
+    assert [m.name for m in held.missing] == ["acme-fonts"]
     shown = text(tmp_path)
-    assert "2.1 asks for acme-bidi, and nobody has that name on PyPI." in shown
-    assert "The newest one that does not is 1.9 of 12 February 2025, 2 releases back:" in shown
-    assert "It has no extra called pdf." in shown
+    assert "2.1 asks for acme-fonts, and nobody has that name on PyPI." in shown
+    assert "The newest one that does not is 1.9 of 3 June 2024, 2 releases back:" in shown
+    assert "It has no extra called slides." in shown
     assert "Anybody can register a name that nobody has" in shown
 
 
 def test_without_that_extra_there_is_nothing_to_say(reports: Index, tmp_path: Path) -> None:
-    write(tmp_path, requirements="acme-reports[fast]\n")
+    write(tmp_path, requirements="acme-office[fast]\n")
     assert not names.read(tmp_path).found
     assert "PyPI has every name that this project asks for." in text(tmp_path)
 
 
 def test_only_the_releases_that_the_project_allows_count(reports: Index, tmp_path: Path) -> None:
-    write(tmp_path, requirements="acme-reports[pdf]<2\n")
+    write(tmp_path, requirements="acme-office[slides]<2\n")
     assert not names.read(tmp_path).held
-    write(tmp_path, requirements="acme-reports[pdf]>=2\n")
+    write(tmp_path, requirements="acme-office[slides]>=2\n")
     [held] = names.read(tmp_path).held
     assert (held.instead, held.back) == ("", 2)
     assert "Every release that you allow does, so none can be installed." in text(tmp_path)
 
 
 def test_a_dependency_of_a_dependency(reports: Index, tmp_path: Path) -> None:
-    reports.add("acme-web", "3.0", "acme-reports[pdf]>=1.5")
+    reports.add("acme-web", "3.0", "acme-office[slides]>=1.5")
     reports.add("acme-app", "1.0", 'acme-web>=2; extra == "web"', extras="web")
     write(tmp_path, requirements="acme-app[web]\n")
     [held] = names.read(tmp_path).held
@@ -227,9 +227,9 @@ def test_releases_that_pip_would_not_take(index: Index, tmp_path: Path, more: An
 
 
 def test_the_version_in_the_lockfile(reports: Index, tmp_path: Path) -> None:
-    lock = '[[package]]\nname = "acme-reports"\nversion = "1.8"\n'
+    lock = '[[package]]\nname = "acme-office"\nversion = "1.8"\n'
     lock += 'source = { registry = "https://pypi.org/simple" }\n'
-    write(tmp_path, requirements="acme-reports[pdf]\n", uv_lock=lock)
+    write(tmp_path, requirements="acme-office[slides]\n", uv_lock=lock)
     assert names.read(tmp_path).held[0].locked == "1.8"
     assert "Your lockfile has 1.8." in text(tmp_path)
 
@@ -267,7 +267,7 @@ PYPROJECT = """
 name = "acme-app"
 dependencies = ["acme-core", "acme-git", "acme-corp>=2"]
 [project.optional-dependencies]
-all = ["acme-app[pdf]"]
+all = ["acme-app[slides]"]
 pdf = ["acme-folder"]
 [dependency-groups]
 dev = ["acme-dev", {include-group = "docs"}]
@@ -366,7 +366,7 @@ def test_the_sources_of_poetry(
 
 
 def test_a_poetry_range(reports: Index, tmp_path: Path) -> None:
-    table = '[tool.poetry.dependencies]\nacme-reports = { version = "^1.8", extras = ["pdf"] }\n'
+    table = '[tool.poetry.dependencies]\nacme-office = { version = "^1.8", extras = ["slides"] }\n'
     write(tmp_path, pyproject=table)
     assert not names.read(tmp_path).held
     write(tmp_path, pyproject=table.replace("^1.8", ">=1.8"))
@@ -539,13 +539,13 @@ def test_exit_codes_and_json(
 ) -> None:
     write(tmp_path, requirements="acme-core\n")
     assert main(["names", str(tmp_path)]) == 0
-    write(tmp_path, requirements="acme-reports[pdf]\n")
+    write(tmp_path, requirements="acme-office[slides]\n")
     capsys.readouterr()
     assert main(["names", str(tmp_path), "--json"]) == 1
     data = json.loads(capsys.readouterr().out)
     assert data["held"][0]["instead"] == "1.9"
     assert data["held"][0]["asks_for"] == [
-        {"name": "acme-bidi", "pypi": "nobody", "refused": "", "only": ""}
+        {"name": "acme-fonts", "pypi": "nobody", "refused": "", "only": ""}
     ]
     assert main(["names", str(tmp_path / "nowhere")]) == 2
 
@@ -570,8 +570,8 @@ def test_what_it_could_not_check_is_never_fine(
 def test_no_answer_at_all(
     reports: Index, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    write(tmp_path, requirements="acme-core\nacme-reports\n")
-    reports.down = {"acme-core", "acme-reports"}
+    write(tmp_path, requirements="acme-core\nacme-office\n")
+    reports.down = {"acme-core", "acme-office"}
     with pytest.raises(ScanError):
         names.read(tmp_path)
     assert main(["names", str(tmp_path)]) == 2
