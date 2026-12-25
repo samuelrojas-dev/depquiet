@@ -20,7 +20,8 @@ the model that they ask for.
 An error is the good case. A guard that asks one of these models [may let everything through
 instead](../2026-12-ai-guards/README.md).
 
-To see it in your own project, with the packages that you installed:
+To see it for your own packages, paste your `requirements.txt` in [this page](https://samuelrojas-dev.github.io/depquiet/). To
+look inside the ones that you installed:
 
 ```sh
 uvx depquiet models
@@ -158,4 +159,7 @@ and LlamaIndex, and
 [another](https://pub.towardsai.net/langchain-and-llamaindex-still-default-to-gpt-3-5-turbo-openai-turns-it-off-in-16-days-e28456aa7892)
 made seven calls with those and other libraries: four asked for a model that was gone or about to go. There are also
 several tools that look for old models in your own code ([some of them](../../docs/models.md#other-tools)). I found none
-that reads the packages that you install, and no count like this one. If you know one, tell me and I will link it.
+that reads the packages that you install, and no count like this one. The closest one is
+[model-shutdown-check](https://github.com/PurcarasPaul/model-shutdown-check), from 22 December: a page with the OpenAI
+model that 16 libraries choose, version by version, also of JavaScript, Java and Ruby. I found it on 25 December, after
+I wrote this. If you know another one, tell me and I will link it.
