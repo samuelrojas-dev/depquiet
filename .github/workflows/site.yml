@@ -1,5 +1,5 @@
-# The page in site/. Every day it reads the newest version of the packages that are on it again, so
-# one that is fixed leaves it. It downloads them from PyPI and runs nothing from them.
+# The page in site/. Every day it reads the packages that have a new version, so one that is fixed
+# leaves the shelf. It downloads them from PyPI and runs nothing from them.
 name: site
 
 on:
@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths:
       - site/**
-      - research/2026-12-default-models/survey.csv
+      - research/2026-12-default-models/history.*
       - src/depquiet/data/ai_models.json
       - .github/workflows/site.yml
   schedule:

@@ -278,6 +278,21 @@ def test_the_default_can_be_a_constant_of_another_module(tmp_path: Path) -> None
     assert calls(read(tmp_path)) == [("chatlib.Chat()", "gpt-4o")]
 
 
+def test_the_field_of_a_class_is_not_looked_for_in_other_modules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """agno has ``id: str = "gpt-4o"`` in a class, and the word "id" in 600 files."""
+    write(tmp_path, app="import pkg\n")
+    others = {f"pkg__other{n}": "def get(id):\n    return id\n" for n in range(20)}
+    model = 'class Chat:\n    id: str = "gpt-4o"\n    model: str = "gpt-4o"\n'
+    install(tmp_path, "pkg", pkg___init="", pkg__chat=model, **others)
+    parsed: list[str] = []
+    parse = aimodels._parsed
+    monkeypatch.setattr(aimodels, "_parsed", lambda text: (parsed.append(text), parse(text))[1])
+    assert [f.choice.owner for f in read(tmp_path).falls_back] == ["Chat"]
+    assert not [text for text in parsed if "def get" in text]
+
+
 def test_a_method_of_an_object_that_the_file_makes(tmp_path: Path) -> None:
     source = 'class Client:\n    def chat(self, text, model="o1"): ...'
     install(tmp_path, "chat-lib", chatlib___init=source)

@@ -427,7 +427,8 @@ class Package:
         named = set(trees)
         # module -> its constants with the name of a model
         held = {_module_name(record): _constants(tree) for record, tree in trees.items()}
-        names = {name.encode() for constants in held.values() for name in constants}
+        # Another module can take a constant of this one, but not the field of a class ("id").
+        names = {name.encode() for tree in trees.values() for name in _named_in(tree.body)}
         if names:  # the modules that take their default from a constant of another one
             used = re.compile(rb"\b(?:" + b"|".join(sorted(names)) + rb")\b")
             for record, data in self._sources():
@@ -487,9 +488,16 @@ class Package:
 
 def _constants(tree: ast.Module) -> dict[str, str]:
     """The names of a module, and of its classes, that hold the name of a model."""
+    out = _named_in(tree.body)
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            out.update(_named_in(node.body))
+    return out
+
+
+def _named_in(body: list[ast.stmt]) -> dict[str, str]:
     out = {}
-    bodies = [tree.body, *(n.body for n in tree.body if isinstance(n, ast.ClassDef))]
-    for statement in (s for body in bodies for s in body):
+    for statement in body:
         if isinstance(statement, ast.Assign | ast.AnnAssign):
             value = statement.value
             if isinstance(value, ast.Constant) and find(value.value):

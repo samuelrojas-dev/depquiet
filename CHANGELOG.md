@@ -7,12 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.120.1] - 2026-12-25
+
+A page where anybody can see it, and older versions.
+
 ### Added
 - **[Check the date on your packages](https://samuelrojas-dev.github.io/depquiet/)**: a page where you paste your
-  `requirements.txt` or your code, and see which of your packages ask for an AI model that is switched off, or soon will
-  be. It has the 125 packages of [the study](research/2026-12-default-models/README.md) that do, and the last day of 222
-  models, also as a calendar. The *site* workflow reads the packages again every day, so one that is fixed leaves the
-  page.
+  `requirements.txt`, a lock file, the output of `pip freeze` or your code, and see which of your packages ask for an AI
+  model that is switched off, or soon will be. It knows what each version since January 2024 asks for, and since which
+  one it does not any more. It also has the last day of 222 models, as a calendar too. The *site* workflow looks for new
+  versions every day, so a package that is fixed leaves the page.
+- [Which AI model do you get when you do not choose one?](research/2026-12-default-models/README.md#older-versions) has
+  the older versions of the 738 packages that work with AI models. On the day that a model is switched off, two of every
+  three packages that had it as a default (157 of 232 since September 2024) still have it in their newest version.
 - [When the model behind an AI guard is switched off, does it still guard?](research/2026-12-ai-guards/README.md) I gave
   20 guards something to stop, the day before their model goes and the day it is gone. 14 still stop it and 6 let it
   through, among them OpenAI's for Python, and one each of Google, Anthropic and Cisco.
@@ -22,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   runs it.
 
 ### Changed
+- `depquiet models` is five times faster with a package such as agno: 3 seconds instead of 15 in a small project. It
+  opened every file with the word "id", because a class of agno has a field with that name.
 - Six more corrections are recorded as confirmed by a maintainer of the package: the five Handlebars
   ones and joi's GHSA-6w3j-5fw6-r9vr. That makes 16.
 
