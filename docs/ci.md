@@ -183,6 +183,28 @@ jobs:
       - run: pipx run depquiet history --since "3 months ago"
 ```
 
+## Do you ask PyPI for a name that nobody has? (`depquiet names`)
+
+It fails when there is one ([Names](names.md)), and when PyPI does not answer (exit code 2). It needs nothing installed:
+
+```yaml
+name: names
+on:
+  schedule: [{cron: "17 6 * * 1"}]
+  pull_request:
+    paths: ["**/pyproject.toml", "**/requirements*.txt", "**/*.md"]
+permissions:
+  contents: read
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pipx run depquiet names
+```
+
 ## Does an AI model you use go away? (`depquiet models`)
 
 It fails when your code asks for a model that is off or goes in the next 30 days, by its name or by

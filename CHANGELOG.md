@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.121.0] - 2026-12-25
+
+Names that nobody has.
+
+### Added
+- **`depquiet names`**: does your project ask PyPI for a name that nobody has there? Whoever registers it decides what you
+  install next ([Names](docs/names.md)). It looks in three places:
+  - your dependencies: when the newest release asks for such a name, in the extras that you use too, pip and uv give you an
+    older one without saying why. It says which one, how old it is, and since when;
+  - your requirements and lockfiles: also when a package comes from your own index and PyPI is asked as well
+    (`--extra-index-url`), and when your own package on PyPI asks for one that only your repository has (`tool.uv.sources`);
+  - the install commands in your documents, notebooks, messages, Dockerfiles and workflows.
+
+  It installs nothing and runs nothing. What PyPI did not answer about is listed as not checked, with exit code 2.
+
 ## [0.120.1] - 2026-12-25
 
 A page where anybody can see it, and older versions.

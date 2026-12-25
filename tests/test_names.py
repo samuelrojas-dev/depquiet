@@ -1,0 +1,654 @@
+"""``depquiet names`` against invented packages on an invented PyPI."""
+
+from __future__ import annotations
+
+import gzip
+import http.client
+import json
+import subprocess
+import threading
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, ClassVar
+
+import pytest
+
+from depquiet import installcommands, names, pypi, pyrequirements
+from depquiet.cli import main
+from depquiet.scanners import ScanError
+
+
+class Index:
+    """A PyPI with the packages that a test gives it."""
+
+    def __init__(self) -> None:
+        self.packages: dict[str, dict[str, Any]] = {}
+        self.metadata: dict[str, str] = {}
+        self.empty: set[str] = set()
+        self.quarantined: set[str] = set()
+        self.down: set[str] = set()  # it does not answer about these
+
+    def add(
+        self, name: str, version: str = "1.0", *asks: str, extras: str = "", **more: Any
+    ) -> None:
+        """A release. The last one that is added is the newest."""
+        file = {
+            "filename": more.get("file", f"{name.replace('-', '_')}-{version}-py3-none-any.whl"),
+            "url": f"https://files.example/{name}-{version}.whl",
+            "upload_time": more.get("day", "2026-01-01") + "T10:00:00",
+            "yanked": more.get("yanked", False),
+            "requires_python": more.get("python"),
+        }
+        info = {
+            "version": version,
+            "requires_dist": None if more.get("says_nothing") else list(asks),
+            "provides_extra": extras.split() or None,
+            "project_urls": {"Source": more.get("page", "https://example.com")},
+        }
+        package = self.packages.setdefault(name, {"releases": {}, "each": {}})
+        package["releases"][version] = [file]
+        package["each"][version] = {"info": info, "urls": [file]}
+        package["info"], package["urls"] = info, [file]
+
+    def fetch(self, url: str, accept: str = "", method: str = "GET") -> bytes | None:
+        if url.endswith(".metadata"):
+            text = self.metadata.get(url.removesuffix(".metadata"))
+            return None if text is None else text.encode()
+        kind, name, *version = (
+            url.removeprefix("https://pypi.org/").removesuffix("/json").split("/")
+        )
+        if name in self.down:
+            raise pypi.Unanswered("it answered 503")
+        if kind == "simple":
+            if name in self.quarantined:
+                return json.dumps(
+                    {"files": [], "project-status": {"status": "quarantined"}}
+                ).encode()
+            return json.dumps({"files": []}).encode() if name in self.empty else None
+        if name not in self.packages:
+            return None
+        found = self.packages[name]
+        if version and version[0]:
+            found = found["each"].get(version[0])
+        return None if found is None else json.dumps(found).encode()
+
+
+@pytest.fixture
+def index(monkeypatch: pytest.MonkeyPatch) -> Index:
+    fake = Index()
+    monkeypatch.setattr(pypi, "_fetch", fake.fetch)
+    monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
+    names._asked.cache_clear()
+    return fake
+
+
+@pytest.fixture
+def reports(index: Index) -> Index:
+    """``acme-reports[pdf]``: since 2.0 it asks for acme-bidi, which nobody has."""
+    index.add("acme-reports", "1.8", day="2025-01-10", extras="fast")
+    index.add("acme-reports", "1.9", day="2025-02-12", extras="fast")
+    bidi = 'acme-bidi>=1; extra == "pdf"'
+    index.add("acme-reports", "2.0", bidi, day="2025-04-17", extras="fast pdf")
+    index.add("acme-reports", "2.1", "acme-core", bidi, day="2026-12-01", extras="fast pdf")
+    index.add("acme-core")
+    return index
+
+
+def write(root: Path, **files: str) -> Path:
+    """``requirements="..."`` writes requirements.txt; ``docs__a_md`` is docs/a.md."""
+    known = {"requirements": "requirements.txt", "pyproject": "pyproject.toml"}
+    for name, text in files.items():
+        path = root / known.get(name, name.replace("__", "/"))
+        if name not in known:
+            stem, _, suffix = path.name.rpartition("_")
+            path = path.with_name(f"{stem}.{suffix}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return root
+
+
+def text(root: Path) -> str:
+    """The report, with every run of spaces and line breaks as one space."""
+    return " ".join(" ".join(names.lines(names.read(root))).split())
+
+
+# ------------------------------------------------------------------- the dependencies
+
+
+def test_the_newest_release_asks_for_a_name_that_nobody_has(reports: Index, tmp_path: Path) -> None:
+    write(tmp_path, requirements="requests\nacme-reports[pdf]>=1\n")
+    reports.add("requests")
+    report = names.read(tmp_path)
+    [held] = report.held
+    assert (held.package, held.where) == ("acme-reports[pdf]", "requirements.txt:2")
+    assert (held.newest, held.first, str(held.since)) == ("2.1", "2.0", "2025-04-17")
+    assert (held.instead, str(held.day), held.back) == ("1.9", "2025-02-12", 2)
+    assert held.lost == ("pdf",)
+    assert [m.name for m in held.missing] == ["acme-bidi"]
+    shown = text(tmp_path)
+    assert "2.1 asks for acme-bidi, and nobody has that name on PyPI." in shown
+    assert "The newest one that does not is 1.9 of 12 February 2025, 2 releases back:" in shown
+    assert "It has no extra called pdf." in shown
+    assert "Anybody can register a name that nobody has" in shown
+
+
+def test_without_that_extra_there_is_nothing_to_say(reports: Index, tmp_path: Path) -> None:
+    write(tmp_path, requirements="acme-reports[fast]\n")
+    assert not names.read(tmp_path).found
+    assert "PyPI has every name that this project asks for." in text(tmp_path)
+
+
+def test_only_the_releases_that_the_project_allows_count(reports: Index, tmp_path: Path) -> None:
+    write(tmp_path, requirements="acme-reports[pdf]<2\n")
+    assert not names.read(tmp_path).held
+    write(tmp_path, requirements="acme-reports[pdf]>=2\n")
+    [held] = names.read(tmp_path).held
+    assert (held.instead, held.back) == ("", 2)
+    assert "Every release that you allow does, so none can be installed." in text(tmp_path)
+
+
+def test_a_dependency_of_a_dependency(reports: Index, tmp_path: Path) -> None:
+    reports.add("acme-web", "3.0", "acme-reports[pdf]>=1.5")
+    reports.add("acme-app", "1.0", 'acme-web>=2; extra == "web"', extras="web")
+    write(tmp_path, requirements="acme-app[web]\n")
+    [held] = names.read(tmp_path).held
+    assert held.through == ("acme-app[web]", "acme-web")
+    assert held.instead == "1.9"
+    assert "through acme-app[web] > acme-web" in text(tmp_path)
+
+
+def test_packages_that_ask_for_each_other(index: Index, tmp_path: Path) -> None:
+    index.add("acme-a", "1.0", "acme-b")
+    index.add("acme-b", "1.0", "acme-a[all]", 'acme-c; extra == "all"', extras="all")
+    index.add("acme-c")
+    write(tmp_path, requirements="acme-a\n")
+    assert not names.read(tmp_path).found
+
+
+def test_a_name_that_only_some_machines_need(index: Index, tmp_path: Path) -> None:
+    index.add("acme-gpu", "1.0")
+    index.add(
+        *("acme-gpu", "1.1", 'acme-win; sys_platform == "win32"'),
+        *('acme-old; python_version < "3.8"', 'acme-arm; platform_machine == "aarch64"'),
+    )
+    write(tmp_path, requirements="acme-gpu\n")
+    [held] = names.read(tmp_path).held
+    assert {m.name: m.only for m in held.missing} == {
+        "acme-win": "only on Windows",
+        "acme-arm": "only on Linux on ARM",
+    }
+    assert held.instead == "1.0"
+
+
+def test_what_the_wheel_says_when_pypi_says_nothing(index: Index, tmp_path: Path) -> None:
+    index.add("acme-lib", "1.0", says_nothing=True)
+    index.add("acme-lib", "2.0", says_nothing=True)
+    index.metadata = {
+        "https://files.example/acme-lib-1.0.whl": "Name: acme-lib\nRequires-Dist: acme-core\n",
+        "https://files.example/acme-lib-2.0.whl": "Requires-Dist: acme-gone\nProvides-Extra: x\n",
+    }
+    index.add("acme-core")
+    write(tmp_path, requirements="acme-lib\n")
+    [held] = names.read(tmp_path).held
+    assert (held.newest, held.instead, held.missing[0].name) == ("2.0", "1.0", "acme-gone")
+
+
+def test_a_release_with_only_source_code_is_named(index: Index, tmp_path: Path) -> None:
+    index.add("acme-src", "1.0", says_nothing=True, file="acme_src-1.0.tar.gz")
+    write(tmp_path, requirements="acme-src\n")
+    report = names.read(tmp_path)
+    assert report.silent == ["acme-src"]
+    assert "PyPI does not know what they ask for: acme-src." in text(tmp_path)
+
+    index.add("acme-src", "2.0", "acme-gone")
+    assert names.read(tmp_path).held[0].unsure
+    assert "It only has source code, so it may ask for one too." in text(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "more",
+    [
+        {"yanked": True},
+        {"file": "acme_lib-1.5-cp38-cp38-manylinux1_x86_64.whl"},
+        {"file": "acme_lib-1.5-py2-none-any.whl"},
+        {"python": "<3.9"},
+    ],
+)
+def test_releases_that_pip_would_not_take(index: Index, tmp_path: Path, more: Any) -> None:
+    index.add("acme-lib", "1.0")
+    index.add("acme-lib", "1.5", **more)
+    index.add("acme-lib", "2.0rc1")
+    index.add("acme-lib", "2.0", "acme-gone")
+    write(tmp_path, requirements="acme-lib\n")
+    [held] = names.read(tmp_path).held
+    assert (held.instead, held.back) == ("1.0", 1)
+
+
+def test_the_version_in_the_lockfile(reports: Index, tmp_path: Path) -> None:
+    lock = '[[package]]\nname = "acme-reports"\nversion = "1.8"\n'
+    lock += 'source = { registry = "https://pypi.org/simple" }\n'
+    write(tmp_path, requirements="acme-reports[pdf]\n", uv_lock=lock)
+    assert names.read(tmp_path).held[0].locked == "1.8"
+    assert "Your lockfile has 1.8." in text(tmp_path)
+
+
+# ------------------------------------------------------------------- the project's own names
+
+
+def test_a_requirement_that_pypi_does_not_have(index: Index, tmp_path: Path) -> None:
+    write(tmp_path, requirements="acme-tools==1.2\n", docs__requirements_txt="acme-tools\n")
+    [asked] = names.read(tmp_path).asks
+    assert (asked.missing.name, asked.missing.state) == ("acme-tools", "nobody")
+    assert asked.where == ("docs/requirements.txt:1", "requirements.txt:1")
+    assert "Nobody has that name on PyPI. It cannot be installed from there." in text(tmp_path)
+
+
+def test_names_that_are_taken_but_cannot_be_installed(index: Index, tmp_path: Path) -> None:
+    index.empty, index.quarantined = {"acme-empty"}, {"acme-held"}
+    write(tmp_path, requirements="acme-empty\nacme-held\n")
+    shown = text(tmp_path)
+    assert "Somebody has that name on PyPI, without a release." in shown
+    assert "PyPI holds that name back (quarantine)." in shown
+
+
+def test_names_that_pypi_gives_to_nobody(index: Index, tmp_path: Path) -> None:
+    index.add("acmelib")
+    write(tmp_path, requirements="acme-lib\njson\n")
+    shown = text(tmp_path)
+    assert "PyPI would not give these to anybody: acme-lib (acmelib is too similar)" in shown
+    assert "json (a module of Python has that name)" in shown
+    assert "Anybody can register" not in shown
+
+
+PYPROJECT = """
+[project]
+name = "acme-app"
+dependencies = ["acme-core", "acme-git", "acme-corp>=2"]
+[project.optional-dependencies]
+all = ["acme-app[pdf]"]
+pdf = ["acme-folder"]
+[dependency-groups]
+dev = ["acme-dev", {include-group = "docs"}]
+[tool.uv.sources]
+acme-git = { git = "https://github.com/acme/git" }
+acme-folder = { path = "libs/folder" }
+acme-corp = [{ index = "corp", marker = "sys_platform == 'linux'" }]
+[[tool.uv.index]]
+name = "corp"
+url = "https://pypi.acme.example/simple"
+explicit = true
+"""
+
+
+def test_packages_that_do_not_come_from_pypi(index: Index, tmp_path: Path) -> None:
+    index.add("acme-core")
+    write(tmp_path, pyproject=PYPROJECT)
+    report = names.read(tmp_path)
+    assert [(a.missing.name, a.where) for a in report.asks] == [
+        ("acme-dev", ("pyproject.toml, group dev",))
+    ]
+    assert report.apart == ["acme-corp", "acme-folder", "acme-git"]
+    shown = text(tmp_path)
+    assert "Not on PyPI, and not taken from there: acme-corp, acme-folder, acme-git." in shown
+
+
+def test_our_own_release_sends_its_users_to_pypi_for_them(index: Index, tmp_path: Path) -> None:
+    """What ``tool.uv.sources`` says stays here: the package on PyPI only has the names."""
+    index.add("acme-core")
+    index.add("acme-dev")
+    page = "https://github.com/Acme/App/issues"
+    index.add("acme-app", "1.4", 'acme-folder; extra == "pdf"', extras="pdf", page=page)
+    write(tmp_path, pyproject=PYPROJECT)
+    assert not names.read(tmp_path).asks  # it may be another package with that name
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    remote = ["remote", "add", "origin", "git@github.com:acme/app.git"]
+    subprocess.run(["git", "-C", str(tmp_path), *remote], check=True)
+    [asked] = names.read(tmp_path).asks
+    assert asked.missing.name == "acme-folder"
+    assert asked.why == (
+        "Here it comes from a folder, but your acme-app 1.4 on PyPI asks for it, and sends its "
+        "users there."
+    )
+
+
+def test_pip_takes_the_higher_version_of_two_places(index: Index, tmp_path: Path) -> None:
+    other = "--extra-index-url https://pypi.acme.example/simple\n"
+    write(tmp_path, requirements=f"{other}acme-corp\n")
+    [asked] = names.read(tmp_path).asks
+    assert asked.why.startswith("With --extra-index-url PyPI is asked too")
+    write(tmp_path, requirements="-i https://pypi.acme.example/simple\nacme-corp\n")
+    report = names.read(tmp_path)
+    assert (report.asks, report.apart) == ([], ["acme-corp"])
+
+
+@pytest.mark.parametrize(
+    ("settings", "why"),
+    [
+        ("[[tool.uv.index]]\nurl = 'https://a.example'", ""),
+        ("[[tool.uv.index]]\nurl = 'https://a.example'\ndefault = true", ""),
+        (
+            "[tool.uv]\nindex-strategy = 'unsafe-best-match'\nextra-index-url = ['https://a.example']",
+            "With index-strategy = unsafe-best-match PyPI is asked too",
+        ),
+        ("[[tool.uv.index]]\nname = 'a'\nurl = 'https://a.example'\nexplicit = true", "It cannot"),
+        ("[[tool.uv.index]]\nurl = 'https://pypi.org/simple'", "It cannot"),
+    ],
+)
+def test_the_indexes_of_uv(index: Index, tmp_path: Path, settings: str, why: str) -> None:
+    write(tmp_path, pyproject=f"[project]\nname='x'\ndependencies = ['acme-corp']\n{settings}\n")
+    asks = names.read(tmp_path).asks
+    assert asks[0].why.startswith(why) if why else not asks
+
+
+@pytest.mark.parametrize(
+    ("priority", "entry", "why"),
+    [
+        ("primary", '"^1.0"', ""),
+        ("supplemental", '"^1.0"', "Poetry asks PyPI before your other index"),
+        ("supplemental", '{ version = "^1.0", source = "corp" }', ""),
+        ("explicit", '"^1.0"', "It cannot be installed"),
+        ("primary", '{ version = "^1.0", source = "PyPI" }', "It cannot be installed"),
+        ("explicit", '{ git = "https://github.com/acme/corp" }', ""),
+    ],
+)
+def test_the_sources_of_poetry(
+    index: Index, tmp_path: Path, priority: str, entry: str, why: str
+) -> None:
+    source = f'name = "corp"\nurl = "https://a.example"\npriority = "{priority}"'
+    poetry = '[tool.poetry]\nname = "x"\n[tool.poetry.dependencies]\npython = "^3.11"\n'
+    poetry += f"acme-corp = {entry}"
+    write(tmp_path, pyproject=f"{poetry}\n[[tool.poetry.source]]\n{source}\n")
+    asks = names.read(tmp_path).asks
+    assert asks[0].why.startswith(why) if why else not asks
+
+
+def test_a_poetry_range(reports: Index, tmp_path: Path) -> None:
+    table = '[tool.poetry.dependencies]\nacme-reports = { version = "^1.8", extras = ["pdf"] }\n'
+    write(tmp_path, pyproject=table)
+    assert not names.read(tmp_path).held
+    write(tmp_path, pyproject=table.replace("^1.8", ">=1.8"))
+    assert names.read(tmp_path).held[0].instead == "1.9"
+
+
+def test_a_locked_package_that_left_pypi(index: Index, tmp_path: Path) -> None:
+    lock = '[[package]]\nname = "acme-left"\nversion = "3.1"\n'
+    write(tmp_path, poetry_lock=lock)
+    [asked] = names.read(tmp_path).asks
+    assert asked.where == ("poetry.lock",)
+    assert asked.why == "poetry.lock took 3.1 from PyPI, and it is not there any more."
+
+
+# ------------------------------------------------------------------- what the project says
+
+
+def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> None:
+    index.add("acme-tools")
+    notebook = {
+        "cells": [{"source": "# hi"}, {"source": ["%pip install -q acme-typo\n", "import x"]}]
+    }
+    write(
+        tmp_path,
+        README_md="First:\n\n    pip install acme-tools\n    pip install acme-toolz\n",
+        src__app_py='raise ImportError("Please run `pip install acme-toolz[all]>=2`")\n',
+        tests__test_a_py='"pip install acme-in-a-test"\n',
+        CHANGELOG_md="Removed `pip install acme-in-the-past`\n",
+        nb_ipynb=json.dumps(notebook),
+        requirements="acme-tools\n",
+    )
+    says = {a.missing.name: a.where for a in names.read(tmp_path).says}
+    assert says == {
+        "acme-toolz": ("README.md:4", "src/app.py:1"),
+        "acme-typo": ("nb.ipynb, cell 2",),
+    }
+    assert "Your files tell people to install names that PyPI does not have:" in text(tmp_path)
+    assert not names.read(tmp_path, exclude=["README.md", "src/*", "*.ipynb"]).found
+
+
+@pytest.mark.parametrize(
+    ("line", "found"),
+    [
+        ("pip install acme", ["acme"]),
+        ("$ python3 -m pip install -U 'acme[all]>=2' Acme_Two  # both", ["acme", "acme-two"]),
+        ("RUN pip3 install --no-cache-dir acme && rm -rf /tmp/x", ["acme"]),
+        ("- run: .venv/bin/pip install acme==1.2", ["acme"]),
+        ("Install it with `uv pip install acme`.", ["acme"]),
+        ('"please install it via pip install acme-neuron ",', ["acme-neuron"]),
+        ("Run pip install acme-lib to use it", ["acme-lib"]),
+        ("uv add acme --group dev", ["acme"]),
+        ("uvx acme serve --port 80 file.py", ["acme"]),
+        ("uvx --from acme-cli@latest acme --help", ["acme-cli"]),
+        ("pipx run --spec acme-cli acme", ["acme-cli"]),
+        ("pip install --target lib --python-version 3.12 acme", ["acme"]),
+        ("pip install \\\n    acme \\\n    acme-two", ["acme", "acme-two"]),
+        # a command that Python runs
+        ('run([sys.executable, "-m", "pip", "install", "-q", "acme"])', ["acme"]),
+        (
+            "call(['pip3', 'install', f'acme=={V}', *more, name,\n  'acme-two'])",
+            ["acme", "acme-two"],
+        ),
+        ('["uv", "pip", "install", "--index-url", "https://a.example", "acme"]', []),
+        # not a name of PyPI
+        ("pip install -r requirements.txt", []),
+        ("pip install .", []),
+        ("pip install ./libs/acme acme.whl", []),
+        ("pip install git+https://github.com/acme/acme", []),
+        ('pip install "acme @ git+https://github.com/acme/acme"', []),
+        ("pip install acme@git+https://github.com/acme/acme", []),
+        ("pip install --index-url https://pypi.acme.example/simple acme", []),
+        ("pip install $(cat names) {package} <name> ${{ matrix.acme }}", []),
+        ("pip install your-package my_plugin SomePackage1 NAME cupy-cudaXX", []),
+        # a sentence about a command
+        ('raise RuntimeError("pip install failed")', []),
+        ("Every pip install takes a minute", []),
+        ('BLOCKED = ["npm", "pip", "install", "yarn", "exec"]', []),
+        ("uvx automatically infers that the command", []),
+        ("The pip install commands above", []),
+        ("Use `uvx --from acme acme-mcp`, not `uvx acme-mcp`", ["acme"]),
+        ("Never `pip install acme-evil`", []),
+        ("Build the wheel + pip install inside container", []),
+        ('print(f"pip install - Linked Against: {version}")', []),
+        ("see `pip install docs <https://pip.pypa.io>`_", []),
+        ("The name is free, so pip install 404s.", []),
+    ],
+)
+def test_reading_a_command(line: str, found: list[str]) -> None:
+    assert [name for c in installcommands.commands(line) for name in c.names] == found
+
+
+def test_a_command_that_looks_in_two_places(index: Index, tmp_path: Path) -> None:
+    write(tmp_path, README_md="pip install acme-gpu -f https://acme.example/wheels\n")
+    [said] = names.read(tmp_path).says
+    assert said.why == "With -f pip asks PyPI too, and takes the higher version."
+
+
+# ------------------------------------------------------------------- reading requirements
+
+
+def test_every_kind_of_requirements_file(tmp_path: Path) -> None:
+    write(
+        tmp_path,
+        requirements="-r more.txt\nacme-a[x,Y] >= 1, <2 ; python_version >= '3.9'  # why\n"
+        "acme-b==1.0 \\\n    --hash=sha256:00\n-e .\n./lib\nacme-c @ https://acme.example/c.whl\n",
+        more_txt="-r requirements.txt\nacme-d (>=1.0)\n",
+        requirements__dev_in="acme-e\n",
+        setup_cfg="[metadata]\nname = acme-old\n[options]\ninstall_requires =\n    acme-f>=1\n"
+        "[options.extras_require]\nall =\n    acme-g\n",
+        setup_py="from setuptools import setup\nMORE = open('x').read()\n"
+        "setup(name='acme-old', install_requires=['acme-h', MORE],\n"
+        "      extras_require={'x': ['acme-i']})\n",
+        tests__requirements_txt="acme-in-a-test\n",
+    )
+    found = pyrequirements.written(tmp_path)
+    where = {w.text: w.where for w in found.wanted}
+    assert where == {
+        "acme-a[x,y]": "requirements.txt:2",
+        "acme-b": "requirements.txt:3",
+        "acme-d": "more.txt:2",
+        "acme-e": "requirements/dev.in:1",
+        "acme-f": "setup.cfg",
+        "acme-g": "setup.cfg, extra all",
+        "acme-i": "setup.py, extra x",
+    }
+    assert found.packages == {"acme-old"}
+    assert not found.unread
+
+
+@pytest.mark.parametrize(
+    ("marker", "extras", "only"),
+    [
+        ("", (), ""),
+        ("extra == 'pdf'", (), None),
+        ('extra == "PDF"', ("pdf",), ""),
+        ("python_version >= '3.8'", (), ""),
+        ("python_version < '3.12'", (), "only with Python 3.10 to 3.11"),
+        ("'3.12' <= python_version", (), "only with Python 3.12 to 3.15"),
+        ("python_version ~= '3.12'", (), "only with Python 3.12 to 3.15"),
+        ("python_full_version === '3.11.0'", (), "only with Python 3.11"),
+        ("sys_platform == 'darwin'", (), "only on macOS and macOS on Intel"),
+        ("sys_platform != 'win32' and os_name == 'nt'", (), None),
+        (
+            "(platform_system == 'Windows' or 'arm' in platform_machine)",
+            (),
+            "only on macOS and Windows",
+        ),
+        ("platform_machine not in 'x86_64 arm64 aarch64'", (), "only on Windows"),
+        ("platform_python_implementation == 'PyPy'", (), None),
+        ("something_new == '1'", (), ""),
+        ("this is not a marker", (), ""),
+    ],
+)
+def test_the_machines_of_a_marker(marker: str, extras: tuple[str, ...], only: str | None) -> None:
+    assert pyrequirements.only_for(marker, extras) == only
+
+
+# ------------------------------------------------------------------- the command
+
+
+def test_exit_codes_and_json(
+    reports: Index, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write(tmp_path, requirements="acme-core\n")
+    assert main(["names", str(tmp_path)]) == 0
+    write(tmp_path, requirements="acme-reports[pdf]\n")
+    capsys.readouterr()
+    assert main(["names", str(tmp_path), "--json"]) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["held"][0]["instead"] == "1.9"
+    assert data["held"][0]["asks_for"] == [
+        {"name": "acme-bidi", "pypi": "nobody", "refused": "", "only": ""}
+    ]
+    assert main(["names", str(tmp_path / "nowhere")]) == 2
+
+
+def test_what_it_could_not_check_is_never_fine(
+    reports: Index, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write(tmp_path, requirements="acme-core\nacme-slow\nzacme\n")
+    reports.add("zacme")
+    reports.down = {"acme-slow"}
+    assert main(["names", str(tmp_path)]) == 2
+    out = capsys.readouterr().out
+    assert "NOT CHECKED, because PyPI did not answer: acme-slow." in out
+    assert "PyPI has every name" not in out
+
+    reports.down = set()
+    write(tmp_path, sub__pyproject_toml="[project\n", requirements="acme-core\n")
+    assert main(["names", str(tmp_path)]) == 2
+    assert "cannot be read: sub/pyproject.toml." in capsys.readouterr().out
+
+
+def test_no_answer_at_all(
+    reports: Index, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write(tmp_path, requirements="acme-core\nacme-reports\n")
+    reports.down = {"acme-core", "acme-reports"}
+    with pytest.raises(ScanError):
+        names.read(tmp_path)
+    assert main(["names", str(tmp_path)]) == 2
+    assert "PyPI did not answer" in capsys.readouterr().err
+
+
+def test_a_folder_without_requirements(
+    index: Index, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["names", str(tmp_path)]) == 2
+    assert "No requirements here" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------- the questions
+
+
+class Answers(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    asked: ClassVar[list[tuple[str, str, int]]] = []  # method, path, connection
+    codes: ClassVar[dict[str, list[int]]] = {}
+
+    def do_GET(self) -> None:
+        self.asked.append((self.command, self.path, self.client_address[1]))
+        code = self.codes[self.path].pop(0) if self.codes.get(self.path) else 200
+        if self.path == "/none":
+            code = 404
+        body = gzip.compress(b"hello") if code == 200 else b"no"
+        self.send_response(code)
+        self.send_header("Content-Encoding", "gzip" if code == 200 else "identity")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    do_HEAD = do_GET
+
+    def log_message(self, *args: Any) -> None:
+        pass
+
+
+@pytest.fixture
+def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[type[Answers]]:
+    running = ThreadingHTTPServer(("127.0.0.1", 0), Answers)
+    threading.Thread(target=running.serve_forever, daemon=True).start()
+    host, port = running.server_address[:2]
+    monkeypatch.setattr(pypi, "_connect", lambda _: http.client.HTTPConnection(str(host), port))
+    monkeypatch.setattr(pypi.time, "sleep", lambda _: None)
+    pypi._idle.clear()
+    Answers.asked, Answers.codes = [], {}
+    yield Answers
+    pypi._idle.clear()
+    running.shutdown()
+    running.server_close()
+
+
+def test_one_connection_for_many_questions(server: type[Answers]) -> None:
+    assert [pypi._fetch("https://pypi.org/a") for _ in range(3)] == [b"hello"] * 3
+    assert pypi._fetch("https://pypi.org/none") is None
+    assert pypi._fetch("https://pypi.org/a", method="HEAD") == b""
+    assert len({connection for *_, connection in server.asked}) == 1
+
+
+def test_it_asks_again_before_it_gives_up(server: type[Answers]) -> None:
+    server.codes = {"/a": [503, 429], "/b": [500] * 4, "/c": [403]}
+    assert pypi._fetch("https://pypi.org/a") == b"hello"
+    for path, times in (("/b", 4), ("/c", 1)):
+        with pytest.raises(pypi.Unanswered):
+            pypi._fetch(f"https://pypi.org{path}")
+        assert sum(asked == path for _, asked, _ in server.asked) == times
+
+
+def test_a_connection_that_the_other_side_closed(server: type[Answers]) -> None:
+    pypi._fetch("https://pypi.org/a")
+    pypi._idle["pypi.org"][0].sock.close()  # type: ignore[union-attr]
+    assert pypi._fetch("https://pypi.org/a") == b"hello"
+
+
+def test_through_a_proxy(monkeypatch: pytest.MonkeyPatch) -> None:
+    for variable in ("https_proxy", "HTTPS_PROXY", "no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(variable, raising=False)
+    assert pypi._connect("pypi.org").host == "pypi.org"
+    monkeypatch.setenv("https_proxy", "http://me:p%40ss@proxy.acme.example:3128")
+    way = pypi._connect("pypi.org")
+    assert (way.host, way.port) == ("proxy.acme.example", 3128)
+    assert way._tunnel_host == "pypi.org"  # type: ignore[attr-defined]
+    assert way._tunnel_headers["Proxy-Authorization"] == "Basic bWU6cEBzcw=="  # type: ignore[attr-defined]
+    monkeypatch.setenv("no_proxy", "pypi.org")
+    assert pypi._connect("pypi.org").host == "pypi.org"
