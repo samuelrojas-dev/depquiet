@@ -49,6 +49,8 @@ def assess_finding(tr: TriageResult) -> FindingAssessment:
             f"Scanner reported {tr.vuln.cve} for {tr.vuln.package} with advisory range "
             f"{tr.vuln.advisory_range or tr.vuln.version or 'unknown'}."
         )
+    elif tr.vuln.by_code:
+        reported = f"depquiet compared the code of {tr.vuln.package} with the fix of {tr.vuln.cve}."
     else:
         reported = f"Scanner reported {tr.vuln.cve} for {tr.vuln.package}@{tr.vuln.version}."
     observations = [reported, f"Priority: {tr.verdict.value}."]

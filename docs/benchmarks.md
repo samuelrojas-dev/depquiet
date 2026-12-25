@@ -15,8 +15,8 @@ audited again on 2026-11-15 with depquiet 0.47.0:
 | [langflow](https://github.com/langflow-ai/langflow) | 80 | 13 | 67 |
 | [PostHog](https://github.com/PostHog/posthog) | 269 | 8 | 261 |
 
-Every filtered alert has one reason: development-only paths in the lockfile, the only kind
-of alert depquiet still filters. The same pip-audit report given to depquiet 0.39.0, which
+Every filtered alert has one reason: development-only paths in the lockfile. The same
+pip-audit report given to depquiet 0.39.0, which
 first measured this table on 2026-11-11, gets the same verdict for every alert on all 18
 projects measured: the counts grew because advisories were published in between, not
 because depquiet changed. The 2026-11-11 dismissals were also checked by hand against a
@@ -142,6 +142,13 @@ dependencies in the same run.
 Run them yourself: `python -I benchmarks/run_benchmark.py`. The first run clones the pinned
 commits into `benchmarks/.cache/`; `benchmarks/capture_real.py` re-captures the audits. The
 synthetic fixtures in the same report are parser regression tests, not evidence.
+
+## The code of packages from git
+
+depquiet compares the code of a fork, or of a commit, with the fix of each advisory. Asked about 13,723 published
+releases of 1,112 advisories without their number, 98.9% of its 7,468 answers were what the advisory says. For the
+other 6,255 releases (45.6%) it said that nobody can tell. It took 12 of 6,857 vulnerable releases for fixed ones.
+[Every total, and what those 12 are](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/fork_check/README.md).
 
 ## Reference evaluator
 

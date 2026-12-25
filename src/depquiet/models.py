@@ -65,6 +65,78 @@ class FilterReason(Enum):
     OUTSIDE_RANGE = "outside_range"
     # The advisory is about another product with a similar name.
     WRONG_PACKAGE = "wrong_package"
+    # The package comes from git or a fork, and its code does not have the bug.
+    FIXED_IN_CODE = "fixed_in_code"
+
+
+@dataclass(frozen=True)
+class FixReading:
+    """What the code of a package says about the fix of an advisory (see ``forkcheck``)."""
+
+    verdict: str  # "has", "lacks" or "seems to lack"
+    fix: str  # the address of the commit that fixes it, or of what the fixed release changed
+    files: tuple[str, ...]
+    same_as: str = ""  # the release whose files they are, byte for byte
+    # When they are not: how many of the lines that the fix removes are there, of how many, and
+    # of the lines that it adds. Both are (0, 0) when the files are those of several releases.
+    removed: tuple[int, int] = (0, 0)
+    added: tuple[int, int] = (0, 0)
+
+    @property
+    def text(self) -> str:
+        """``its code lacks the fix: 6 of 6 lines that 1a2b3c4 removes are still in a/b.go``"""
+        n = len(self.files)
+        where = self.files[0]
+        if n > 1:
+            where += f" and {n - 1} more file{'' if n == 2 else 's'}"
+        lacks = f"its code {'lacks' if self.verdict == 'lacks' else 'seems to lack'} the fix"
+        if self.same_as or (self.removed, self.added) == ((0, 0), (0, 0)):
+            release = self.same_as or "releases without it"
+            if self.verdict == "has":
+                return f"its code does not have the bug: {where} {_are(n)} as in {release}"
+            return f"{lacks}: {where} {_are(n)} still as in {release}"
+
+        commit = self.fix.rpartition("/")[2][:7]
+
+        def found(lines: tuple[int, int], does: str, still: str = "") -> str:
+            of = f"{lines[0]} of {lines[1]} line{'' if lines[1] == 1 else 's'}"
+            return f"{of} that {commit} {does} {_are(lines[1])}{still} in {where}"
+
+        if self.verdict != "has" and self.removed[0]:
+            other = f", and {self.added[0]} of the {self.added[1]} that it adds"
+            shown = found(self.removed, "removes", " still")
+            return f"{lacks}: {shown}{other if self.added[1] else ''}"
+        other = f", and {self.removed[0]} of the {self.removed[1]} that it removes"
+        says = "its code has the fix" if self.verdict == "has" else lacks
+        return f"{says}: {found(self.added, 'adds')}{other if self.removed[1] else ''}"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "verdict": self.verdict,
+            "fix": self.fix,
+            "files": list(self.files),
+            "same_as": self.same_as,
+            "removed_lines_found": list(self.removed),
+            "added_lines_found": list(self.added),
+        }
+
+    @classmethod
+    def from_dict(cls, raw: Any) -> FixReading | None:
+        """The reading in a saved scan, None when it has none."""
+        if raw is None:
+            return None
+        try:
+            removed, removes = raw["removed_lines_found"]
+            added, adds = raw["added_lines_found"]
+            files = tuple(str(file) for file in raw["files"])
+            found = ((int(removed), int(removes)), (int(added), int(adds)))
+            return cls(str(raw["verdict"]), str(raw["fix"]), files, str(raw["same_as"]), *found)
+        except (KeyError, TypeError, ValueError) as e:
+            raise ValueError("Invalid saved fix reading") from e
+
+
+def _are(n: int) -> str:
+    return "is" if n == 1 else "are"
 
 
 @dataclass
@@ -223,6 +295,10 @@ class Vulnerability:
     # That is another repository than the one the registry names: a fork can have the fix, and
     # keep the version number it started from, so the alert goes to REVIEW.
     from_fork: bool = False
+    # What the code that it takes from there says about the advisory's fix, when it says something.
+    fix_reading: FixReading | None = None
+    # The package has no version number: that reading is the only reason for the alert.
+    by_code: bool = False
     # The project's file that holds this version ("composer.lock"), for an alert from OSV.dev.
     manifest: str = ""
     components: list[ComponentEvidence] = field(default_factory=list)
@@ -279,6 +355,16 @@ class Vulnerability:
     @property
     def key(self) -> str:
         return f"{self.cve}:{self.package}"
+
+    @property
+    def origin(self) -> str:
+        """``from git, github.com/me/lib at 0123abc: its code lacks the fix: ...``, or ""."""
+        if not self.locked_from:
+            return ""
+        said = self.fix_reading.text if self.fix_reading else ""
+        if self.from_fork and not said:
+            said = "a fork, which may have the fix"
+        return f"from {self.locked_from}: {said}" if said else f"from {self.locked_from}"
 
     @property
     def fix_label(self) -> str:
@@ -437,11 +523,42 @@ class NotChecked:
 
     def links(self) -> dict[str, str]:
         """Each advisory and the page that describes it."""
+        return {one: advisory_url(one) for one in self.advisories}
+
+
+def advisory_url(advisory: str) -> str:
+    """The page that describes an advisory."""
+    if advisory.startswith("GHSA-"):
+        return f"https://github.com/advisories/{advisory}"
+    return f"https://osv.dev/vulnerability/{advisory}"
+
+
+@dataclass(frozen=True)
+class CheckedInCode:
+    """A locked package with no version number to compare, whose code does not have the bug of
+    some advisories."""
+
+    package: str
+    version: str  # as in ``NotChecked``
+    ecosystem: str
+    lockfile: str
+    source: str  # "the fork github.com/me/circl v0.0.0-20230904120000-0123456789ab"
+    readings: tuple[tuple[str, FixReading], ...]  # by the advisory's id
+
+    def text(self, shown: int = 3) -> str:
+        n = len(self.readings)
+        of = "the bug of 1 advisory" if n == 1 else f"the bugs of {n} advisories"
+        ids = first_items([one for one, _ in self.readings], shown)
+        return f"{self.source} does not have {of}: {ids}"
+
+    def to_dict(self) -> dict[str, Any]:
         return {
-            one: f"https://github.com/advisories/{one}"
-            if one.startswith("GHSA-")
-            else f"https://osv.dev/vulnerability/{one}"
-            for one in self.advisories
+            "package": self.package,
+            "version": self.version,
+            "ecosystem": self.ecosystem,
+            "lockfile": self.lockfile,
+            "source": self.source,
+            "advisories": [{"id": one, **reading.to_dict()} for one, reading in self.readings],
         }
 
 
@@ -478,6 +595,7 @@ class ScanResult:
     packages: set[tuple[str, str]] = field(default_factory=set)
     alerted: set[tuple[str, str]] = field(default_factory=set)
     not_checked: list[NotChecked] = field(default_factory=list)
+    checked_in_code: list[CheckedInCode] = field(default_factory=list)
 
     @property
     def counts(self) -> dict[str, int] | None:

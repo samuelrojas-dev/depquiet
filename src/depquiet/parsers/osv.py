@@ -1018,6 +1018,8 @@ class OsvScanner:
             raise ScanError("could not read " + "; ".join(unreadable) + ".")
         apps = applications.at(project) if application else []
         if not packages and not apps:
+            if elsewhere.read(project, only):
+                return []  # nothing but git, a fork or a file: the engine asks about those
             held = " and ".join(name for name in only or [] if (project / name).exists())
             raise ScanError(
                 f"{held} gives no exact version."

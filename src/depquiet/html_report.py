@@ -18,7 +18,7 @@ from pathlib import Path
 
 from depquiet import malware
 from depquiet.assessment import assess_finding, decision_trace_to_json
-from depquiet.models import FilterReason, ScanResult, TriageResult, epss_percent
+from depquiet.models import FilterReason, ScanResult, TriageResult, advisory_url, epss_percent
 
 
 def render_html(result: ScanResult) -> str:
@@ -114,6 +114,8 @@ def render_html(result: ScanResult) -> str:
 
 {_build_not_checked_section(result)}
 
+{_build_fixed_section(result)}
+
 {_build_review_section(result)}
 
 {_build_filtered_section(result, reason_rows)}
@@ -181,6 +183,26 @@ def _build_not_checked_section(result: ScanResult) -> str:
 </section>"""
 
 
+def _build_fixed_section(result: ScanResult) -> str:
+    """The packages without a release to compare whose code does not have some known bugs."""
+    if not result.checked_in_code:
+        return ""
+    rows = ""
+    for one in result.checked_in_code:
+        rows += f"<li><strong>{_esc(one.package)}</strong>, from {_esc(one.source)}\n<ul>\n"
+        for name, reading in one.readings:
+            advisory = f'<a href="{_esc(advisory_url(name))}">{_esc(name)}</a>'
+            fix = f'<a href="{_esc(reading.fix)}">the fix</a>'
+            rows += f"<li>{advisory}: {_esc(reading.text)} ({fix})</li>\n"
+        rows += "</ul></li>\n"
+    return f"""<section class="findings">
+  <h2>Checked in the code</h2>
+  <p>These packages have no release to compare. Their code does not have these bugs.</p>
+  <ul>
+{rows}  </ul>
+</section>"""
+
+
 def _build_findings_json(result: ScanResult) -> str:
     """Build a JSON array of all findings for client-side filtering.
 
@@ -232,6 +254,7 @@ def _build_reason_rows(result: ScanResult) -> str:
         FilterReason.IGNORED: "Suppressed (.depquiet-ignore)",
         FilterReason.OUTSIDE_RANGE: "Outside GitHub's own range",
         FilterReason.WRONG_PACKAGE: "Advisory is about another product",
+        FilterReason.FIXED_IN_CODE: "Its code does not have the bug",
     }
 
     rows = []
@@ -303,7 +326,10 @@ def _finding_row(tr: TriageResult) -> str:
     if tr.vuln.cve_id and tr.vuln.cve_id != tr.vuln.cve:
         cve_cell += f'<br><small class="alias">{_esc(tr.vuln.cve_id)}</small>'
 
-    reasons = ", ".join(r.value.replace("_", " ") for r in tr.reasons) if tr.reasons else "—"
+    why = [r.value.replace("_", " ") for r in tr.reasons]
+    if tr.vuln.origin:
+        why.append(tr.vuln.origin)
+    reasons = ", ".join(why) or "—"
     if tr.vuln.malware_doubt:
         reasons = f"Malware? {tr.vuln.malware_doubt}"
 

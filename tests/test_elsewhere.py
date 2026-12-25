@@ -8,6 +8,7 @@ number that an advisory names, so it is listed, with the advisories whose fix it
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -16,14 +17,28 @@ import pytest
 from depquiet import elsewhere, engine, scanners
 from depquiet.cli import main
 from depquiet.corrections import Correction
-from depquiet.elsewhere import Elsewhere, name_them, numbered, place, read, unknown
+from depquiet.elsewhere import Elsewhere, name_them, numbered, place, read
 from depquiet.engine import scan
 from depquiet.html_report import render_html
-from depquiet.models import NotChecked, ScanResult
+from depquiet.models import (
+    FixReading,
+    NotChecked,
+    ScanResult,
+    Severity,
+    TriageResult,
+    Verdict,
+    Vulnerability,
+)
 from depquiet.parsers import osv
 from depquiet.parsers.osv import go_mod_replaced, parse_lockfiles
 from depquiet.scanners import ScanError, lock_pins, run_pip_audit
 from depquiet.summary import render_summary
+
+
+def unknown(*args: Any, **more: Any) -> list[NotChecked]:
+    """What is not checked when nobody reads the code (tests/test_forkcheck.py does)."""
+    return elsewhere.unnumbered(*args, **more).not_checked
+
 
 SHA = "d9de4bb215fd1cc8092a410fb834c7c4060b1fc1"
 GIT = f"git, github.com/pallets/jinja at {SHA[:12]}"
@@ -749,9 +764,70 @@ def test_a_fork_may_have_the_fix_so_its_alert_is_for_review(
     assert one["verdict"] == verdict
     assert one["locked_from"] == f"git, github.com/rack/rack at {SHA[:12]}"
     assert ("from_fork" in one) is fork
-    assert "The lockfile takes it from git" in one["evidence"]["observations"][0]
+    assert "The project takes it from git" in one["evidence"]["observations"][0]
     main(["--path", str(tmp_path)])
-    assert f"from git, github.com/rack/rack at {SHA[:12]}" in capsys.readouterr().out
+    where = f"git, github.com/rack/rack at {SHA[:12]}"
+    assert f"from {where}" in capsys.readouterr().out
+    result = scan(tmp_path)
+    more = (" A fork may have the fix: look there.", ": a fork, which may have the fix")
+    summary, page = render_summary(result), render_html(result)
+    assert f"`rack` is taken from {where}.{more[0] if fork else ''}\n" in summary
+    assert f"from {where}{more[1] if fork else ''}</td>" in page
+
+
+def test_the_summary_says_where_each_package_is_from() -> None:
+    def alert(cve: str, package: str, where: str) -> TriageResult:
+        read = FixReading("lacks", "https://github.com/me/x/commit/1", ("x.py",), "1.0")
+        vuln = Vulnerability(cve, package, "1.0", Severity.HIGH)
+        return TriageResult(replace(vuln, locked_from=where, fix_reading=read), Verdict.ACTION)
+
+    result = _result()
+    result.results = [
+        alert("CVE-1", "one", "git, github.com/me/one"),
+        alert("CVE-2", "two", "git, github.com/me/two"),
+        alert("CVE-3", "one", "git, github.com/me/one"),
+        TriageResult(Vulnerability("CVE-4", "npm", "1.0", Severity.HIGH), Verdict.ACTION),
+    ]
+    summary, page = render_summary(result), render_html(result)
+    shown = "its code lacks the fix: x.py is still as in 1.0"
+    assert summary.count(" is taken from ") == 2
+    first, second = summary.split("`one` is taken from git, github.com/me/one.")[1].split("`two`")
+    assert f"- CVE-1: {shown}\n- CVE-3: {shown}\n" in first
+    assert "CVE-2" not in first and "CVE-1" not in second
+    assert page.count(f": {shown}</td>") == 3
+    assert page.count('<td class="reason-cell">—</td>') == 1
+
+
+def test_an_alert_about_one_copy_of_a_package_is_not_about_the_other() -> None:
+    """The range of an advisory can hold both, and says where neither of them is from."""
+    copy = Elsewhere("lib", "npm", "package-lock.json", "git, github.com/me/lib", "1.1.0")
+    alert = Vulnerability("CVE-2026-1", "lib", "", Severity.HIGH, advisory_range="<1.1.1")
+    assert engine._origin(alert, [copy]) == copy
+    assert engine._origin(replace(alert, version="1.0.0"), [copy]) is None
+
+
+@pytest.mark.parametrize(("affected", "known"), [("<1.2.6", True), (">=2.0.0", False)])
+def test_pnpm_gives_the_range_of_an_advisory_and_not_the_version(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, affected: str, known: bool
+) -> None:
+    (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "pnpm-lock.yaml").write_text(
+        "lockfileVersion: '9.0'\n\npackages:\n\n"
+        f"  minimist@https://codeload.github.com/minimistjs/minimist/tar.gz/{SHA}:\n"
+        "    resolution: {tarball: x}\n    version: 1.2.5\n",
+        encoding="utf-8",
+    )
+    alert = {
+        "module_name": "minimist",
+        "github_advisory_id": "GHSA-xvch-5gv4-984h",
+        "vulnerable_versions": affected,
+        "severity": "critical",
+        "findings": [{"version": "", "paths": ["minimist"], "dev": False}],
+    }
+    monkeypatch.setattr(engine, "run_pnpm_audit", lambda _: {"advisories": {"1": alert}})
+    [found] = scan(tmp_path).results
+    where = f"git, github.com/minimistjs/minimist at {SHA[:12]}"
+    assert found.vuln.locked_from == (where if known else "")
 
 
 def test_malware_of_that_name_in_the_registry_is_not_the_repository(
@@ -936,6 +1012,17 @@ def test_one_vulnerability_with_two_records_counts_once(records: dict) -> None:
     [one] = unknown([_fork("v1.4.0", near="1.4.0")])
     assert one.advisories == ("GHSA-0001-xxxx-xxxx",)
     assert "the fix of 1 advisory:" in one.why
+
+
+def test_one_vulnerability_with_two_records_has_the_links_of_both() -> None:
+    """GitHub's record of golang.org/x/net often lacks the change that fixes it. Go's has it."""
+    links = [{"type": "FIX", "url": "https://go.dev/cl/1"}]
+    ghsa = _advisory(1, "g/lib", FROM_THE_START, aliases=["CVE-2026-1"], references=[])
+    go = {**ghsa, "id": "GO-2026-1", "references": links}
+    other = _advisory(2, "g/lib", FROM_THE_START)
+    [first, second] = sorted(elsewhere.distinct([go, other, ghsa]), key=lambda r: r["id"])
+    assert (first["id"], first["references"]) == (ghsa["id"], links)
+    assert (second["references"], ghsa["references"]) == ([], [])
 
 
 @pytest.mark.elsewhere_lookups

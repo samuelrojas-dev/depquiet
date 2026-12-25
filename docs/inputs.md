@@ -89,8 +89,9 @@ Up to 0.114 a `composer.lock`, `Gemfile.lock`, `go.sum`, `Cargo.lock` or another
 npm or Python dependencies was left out without a word, and so was a `yarn.lock` next to Python.
 
 A package that comes from git, a URL, a file or a folder is compared by the version number the lockfile
-gives. A fork in `go.mod`, a branch in `composer.lock` or a commit in `requirements.txt` has none, and is
-listed as not checked, with the advisories to read ([What could not be checked](not-checked.md)).
+gives. A fork in `go.mod`, a branch in `composer.lock` or a commit in `requirements.txt` has none. If it is on
+GitHub, its code is compared with the fix of each advisory. What that does not settle is listed as not checked
+([What could not be checked](not-checked.md)).
 
 A PHP application can be installed under another name than the one its advisories use, or not be in
 its lockfile at all. depquiet looks those up too: [PHP applications](applications.md).

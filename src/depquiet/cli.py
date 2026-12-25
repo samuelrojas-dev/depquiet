@@ -1856,6 +1856,7 @@ def _print_json(
         # Null when the input does not list the packages (a piped npm, Trivy or SARIF report).
         "packages": result.counts,
         "not_checked": [one.to_dict() for one in result.not_checked],
+        "checked_in_code": [one.to_dict() for one in result.checked_in_code],
         "summary": {
             "total": len(result.results),
             "action": len(result.action),
@@ -1890,6 +1891,8 @@ def _print_json(
             **({"malware_doubt": tr.vuln.malware_doubt} if tr.vuln.malware_doubt else {}),
             **({"locked_from": tr.vuln.locked_from} if tr.vuln.locked_from else {}),
             **({"from_fork": True} if tr.vuln.from_fork else {}),
+            **({"by_code": True} if tr.vuln.by_code else {}),
+            **({"fix_reading": tr.vuln.fix_reading.to_dict()} if tr.vuln.fix_reading else {}),
             "title": tr.vuln.title,
             "url": tr.vuln.url,
             "verdict": tr.verdict.value,

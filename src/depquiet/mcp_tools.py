@@ -55,6 +55,13 @@ Path = Annotated[
 ]
 
 
+_READING = (
+    "What the code of a package from git or a fork says about the fix: verdict (has, lacks, seems "
+    "to lack), the commit, the files, the release whose files they are (same_as) or how many of "
+    "the lines that the fix removes and adds were found."
+)
+
+
 class Alert(TypedDict, total=False):
     """One vulnerability alert. Empty fields are left out."""
 
@@ -102,6 +109,21 @@ class Alert(TypedDict, total=False):
             ),
         ]
     ]
+    locked_from: Annotated[
+        str, Field(description="Where the project takes the package from: git, a fork, a file.")
+    ]
+    fix_reading: Annotated[dict[str, Any], Field(description=_READING)]
+
+
+class CheckedInCode(TypedDict, total=False):
+    """A locked package with no release to compare, whose code does not have some known bugs."""
+
+    package: str
+    version: Annotated[str, Field(description="A branch, or the version of a fork.")]
+    ecosystem: str
+    lockfile: str
+    source: Annotated[str, Field(description="Where the project takes it from.")]
+    advisories: Annotated[list[dict[str, Any]], Field(description=f"Each with its id. {_READING}")]
 
 
 class NotChecked(TypedDict, total=False):
@@ -136,6 +158,7 @@ class TriageResult(TypedDict):
         ]
     ]
     not_checked: NotRequired[list[NotChecked]]
+    checked_in_code: NotRequired[list[CheckedInCode]]
     alerts: NotRequired[list[Alert]]
     notes: NotRequired[Annotated[str | None, Field(description="Scanner warnings, if any.")]]
     next: NotRequired[

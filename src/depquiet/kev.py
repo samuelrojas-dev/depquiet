@@ -192,7 +192,7 @@ class KevResult:
 
     total_checked: int  # advisories with a CVE id: the only ones KEV can match
     kev_matches: int
-    escalated: int  # Findings promoted from REVIEW/FILTERED to ACTION
+    escalated: int  # Findings promoted from REVIEW/FILTERED to ACTION, or to REVIEW
     unchecked: int = 0  # advisories with no CVE id or alias
 
 
@@ -204,7 +204,9 @@ def apply_kev(
 
     KEV-listed CVEs are auto-escalated to ACTION verdict regardless of
     other filters. This reflects the reality that actively exploited
-    vulnerabilities demand immediate remediation.
+    vulnerabilities demand immediate remediation. The exception is a package whose
+    code already has the fix: there is nothing to update, so it goes to REVIEW, where
+    somebody can confirm it.
 
     Args:
         result: The ScanResult to enrich.
@@ -213,7 +215,7 @@ def apply_kev(
     Returns:
         KevResult with match statistics.
     """
-    from depquiet.models import DecisionChange, Verdict
+    from depquiet.models import DecisionChange, FilterReason, Verdict
 
     total_checked = 0
     kev_matches = 0
@@ -240,17 +242,18 @@ def apply_kev(
         tr.kev_entry = entry
 
         # Auto-escalate to ACTION if not already
-        if tr.verdict != Verdict.ACTION:
+        raised = Verdict.REVIEW if FilterReason.FIXED_IN_CODE in tr.reasons else Verdict.ACTION
+        if tr.verdict not in (Verdict.ACTION, raised):
             tr.decision_trace.append(
                 DecisionChange(
                     source="kev",
                     previous_verdict=tr.verdict,
-                    verdict=Verdict.ACTION,
+                    verdict=raised,
                     rule_id=entry.cve_id,
                     reason="Advisory is listed in the CISA KEV catalog.",
                 )
             )
-            tr.verdict = Verdict.ACTION
+            tr.verdict = raised
             escalated += 1
 
     return KevResult(

@@ -4,7 +4,8 @@ An advisory names the releases of a package on PyPI, npm or another registry. A 
 also take a package from git, a URL, a file or a folder. When it gives that package's version
 number, the number is compared, as npm audit, uv audit and osv-scanner do. When there is no
 number to compare (a branch in ``composer.lock``, a fork in ``go.mod``, a commit in
-``requirements.txt``), the package is reported as not checked, with the advisories to read.
+``requirements.txt``), its code is compared with the fix (``forkcheck``), and what that does not
+settle is reported as not checked, with the advisories to read.
 
 The project's own code is not listed: workspace members, ``link:`` and ``-e .`` entries.
 The rules, and what other scanners say: docs/not-checked.md.
@@ -17,16 +18,24 @@ import re
 import tomllib
 import urllib.parse
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from depquiet.models import NotChecked, Severity, strip_control
+from depquiet.models import (
+    CheckedInCode,
+    FixReading,
+    NotChecked,
+    Severity,
+    Vulnerability,
+    strip_control,
+)
 
 if TYPE_CHECKING:
     from depquiet.rangecheck_locks import LockSources
 
 PackageInfo = tuple[str, str, str]  # (name, version, ecosystem), as in parsers.osv
+Record = dict[str, Any]  # an advisory, as OSV.dev gives it
 
 _NUMBER = re.compile(r"v?(\d+(?:\.\d+)+(?:[.+-]?[A-Za-z0-9])*)$")
 _COMMIT = re.compile(r"[0-9a-f]{7,64}$")
@@ -454,10 +463,27 @@ def numbered(found: Iterable[Elsewhere]) -> list[PackageInfo]:
 # ------------------------------------------------------- what has no number to compare
 
 
-def unknown(
-    found: Iterable[Elsewhere], reported: Iterable[str] = (), *, offline: bool = False
-) -> list[NotChecked]:
-    """The packages without a version number that may lack the fix of an advisory, worst first.
+@dataclass
+class Unnumbered:
+    """What is known about the packages that have no version number to compare."""
+
+    alerts: list[Vulnerability] = field(default_factory=list)  # their code lacks the fix
+    clear: list[CheckedInCode] = field(default_factory=list)  # their code does not have the bug
+    not_checked: list[NotChecked] = field(default_factory=list)  # nobody knows, worst first
+
+
+# What the code says of each package and advisory, by the advisory's id: ``forkread.read_code``.
+Reader = Callable[[list[tuple[Elsewhere, Record]]], dict[tuple[Elsewhere, str], FixReading]]
+
+
+def unnumbered(
+    found: Iterable[Elsewhere],
+    reported: Iterable[str] = (),
+    *,
+    offline: bool = False,
+    read_code: Reader = lambda _: {},
+) -> Unnumbered:
+    """The packages without a version number that may lack the fix of an advisory.
 
     One that no advisory names is left out: there is nothing to miss. So are the advisories in
     ``reported``, which have an alert already. Raises ScanError when OSV.dev cannot be asked.
@@ -468,38 +494,68 @@ def unknown(
     left = list(dict.fromkeys(e for e in found if not e.comparable))
     named = [e for e in left if e.ecosystem]
     nameless = "The file does not give its name, so no advisory could be looked up."
-    out = [_not_checked(e, nameless) for e in left if not e.ecosystem]
+    out = Unnumbered(not_checked=[_not_checked(e, nameless) for e in left if not e.ecosystem])
     if offline:
         why = "Whether an advisory names it was not looked up (--offline)."
-        return [_not_checked(e, why) for e in named] + out
+        out.not_checked = [_not_checked(e, why) for e in named] + out.not_checked
+        return out
     ids = osv_ids([(e.package, "", e.ecosystem) for e in named]) if named else []
     asked = [e for e, some in zip(named, ids, strict=True) if any(map(_ordinary, some))]
     registry, known = LockSources(), set(reported)
+    may_lack: list[tuple[Elsewhere, list[Record], bool]] = []
     for e in asked:
         records = [r for r in osv_records(e.package, e.ecosystem) if _ordinary(str(r.get("id")))]
-        about = [
-            r
-            for r in _distinct(records)
-            if not known & {r["id"], *(r.get("aliases") or [])} and _may_lack(e, r, registry)
-        ]
-        if about:
-            more = any(known & {r["id"], *(r.get("aliases") or [])} for r in records)
-            out.append(_not_checked(e, _lacks(e, len(about), more), about))
-    return sorted(out, key=lambda n: (-_rank(n.severity), -len(n.advisories), n.package))
+        about = [r for r in distinct(records) if not known & names(r) and _may_lack(e, r, registry)]
+        may_lack.append((e, about, any(known & names(r) for r in records)))
+    readings = read_code([(e, r) for e, about, _ in may_lack for r in about])
+    for e, about, more in may_lack:
+        said = [(r, readings.get((e, str(r["id"])))) for r in about]
+        clear = tuple((str(r["id"]), one) for r, one in said if one and one.verdict == "has")
+        if clear:
+            about_it = (e.package, _instead(e), e.ecosystem, e.lockfile, e.source)
+            out.clear.append(CheckedInCode(*about_it, clear))
+        lacking = [_alert(e, r, one) for r, one in said if one and one.verdict != "has"]
+        out.alerts += lacking
+        if left_open := [r for r, one in said if not one]:
+            meaning = _lacks(e, len(left_open), more or bool(lacking))
+            out.not_checked.append(_not_checked(e, meaning, left_open))
+    out.not_checked.sort(key=lambda n: (-_rank(n.severity), -len(n.advisories), n.package))
+    return out
+
+
+def _alert(e: Elsewhere, record: Record, reading: FixReading) -> Vulnerability:
+    """The alert of a package whose code lacks a fix."""
+    from depquiet.parsers.osv import parse_osv_response
+
+    answer = {"results": [{"vulns": [record]}]}
+    [vuln] = parse_osv_response(answer, [(e.package, e.near, e.ecosystem)])
+    return replace(
+        vuln,
+        version=_instead(e),
+        manifest=e.lockfile,
+        locked_from=e.source,
+        fix_reading=reading,
+        by_code=True,
+    )
+
+
+def _instead(e: Elsewhere) -> str:
+    """What the lockfile gives instead of a release."""
+    return e.built or e.branch or e.source.partition(" at ")[2]
 
 
 def _ordinary(advisory: str) -> bool:
     return not advisory.startswith("MAL-")  # malware is in a release, not in a repository
 
 
-def _may_lack(e: Elsewhere, record: dict[str, Any], registry: LockSources) -> bool:
+def _may_lack(e: Elsewhere, record: Record, registry: LockSources) -> bool:
     """Whether the locked code can be without this fix, as far as numbers and dates tell."""
     from depquiet.rangecheck_locks import covered, version_key
 
     affected = record.get("affected") or []
-    names = [str((a.get("package") or {}).get("name", "")).lower() for a in affected]
-    entries = [a for a, name in zip(affected, names, strict=True) if name == e.package.lower()]
-    if record.get("withdrawn") or not entries or e.fork.lower() in names:
+    about = [str((a.get("package") or {}).get("name", "")).lower() for a in affected]
+    entries = [a for a, name in zip(affected, about, strict=True) if name == e.package.lower()]
+    if record.get("withdrawn") or not entries or e.fork.lower() in about:
         return False  # an advisory that names the fork itself is compared with its version
     if not (e.fork or e.branch or e.moving):
         return True  # a commit, and nothing says when it was made
@@ -526,7 +582,7 @@ def _lacks(e: Elsewhere, n: int, more: bool) -> str:
     return f"It may lack the fix of {several}:"
 
 
-def _not_checked(e: Elsewhere, meaning: str, about: Iterable[dict[str, Any]] = ()) -> NotChecked:
+def _not_checked(e: Elsewhere, meaning: str, about: Iterable[Record] = ()) -> NotChecked:
     from depquiet.parsers.osv import osv_severity
 
     if e.fork:
@@ -561,13 +617,20 @@ def _rank(severity: str) -> int:
     return next((i for i, s in enumerate(_RANK) if s.value == severity), 0)
 
 
-def _distinct(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One record per vulnerability, GitHub's when there is one, newest first."""
-    out: list[dict[str, Any]] = []
-    seen: set[str] = set()
+def names(record: Record) -> set[str]:
+    """The ids of an advisory."""
+    return {str(record["id"]), *(record.get("aliases") or [])}
+
+
+def distinct(records: list[Record]) -> list[Record]:
+    """One record per vulnerability, GitHub's when there is one, newest first. It gets the links
+    of the others too: Go's own names the change that fixes golang.org/x/net."""
+    out: list[Record] = []
     for record in sorted(records, key=lambda r: not str(r["id"]).startswith("GHSA-")):
-        names = {record["id"], *(record.get("aliases") or [])}
-        if not names & seen:
-            out.append(record)
-        seen |= names
+        links = record.get("references") or []
+        kept = next((r for r in out if names(r) & names(record)), None)
+        if kept:
+            kept["references"] = [*kept["references"], *links]
+        else:
+            out.append({**record, "references": links})
     return sorted(out, key=lambda r: str(r.get("published")), reverse=True)

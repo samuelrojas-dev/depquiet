@@ -93,11 +93,13 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
         if counts and result.not_checked:
             what = f"the {_count(counts['without_alerts'], 'package')} that could be compared"
         print(f"\n{_c(_YELLOW, '⚠️')}  No alerts in {what}.")
+        _print_checked_in_code(result)
         _print_not_checked(result)
         return
     if not result.results:
         where = f" in {_count(counts['locked'], 'locked package')}" if counts else ""
         print(f"\n{_c(_GREEN, '✅')} No vulnerabilities found{where}.")
+        _print_checked_in_code(result)
         return
 
     total = len(result.results)
@@ -136,6 +138,7 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
             FilterReason.COMMUNITY_TEMPLATE: "community template — dismissal conditions matched",
             FilterReason.OUTSIDE_RANGE: "outside GitHub's own range, which its OSV record lost",
             FilterReason.WRONG_PACKAGE: "the advisory is about another product, not this package",
+            FilterReason.FIXED_IN_CODE: "its code, from git or a fork, does not have the bug",
         }
 
         ordered = sorted(by_reason.items(), key=lambda x: (-x[1], x[0].value))
@@ -160,9 +163,8 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
             if r.vuln.malware_doubt:
                 for line in textwrap.wrap(f"Malware? {r.vuln.malware_doubt}", 95):
                     print(f"     {_c(_DIM, line)}")
-            if r.vuln.from_fork:
-                origin = f"from {r.vuln.locked_from}: a fork, which may have the fix"
-                print(f"     {_c(_DIM, origin)}")
+            if r.vuln.from_fork or r.vuln.fix_reading:
+                _print_dim(r.vuln.origin)
             _print_fix_evidence(r)
 
     # Action required
@@ -207,6 +209,7 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
             if r.fix_check is not None:
                 _print_fix_check(r.fix_check)
 
+    _print_checked_in_code(result)
     _print_not_checked(result)
 
     # Summary line
@@ -238,6 +241,27 @@ def print_scan_result(result: ScanResult, *, plan_follows: bool = False, missed:
     print()
 
 
+def _print_dim(text: str) -> None:
+    """A detail under an alert, on as many lines as it needs."""
+    for line in textwrap.wrap(text, 95, break_long_words=False, break_on_hyphens=False):
+        print(f"     {_c(_DIM, line)}")
+
+
+def _print_checked_in_code(result: ScanResult) -> None:
+    """The packages without a release to compare whose code does not have some known bugs."""
+    if not result.checked_in_code:
+        return
+    print()
+    heading = f"CHECKED IN THE CODE: {_count(len(result.checked_in_code), 'package')}"
+    print(f"{_c(_GREEN, '✅')} {_c(_BOLD, heading)}, with no release to compare")
+    for one in result.checked_in_code[:_NOT_CHECKED_SHOWN]:
+        print(f"   {_c(_GREEN, '•')} {one.package}")
+        _print_dim(one.text())
+    if len(result.checked_in_code) > _NOT_CHECKED_SHOWN:
+        rest = len(result.checked_in_code) - _NOT_CHECKED_SHOWN
+        print(f"   {_c(_DIM, f'... and {rest} more (--json lists them all)')}")
+
+
 def _print_not_checked(result: ScanResult) -> None:
     """The packages that no scanner can compare, with the advisories to read by hand."""
     if not result.not_checked:
@@ -248,8 +272,7 @@ def _print_not_checked(result: ScanResult) -> None:
     for one in result.not_checked[:_NOT_CHECKED_SHOWN]:
         severity = f"  {one.severity}" if one.severity else ""
         print(f"   {_c(_YELLOW, '•')} {one.package}{severity}")
-        for line in textwrap.wrap(one.text(), 95, break_long_words=False, break_on_hyphens=False):
-            print(f"     {_c(_DIM, line)}")
+        _print_dim(one.text())
     if len(result.not_checked) > _NOT_CHECKED_SHOWN:
         rest = len(result.not_checked) - _NOT_CHECKED_SHOWN
         print(f"   {_c(_DIM, f'... and {rest} more (--json lists them all)')}")
@@ -303,6 +326,10 @@ def _print_by_package(action: list[Any]) -> None:
         print(f"     {_c(_DIM, first_items(ids, 4))}")
         for origin in sorted({r.vuln.locked_from for r in rows if r.vuln.locked_from}):
             print(f"     {_c(_DIM, f'from {origin}: update it there')}")
+        if read := [r for r in rows if r.vuln.fix_reading]:
+            named = f"{read[0].vuln.cve}: " if len(rows) > 1 else ""
+            more = f" (depquiet explain shows the other {len(read) - 1})" if len(read) > 1 else ""
+            _print_dim(f"{named}{read[0].vuln.fix_reading.text}{more}")
         transitive = [r for r in rows if r.dependency_type == "transitive"]
         parents = sorted({p for r in transitive for p in r.introduced_by or []})
         own = sorted({p for r in transitive for p in r.own_parents or []})
