@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `site/`: a page where you paste your `requirements.txt` or your code, and see which of your packages ask for an AI model
+  that is switched off, or soon will be. It has the 125 packages of
+  [the study](research/2026-12-default-models/README.md) that do, and the last day of 222 models, also as a calendar. The
+  *site* workflow reads the packages again every day, so one that is fixed leaves the page.
 - [When the model behind an AI guard is switched off, does it still guard?](research/2026-12-ai-guards/README.md) I gave
   20 guards something to stop, the day before their model goes and the day it is gone. 14 still stop it and 6 let it
   through, among them OpenAI's for Python, and one each of Google, Anthropic and Cisco.

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check the date on your packages</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Some Python packages choose an AI model for you, and models get switched off. Paste your requirements.txt and see which of yours ask for one that is gone.">
+<!--HEAD-->
+<style>
+/*FONTS*/
+:root { color-scheme: light; --tag: #ffe100; --paper: #fff; --ink: #000; --soft: #454545; --past: #c8001a; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
+h1, h2, h3, .big { font-stretch: 62%; font-weight: 900; line-height: .95; word-spacing: .06em; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(34px, 6vw, 54px); }
+p { margin: 0; max-width: 62ch; }
+a { color: inherit; text-underline-offset: 3px; }
+code, textarea, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
+code { overflow-wrap: anywhere; }
+button, .file { font: inherit; font-weight: 700; color: inherit; background: var(--paper); border: 2px solid var(--ink); min-height: 44px; padding: 8px 14px; cursor: pointer; }
+button:hover, .file:hover { background: var(--ink); color: var(--paper); }
+:focus-visible, .file:focus-within { outline: 4px solid #0050ff; outline-offset: 2px; }
+.band { padding: clamp(36px, 6vw, 76px) max(16px, 5vw); }
+.in { max-width: 1160px; margin: 0 auto; display: grid; gap: clamp(18px, 3vw, 32px); }
+.stamp { font: 900 27px/1 Doto, ui-monospace, monospace; text-transform: uppercase; white-space: nowrap; -webkit-text-stroke: .03em currentColor; }
+.gone { color: var(--past); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<style>
+.hero { background: var(--tag); padding-top: 18px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
+.top a:first-child { text-decoration: none; font-size: 20px; }
+.open { display: grid; gap: clamp(20px, 3vw, 40px); align-items: end; margin-top: clamp(6px, 2vw, 20px); }
+h1 { font-size: clamp(52px, 13.5vw, 104px); }
+.print { font: 900 clamp(36px, 12.6vw, 84px)/.98 Doto, ui-monospace, monospace; -webkit-text-stroke: .022em currentColor; transform: rotate(-3deg); transform-origin: left center; padding: 8px 0; white-space: nowrap; }
+.print .wide { display: none; }
+@media (min-width: 900px) { .open { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } h1 { font-size: clamp(80px, 8.6vw, 118px); } .print { font-size: clamp(66px, 7vw, 92px); justify-self: center; transform-origin: center; padding-bottom: 12px; } .print .wide { display: inline; } }
+.lead { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.42; max-width: 58ch; }
+.tool { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) { .tool { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; } .paste { position: sticky; top: 16px; } }
+.paste { background: var(--paper); border: 3px solid var(--ink); }
+.paste label.name { display: block; font-weight: 700; padding: 12px 14px 10px; border-bottom: 3px solid var(--ink); }
+textarea { display: block; width: 100%; min-height: 208px; border: 0; padding: 12px 14px; font-size: 16px; line-height: 1.6; background: var(--paper); color: var(--ink); resize: vertical; white-space: pre; overflow-x: auto; }
+.does { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; border-top: 3px solid var(--ink); }
+.file { display: inline-flex; align-items: center; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.quiet { font-size: 15px; color: var(--soft); }
+.paste .quiet { padding: 0 14px 12px; }
+#sum { font-weight: 700; font-size: 19px; }
+#found { display: grid; gap: 14px; }
+.label { background: var(--paper); border: 3px solid var(--ink); padding: 12px 14px 14px; display: grid; gap: 8px; }
+.label header { border-bottom: 9px solid var(--ink); padding-bottom: 8px; display: grid; gap: 5px; }
+.label h3 { font-size: 32px; overflow-wrap: anywhere; }
+.label .row { display: grid; grid-template: "ask stamp" auto "use days" auto / minmax(0, 1fr) auto; gap: 7px 14px; align-items: center; border-top: 1px solid var(--ink); padding-top: 9px; }
+.label .row > div { grid-area: ask; }
+.label .row > .stamp { grid-area: stamp; }
+.label .row > .quiet { grid-area: use; }
+.label .row:first-of-type { border-top: 0; padding-top: 0; }
+.label b { white-space: nowrap; }
+.label .days { grid-area: days; justify-self: end; }
+@media (max-width: 520px) { .label .row { grid-template: "ask ask" auto "stamp days" auto "use use" auto / minmax(0, 1fr) auto; } }
+.days { font-weight: 800; font-stretch: 80%; font-size: 16px; white-space: nowrap; padding: 1px 7px 2px; background: var(--tag); }
+.days.gone { background: var(--past); color: var(--paper); }
+</style>
+<header class="band hero"><div class="in">
+  <nav class="top"><a href="https://github.com/samuelrojas-dev/depquiet">depquiet</a><a href="https://github.com/samuelrojas-dev/depquiet">GitHub</a></nav>
+  <div class="open"><h1>Check the date on your packages</h1><div class="print" id="print" role="img"></div></div>
+  <p class="lead">Some Python packages choose an AI model for you when you do not. Models get switched off, and then your program asks for one that is gone. <span id="count"></span></p>
+  <div class="tool" id="tool">
+    <div class="paste">
+      <label class="name" for="text">Your requirements.txt, or your code</label>
+      <textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <div class="does">
+        <span class="file"><label for="file">Open a file</label><input id="file" type="file" multiple></span>
+        <button id="clear" type="button">Clear</button>
+        <button id="next" type="button">Another example</button>
+      </div>
+      <p class="quiet">It stays in your browser. This page sends nothing and keeps nothing.</p>
+    </div>
+    <div>
+      <p id="sum" aria-live="polite"></p>
+      <div id="found" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.dates { display: grid; }
+.dates > div { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 4px 20px; padding: 14px 0; border-top: 2px solid var(--ink); align-items: baseline; }
+.dates > div:last-child { border-bottom: 2px solid var(--ink); }
+.dates .bar { grid-column: 2; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+.dates .bar i { display: block; height: 14px; background: var(--ink); flex: none; }
+.dates .names { line-height: 1.6; }
+.dates code { white-space: nowrap; }
+summary { font-weight: 700; min-height: 44px; padding: 10px 0; cursor: pointer; }
+@media (max-width: 620px) { .dates > div { grid-template-columns: minmax(0, 1fr); } .dates .bar { grid-column: 1; } }
+</style>
+<section class="band"><div class="in">
+  <h2>What goes next</h2>
+  <p>The last day of each model, from the pages of OpenAI, Anthropic and Google. The bar is the number of packages that have one of them as a default, counted up to <span id="until"></span>.</p>
+  <div class="dates" id="dates"></div>
+  <details><summary>Later than that</summary><div class="dates" id="later"></div></details>
+</div></section>
+
+<style>
+.shelf { border-top: 9px solid var(--ink); }
+.find { font: inherit; font-size: 17px; width: min(100%, 420px); min-height: 48px; padding: 8px 14px; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); }
+#shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+#shelf article { border: 2px solid var(--ink); padding: 10px 12px 12px; display: grid; gap: 6px; align-content: start; }
+#shelf h3 a { text-decoration: none; display: block; }
+#shelf h3 a:hover { text-decoration: underline; }
+#shelf h3 { font-size: 23px; overflow-wrap: anywhere; border-bottom: 5px solid var(--ink); padding-bottom: 7px; }
+#shelf .stamp { font-size: 22px; }
+#shelf .quiet { font-size: 14px; line-height: 1.45; }
+#shelf .quiet span { white-space: nowrap; }
+</style>
+<section class="band shelf"><div class="in">
+  <h2>The whole shelf</h2>
+  <p id="shelfsum"></p>
+  <input class="find" id="find" type="search" placeholder="Find a package or a model" aria-label="Find a package or a model" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div id="shelf"></div>
+  <div><button id="more" type="button">Show all</button></div>
+</div></section>
+
+<style>
+.red { background: var(--past); color: var(--paper); }
+.red p { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.45; max-width: 60ch; }
+.red .in { align-items: center; }
+.red .say { display: grid; gap: 22px; }
+.guards { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(5px, 1vw, 9px); }
+.guards i { aspect-ratio: 1; background: var(--paper); }
+.guards .let { background: var(--ink); }
+.guards span { font-weight: 800; font-size: 19px; grid-column: span 5; padding-top: 4px; }
+@media (min-width: 900px) { .red .in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; } .guards { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 400px; justify-self: end; width: 100%; } .guards span { grid-column: 1 / -1; } }
+</style>
+<section class="band red"><div class="in"><div class="say">
+  <h2>An error is the good case</h2>
+  <p>A program that asks for a model that is gone gets an error, and somebody sees it. An AI guard can do worse. It asks a second model whether a text is an attack. I gave 20 guards something to stop, on the day that this model is gone, and six let it through.</p>
+  <p><a href="https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-ai-guards/README.md">Which ones, and how to make them stop</a></p>
+</div><div class="guards" id="guards" role="img" aria-label="Of 20 guards, 14 still stop it and 6 let it through."></div>
+</div></section>
+
+<style>
+.do { background: var(--tag); }
+pre { margin: 0; background: var(--ink); color: var(--paper); padding: 16px; font-size: clamp(13px, 3.45vw, 16px); line-height: 1.5; white-space: pre-wrap; }
+.two { display: grid; gap: 26px; }
+@media (min-width: 800px) { .two { grid-template-columns: 1fr 1fr; } }
+.two > div { display: grid; gap: 12px; align-content: start; }
+.two h3 { font-size: 27px; }
+</style>
+<section class="band do"><div class="in">
+  <h2>Look inside what you installed</h2>
+  <div class="two">
+    <div><h3>Which models does my project ask for?</h3><pre>uvx depquiet models</pre><p>It reads your code, your settings and every package in your environment, also the ones that another package brings. It runs nothing.</p></div>
+    <div><h3>What will my program do that day?</h3><pre>uvx depquiet rehearse --day 2027-01-14 -- python my_app.py</pre><p>It runs your program as if the day had come. The models that are off by then answer “not found”, as they will.</p></div>
+  </div>
+</div></section>
+
+<style>
+.know ul { margin: 0; padding-left: 1.1em; display: grid; gap: 10px; max-width: 70ch; }
+footer { margin-top: 12px; padding-top: 18px; border-top: 9px solid var(--ink); display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 700; }
+</style>
+<section class="band know"><div class="in">
+  <h2>What this page knows</h2>
+  <ul>
+    <li>The dates come from the pages of <a href="https://developers.openai.com/api/docs/deprecations">OpenAI</a>, <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Anthropic</a> and <a href="https://ai.google.dev/gemini-api/docs/deprecations">Google</a>, read on <span id="checked"></span>. Azure, Amazon Bedrock and Vertex AI have other dates.</li>
+    <li>I read the code of the 15,000 most downloaded packages of PyPI on <span id="surveyed"></span>, without running it. <span id="again"></span> <a href="https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/survey.csv">Each place, with its file and line</a>.</li>
+    <li>I ran 24 of these packages to see that it is so: <a href="https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/README.md">20 asked for a model that is gone or goes in January</a>. The other 4 have it in a part that my program did not use.</li>
+    <li>A default changes nothing when you always choose the model. Many of these are in a part that few people use, so look at the name before you worry.</li>
+    <li>If a line of yours is not here, it is not one of those packages. It does not mean that it is right.</li>
+    <li>Is something wrong or out of date? <a href="https://github.com/samuelrojas-dev/depquiet/issues">Tell me</a> and I will change it.</li>
+  </ul>
+  <footer><a href="https://github.com/samuelrojas-dev/depquiet">depquiet on GitHub</a> <a href="ai-models.ics">The dates for your calendar</a> <a href="data.json">The data</a></footer>
+</div></section>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
