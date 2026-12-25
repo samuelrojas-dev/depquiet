@@ -43,6 +43,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.119.0] - 2026-12-25
+
+Which AI models does your project ask for, and until when do they work?
+
+### Added
+- **`depquiet models`**. Providers switch models off on a date: OpenAI's next one is 14 January 2027, for `gpt-4o`,
+  `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini`. The command says where your files ask for one that is off or goes soon,
+  and it reads the Python packages you installed too, because they choose a model when you do not: `ChatOpenAI()` of
+  langchain-openai 1.8.11 asks for `gpt-3.5-turbo`, off since 23 October. It runs nothing and sends nothing
+  ([AI models](docs/models.md)).
+- The days of 222 models of OpenAI, Anthropic and Google, and a weekly check that they are still the ones that the
+  makers publish (`corrections/ai_models.py`).
+- [Which AI model do you get when you do not choose one?](research/2026-12-default-models/README.md) I ran 28 programs
+  that choose none, with the newest versions: 16 packages ask for a model that is off already, and 6 more for one that
+  goes in January or February.
+
 ## [0.118.1] - 2026-12-24
 
 A git hook that runs depquiet does not change the commit any more.

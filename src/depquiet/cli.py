@@ -304,6 +304,74 @@ def history_main(argv: list[str]) -> int:
     return 2 if report.shallow or not report.versions else 0
 
 
+def models_main(argv: list[str]) -> int:
+    """``depquiet models``: exit 1 when the project asks for an AI model that goes away."""
+    from depquiet import aimodels
+
+    parser = argparse.ArgumentParser(
+        prog="depquiet models",
+        description=(
+            "Which AI models does this project ask for, and which of them are switched off or soon "
+            "will be? Reads your files and the Python packages you installed, because a package "
+            "chooses a model too when you do not. Runs nothing and sends nothing."
+        ),
+        epilog=(
+            "Exit code 1: your code asks for a model that is off or goes in the next days, by its "
+            "name or by leaving the choice to a package. A package that only could ask for one "
+            "does not change it."
+        ),
+    )
+    parser.add_argument(
+        "path",
+        nargs="?",
+        type=Path,
+        default=Path(),
+        help="the project (default: this directory)",
+    )
+    parser.add_argument(
+        "--within",
+        type=int,
+        default=aimodels.WITHIN,
+        metavar="DAYS",
+        help="how far to look ahead (default: %(default)s days; 0: only what is off today)",
+    )
+    parser.add_argument(
+        "--env",
+        type=Path,
+        metavar="DIR",
+        help="the virtual environment to read (default: .venv, or the active one)",
+    )
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="GLOB",
+        help="leave out files of yours, such as 'docs/*' (can be repeated)",
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="show every place, also in modules that your code does not load at the start",
+    )
+    parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    args = parser.parse_args(argv)
+    if not args.path.is_dir():
+        print(f"depquiet models: {args.path} is not a directory", file=sys.stderr)
+        return 2
+    if args.env is not None and not aimodels.packages_in(args.env):
+        print(f"depquiet models: {args.env} is not a virtual environment", file=sys.stderr)
+        return 2
+    report = aimodels.read(
+        args.path, within=args.within, environment=args.env, exclude=args.exclude
+    )
+    if args.json:
+        json.dump(report.to_dict(), sys.stdout, indent=2)
+        print()
+    else:
+        print("\n".join(aimodels.lines(report, everything=args.all)))
+    return 1 if report.sure else 0
+
+
 def baseline_main(argv: list[str]) -> int:
     """Create an explicit v2 acceptance document from a completed saved scan."""
     from depquiet.baseline import create_baseline
@@ -703,6 +771,8 @@ def _main(argv: list[str] | None = None) -> int:
         return org_main(effective[1:])
     if effective and effective[0] == "history":
         return history_main(effective[1:])
+    if effective and effective[0] == "models":
+        return models_main(effective[1:])
     if effective and effective[0] == "mcp":
         # The MCP server (depquiet-mcp), as a subcommand too: registries run a
         # PyPI server as `uvx <package> ...`, which is the `depquiet` script.
@@ -734,6 +804,7 @@ other commands:
   depquiet stats --from-json F      counts by verdict, reason and severity
   depquiet org OWNER                what scanners miss across a GitHub organization's repos
   depquiet history                  did this project ever depend on malware? reads all of git
+  depquiet models                   AI models you ask for that are switched off, or soon will be
   depquiet advisory <ID|FILE>       which published versions an advisory really flags
   depquiet init                     write a .depquiet.yaml for this project
   depquiet init --github            write the GitHub workflow that opens the fix PR

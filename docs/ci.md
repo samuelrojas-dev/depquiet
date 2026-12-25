@@ -183,6 +183,30 @@ jobs:
       - run: pipx run depquiet history --since "3 months ago"
 ```
 
+## Does an AI model you use go away? (`depquiet models`)
+
+It fails when your code asks for a model that is off or goes in the next 30 days, by its name or by
+leaving the choice to a package ([AI models](models.md)). It needs the packages installed, and no key:
+
+```yaml
+name: ai models
+on:
+  schedule: [{cron: "17 6 * * 1"}]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uvx depquiet models --within 30
+```
+
 ## In a git hook
 
 With [pre-commit](https://pre-commit.com), this stops a commit that adds a dependency with an alert to fix. It
