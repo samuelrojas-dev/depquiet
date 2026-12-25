@@ -10,6 +10,10 @@ does: langchain-openai 1.8.11 asks for `gpt-3.5-turbo`, which is off since 23 Oc
 in your own files finds that. `depquiet models` reads your files and the Python packages you
 installed, and says who asks for what, and until when it works.
 
+Without installing anything, [this page](https://samuelrojas-dev.github.io/depquiet/) does it with your
+`requirements.txt`. It knows the packages that ask for such a model among the 15,000 most downloaded of
+PyPI, in their newest version. The command reads the ones that you have.
+
 - [In a project](#in-a-project)
 - [The three answers](#the-three-answers)
 - [Options and exit codes](#options-and-exit-codes)
@@ -167,3 +171,7 @@ Several tools look for these names in your own code:
 [tunebreac](https://github.com/tune-breac/tunebreac). They know more providers, and some help you to move
 to another model. On 25 December 2026 none of the five read the packages you install: their code skips
 `site-packages` and `node_modules`. That is the part that this command adds.
+
+The closest one is [model-shutdown-check](https://github.com/PurcarasPaul/model-shutdown-check), a page and
+a command with a table of the OpenAI model that 16 libraries choose, version by version. It also has
+JavaScript, Java and Ruby, which depquiet does not read.

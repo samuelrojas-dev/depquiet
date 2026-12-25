@@ -1,8 +1,8 @@
 # Check the date on your packages
 
-A page where you paste your `requirements.txt` or your code, and it shows which of your packages ask for an AI model that
-is switched off, or soon will be. Everything happens in the browser: the page has its data inside and asks nobody for
-anything.
+[A page](https://samuelrojas-dev.github.io/depquiet/) where you paste your `requirements.txt` or your code, and it shows
+which of your packages ask for an AI model that is switched off, or soon will be. Everything happens in the browser: the
+page has its data inside and asks nobody for anything.
 
 ```bash
 pip install .

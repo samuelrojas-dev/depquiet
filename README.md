@@ -32,9 +32,14 @@ Until 0.116.0 depquiet missed them too.
 uvx depquiet history
 ```
 
-**Which AI models does your project ask for, and until when do they work?** On 14 January 2027 OpenAI
-switches off `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini`. Your code can ask for one that is gone
-without naming it, because the packages you installed choose a model when you do not: `ChatOpenAI()` of
+**Which AI models does your project ask for, and until when do they work?**
+[Paste your `requirements.txt` in this page](https://samuelrojas-dev.github.io/depquiet/) to see it now,
+without installing anything.
+
+[<img src="https://raw.githubusercontent.com/samuelrojas-dev/depquiet/main/site/card.png" width="480" alt="A yellow label that says: Check the date on your packages. Best before 14 Jan 2027.">](https://samuelrojas-dev.github.io/depquiet/)
+
+On 14 January 2027 OpenAI switches off `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` and `gpt-4.1-mini`. Your code can ask
+for one that is gone without naming it, because the packages you installed choose a model when you do not: `ChatOpenAI()` of
 langchain-openai 1.8.11 asks for `gpt-3.5-turbo`, off since 23 October. Of the 15,000 most downloaded Python
 packages, 128 have a default that is off or goes in January
 ([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/README.md)).
