@@ -24,6 +24,7 @@ from datetime import date
 from functools import cache
 from typing import Any
 
+from depquiet import inside
 from depquiet.fixplan import _CLAUSE, _satisfies
 from depquiet.unusedcap import _python2_only
 
@@ -55,6 +56,11 @@ class Project:
     release: Release
     days: dict[str, date | None]
     pages: frozenset[str] = frozenset()  # the addresses that it gives, in small letters
+    accounts: frozenset[str] = frozenset()  # who has it on PyPI
+    organization: str = ""  # PyPI looks at each of these before it approves it
+    first: date | None = None  # the day of its first release
+    releases: int = 0
+    small: tuple[str, str] = ("", "")  # its newest file, when it never had a large one: name, url
 
 
 # ------------------------------------------------------------------- the questions
@@ -140,6 +146,24 @@ class PyPI:
         with suppress(Unanswered):
             return self.project(name)
         return None
+
+    def small(self, name: str) -> bytes | None:
+        """The newest file of a package that never had a large one."""
+        project = self.project(name)
+        if project is None or not project.small[0]:
+            return None
+        found: bytes = self._ask(f"{name} #", lambda: _file(project.small[1]))
+        return found
+
+    def bare(self, name: str) -> inside.Bare | None:
+        """What is in a package when it is almost nothing. Its file is read in memory."""
+        data, project = self.small(name), self.known(name)
+        if data is None or project is None:
+            return None
+        found: inside.Bare | None = self._ask(
+            f"{name} =", lambda: inside.bare(project.small[0], data)
+        )
+        return found
 
     def release(self, name: str, version: str) -> Release:
         project = self.project(name)
@@ -241,14 +265,51 @@ def _project(name: str) -> Project | None:
     data = _json(f"pypi/{name}/json")
     if data is None:
         return None
-    info, days = data["info"], {}
-    for version, uploads in (data.get("releases") or {}).items():
+    info, days, first = data["info"], {}, []
+    releases = {v: uploads for v, uploads in (data.get("releases") or {}).items() if uploads}
+    for version, uploads in releases.items():
+        day = min(str(upload.get("upload_time") or "")[:10] for upload in uploads)
+        first += [day] if day else []
         if any(_fits(upload) for upload in uploads):
-            day = min(str(upload.get("upload_time") or "")[:10] for upload in uploads)
             days[version] = date.fromisoformat(day) if day else None
     pages = (info.get("home_page"), *(info.get("project_urls") or {}).values())
     addresses = frozenset(str(page).lower() for page in pages if page)
-    return Project(str(info["version"]), _declared(data), days, addresses)
+    has = data.get("ownership") or {}
+    group = has.get("organization") or ""
+    group = str(group.get("name") or "") if isinstance(group, dict) else str(group)
+    users = (str(role.get("user") or "") for role in has.get("roles") or ())
+    return Project(
+        str(info["version"]),
+        _declared(data),
+        days,
+        addresses,
+        accounts=frozenset(user for user in users if user),
+        organization=group,
+        first=date.fromisoformat(min(first)) if first else None,
+        releases=len(releases),
+        small=_small(data.get("urls") or [], releases.values()),
+    )
+
+
+def _small(
+    newest: list[dict[str, Any]], releases: Iterable[list[dict[str, Any]]]
+) -> tuple[str, str]:
+    """The file that pip takes, when no release of the package ever had a large one."""
+    if any(
+        int(upload.get("size") or inside.LARGE) >= inside.LARGE for r in releases for upload in r
+    ):
+        return "", ""
+    ends = (".whl", ".tar.gz", ".zip")
+    files = [u for u in newest if str(u.get("filename")).endswith(ends)]
+    files.sort(key=lambda u: (not _fits(u), not u["filename"].endswith(".whl")))
+    return (files[0]["filename"], files[0]["url"]) if files else ("", "")
+
+
+def _file(url: str) -> bytes:
+    data = _fetch(url, "*/*")
+    if data is None:
+        raise Unanswered(f"{url} is not there")
+    return data
 
 
 def _release(name: str, version: str) -> Release:

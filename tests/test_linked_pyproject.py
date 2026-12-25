@@ -7,6 +7,8 @@ Real case (end-to-end review, 2026-11-27): with pyproject.toml a link to
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -73,6 +75,19 @@ def test_an_unexpected_error_is_one_plain_message(monkeypatch, capsys) -> None:
     assert "unexpected error: ValueError:" in err
     assert "This is a bug in depquiet, not in your project." in err
     assert cli.ISSUES_URL in err and "Traceback" not in err
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="there it is another error")
+def test_head_closes_the_output_early() -> None:
+    """``depquiet ... | head``: neither an error of ours nor one of Python when it ends."""
+    long = "import depquiet.cli as c; c._main = lambda a: print('x\\n' * 200_000) or 0"
+    command = [sys.executable, "-c", f"{long}; raise SystemExit(c.main([]))"]
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as run:
+        assert run.stdout and run.stderr
+        assert run.stdout.readline().strip() == b"x"
+        run.stdout.close()
+        assert run.stderr.read() == b""
+    assert run.returncode == 141
 
 
 def test_debug_shows_the_traceback(monkeypatch) -> None:

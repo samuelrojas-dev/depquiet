@@ -373,17 +373,17 @@ def models_main(argv: list[str]) -> int:
 
 
 def names_main(argv: list[str]) -> int:
-    """``depquiet names``: 1 for a name that PyPI does not have, 2 when it could not tell, or 0."""
+    """``depquiet names``: 1 for a name that is not safe, 2 when it could not tell, or 0."""
     from depquiet import names
     from depquiet.scanners import ScanError
 
     parser = argparse.ArgumentParser(
         prog="depquiet names",
         description=(
-            "Does this project ask PyPI for a name that nobody has there? Whoever registers it "
-            "decides what you install next. Reads your requirements, what the newest release of "
-            "each dependency asks for, and the install commands in your files. Sends the names "
-            "to PyPI. Installs nothing and runs nothing."
+            "Does this project ask PyPI for a name that nobody has there, or that somebody else "
+            "holds with an almost empty package? They decide what you install next. Reads your "
+            "requirements, what the newest release of each dependency asks for, and the install "
+            "commands in your files. Sends the names to PyPI. Installs nothing and runs nothing."
         ),
         epilog=(
             "Exit code 1: there is one. Exit code 2: there is none among the names that it could "
@@ -405,13 +405,20 @@ def names_main(argv: list[str]) -> int:
         metavar="GLOB",
         help="leave out the install commands of some files, such as 'docs/*' (can be repeated)",
     )
+    parser.add_argument(
+        "--accept",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="an almost empty package that is fine, because you know whose it is (can be repeated)",
+    )
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     args = parser.parse_args(argv)
     if not args.path.is_dir():
         print(f"depquiet names: {args.path} is not a directory", file=sys.stderr)
         return 2
     try:
-        report = names.read(args.path, exclude=args.exclude)
+        report = names.read(args.path, exclude=args.exclude, accept=args.accept)
     except ScanError as exc:
         print(f"depquiet names: {exc}", file=sys.stderr)
         return 2
@@ -838,10 +845,18 @@ def main(argv: list[str] | None = None) -> int:
     """
     try:
         with outside_a_hook():
-            return _main(argv)
+            code = _main(argv)
+        sys.stdout.flush()
+        return code
     except KeyboardInterrupt:
         print("\ndepquiet: interrupted.", file=sys.stderr)
         return 130
+    except BrokenPipeError:
+        # "depquiet ... | head" closes the output early. Python writes what is left when it ends,
+        # and would complain again, so that goes nowhere. 141 is what a shell gives for this.
+        with contextlib.suppress(OSError, ValueError):
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 141
     except Exception as exc:
         if os.environ.get("DEPQUIET_DEBUG"):
             raise
