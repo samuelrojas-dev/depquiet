@@ -6,6 +6,7 @@ import gzip
 import http.client
 import json
 import subprocess
+import sys
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -457,6 +458,7 @@ def test_reading_a_command(line: str, found: list[str]) -> None:
     assert [name for c in installcommands.commands(line) for name in c.names] == found
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows does not allow such a name")
 def test_the_name_of_a_file_cannot_move_the_cursor(index: Index, tmp_path: Path) -> None:
     write(tmp_path, a_md="pip install acme-gone\n")
     (tmp_path / "a.md").rename(tmp_path / "a\x1b[2J.md")
