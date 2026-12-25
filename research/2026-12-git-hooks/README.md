@@ -8,8 +8,8 @@ git:
 git worktree add --detach "$(mktemp -d)/old" v1
 ```
 
-This came up while testing depquiet in a hook. It was checked on 24 December 2026 with git 2.43.0 and with git
-2.98.0, the newest release. [`reproduce.sh`](reproduce.sh) shows it in a temporary folder:
+This came up while testing depquiet in a hook. It was checked on 24 December 2026 on Linux, Windows and macOS, and
+with git 2.98.0, the newest release. [`reproduce.sh`](reproduce.sh) shows it in a temporary folder:
 
 ```
 $ sh reproduce.sh
@@ -128,7 +128,8 @@ searched.
 
 - **How often it happens.** Nobody was counted. It takes `git commit -a` or a linked worktree, and a hook that
   takes something from git.
-- **Other systems.** It was run on Linux only.
+- **Other systems.** The tools were run on Linux only. `reproduce.sh` gives the same on Linux (git 2.43.0, 2.56.1
+  and 2.98.0), and on Windows and macOS (git 2.56.1).
 - **Terraform** was not tested, only OpenTofu.
 - **Go 1.24.7 and Cargo 1.97.0** are not the newest. All the other tools are, on that day.
 - **Each tool was tried with one command**, the one in `survey.py`.
