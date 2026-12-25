@@ -13,6 +13,7 @@ installed, and says who asks for what, and until when it works.
 - [In a project](#in-a-project)
 - [The three answers](#the-three-answers)
 - [Options and exit codes](#options-and-exit-codes)
+- [What will my program do that day?](#what-will-my-program-do-that-day)
 - [How often is it right?](#how-often-is-it-right)
 - [What it does not see](#what-it-does-not-see)
 - [Where the dates come from](#where-the-dates-come-from)
@@ -82,6 +83,38 @@ depquiet models --json
 Exit codes: `0` nothing, or only the reminders of the third kind; `1` your code asks for one, by its
 name or by leaving the choice to a package; `2` there is no such project or environment.
 For CI, see [the example](ci.md#does-an-ai-model-you-use-go-away-depquiet-models).
+
+## What will my program do that day?
+
+Run it as if it were that day:
+
+```bash
+uvx depquiet rehearse --day 2027-01-14 -- python my_app.py
+```
+
+The models that are off by then answer "not found", as their APIs do. The other calls go on to the real
+API, with your key and at your cost. At the end it says which models your program asked for:
+
+```
+depquiet rehearse: your program runs as if it were 14 January 2027
+depquiet rehearse: gpt-4.1-mini is gone, its calls get a 404
+The model answered: Yes
+depquiet rehearse: the program ended with 0
+depquiet rehearse:   gpt-4.1-mini: 1 call, 404, off since 14 January 2027
+depquiet rehearse:   gpt-6-luna: 1 call, went on to its API
+```
+
+That program has a guard, a second model that says whether a text is an attack. Its model is gone, the
+program ended well, and the attack got to the main model. An error would have been better.
+
+It works with any language and any command (`-- npm test`, `-- pytest`), if the program uses the libraries
+that read `OPENAI_BASE_URL`, `ANTHROPIC_BASE_URL` or `GOOGLE_GEMINI_BASE_URL`. If those variables are set
+already, for a gateway of yours, the calls go on to that address. `--gone MODEL` switches off one more
+model. Without `--day` it is 30 days from today. It exits as your program does.
+
+Look at the list at the end: a model that you expect and is not there did not come this way, and nothing
+was rehearsed for it. That happens when the program has the address of the API in its code, or when it
+talks to the realtime APIs (WebSocket).
 
 ## How often is it right?
 

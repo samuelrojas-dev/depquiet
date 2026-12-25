@@ -187,6 +187,14 @@ depquiet models --json
 Exit codes: `0` nothing that your code asks for, `1` your code asks for one, by its name or by leaving
 the choice to a package, `2` there is no such project or environment.
 
+What will your program do that day? This runs it as if those models were off already, and exits as it does
+([how](models.md#what-will-my-program-do-that-day)):
+
+```bash
+depquiet rehearse --day 2027-01-14 -- python my_app.py
+depquiet rehearse --gone gpt-6-luna -- npm test
+```
+
 ## Suppression file (`.depquiet-ignore`)
 
 Teams need a way to acknowledge accepted risk without disabling the tool. The `.depquiet-ignore` file provides per-CVE and per-package suppressions with accountability:
