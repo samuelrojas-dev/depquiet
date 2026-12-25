@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.122.0] - 2026-12-25
+
+Names that somebody else took already.
+
+### Added
+- **`depquiet names` finds almost empty packages of somebody else.** When a name that nobody had is taken, everything installs
+  again, and a tool that only looks for missing names goes silent. It now says when a package that your project gets has almost
+  nothing inside and belongs to other PyPI accounts than whoever asks for it: how much code it has, since when, whose it is, and
+  how your project gets to it ([Almost empty packages](docs/names.md#almost-empty-packages)). It reads the files without
+  installing or running them. `--accept NAME` is for the ones that are fine.
+
+### Fixed
+- `depquiet names` reads more install commands as pip does: quoted words (`"acme >= 1.2"`, `--exclude-newer "3 days"`), commands
+  inside of a quoted text, and lists in Python with calls or variables in the middle. It no longer takes a word of the sentence
+  around a command, a piece of a path (`venv / "bin" / "python"`) or `mylib` for a package.
+- `depquiet ... | head` said that there was a bug in depquiet when `head` had read enough. It ends quietly now.
+
 ## [0.121.0] - 2026-12-25
 
 Names that nobody has.

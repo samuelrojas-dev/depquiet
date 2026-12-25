@@ -4,7 +4,11 @@ Whoever registers such a name decides what the next install runs. Nothing warns 
 newest release of a package asks for one, pip and uv go back to an older release that does not, and
 the most that they say is that it "does not provide the extra".
 
-Three places can ask for one:
+Somebody may have taken it already, with an empty package. Then everything installs without a word,
+and the next release can bring anything. ``bare`` has the ones with almost nothing inside that
+belong to other people than the package that asks for them.
+
+Three places can ask for a name:
 
 1. ``held``: a dependency. This reads what the newest release that the project allows asks for, with
    the extras that the project uses, and goes on with the dependencies of the dependencies.
@@ -96,11 +100,29 @@ class Asked:
     why: str = ""
 
 
+@dataclass(frozen=True)
+class Nearly:
+    """A package with almost nothing in it, of other people than the one that asks for it."""
+
+    name: str
+    where: tuple[str, ...]
+    through: tuple[str, ...]  # how the project gets to it: the last one asks for it
+    version: str
+    first: date | None
+    releases: int
+    lines: int
+    acts: bool
+    accounts: tuple[str, ...]
+    askers: tuple[str, ...]  # who has the one that asks for it
+    why: str = ""
+
+
 @dataclass
 class Report:
     held: list[Held] = field(default_factory=list)
     asks: list[Asked] = field(default_factory=list)
     says: list[Asked] = field(default_factory=list)
+    bare: list[Nearly] = field(default_factory=list)
     apart: list[str] = field(default_factory=list)  # not on PyPI, and not taken from there
     unknown: list[str] = field(default_factory=list)  # PyPI did not answer
     silent: list[str] = field(default_factory=list)  # PyPI does not know what they ask for
@@ -110,7 +132,7 @@ class Report:
 
     @property
     def found(self) -> bool:
-        return bool(self.held or self.asks or self.says)
+        return bool(self.held or self.asks or self.says or self.bare)
 
     @property
     def complete(self) -> bool:
@@ -139,6 +161,16 @@ class Report:
             ],
             "asks": [asked(a) for a in self.asks],
             "says": [asked(a) for a in self.says],
+            "almost_empty": [
+                {
+                    **{"name": b.name, "where": list(b.where), "through": list(b.through)},
+                    **{"version": b.version, "since_day": day(b.first), "releases": b.releases},
+                    **{"lines_of_code": b.lines, "setup_acts": b.acts},
+                    **{"accounts": list(b.accounts), "asked_by_accounts": list(b.askers)},
+                    "why": b.why,
+                }
+                for b in self.bare
+            ],
             "from_elsewhere": self.apart,
             "not_checked": self.unknown,
             "only_source_code": self.silent,
@@ -219,7 +251,17 @@ def _hold(
     )
 
 
-def _follow(pypi: PyPI, roots: Iterable[Wanted]) -> Iterator[Held]:
+@dataclass
+class _Way:
+    """How the project gets to a package the first time, and every package that asks for it."""
+
+    where: str
+    through: tuple[str, ...] = ()
+    beside: str = ""
+    by: set[str] = field(default_factory=set)  # "" is the project itself
+
+
+def _follow(pypi: PyPI, roots: Iterable[Wanted], ways: dict[str, _Way]) -> Iterator[Held]:
     """Every dependency that asks for such a name, as far as the newest releases lead."""
     read: dict[str, set[str]] = defaultdict(set)
     level: list[tuple[Wanted, tuple[str, ...]]] = []
@@ -231,6 +273,7 @@ def _follow(pypi: PyPI, roots: Iterable[Wanted]) -> Iterator[Held]:
             level.append((wanted, through))
 
     for root in roots:
+        ways.setdefault(root.name, _Way(root.where, beside=root.beside)).by.add("")
         go_on(root, ())
     while level:
         now, level = level, []
@@ -251,7 +294,9 @@ def _follow(pypi: PyPI, roots: Iterable[Wanted]) -> Iterator[Held]:
         pypi.many(pypi.state, ((w.name,) for *_, asked in releases for w, _ in asked))
         for wanted, through, project, allowed, asked in releases:
             for child, _ in asked:
-                go_on(replace(child, where=wanted.where), (*through, wanted.text))
+                way = _Way(wanted.where, (*through, wanted.text))
+                ways.setdefault(child.name, way).by.add(wanted.name)
+                go_on(replace(child, where=wanted.where), way.through)
             release = pypi.release(wanted.name, allowed[0])
             if missing := _missing(pypi, release, wanted.extras):
                 yield replace(_hold(pypi, wanted, project, allowed, missing), through=through)
@@ -273,14 +318,14 @@ def _own(pypi: PyPI, path: Path, packages: Iterable[str]) -> dict[str, Project]:
     }
 
 
-def _asks(pypi: PyPI, path: Path, project: Written, report: Report) -> None:
+def _asks(pypi: PyPI, own: dict[str, Project], project: Written, report: Report) -> None:
     """The requirements and the locked packages that PyPI does not have."""
     places: dict[str, list[Wanted]] = defaultdict(list)
     for w in project.wanted:
         if only_for(w.marker) is not None:
             places[w.name].append(w)
     asked: dict[str, tuple[str, ...]] = {}  # name -> what of ours on PyPI asks for it
-    for package, found in _own(pypi, path, sorted(project.packages)).items():
+    for package, found in own.items():
         extras = tuple(sorted(pep503(extra) for extra in found.release.extras))
         pypi.many(pypi.state, ((w.name,) for w, _ in _asked(found.release, extras)))
         for w, _ in _asked(found.release, extras):
@@ -315,8 +360,62 @@ def _look(pypi: PyPI, name: str) -> Missing:
     return Missing(name, pypi.state(name), pypi.refuses(name))
 
 
-def read(path: Path, *, exclude: Sequence[str] = ()) -> Report:
-    """Ask PyPI about every name that a project asks for, or tells people to install."""
+def _bare(
+    pypi: PyPI, ways: dict[str, _Way], said: dict[str, dict[str, str]], own: dict[str, Project]
+) -> Iterator[Nearly]:
+    """The packages with almost nothing inside, except the ones of whoever asks for them.
+
+    Not the ones of an organization either: PyPI looks at who it is before it approves one.
+    """
+    pypi.many(pypi.project, ((name,) for name in (*ways, *said)))
+    ours = {account for project in own.values() for account in _people(project)}
+    small = {
+        name: found
+        for name in sorted({*ways, *said})
+        if (found := pypi.known(name)) and found.small[0] and not found.organization
+    }
+    pypi.many(pypi.small, ((name,) for name in small))
+    for name, found in small.items():
+        way = ways.get(name) or _Way("")
+        askers: set[str] = set()
+        for asker in way.by or {""}:
+            project = pypi.known(asker) if asker else None
+            askers |= _people(project) if project else ours
+        try:
+            inside = pypi.bare(name)
+        except Unanswered:
+            continue  # it is in the list of what could not be checked
+        if inside is None or askers & found.accounts:
+            continue
+        last = pep503(way.through[-1].partition("[")[0]) if way.through else ""
+        asks = pypi.known(last) if last else None
+        beside = way.beside or next((b for b in said.get(name, {}).values() if b), "")
+        yield Nearly(
+            name=name,
+            where=(way.where,) if way.where else tuple(said[name]),
+            through=way.through,
+            version=found.newest,
+            first=found.first,
+            releases=found.releases,
+            lines=inside.lines,
+            acts=inside.acts,
+            accounts=tuple(sorted(found.accounts)),
+            askers=tuple(sorted(_people(asks))) if asks else (),
+            why=f"With {beside} PyPI is asked too, and the higher version is taken."
+            if beside
+            else "",
+        )
+
+
+def _people(project: Project) -> frozenset[str]:
+    return project.accounts | ({project.organization} if project.organization else set())
+
+
+def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ()) -> Report:
+    """Ask PyPI about every name that a project asks for, or tells people to install.
+
+    ``accept`` has the almost empty packages that somebody has looked at already.
+    """
     project, pypi = written(path), PyPI()
     report = Report(files=project.files, unread=project.unread)
     said: dict[str, dict[str, str]] = defaultdict(dict)
@@ -328,13 +427,15 @@ def read(path: Path, *, exclude: Sequence[str] = ()) -> Report:
         raise ScanError("PyPI did not answer, so no name was checked.")
     pypi.many(pypi.state, ((name,) for name in names))
 
-    _asks(pypi, path, project, report)
+    own = _own(pypi, path, sorted(project.packages))
+    _asks(pypi, own, project, report)
     roots = [
         w
         for w in project.wanted
         if not w.source and w.name not in project.packages and only_for(w.marker) is not None
     ]
-    for held in _follow(pypi, roots):
+    ways: dict[str, _Way] = {}
+    for held in _follow(pypi, roots, ways):
         name = pep503(held.package.partition("[")[0])
         report.held.append(replace(held, locked=project.locked.get(name, ("", ""))[0]))
     told = {*(a.missing.name for a in report.asks), *report.apart}
@@ -345,6 +446,15 @@ def read(path: Path, *, exclude: Sequence[str] = ()) -> Report:
                 f"With {beside} pip asks PyPI too, and takes the higher version." if beside else ""
             )
             report.says.append(Asked(_look(pypi, name), tuple(said[name]), why))
+    known = {*project.packages, *(pep503(name) for name in accept)}
+    report.bare = list(
+        _bare(
+            pypi,
+            {name: way for name, way in ways.items() if name not in known},
+            {name: places for name, places in said.items() if name not in known},
+            own,
+        )
+    )
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
     return report
 
@@ -393,6 +503,27 @@ def _held_lines(held: Held) -> Iterator[str]:
     yield from _wrap(text)
 
 
+def _bare_lines(bare: Nearly) -> Iterator[str]:
+    yield from _wrap(f"{bare.name}  {_some(bare.where)}", 2)
+    if bare.through:
+        yield from _wrap(f"through {' > '.join(bare.through)}")
+    has = f"{bare.lines} line{'s' * (bare.lines > 1)} of code" if bare.lines else "no code"
+    if bare.acts:
+        has = "nothing but a setup.py that runs programs or uses the network when it is installed,"
+    day = f"{bare.first.day} {bare.first:%B %Y}" if bare.first else ""
+    if bare.releases == 1:
+        text = f"It has {has} and one release: {bare.version}{f', of {day}' if day else ''}."
+    else:
+        text = f"It has {has} and {bare.releases} releases{f' since {day}' if day else ''}."
+    if bare.accounts:
+        text += f" On PyPI it belongs to {_some(bare.accounts, 3)}"
+        if bare.askers:
+            asks = bare.through[-1].partition("[")[0]
+            text += f", and {asks} to {_some(bare.askers, 3)}"
+        text += "."
+    yield from _wrap(f"{text} {bare.why}".rstrip())
+
+
 def lines(report: Report) -> Iterator[str]:
     """The report, for people."""
     if report.held:
@@ -414,6 +545,17 @@ def lines(report: Report) -> Iterator[str]:
             yield from _wrap(f"{what[0].upper()}{what[1:]}. {why}".rstrip())
         if listed:
             yield ""
+    if report.bare:
+        yield "PyPI has these, but there is almost nothing inside:"
+        for bare in report.bare:
+            yield from _bare_lines(bare)
+        yield from _wrap(
+            "Whoever has one can put anything in its next release, and you would install it. Look "
+            f"at who that is, for example in https://pypi.org/project/{report.bare[0].name}/, and "
+            "use --accept for the ones that are fine.",
+            0,
+        )
+        yield ""
     every = [m for h in report.held for m in h.missing]
     every += [a.missing for a in (*report.asks, *report.says)]
     if any(m.state in (NOBODY, EMPTY) and not m.refused for m in every):

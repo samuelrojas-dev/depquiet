@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from fnmatch import fnmatch
 from pathlib import Path
@@ -25,17 +25,23 @@ _TOOL = re.compile(
     r"|(?:uv|poetry|pdm)[ \t]+add)"
     r"|(?P<one>uvx|pipx[ \t]+(?:install|run)|uv[ \t]+tool[ \t]+(?:install|run)))(?=[ \t])"
 )
-_WITH = r"\s*(?:[\w./~-]*/)?(?:python[\d.]*\s+-m\s+)?$"  # venv/bin/, python3 -m
+_WITH = r"(?:[\w./~-]*/)?(?:python[\d.]*\s+-m\s+)?$"  # venv/bin/, python3 -m
 _BEFORE = re.compile(
     r"(?:^|[`'\"\u201c\u2018(>:;=|&$%!#*+-]|\d[.)]|\\n|\bRUN|\bsudo(?: -H)?"
-    r"|\b(?:run|running|via|with|using|use|try|do|execute|type|by|or|and|then|command|install))"
+    r"|\b(?:run|running|via|with|using|use|try|do|execute|type|by|or|and|then|command|install))\s*"
     + _WITH,
     re.IGNORECASE,
 )
-_QUOTED = re.compile(r"([`'\"])" + _WITH)
-_DENIED = re.compile(r"\b(?:not|never|don't|instead of|rather than)[\s`'\"*]*$", re.IGNORECASE)
+_QUOTED = re.compile(r"([`'\"])(\s*)" + _WITH)
+_DENIED = re.compile(
+    r"\b(?:not|never|don't|instead of|rather than)[\s`'\"*]*(?:(?:need|have|want)\s+to\s+)?"
+    r"(?:(?:use|run|type|try|do|execute)[\s`'\"*]*)?$",
+    re.IGNORECASE,
+)
 # Where a command ends, and where the sentence around it goes on.
-_ENDS = re.compile(r"&&|\|\||\\n|\\t|[;|)<`\u201d\u2019]|\s#|\s--\s|\s\u2014|\s->|\s[-/]\s")
+_ENDS = re.compile(
+    r"&&|\|\||\\n|\\t|[;|)<`\u201d\u2019]|\s#|\s--\s|\s\u2014|\s->|\s[-/]\s|\s[&\d]?>>?(?![=\s]*\d)"
+)
 _GOES_ON = re.compile(
     r",\s|:\s|\.(?=\s|$)|\s\(|,?\s(?:to|for|or|and|if|in|then|before|first|from|with|instead|as|when"
     r"|manually|is|will|the|on|after|into|which|that|you|by|via|again|it|a|an|at|not|so|but|this"
@@ -45,10 +51,11 @@ _GOES_ON = re.compile(
 # "pip install failed": what is said of an install, and no package has these names.
 _PROSE = {
     *("already", "anyway", "automatically", "command", "commands", "complete", "completed"),
-    *("eggfile", "error", "errors", "everything", "everywhere", "exited", "fail", "failed"),
-    *("fails", "failure", "fallback", "file", "hangs", "install", "installed", "installing"),
-    *("installs", "interrupted", "launches", "locally", "manually", "module", "modules"),
-    *("packages", "pip", "python", "python3", "resolves", "runs", "skipped", "step", "succeed"),
+    *("documentation", "eggfile", "error", "errors", "everything", "everywhere", "exited"),
+    *("fail", "failed", "fails", "failure", "fallback", "file", "had", "hangs", "install"),
+    *("installed", "installing", "installs", "interrupted", "launches", "locally", "manually"),
+    *("module", "modules", "none", "packages", "pip", "python", "python3", "removed"),
+    *("resolves", "runs", "skipped", "step", "succeed"),
     *("succeeded", "succeeds", "success", "successfully", "takes", "tarball", "them", "these"),
     *("unable", "wheels", "without", "works"),
 }
@@ -71,25 +78,33 @@ _TAKES_ONE = {
         "--with",
     ),
 }
-_NAME = re.compile(r"([A-Za-z0-9](?:[\w.-]*[A-Za-z0-9])?)(?:\[[\w,. -]*\])?(?:[=<>~!].*|@[\w.]+)?")
+_APART = re.compile(r"-[^=]*$")
+_WORD = re.compile(r"""(?:[^\s"']|"[^"\n]*"|'[^'\n]*')+""")  # "3 days" is one
+_NAME = re.compile(  # "acme {version}" is acme, and nobody knows what "acme-cu{version}" is
+    r"([A-Za-z0-9](?:[\w.-]*[A-Za-z0-9])?)\s*(?:\[[\w,. -]*\])?"
+    r"(?:\s*[=<>~!].*|\s*@[\w.]+|\s+\{.*|\s*)"
+)
 _NOT_A_NAME = re.compile(
     r"\.(?:py|whl|zip|tar|gz|bz2|tgz|txt|toml|md|rst|json|ya?ml|egg|ipynb|cfg|lock|sh|exe|git|in)$"
     r"|^(?:[\d.]+s?|[0-9a-f]{12,})$",
     re.IGNORECASE,
 )
-# Names that only show where the real one goes: my-package, NAME, cupy-cudaXX.
+# Names that only show where the real one goes: my-package, mylib, NAME, cupy-cudaXX.
 _EXAMPLE = re.compile(
     r"(?:^|[-_.])(?:your|my|some|any|example|sample|foo|bar|baz|quux|names?|packages?\d*|pkg\d*"
-    r"|placeholder|xxx+|x|y|z|abc|cu[a-z]*x+|random)(?:[-_.]|$)|cuda?xyz|^(?:your|some|pkgname)|^(?-i:[A-Z_\d-]+)$",
+    r"|placeholder|xxx+|x|y|z|abc|cu[a-z]*x+|random)(?:[-_.]|$)|cuda?xyz|^(?:your|some|pkgname)"
+    r"|^(?:my|example|sample)(?:app|code|extension|library|lib|module|package|pkg|plugin|project"
+    r"|proj|script|service|site|tool)s?$"
+    r"|^(?-i:[A-Z_\d-]+)$|^[a-z]$",
     re.IGNORECASE,
 )
 
 # In Python, a command is also a list: ["pip", "install", "acme"].
 _LISTED = re.compile(
     r"""(?:[\[(]|["']-m["']\s*,|["']uv["']\s*,)\s*"""
-    r"""["']pip[\d.]*["']\s*,\s*["']install["']\s*,([^\]]{0,600})\]"""
+    r"""["']pip[\d.]*["']\s*,\s*["']install["']\s*,"""
 )
-_ITEM = re.compile(r"""[rRfF]{0,2}(?:"([^"\n]*)"|'([^'\n]*)')|([\w.*]+)""")
+_TOKEN = re.compile(r"""[A-Za-z]{0,2}(?:"([^"\n]*)"|'([^'\n]*)')|(#.*|\s+)|(\w+|.)""")
 _TITLE = re.compile(r"[^`<]*<https?:")  # `pip install docs <https://...>`_ is a link in a .rst
 
 _WRITTEN = {
@@ -110,17 +125,21 @@ class Command:
     beside: str = ""  # the option that makes pip look in another place and in PyPI
 
 
-def _read(rest: str, only_first: bool) -> tuple[list[str], str]:
+def _read(said: Iterable[str], only_first: bool) -> tuple[list[str], str]:
     """The packages after ``pip install``, and the other place that it looks in."""
-    out, chosen, beside, words = [], [], "", iter(rest.split())
-    for word in words:
-        word = word.strip("\"',.:;")
+    out, chosen, beside = [], [], ""
+    words = [word.strip("\"',.:;") for word in said]
+    # Some documents that a program writes say: pip install '--pre acme'
+    words = [w for word in words for w in (word.split() if _APART.match(word) else [word])]
+    while words:
+        word = words.pop(0)
         if not word.startswith("-"):
             out.append(word)
             continue
         option, _, value = word.partition("=")
-        if option in _TAKES_ONE:
-            value = value or next(words, "").strip("\"'")
+        value = value.strip("\"'")
+        if option in _TAKES_ONE and not value and words and not words[0].startswith("-"):
+            value = words.pop(0)
         if option in ("--no-index", "-i", "--index-url", "--default-index"):
             if not is_pypi(value):
                 return [], ""  # PyPI is not asked
@@ -133,12 +152,34 @@ def _read(rest: str, only_first: bool) -> tuple[list[str], str]:
     return [n for n in names if not _NOT_A_NAME.search(n) and not _EXAMPLE.search(n)], beside
 
 
+def _list(text: str, start: int) -> list[str]:
+    """What a list in Python has, up to the bracket that closes it.
+
+    "{}" is one that is not written out, such as a variable or ``str(root / "bin")``.
+    """
+    items: list[str] = []
+    now: list[str] = []
+    depth = 0
+    for token in _TOKEN.finditer(text, start, start + 2_000):
+        double, single, nothing, other = token.groups()
+        if nothing is not None:
+            continue
+        if not depth and other in (",", ")", "]", "}"):
+            if now:
+                items.append("{}" if "{}" in now else "".join(now))
+            if other != ",":
+                return items
+            now = []
+            continue
+        depth += (other in ("(", "[", "{")) - (other in (")", "]", "}"))
+        now.append("{}" if other else double or single or "")
+    return []
+
+
 def commands(text: str) -> Iterator[Command]:
     """The install commands in a text."""
     for m in _LISTED.finditer(text):
-        # What is not written out, such as a variable, is not a name: "{}".
-        items = [a or b or ("" if c in ("f", "r") else "{}") for a, b, c in _ITEM.findall(m[1])]
-        names, beside = _read(" ".join(items), only_first=False)
+        names, beside = _read(_list(text, m.end()), only_first=False)
         if names:
             line = text.count("\n", 0, m.start()) + 1
             yield Command(tuple(dict.fromkeys(pep503(n) for n in names)), line, beside)
@@ -152,10 +193,17 @@ def commands(text: str) -> Iterator[Command]:
         rest = re.sub(r"\\\n\s*", " ", rest)
         rest = re.sub(r"\$?\{\{.*?\}\}|\$\([^)]*\)", "{}", rest)
         rest = re.sub(r"\s+@\s+", "@", rest)  # "acme @ git+https://..."
-        if quote := _QUOTED.search(before):
-            rest = rest.split(quote[1], 1)[0]
+        # The quote that the command is in ends it. An apostrophe can be part of a word.
+        quoted = _QUOTED.search(before)
+        for mark in ('"', "`", "'"):
+            alone = re.compile(rf"(?<!\\){mark}")  # not one that is inside of a text: \"
+            opened = mark != "'" and len(alone.findall(before)) % 2
+            if opened or (quoted and quoted[1] == mark and (mark == "'" or not quoted[2])):
+                rest = alone.split(rest, maxsplit=1)[0].rstrip(" .!").replace(f"\\{mark}", mark)
+            elif quoted and quoted[1] == mark:
+                rest = ""  # it is closed: each can use "its" uvx version
         said, *more = _GOES_ON.split(_ENDS.split(rest, maxsplit=1)[0], maxsplit=1)
-        names, beside = _read(said, only_first=bool(m["one"]))
+        names, beside = _read(_WORD.findall(said), only_first=bool(m["one"]))
         if any(name.lower() in _PROSE for name in names):
             continue
         # An ordinary word in the middle of a sentence is a word of the sentence.

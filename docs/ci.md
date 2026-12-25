@@ -185,7 +185,8 @@ jobs:
 
 ## Do you ask PyPI for a name that nobody has? (`depquiet names`)
 
-It fails when there is one ([Names](names.md)), and when PyPI does not answer (exit code 2). It needs nothing installed:
+It fails when there is one, or when somebody else has it with almost nothing inside ([Names](names.md)), and when PyPI does not
+answer (exit code 2). It needs nothing installed:
 
 ```yaml
 name: names

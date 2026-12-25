@@ -50,9 +50,11 @@ class Wanted:
 
 
 def parse(line: str, where: str = "", of: str = "") -> Wanted | None:
-    """A requirement as pip writes it; None for an address, a folder or an option."""
+    """A requirement as pip writes it; None for an address, a file, a folder or an option."""
     match = _REQUIREMENT.match(_unparen(line))
     if match is None or "://" in line or re.match(r"[^;]*\s@\s", line):
+        return None
+    if re.search(r"\.(?:whl|zip|tar\.\w+|tgz)$", match["name"], re.IGNORECASE):
         return None
     spec = match["spec"].strip()
     if not all(_CLAUSE.match(c) for c in spec.split(",") if c.strip()):

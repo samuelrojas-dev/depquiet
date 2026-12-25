@@ -8,10 +8,14 @@ Most of the time nothing warns you. When the newest release of a package asks fo
 pip and uv go back to an older release that does not, and the most that they say is that it does not have the extra. You
 get old code, and the day that somebody takes the name you get the newest release, with theirs.
 
-`depquiet names` finds them before that day.
+Somebody may have taken the name already, with a package that has almost nothing inside. Then nothing fails at all:
+everything installs, and what you get next is up to them.
+
+`depquiet names` finds both.
 
 - [In a project](#in-a-project)
 - [Where it looks](#where-it-looks)
+- [Almost empty packages](#almost-empty-packages)
 - [What to do](#what-to-do)
 - [Options and exit codes](#options-and-exit-codes)
 - [What it does not see](#what-it-does-not-see)
@@ -41,10 +45,16 @@ Your project asks for names that PyPI does not have:
 Your files tell people to install names that PyPI does not have:
   acme-toolz  README.md:4
       Nobody has that name on PyPI.
+
+PyPI has these, but there is almost nothing inside:
+  acme-print  requirements.txt:4
+      through acme-office[paper]
+      It has 2 lines of code and one release: 0.1.0, of 3 June 2024. On PyPI it belongs to somebody,
+      and acme-office to acme-inc.
 ```
 
-It sends the names to PyPI and reads what PyPI says about each one. It installs nothing and runs nothing: not even a
-`setup.py`, which it only reads.
+It sends the names to PyPI and reads what PyPI says about each one, and the file of the ones that are very small. It installs
+nothing and runs nothing: not even a `setup.py`, which it only reads.
 
 ## Where it looks
 
@@ -65,6 +75,32 @@ It sends the names to PyPI and reads what PyPI says about each one. It installs 
 A name can also be **taken without a release**, and then whoever has it can publish one at any time, or be **held back by
 PyPI** (quarantine) because somebody reported it. The report says which.
 
+## Almost empty packages
+
+When everything that a project needs is on PyPI, a tool that looks for names that nobody has sees no problem. But look at who
+has them. A package with two lines of code, that belongs to somebody else than the one that asks for it, may be there only to
+hold the name.
+
+It is reported when all of this is true:
+
+- It never had more: no release has a file of 12 kB or more, and the newest one has at most 10 lines of code (1,000 characters),
+  does not install other packages and has no types (`.pyi`). The tests, the documents and what a `setup.py` says about the
+  package do not count as code.
+- PyPI says that it belongs to **other accounts** than every package that asks for it. If your own files ask for it, they are
+  the accounts of your own packages.
+- It does not belong to an [organization](https://docs.pypi.org/organization-accounts/): PyPI looks at who it is before it
+  approves one.
+
+It does not mean that somebody wants to do harm. It can be a friend who took the name to protect it, a project that has not
+started, or the author with another account. Look at the package's page, and ask whoever asks for it. If it is fine:
+
+```bash
+depquiet names --accept acme-print
+```
+
+If its `setup.py` runs programs or uses the network when it is installed, the report says so. Do not install that one to see
+what it does.
+
 ## What to do
 
 - **A dependency asks for it.** Tell its maintainers. Until they fix it, ask for the version that you need
@@ -75,6 +111,8 @@ PyPI** (quarantine) because somebody reported it. The report says which.
 - **Your package on PyPI asks for it.** Publish what is missing, or take it out of the extras. What is only for you can go in a
   dependency group, which is not published.
 - **A command is wrong.** Correct the name.
+- **It is almost empty.** If it was only on your own index, treat it as one that PyPI does not have: do not let PyPI take part. If
+  a dependency asks for it, tell its maintainers in private, since they may not know that somebody has it.
 
 Do not register a name that is not yours, not even to protect it: a researcher who did it to prove the point
 [lost his PyPI account](https://sensepost.com/blog/2025/depscanner-find-orphaned-packages-before-the-bad-guys-do/). If the
@@ -86,15 +124,16 @@ open issue tells everybody which name is free.
 ```bash
 depquiet names                       # this project
 depquiet names ../other --exclude 'docs/*'
+depquiet names --accept acme-print   # almost empty, and you know whose it is
 depquiet names --json                # every name, also where the report says "and 5 more"
 ```
 
-`--exclude` is for the files with install commands, and can be repeated.
+`--exclude` is for the files with install commands. It can be repeated, and `--accept` too.
 
 | Exit code | |
 |:--|:--|
-| `0` | PyPI has every name |
-| `1` | there is one that it does not have |
+| `0` | PyPI has every name, and none of the packages is almost empty |
+| `1` | there is one that it does not have, or that is almost empty |
 | `2` | none among those that it could check, and there is something that it could not: PyPI did not answer about a name, a file cannot be read, or the project has no requirements |
 
 What it could not check is listed as `NOT CHECKED`.

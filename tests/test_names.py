@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import gzip
 import http.client
+import io
 import json
 import subprocess
 import sys
 import threading
+import zipfile
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,6 +28,7 @@ class Index:
     def __init__(self) -> None:
         self.packages: dict[str, dict[str, Any]] = {}
         self.metadata: dict[str, str] = {}
+        self.files: dict[str, bytes] = {}
         self.empty: set[str] = set()
         self.quarantined: set[str] = set()
         self.down: set[str] = set()  # it does not answer about these
@@ -40,6 +43,7 @@ class Index:
             "upload_time": more.get("day", "2026-01-01") + "T10:00:00",
             "yanked": more.get("yanked", False),
             "requires_python": more.get("python"),
+            "size": more.get("size", 90_000),
         }
         info = {
             "version": version,
@@ -51,8 +55,22 @@ class Index:
         package["releases"][version] = [file]
         package["each"][version] = {"info": info, "urls": [file]}
         package["info"], package["urls"] = info, [file]
+        users = [{"role": "Owner", "user": user} for user in more.get("who", "acme-inc").split()]
+        package["ownership"] = {"organization": more.get("organization"), "roles": users}
+
+    def hold(self, name: str, version: str = "0.1.0", code: str = "", **more: Any) -> None:
+        """A release with only that code in it."""
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w") as z:
+            z.writestr("acme/__init__.py", code)
+            z.writestr(f"{name}-{version}.dist-info/METADATA", f"Name: {name}\n")
+        size = len(packed.getvalue())
+        self.add(name, version, **{"who": "acme-bot", "size": size, "day": "2024-06-03", **more})
+        self.files[f"https://files.example/{name}-{version}.whl"] = packed.getvalue()
 
     def fetch(self, url: str, accept: str = "", method: str = "GET") -> bytes | None:
+        if url in self.files:
+            return self.files[url]
         if url.endswith(".metadata"):
             text = self.metadata.get(url.removesuffix(".metadata"))
             return None if text is None else text.encode()
@@ -107,6 +125,13 @@ def write(root: Path, **files: str) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     return root
+
+
+def at_github(root: Path) -> None:
+    """A clone of github.com/acme/app."""
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    remote = ["remote", "add", "origin", "git@github.com:acme/app.git"]
+    subprocess.run(["git", "-C", str(root), *remote], check=True)
 
 
 def text(root: Path) -> str:
@@ -303,9 +328,7 @@ def test_our_own_release_sends_its_users_to_pypi_for_them(index: Index, tmp_path
     write(tmp_path, pyproject=PYPROJECT)
     assert not names.read(tmp_path).asks  # it may be another package with that name
 
-    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    remote = ["remote", "add", "origin", "git@github.com:acme/app.git"]
-    subprocess.run(["git", "-C", str(tmp_path), *remote], check=True)
+    at_github(tmp_path)
     [asked] = names.read(tmp_path).asks
     assert asked.missing.name == "acme-folder"
     assert asked.why == (
@@ -430,6 +453,28 @@ def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> 
             ["acme", "acme-two"],
         ),
         ('["uv", "pip", "install", "--index-url", "https://a.example", "acme"]', []),
+        ('run("uv", "pip", "install", "--python", py(), f"acme=={V}")\nraise X("the")', ["acme"]),
+        ('["pip", "install", "--python", str(venv / "bin" / "python"), "acme"]', ["acme"]),
+        ('["pip", "install", root / "bin", {"a": "b"}["a"], old if x else "acme"]', []),
+        (
+            '["pip", "install",  # don\'t, [see]\n "acme",  # a, b\n "acme" "-two",\n]',
+            ["acme", "acme-two"],
+        ),
+        ('["pip", "install", "acme"', []),  # it is cut
+        # quotes
+        ('uvx --exclude-newer "3 days" acme-tool', ["acme-tool"]),
+        ('uvx --exclude-newer="3 days" acme-tool', ["acme-tool"]),
+        ('pip install "acme >= 1.2" \'acme-two [all]\' "a b"', ["acme", "acme-two"]),
+        ("pip install '--pre acme[all]'", ["acme"]),
+        ('each can use "its" uvx version without conflicts. Then', []),
+        ('run: pip install "meson ${{ matrix.meson }}"', ["meson"]),
+        ("run: pip install acme-cu${{ matrix.cuda }} acme-core==${{ matrix.v }}", ["acme-core"]),
+        ('call(["pip", "install", f"acme-cuda{v}x", f"acme {v}"])', ["acme"]),
+        ('error("Install it via pip3 install acme.")', ["acme"]),
+        ('build = "pip install \\"acme>=6\\" wheel"', ["acme", "wheel"]),
+        ('Write-Host "  Run: pip install -e $Root" -ForegroundColor Yellow', []),
+        ("# We don't need it: 'pip install ...' above", []),
+        ("uv pip install -e --link-mode symlink", []),
         # not a name of PyPI
         ("pip install -r requirements.txt", []),
         ("pip install .", []),
@@ -439,7 +484,10 @@ def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> 
         ("pip install acme@git+https://github.com/acme/acme", []),
         ("pip install --index-url https://pypi.acme.example/simple acme", []),
         ("pip install $(cat names) {package} <name> ${{ matrix.acme }}", []),
-        ("pip install your-package my_plugin SomePackage1 NAME cupy-cudaXX", []),
+        ("pip install -r dev.txt &> build.log; pip install acme >> build.log 2>&1", ["acme"]),
+        ("pip install acme >= 1.2 acme-two > 1", ["acme", "acme-two"]),
+        ("pip install your-package my_plugin mylib SomePackage1 NAME cupy-cudaXX", []),
+        ("easy_install -f https://acme.example/downloads ExamplePackage", []),
         # a sentence about a command
         ('raise RuntimeError("pip install failed")', []),
         ("Every pip install takes a minute", []),
@@ -448,6 +496,10 @@ def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> 
         ("The pip install commands above", []),
         ("Use `uvx --from acme acme-mcp`, not `uvx acme-mcp`", ["acme"]),
         ("Never `pip install acme-evil`", []),
+        ("do **not** use `pip install acme-evil` for this", []),
+        ("You don't need to run `pip install acme-core`", []),
+        ("| 12 | easy_install documentation removed; |", []),
+        ("so that ``pip install myproj`` and ``pip install a`` work", []),
         ("Build the wheel + pip install inside container", []),
         ('print(f"pip install - Linked Against: {version}")', []),
         ("see `pip install docs <https://pip.pypa.io>`_", []),
@@ -471,6 +523,95 @@ def test_a_command_that_looks_in_two_places(index: Index, tmp_path: Path) -> Non
     assert said.why == "With -f pip asks PyPI too, and takes the higher version."
 
 
+# ------------------------------------------------------------------- almost nothing inside
+
+HELLO = 'def hello():\n    return "Hello"\n'
+
+
+def test_a_dependency_asks_for_an_almost_empty_package_of_somebody_else(
+    reports: Index, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    reports.add("acme-web", "3.0", "acme-office[slides]>=1.5")
+    reports.hold("acme-fonts", "0.1.0", HELLO)
+    write(tmp_path, requirements="requests\nacme-web\n")
+    reports.add("requests")
+    report = names.read(tmp_path)
+    assert not report.held
+    [found] = report.bare
+    assert (found.name, found.where) == ("acme-fonts", ("requirements.txt:2",))
+    assert found.through == ("acme-web", "acme-office[slides]")
+    assert (found.version, str(found.first), found.releases) == ("0.1.0", "2024-06-03", 1)
+    assert (found.lines, found.accounts, found.askers) == (2, ("acme-bot",), ("acme-inc",))
+    shown = text(tmp_path)
+    assert "through acme-web > acme-office[slides]" in shown
+    assert "It has 2 lines of code and one release: 0.1.0, of 3 June 2024." in shown
+    assert "On PyPI it belongs to acme-bot, and acme-office to acme-inc." in shown
+    assert "in https://pypi.org/project/acme-fonts/" in shown
+
+    assert main(["names", str(tmp_path), "--json"]) == 1
+    [listed] = json.loads(capsys.readouterr().out)["almost_empty"]
+    assert listed == {
+        **{"name": "acme-fonts", "where": ["requirements.txt:2"]},
+        **{"through": ["acme-web", "acme-office[slides]"], "version": "0.1.0"},
+        **{"since_day": "2024-06-03", "releases": 1, "lines_of_code": 2, "setup_acts": False},
+        **{"accounts": ["acme-bot"], "asked_by_accounts": ["acme-inc"], "why": ""},
+    }
+    assert main(["names", str(tmp_path), "--accept", "Acme_Fonts"]) == 0
+    assert "PyPI has every name that this project asks for." in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "held",
+    [
+        {"who": "acme-inc acme-bot"},  # one account has both
+        {"organization": "Acme"},  # PyPI looked at who they are
+        {"code": "x = 1\n" * 40},
+    ],
+)
+def test_a_small_package_that_is_fine(reports: Index, tmp_path: Path, held: dict[str, str]) -> None:
+    reports.hold("acme-fonts", **{"code": HELLO, **held})
+    write(tmp_path, requirements="acme-office[slides]\n")
+    assert not names.read(tmp_path).bare
+
+
+def test_a_package_that_had_something_before(reports: Index, tmp_path: Path) -> None:
+    reports.add("acme-fonts", "0.0.9")
+    reports.hold("acme-fonts", "0.1.0")  # "use another package from now on"
+    write(tmp_path, requirements="acme-office[slides]\n")
+    assert not names.read(tmp_path).bare
+
+
+def test_it_is_enough_that_one_of_the_packages_that_ask_for_it_has_it(
+    reports: Index, tmp_path: Path
+) -> None:
+    reports.hold("acme-fonts")
+    reports.add("acme-print", "1.0", "acme-fonts", who="acme-bot")
+    write(tmp_path, requirements="acme-office[slides]\nacme-print\n")
+    assert not names.read(tmp_path).bare
+
+
+def test_an_almost_empty_package_in_a_guide(index: Index, tmp_path: Path) -> None:
+    index.hold("acme-toolz")
+    index.hold("acme-cli", who="acme-inc")
+    index.add("acme-app", page="https://github.com/acme/app")
+    guide = "pip install acme-toolz -f https://acme.example/wheels\npip install acme-cli\n"
+    write(tmp_path, a_md=guide, pyproject='[project]\nname = "acme-app"\n')
+    at_github(tmp_path)
+    [found] = names.read(tmp_path).bare  # acme-cli belongs to who has acme-app
+    assert (found.name, found.where, found.through) == ("acme-toolz", ("a.md:1",), ())
+    shown = text(tmp_path)
+    assert "It has no code and one release: 0.1.0, of 3 June 2024. On PyPI it" in shown
+    assert "With -f PyPI is asked too, and the higher version is taken." in shown
+
+
+def test_a_small_file_that_cannot_be_read(reports: Index, tmp_path: Path) -> None:
+    reports.hold("acme-fonts")
+    reports.files["https://files.example/acme-fonts-0.1.0.whl"] = b"not a wheel"
+    write(tmp_path, requirements="acme-office[slides]\n")
+    report = names.read(tmp_path)
+    assert (report.bare, report.unknown, report.complete) == ([], ["acme-fonts"], False)
+
+
 # ------------------------------------------------------------------- reading requirements
 
 
@@ -478,7 +619,8 @@ def test_every_kind_of_requirements_file(tmp_path: Path) -> None:
     write(
         tmp_path,
         requirements="-r more.txt\nacme-a[x,Y] >= 1, <2 ; python_version >= '3.9'  # why\n"
-        "acme-b==1.0 \\\n    --hash=sha256:00\n-e .\n./lib\nacme-c @ https://acme.example/c.whl\n",
+        "acme-b==1.0 \\\n    --hash=sha256:00\n-e .\n./lib\nacme-c @ https://acme.example/c.whl\n"
+        "Acme-0.12-py3-none-any.whl\nacme-0.12.tar.gz ; python_version > '3'\n",
         more_txt="-r requirements.txt\nacme-d (>=1.0)\n",
         requirements__dev_in="acme-e\n",
         setup_cfg="[metadata]\nname = acme-old\n[options]\ninstall_requires =\n    acme-f>=1\n"

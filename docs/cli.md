@@ -174,17 +174,19 @@ OSV.dev did not answer).
 
 ## Names that nobody has on PyPI (`depquiet names`)
 
-Does this project ask PyPI for a name that nobody has there? Whoever registers it decides what you install next. It reads your
-requirements, what your dependencies ask for, and the install commands in your files ([Names](names.md)).
+Does this project ask PyPI for a name that nobody has there? Whoever registers it decides what you install next. Or for one that
+somebody else has already, with almost nothing inside? It reads your requirements, what your dependencies ask for, and the
+install commands in your files ([Names](names.md)).
 
 ```bash
 depquiet names                       # this project
 depquiet names ../other --exclude 'docs/*'
+depquiet names --accept acme-print   # almost empty, and you know whose it is
 depquiet names --json
 ```
 
-Exit codes: `0` PyPI has every name, `1` there is one that it does not have, `2` none among those that it could check, and there is
-something that it could not.
+Exit codes: `0` PyPI has every name, `1` there is one that it does not have or that is almost empty, `2` none among those that it
+could check, and there is something that it could not.
 
 ## AI models that are switched off (`depquiet models`)
 
