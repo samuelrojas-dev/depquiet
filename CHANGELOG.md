@@ -43,6 +43,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.118.1] - 2026-12-24
+
+A git hook that runs depquiet does not change the commit any more.
+
+### Fixed
+- With `git commit -a`, and in a linked worktree, git lends its hooks the index of the commit that it is making.
+  depquiet passed it on to the programs that it starts, and a package from git that pip-audit or npm cloned there wrote
+  its own files in that index. The commit failed with "invalid object". If the package was an older release of the
+  same project, it ended well and had the files of that release. Now the command line and the MCP server start
+  everything without the variables of the hook. `git reset HEAD~1` undoes a wrong commit, and the files in the
+  folder are right.
+
+### Added
+- [A study of the same bug in 26 tools](research/2026-12-git-hooks/README.md): 14 have it, at their newest versions,
+  and one line of git is enough to see it.
+- [How to run depquiet in a git hook](docs/ci.md#in-a-git-hook).
+
 ## [0.118.0] - 2026-12-24
 
 depquiet reads the code of the forks that you build, and says whether they have the fix.

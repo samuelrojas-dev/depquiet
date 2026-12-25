@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any
 
 from depquiet import malware
+from depquiet.gitenv import outside_a_hook
 
 # Per alert, what an agent needs to decide and act; the CLI's --json has more
 # (evidence, decision trace), which costs context without changing the answer.
@@ -231,4 +232,5 @@ def main() -> None:
         server = build_server()
     except ImportError:
         raise SystemExit("depquiet-mcp needs the MCP SDK: pip install 'depquiet[mcp]'") from None
-    server.run("stdio")
+    with outside_a_hook():
+        server.run("stdio")
