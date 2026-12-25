@@ -77,6 +77,11 @@ uvx depquiet models
 The version is the newest one on 24 December, and the programs are in [`programs/`](programs). All of them let you choose
 another model.
 
+I did not run google-adk's fourth class, `Claude()`, because it asks Vertex AI and not the maker of the model. Its default
+is `claude-3-5-sonnet-v2@20241022`, and
+[Google Cloud's own page](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/deprecations/partner-models) gives 19
+February 2026 as its last day.
+
 ## Who is changing it
 
 On 25 December I looked at the code in the repository of each of the 22 that have a last day, and at its open pull
@@ -92,9 +97,9 @@ requests:
   ([#317](https://github.com/nidhaloff/deep_translator/pull/317)), livekit-plugins-openai
   ([#9417](https://github.com/livekit/agents/pull/9417)) and graphifyy
   ([#5954](https://github.com/Graphify-Labs/graphify/pull/5954)).
-- **I found no change:** langchain-openai, llama-index, mlflow's `answer_similarity()`, google-adk's `AnthropicLlm` and
-  `OpenAILlm`, smolagents, strands-agents-tools, aider-chat, vanna, prompty, django-rosetta, chonkie, langsmith, pipecat-ai
-  and SpeechRecognition.
+- **I found no change:** langchain-openai, llama-index, mlflow's `answer_similarity()`, google-adk's `AnthropicLlm`,
+  `OpenAILlm` and `Claude`, smolagents, strands-agents-tools, aider-chat, vanna, prompty, django-rosetta, chonkie, langsmith,
+  pipecat-ai and SpeechRecognition.
 
 I did not look at their issues. If one has changed since, please
 [open an issue](https://github.com/samuelrojas-dev/depquiet/issues) and I will write it here.
@@ -138,7 +143,7 @@ in [`results.csv`](results.csv).
 - The packages are not a random sample. I took well-known ones whose code names a model with a last day, and six whose
   default is a new one, to see that they were left alone.
 - One call was tried in each, the shortest one that a person would write. The same package can choose another model in
-  another class: google-adk has three.
+  another class: google-adk has four, and I ran three.
 - An error is what the stand-in gives. Some packages could answer it by trying another model. None of these did.
 - The dates are the ones of the makers' own APIs. Azure, Amazon Bedrock and Vertex AI have others.
 
