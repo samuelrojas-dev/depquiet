@@ -1,0 +1,38 @@
+name: try git hook
+on:
+  push:
+    branches: [try/git-hook-systems]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sh research/2026-12-git-hooks/reproduce.sh
+      - name: The steps of the report
+        run: |
+          git config --global user.name demo
+          git config --global user.email demo@example.com
+          cd "$(mktemp -d)"
+          git init demo && cd demo
+          echo one >a.txt && git add a.txt && git commit -m one && git tag v1
+          echo two >b.txt && git add b.txt && git commit -m two
+          cat >.git/hooks/pre-commit <<'EOF'
+          #!/bin/sh
+          git worktree add --detach "$(mktemp -d)/old" v1
+          EOF
+          chmod +x .git/hooks/pre-commit
+          echo three >>a.txt
+          git commit -a -m three
+          echo "exit $?"
+          git show --stat
