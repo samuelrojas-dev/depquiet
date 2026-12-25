@@ -105,7 +105,8 @@ depquiet rehearse:   gpt-6-luna: 1 call, went on to its API
 ```
 
 That program has a guard, a second model that says whether a text is an attack. Its model is gone, the
-program ended well, and the attack got to the main model. An error would have been better.
+program ended well, and the attack got to the main model. An error would have been better. Of 20 guards
+that I tried like this, [6 let it through](../research/2026-12-ai-guards/README.md).
 
 It works with any language and any command (`-- npm test`, `-- pytest`), if the program uses the libraries
 that read `OPENAI_BASE_URL`, `ANTHROPIC_BASE_URL` or `GOOGLE_GEMINI_BASE_URL`. If those variables are set

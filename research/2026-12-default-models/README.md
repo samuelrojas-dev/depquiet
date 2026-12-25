@@ -17,6 +17,9 @@ the model that they ask for.
 - In the 15,000 most downloaded packages of PyPI, **128 have a default like these** somewhere: 82 have one that is off,
   and 77 have one of the four that go on 14 January.
 
+An error is the good case. A guard that asks one of these models [may let everything through
+instead](../2026-12-ai-guards/README.md).
+
 To see it in your own project, with the packages that you installed:
 
 ```sh

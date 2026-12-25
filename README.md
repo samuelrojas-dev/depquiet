@@ -48,6 +48,9 @@ uvx depquiet rehearse --day 2027-01-14 -- python my_app.py
 
 The second one runs your program as if it were that day
 ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/models.md#what-will-my-program-do-that-day)).
+If it has a guard, a second model that looks for attacks, see whether it still stops one: of 20 guards, 6 let it
+through when their model is gone, among them OpenAI's for Python
+([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-ai-guards/README.md)).
 
 In a Python project you trust, open the directory containing `uv.lock` and preview the fix plan.
 
@@ -541,6 +544,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [Configuration and policy engine](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/configuration.md) | `.depquiet.yaml`, policy rules |
 | [Community templates](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/templates.md) | the 20 built-in templates, writing your own |
 | [Benchmarks](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/benchmarks.md) | every measurement behind the numbers above |
+| [Studies](https://github.com/samuelrojas-dev/depquiet/tree/main/research) | what came up on the way: [the AI model you get when you do not choose one](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-default-models), [20 AI guards on the day that the model behind them is switched off](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-ai-guards), and [git hooks that put an old version in the commit](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-git-hooks) |
 
 ## Install
 

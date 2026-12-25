@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- [When the model behind an AI guard is switched off, does it still guard?](research/2026-12-ai-guards/README.md) I gave
+  20 guards something to stop, the day before their model goes and the day it is gone. 14 still stop it and 6 let it
+  through, among them OpenAI's for Python, and one each of Google, Anthropic and Cisco.
 - `corrections/pr_audit.py`: checks that every open correction's pull request still says what its
   record says. GitHub's form can leave an old range next to the new one; it found that in one
   pull request and an outdated fixed release in another. The weekly *correction impact* workflow
