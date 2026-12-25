@@ -98,10 +98,13 @@ requests:
   ([#9417](https://github.com/livekit/agents/pull/9417)) and graphifyy
   ([#5954](https://github.com/Graphify-Labs/graphify/pull/5954)).
 - **I found no change:** langchain-openai, llama-index, mlflow's `answer_similarity()`, google-adk's `AnthropicLlm`,
-  `OpenAILlm` and `Claude`, smolagents, strands-agents-tools, aider-chat, vanna, prompty, django-rosetta, chonkie, langsmith,
-  pipecat-ai and SpeechRecognition.
+  `OpenAILlm` and `Claude`, smolagents, strands-agents-tools, aider-chat, vanna, prompty (only for its default of Anthropic,
+  in [#597](https://github.com/microsoft/prompty/pull/597)), django-rosetta, chonkie, langsmith, pipecat-ai and
+  SpeechRecognition.
 
-I did not look at their issues. If one has changed since, please
+I did not look at their issues. That day I opened one for google-adk
+([#8949](https://github.com/google/adk-python/issues/8949)) and one for prompty
+([#627](https://github.com/microsoft/prompty/issues/627)). If one has changed since, please
 [open an issue](https://github.com/samuelrojas-dev/depquiet/issues) and I will write it here.
 
 ## In the most downloaded packages
