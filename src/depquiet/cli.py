@@ -58,6 +58,7 @@ from depquiet.fixplan import (
     print_fix_plan,
     stale_exemptions,
 )
+from depquiet.gitenv import outside_a_hook
 from depquiet.html_report import write_html
 from depquiet.ignore import apply_ignores, load_ignore, print_ignore_warnings
 from depquiet.kev import KevCatalog, apply_kev, fetch_kev_catalog, load_kev_from_file
@@ -664,7 +665,8 @@ def main(argv: list[str] | None = None) -> int:
     traceback.
     """
     try:
-        return _main(argv)
+        with outside_a_hook():
+            return _main(argv)
     except KeyboardInterrupt:
         print("\ndepquiet: interrupted.", file=sys.stderr)
         return 130

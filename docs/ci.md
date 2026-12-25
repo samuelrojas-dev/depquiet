@@ -183,6 +183,28 @@ jobs:
       - run: pipx run depquiet history --since "3 months ago"
 ```
 
+## In a git hook
+
+With [pre-commit](https://pre-commit.com), this stops a commit that adds a dependency with an alert to fix. It
+runs when a lockfile or a requirements file changes:
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: depquiet
+        name: depquiet
+        language: python
+        additional_dependencies: [depquiet]
+        entry: depquiet --path .
+        pass_filenames: false
+        files: (lock(\.json|\.yaml)?|requirements.*\.txt|go\.mod)$
+```
+
+Use 0.118.1 or newer. Git lends its hooks the index of the commit that it is making, and any `git clone` there can
+change the commit. depquiet does not pass that index on to pip-audit, npm and the others that it starts. Many tools do
+([the study](../research/2026-12-git-hooks/README.md)).
+
 ## GitHub Actions (manual)
 
 ```yaml

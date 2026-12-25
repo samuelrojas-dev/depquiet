@@ -1,0 +1,445 @@
+git,tool,commit,exit code,result
+2.43.0,nothing,commit,0,right
+2.43.0,nothing,commit -a,0,right
+2.43.0,nothing,linked,0,right
+2.43.0,nothing,own,0,right
+2.43.0,git init,commit,0,right
+2.43.0,git init,commit -a,0,right
+2.43.0,git init,linked,0,the main worktree does not work; settings: bare = true
+2.43.0,git init,own,0,right
+2.43.0,git clone,commit,0,right
+2.43.0,git clone,commit -a,0,the commit fails
+2.43.0,git clone,linked,0,the commit fails; what was staged is lost
+2.43.0,git clone,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,git worktree add,commit,128,right
+2.43.0,git worktree add,commit -a,0,"WRONG COMMIT: -0 +0 files, without the change"
+2.43.0,git worktree add,linked,0,"WRONG COMMIT: -0 +0 files, without the change"
+2.43.0,git worktree add,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,griffe check,commit,1,right
+2.43.0,griffe check,commit -a,0,"WRONG COMMIT: -0 +0 files, without the change"
+2.43.0,griffe check,linked,0,"WRONG COMMIT: -0 +0 files, without the change"
+2.43.0,griffe check,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.43.0,npm,commit,0,right
+2.43.0,npm,commit -a,0,the commit fails
+2.43.0,npm,linked,0,the commit fails; what was staged is lost
+2.43.0,npm,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.43.0,npm 10,commit,0,right
+2.43.0,npm 10,commit -a,0,the commit fails
+2.43.0,npm 10,linked,0,the commit fails; what was staged is lost
+2.43.0,npm 10,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.43.0,pnpm,commit,0,right
+2.43.0,pnpm,commit -a,0,right
+2.43.0,pnpm,linked,0,right
+2.43.0,pnpm,own,0,right
+2.43.0,Yarn 1,commit,0,right
+2.43.0,Yarn 1,commit -a,0,the commit fails
+2.43.0,Yarn 1,linked,1,the commit fails; what was staged is lost
+2.43.0,Yarn 1,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.43.0,Yarn 4,commit,0,right
+2.43.0,Yarn 4,commit -a,0,the commit fails
+2.43.0,Yarn 4,linked,1,the commit fails; what was staged is lost
+2.43.0,Yarn 4,own,0,"WRONG COMMIT: -4 +0 files, without the change"
+2.43.0,Bun,commit,0,right
+2.43.0,Bun,commit -a,0,right
+2.43.0,Bun,linked,0,right
+2.43.0,Bun,own,0,right
+2.43.0,pip,commit,0,right
+2.43.0,pip,commit -a,0,the commit fails
+2.43.0,pip,linked,0,the commit fails; what was staged is lost
+2.43.0,pip,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,uv pip,commit,0,right
+2.43.0,uv pip,commit -a,0,right
+2.43.0,uv pip,linked,0,right
+2.43.0,uv pip,own,0,right
+2.43.0,uv lock,commit,0,right
+2.43.0,uv lock,commit -a,0,right
+2.43.0,uv lock,linked,0,right
+2.43.0,uv lock,own,0,right
+2.43.0,Poetry,commit,0,right
+2.43.0,Poetry,commit -a,0,right
+2.43.0,Poetry,linked,0,right
+2.43.0,Poetry,own,0,right
+2.43.0,Poetry (system-git-client),commit,0,right
+2.43.0,Poetry (system-git-client),commit -a,0,the commit fails
+2.43.0,Poetry (system-git-client),linked,0,the commit fails; what was staged is lost
+2.43.0,Poetry (system-git-client),own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.43.0,PDM,commit,0,right
+2.43.0,PDM,commit -a,0,the commit fails
+2.43.0,PDM,linked,0,the commit fails; what was staged is lost; the branch is on other commits
+2.43.0,PDM,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.43.0,Pipenv,commit,0,right
+2.43.0,Pipenv,commit -a,0,the commit fails
+2.43.0,Pipenv,linked,0,the commit fails; what was staged is lost
+2.43.0,Pipenv,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,Cargo,commit,0,right
+2.43.0,Cargo,commit -a,0,right
+2.43.0,Cargo,linked,0,right
+2.43.0,Cargo,own,0,right
+2.43.0,Cargo (git-fetch-with-cli),commit,0,right
+2.43.0,Cargo (git-fetch-with-cli),commit -a,0,right
+2.43.0,Cargo (git-fetch-with-cli),linked,0,right
+2.43.0,Cargo (git-fetch-with-cli),own,0,right
+2.43.0,Go (GOPROXY=direct),commit,0,right
+2.43.0,Go (GOPROXY=direct),commit -a,0,right
+2.43.0,Go (GOPROXY=direct),linked,1,the main worktree does not work; settings: bare = true
+2.43.0,Go (GOPROXY=direct),own,0,right
+2.43.0,Bundler,commit,0,right
+2.43.0,Bundler,commit -a,0,the commit fails
+2.43.0,Bundler,linked,0,the commit fails; what was staged is lost
+2.43.0,Bundler,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,Composer (--prefer-source),commit,1,right
+2.43.0,Composer (--prefer-source),commit -a,1,right
+2.43.0,Composer (--prefer-source),linked,1,right
+2.43.0,Composer (--prefer-source),own,1,right
+2.43.0,OpenTofu,commit,0,right
+2.43.0,OpenTofu,commit -a,0,the commit fails
+2.43.0,OpenTofu,linked,1,the commit fails; what was staged is lost
+2.43.0,OpenTofu,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.43.0,kustomize,commit,0,right
+2.43.0,kustomize,commit -a,1,right
+2.43.0,kustomize,linked,1,"the main worktree does not work; settings: bare = true, [remote ""origin""], url = http://127.0.0.1/dep.git, fetch = +refs/heads/*:refs/remotes/origin/*"
+2.43.0,kustomize,own,1,right
+2.43.0,CMake FetchContent,commit,0,right
+2.43.0,CMake FetchContent,commit -a,0,right
+2.43.0,CMake FetchContent,linked,1,right
+2.43.0,CMake FetchContent,own,0,right
+2.43.0,Meson (wrap-git),commit,0,right
+2.43.0,Meson (wrap-git),commit -a,1,right
+2.43.0,Meson (wrap-git),linked,1,"the main worktree does not work; settings: bare = true, [remote ""origin""], url = http://127.0.0.1/dep.git, fetch = +refs/heads/*:refs/remotes/origin/*"
+2.43.0,Meson (wrap-git),own,1,right
+2.43.0,dbt,commit,0,right
+2.43.0,dbt,commit -a,0,the commit fails
+2.43.0,dbt,linked,2,the commit fails; what was staged is lost
+2.43.0,dbt,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,ansible-galaxy collection,commit,0,right
+2.43.0,ansible-galaxy collection,commit -a,0,the commit fails
+2.43.0,ansible-galaxy collection,linked,1,the commit fails; what was staged is lost
+2.43.0,ansible-galaxy collection,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,ansible-galaxy role,commit,0,right
+2.43.0,ansible-galaxy role,commit -a,0,the commit fails
+2.43.0,ansible-galaxy role,linked,1,the commit fails; what was staged is lost
+2.43.0,ansible-galaxy role,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,pre-commit,commit,0,right
+2.43.0,pre-commit,commit -a,0,right
+2.43.0,pre-commit,linked,0,right
+2.43.0,pre-commit,own,0,right
+2.43.0,lefthook (remotes),commit,0,right
+2.43.0,lefthook (remotes),commit -a,0,right
+2.43.0,lefthook (remotes),linked,0,right
+2.43.0,lefthook (remotes),own,0,right
+2.43.0,Copier,commit,1,right
+2.43.0,Copier,commit -a,0,the commit fails
+2.43.0,Copier,linked,0,"the commit fails; what was staged is lost; settings: hooksPath = /dev/null, fsmonitor = false, [init], templateDir ="
+2.43.0,Copier,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,Cookiecutter,commit,0,right
+2.43.0,Cookiecutter,commit -a,0,the commit fails
+2.43.0,Cookiecutter,linked,1,the commit fails; what was staged is lost
+2.43.0,Cookiecutter,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,GitPython init,commit,0,right
+2.43.0,GitPython init,commit -a,0,right
+2.43.0,GitPython init,linked,1,the main worktree does not work; settings: bare = true
+2.43.0,GitPython init,own,0,right
+2.43.0,GitPython clone_from,commit,0,right
+2.43.0,GitPython clone_from,commit -a,0,the commit fails
+2.43.0,GitPython clone_from,linked,0,the commit fails; what was staged is lost
+2.43.0,GitPython clone_from,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.43.0,simple-git init,commit,0,right
+2.43.0,simple-git init,commit -a,0,right
+2.43.0,simple-git init,linked,0,right
+2.43.0,simple-git init,own,0,right
+2.98.0,nothing,commit,0,right
+2.98.0,nothing,commit -a,0,right
+2.98.0,nothing,linked,0,right
+2.98.0,nothing,own,0,right
+2.98.0,git init,commit,0,right
+2.98.0,git init,commit -a,0,right
+2.98.0,git init,linked,0,the main worktree does not work; settings: bare = true
+2.98.0,git init,own,0,right
+2.98.0,git clone,commit,0,right
+2.98.0,git clone,commit -a,0,the commit fails
+2.98.0,git clone,linked,0,the commit fails; what was staged is lost
+2.98.0,git clone,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,git worktree add,commit,128,right
+2.98.0,git worktree add,commit -a,0,"WRONG COMMIT: -0 +0 files, without the change"
+2.98.0,git worktree add,linked,0,"WRONG COMMIT: -0 +0 files, without the change"
+2.98.0,git worktree add,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,griffe check,commit,1,right
+2.98.0,griffe check,commit -a,0,"WRONG COMMIT: -0 +0 files, without the change"
+2.98.0,griffe check,linked,0,"WRONG COMMIT: -0 +0 files, without the change"
+2.98.0,griffe check,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0,npm,commit,0,right
+2.98.0,npm,commit -a,0,the commit fails
+2.98.0,npm,linked,0,the commit fails; what was staged is lost
+2.98.0,npm,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0,npm 10,commit,0,right
+2.98.0,npm 10,commit -a,0,the commit fails
+2.98.0,npm 10,linked,0,the commit fails; what was staged is lost
+2.98.0,npm 10,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0,pnpm,commit,0,right
+2.98.0,pnpm,commit -a,0,right
+2.98.0,pnpm,linked,0,right
+2.98.0,pnpm,own,0,right
+2.98.0,Yarn 1,commit,0,right
+2.98.0,Yarn 1,commit -a,0,the commit fails
+2.98.0,Yarn 1,linked,1,the commit fails; what was staged is lost
+2.98.0,Yarn 1,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0,Yarn 4,commit,0,right
+2.98.0,Yarn 4,commit -a,0,the commit fails
+2.98.0,Yarn 4,linked,1,the commit fails; what was staged is lost
+2.98.0,Yarn 4,own,0,"WRONG COMMIT: -4 +0 files, without the change"
+2.98.0,Bun,commit,0,right
+2.98.0,Bun,commit -a,0,right
+2.98.0,Bun,linked,0,right
+2.98.0,Bun,own,0,right
+2.98.0,pip,commit,0,right
+2.98.0,pip,commit -a,0,the commit fails
+2.98.0,pip,linked,0,the commit fails; what was staged is lost
+2.98.0,pip,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,uv pip,commit,0,right
+2.98.0,uv pip,commit -a,0,right
+2.98.0,uv pip,linked,0,right
+2.98.0,uv pip,own,0,right
+2.98.0,uv lock,commit,0,right
+2.98.0,uv lock,commit -a,0,right
+2.98.0,uv lock,linked,0,right
+2.98.0,uv lock,own,0,right
+2.98.0,Poetry,commit,0,right
+2.98.0,Poetry,commit -a,0,right
+2.98.0,Poetry,linked,0,right
+2.98.0,Poetry,own,0,right
+2.98.0,Poetry (system-git-client),commit,0,right
+2.98.0,Poetry (system-git-client),commit -a,0,the commit fails
+2.98.0,Poetry (system-git-client),linked,0,the commit fails; what was staged is lost
+2.98.0,Poetry (system-git-client),own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0,PDM,commit,0,right
+2.98.0,PDM,commit -a,0,the commit fails
+2.98.0,PDM,linked,0,the commit fails; what was staged is lost; the branch is on other commits
+2.98.0,PDM,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0,Pipenv,commit,0,right
+2.98.0,Pipenv,commit -a,0,the commit fails
+2.98.0,Pipenv,linked,0,the commit fails; what was staged is lost
+2.98.0,Pipenv,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,Cargo,commit,0,right
+2.98.0,Cargo,commit -a,0,right
+2.98.0,Cargo,linked,0,right
+2.98.0,Cargo,own,0,right
+2.98.0,Cargo (git-fetch-with-cli),commit,0,right
+2.98.0,Cargo (git-fetch-with-cli),commit -a,0,right
+2.98.0,Cargo (git-fetch-with-cli),linked,0,right
+2.98.0,Cargo (git-fetch-with-cli),own,0,right
+2.98.0,Go (GOPROXY=direct),commit,0,right
+2.98.0,Go (GOPROXY=direct),commit -a,0,right
+2.98.0,Go (GOPROXY=direct),linked,1,the main worktree does not work; settings: bare = true
+2.98.0,Go (GOPROXY=direct),own,0,right
+2.98.0,Bundler,commit,0,right
+2.98.0,Bundler,commit -a,0,the commit fails
+2.98.0,Bundler,linked,0,the commit fails; what was staged is lost
+2.98.0,Bundler,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,Composer (--prefer-source),commit,1,right
+2.98.0,Composer (--prefer-source),commit -a,1,right
+2.98.0,Composer (--prefer-source),linked,1,right
+2.98.0,Composer (--prefer-source),own,1,right
+2.98.0,OpenTofu,commit,0,right
+2.98.0,OpenTofu,commit -a,0,the commit fails
+2.98.0,OpenTofu,linked,1,the commit fails; what was staged is lost
+2.98.0,OpenTofu,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0,kustomize,commit,0,right
+2.98.0,kustomize,commit -a,1,right
+2.98.0,kustomize,linked,1,"the main worktree does not work; settings: bare = true, [remote ""origin""], url = http://127.0.0.1/dep.git, fetch = +refs/heads/*:refs/remotes/origin/*"
+2.98.0,kustomize,own,1,right
+2.98.0,CMake FetchContent,commit,0,right
+2.98.0,CMake FetchContent,commit -a,0,right
+2.98.0,CMake FetchContent,linked,1,right
+2.98.0,CMake FetchContent,own,0,right
+2.98.0,Meson (wrap-git),commit,0,right
+2.98.0,Meson (wrap-git),commit -a,1,right
+2.98.0,Meson (wrap-git),linked,1,"the main worktree does not work; settings: bare = true, [remote ""origin""], url = http://127.0.0.1/dep.git, fetch = +refs/heads/*:refs/remotes/origin/*"
+2.98.0,Meson (wrap-git),own,1,right
+2.98.0,dbt,commit,0,right
+2.98.0,dbt,commit -a,0,the commit fails
+2.98.0,dbt,linked,2,the commit fails; what was staged is lost
+2.98.0,dbt,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,ansible-galaxy collection,commit,0,right
+2.98.0,ansible-galaxy collection,commit -a,0,the commit fails
+2.98.0,ansible-galaxy collection,linked,1,the commit fails; what was staged is lost
+2.98.0,ansible-galaxy collection,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,ansible-galaxy role,commit,0,right
+2.98.0,ansible-galaxy role,commit -a,0,the commit fails
+2.98.0,ansible-galaxy role,linked,1,the commit fails; what was staged is lost
+2.98.0,ansible-galaxy role,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,pre-commit,commit,0,right
+2.98.0,pre-commit,commit -a,0,right
+2.98.0,pre-commit,linked,0,right
+2.98.0,pre-commit,own,0,right
+2.98.0,lefthook (remotes),commit,0,right
+2.98.0,lefthook (remotes),commit -a,0,right
+2.98.0,lefthook (remotes),linked,0,right
+2.98.0,lefthook (remotes),own,0,right
+2.98.0,Copier,commit,1,right
+2.98.0,Copier,commit -a,0,the commit fails
+2.98.0,Copier,linked,0,"the commit fails; what was staged is lost; settings: hooksPath = /dev/null, fsmonitor = false, [init], templateDir ="
+2.98.0,Copier,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,Cookiecutter,commit,0,right
+2.98.0,Cookiecutter,commit -a,0,the commit fails
+2.98.0,Cookiecutter,linked,1,the commit fails; what was staged is lost
+2.98.0,Cookiecutter,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,GitPython init,commit,0,right
+2.98.0,GitPython init,commit -a,0,right
+2.98.0,GitPython init,linked,1,the main worktree does not work; settings: bare = true
+2.98.0,GitPython init,own,0,right
+2.98.0,GitPython clone_from,commit,0,right
+2.98.0,GitPython clone_from,commit -a,0,the commit fails
+2.98.0,GitPython clone_from,linked,0,the commit fails; what was staged is lost
+2.98.0,GitPython clone_from,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0,simple-git init,commit,0,right
+2.98.0,simple-git init,commit -a,0,right
+2.98.0,simple-git init,linked,0,right
+2.98.0,simple-git init,own,0,right
+2.98.0 with two more lines,nothing,commit,0,right
+2.98.0 with two more lines,nothing,commit -a,0,right
+2.98.0 with two more lines,nothing,linked,0,right
+2.98.0 with two more lines,nothing,own,0,right
+2.98.0 with two more lines,git init,commit,0,right
+2.98.0 with two more lines,git init,commit -a,0,right
+2.98.0 with two more lines,git init,linked,0,the main worktree does not work; settings: bare = true
+2.98.0 with two more lines,git init,own,0,right
+2.98.0 with two more lines,git clone,commit,0,right
+2.98.0 with two more lines,git clone,commit -a,0,right
+2.98.0 with two more lines,git clone,linked,0,right
+2.98.0 with two more lines,git clone,own,0,right
+2.98.0 with two more lines,git worktree add,commit,0,right
+2.98.0 with two more lines,git worktree add,commit -a,0,right
+2.98.0 with two more lines,git worktree add,linked,0,right
+2.98.0 with two more lines,git worktree add,own,0,right
+2.98.0 with two more lines,griffe check,commit,0,right
+2.98.0 with two more lines,griffe check,commit -a,0,right
+2.98.0 with two more lines,griffe check,linked,0,right
+2.98.0 with two more lines,griffe check,own,0,right
+2.98.0 with two more lines,npm,commit,0,right
+2.98.0 with two more lines,npm,commit -a,0,right
+2.98.0 with two more lines,npm,linked,0,right
+2.98.0 with two more lines,npm,own,0,right
+2.98.0 with two more lines,npm 10,commit,0,right
+2.98.0 with two more lines,npm 10,commit -a,0,right
+2.98.0 with two more lines,npm 10,linked,0,right
+2.98.0 with two more lines,npm 10,own,0,right
+2.98.0 with two more lines,pnpm,commit,0,right
+2.98.0 with two more lines,pnpm,commit -a,0,right
+2.98.0 with two more lines,pnpm,linked,0,right
+2.98.0 with two more lines,pnpm,own,0,right
+2.98.0 with two more lines,Yarn 1,commit,0,right
+2.98.0 with two more lines,Yarn 1,commit -a,0,right
+2.98.0 with two more lines,Yarn 1,linked,1,right
+2.98.0 with two more lines,Yarn 1,own,0,right
+2.98.0 with two more lines,Yarn 4,commit,0,right
+2.98.0 with two more lines,Yarn 4,commit -a,0,right
+2.98.0 with two more lines,Yarn 4,linked,1,right
+2.98.0 with two more lines,Yarn 4,own,0,right
+2.98.0 with two more lines,Bun,commit,0,right
+2.98.0 with two more lines,Bun,commit -a,0,right
+2.98.0 with two more lines,Bun,linked,0,right
+2.98.0 with two more lines,Bun,own,0,right
+2.98.0 with two more lines,pip,commit,0,right
+2.98.0 with two more lines,pip,commit -a,0,right
+2.98.0 with two more lines,pip,linked,0,right
+2.98.0 with two more lines,pip,own,0,right
+2.98.0 with two more lines,uv pip,commit,0,right
+2.98.0 with two more lines,uv pip,commit -a,0,right
+2.98.0 with two more lines,uv pip,linked,0,right
+2.98.0 with two more lines,uv pip,own,0,right
+2.98.0 with two more lines,uv lock,commit,0,right
+2.98.0 with two more lines,uv lock,commit -a,0,right
+2.98.0 with two more lines,uv lock,linked,0,right
+2.98.0 with two more lines,uv lock,own,0,right
+2.98.0 with two more lines,Poetry,commit,0,right
+2.98.0 with two more lines,Poetry,commit -a,0,right
+2.98.0 with two more lines,Poetry,linked,0,right
+2.98.0 with two more lines,Poetry,own,0,right
+2.98.0 with two more lines,Poetry (system-git-client),commit,0,right
+2.98.0 with two more lines,Poetry (system-git-client),commit -a,0,right
+2.98.0 with two more lines,Poetry (system-git-client),linked,0,right
+2.98.0 with two more lines,Poetry (system-git-client),own,0,right
+2.98.0 with two more lines,PDM,commit,0,right
+2.98.0 with two more lines,PDM,commit -a,0,the commit fails
+2.98.0 with two more lines,PDM,linked,0,the commit fails; what was staged is lost; the branch is on other commits
+2.98.0 with two more lines,PDM,own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0 with two more lines,Pipenv,commit,0,right
+2.98.0 with two more lines,Pipenv,commit -a,0,right
+2.98.0 with two more lines,Pipenv,linked,0,right
+2.98.0 with two more lines,Pipenv,own,0,right
+2.98.0 with two more lines,Cargo,commit,0,right
+2.98.0 with two more lines,Cargo,commit -a,0,right
+2.98.0 with two more lines,Cargo,linked,0,right
+2.98.0 with two more lines,Cargo,own,0,right
+2.98.0 with two more lines,Cargo (git-fetch-with-cli),commit,0,right
+2.98.0 with two more lines,Cargo (git-fetch-with-cli),commit -a,0,right
+2.98.0 with two more lines,Cargo (git-fetch-with-cli),linked,0,right
+2.98.0 with two more lines,Cargo (git-fetch-with-cli),own,0,right
+2.98.0 with two more lines,Go (GOPROXY=direct),commit,0,right
+2.98.0 with two more lines,Go (GOPROXY=direct),commit -a,0,right
+2.98.0 with two more lines,Go (GOPROXY=direct),linked,1,the main worktree does not work; settings: bare = true
+2.98.0 with two more lines,Go (GOPROXY=direct),own,0,right
+2.98.0 with two more lines,Bundler,commit,0,right
+2.98.0 with two more lines,Bundler,commit -a,0,the commit fails
+2.98.0 with two more lines,Bundler,linked,0,the commit fails; what was staged is lost
+2.98.0 with two more lines,Bundler,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0 with two more lines,Composer (--prefer-source),commit,0,right
+2.98.0 with two more lines,Composer (--prefer-source),commit -a,0,the commit fails
+2.98.0 with two more lines,Composer (--prefer-source),linked,0,the commit fails; what was staged is lost
+2.98.0 with two more lines,Composer (--prefer-source),own,0,"WRONG COMMIT: -2 +0 files, without the change"
+2.98.0 with two more lines,OpenTofu,commit,0,right
+2.98.0 with two more lines,OpenTofu,commit -a,0,right
+2.98.0 with two more lines,OpenTofu,linked,1,right
+2.98.0 with two more lines,OpenTofu,own,0,right
+2.98.0 with two more lines,kustomize,commit,0,right
+2.98.0 with two more lines,kustomize,commit -a,1,right
+2.98.0 with two more lines,kustomize,linked,1,"the main worktree does not work; settings: bare = true, [remote ""origin""], url = http://127.0.0.1/dep.git, fetch = +refs/heads/*:refs/remotes/origin/*"
+2.98.0 with two more lines,kustomize,own,1,right
+2.98.0 with two more lines,CMake FetchContent,commit,0,right
+2.98.0 with two more lines,CMake FetchContent,commit -a,0,right
+2.98.0 with two more lines,CMake FetchContent,linked,1,right
+2.98.0 with two more lines,CMake FetchContent,own,0,right
+2.98.0 with two more lines,Meson (wrap-git),commit,0,right
+2.98.0 with two more lines,Meson (wrap-git),commit -a,1,right
+2.98.0 with two more lines,Meson (wrap-git),linked,1,"the main worktree does not work; settings: bare = true, [remote ""origin""], url = http://127.0.0.1/dep.git, fetch = +refs/heads/*:refs/remotes/origin/*"
+2.98.0 with two more lines,Meson (wrap-git),own,1,right
+2.98.0 with two more lines,dbt,commit,0,right
+2.98.0 with two more lines,dbt,commit -a,0,the commit fails
+2.98.0 with two more lines,dbt,linked,2,right
+2.98.0 with two more lines,dbt,own,0,"WRONG COMMIT: -3 +0 files, without the change"
+2.98.0 with two more lines,ansible-galaxy collection,commit,0,right
+2.98.0 with two more lines,ansible-galaxy collection,commit -a,0,right
+2.98.0 with two more lines,ansible-galaxy collection,linked,1,right
+2.98.0 with two more lines,ansible-galaxy collection,own,0,right
+2.98.0 with two more lines,ansible-galaxy role,commit,0,right
+2.98.0 with two more lines,ansible-galaxy role,commit -a,0,right
+2.98.0 with two more lines,ansible-galaxy role,linked,1,right
+2.98.0 with two more lines,ansible-galaxy role,own,0,right
+2.98.0 with two more lines,pre-commit,commit,0,right
+2.98.0 with two more lines,pre-commit,commit -a,0,right
+2.98.0 with two more lines,pre-commit,linked,0,right
+2.98.0 with two more lines,pre-commit,own,0,right
+2.98.0 with two more lines,lefthook (remotes),commit,0,right
+2.98.0 with two more lines,lefthook (remotes),commit -a,0,right
+2.98.0 with two more lines,lefthook (remotes),linked,0,right
+2.98.0 with two more lines,lefthook (remotes),own,0,right
+2.98.0 with two more lines,Copier,commit,1,right
+2.98.0 with two more lines,Copier,commit -a,1,right
+2.98.0 with two more lines,Copier,linked,0,"settings: hooksPath = /dev/null, fsmonitor = false, [init], templateDir ="
+2.98.0 with two more lines,Copier,own,0,right
+2.98.0 with two more lines,Cookiecutter,commit,0,right
+2.98.0 with two more lines,Cookiecutter,commit -a,0,right
+2.98.0 with two more lines,Cookiecutter,linked,1,right
+2.98.0 with two more lines,Cookiecutter,own,0,right
+2.98.0 with two more lines,GitPython init,commit,0,right
+2.98.0 with two more lines,GitPython init,commit -a,0,right
+2.98.0 with two more lines,GitPython init,linked,1,the main worktree does not work; settings: bare = true
+2.98.0 with two more lines,GitPython init,own,0,right
+2.98.0 with two more lines,GitPython clone_from,commit,0,right
+2.98.0 with two more lines,GitPython clone_from,commit -a,0,right
+2.98.0 with two more lines,GitPython clone_from,linked,0,right
+2.98.0 with two more lines,GitPython clone_from,own,0,right
+2.98.0 with two more lines,simple-git init,commit,0,right
+2.98.0 with two more lines,simple-git init,commit -a,0,right
+2.98.0 with two more lines,simple-git init,linked,0,right
+2.98.0 with two more lines,simple-git init,own,0,right
