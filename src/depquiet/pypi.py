@@ -1,0 +1,273 @@
+"""What PyPI has under a name: its releases, what they ask for, or nothing.
+
+It is asked once for each name, many at a time, over connections that stay open: a new one for each
+question is many times slower. What it did not answer is ``Unanswered``, never "not there".
+"""
+
+from __future__ import annotations
+
+import base64
+import gzip
+import http.client
+import json
+import ssl
+import sys
+import time
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
+from dataclasses import dataclass
+from datetime import date
+from functools import cache
+from typing import Any
+
+from depquiet.fixplan import _CLAUSE, _satisfies
+from depquiet.unusedcap import _python2_only
+
+# Somebody has it, nobody has it, somebody has it without a release, or PyPI holds it back.
+THERE, NOBODY, EMPTY, QUARANTINED, UNKNOWN = "there", "nobody", "empty", "quarantined", "unknown"
+NOTHING = (NOBODY, EMPTY, QUARANTINED)  # there is nothing to install under that name today
+PYTHONS = tuple(f"3.{n}" for n in range(10, 16))
+_AT_ONCE = 16
+
+
+class Unanswered(Exception):
+    """PyPI did not answer: nothing can be said about that name."""
+
+
+@dataclass(frozen=True)
+class Release:
+    """What one release declares."""
+
+    asks: tuple[str, ...]
+    extras: tuple[str, ...]
+    silent: bool = False  # only source code: PyPI does not know what it asks for
+
+
+@dataclass(frozen=True)
+class Project:
+    """A package: the releases that a Python of today can install, and what the newest declares."""
+
+    newest: str
+    release: Release
+    days: dict[str, date | None]
+    pages: frozenset[str] = frozenset()  # the addresses that it gives, in small letters
+
+
+# ------------------------------------------------------------------- the questions
+
+_idle: dict[str, list[http.client.HTTPSConnection]] = defaultdict(list)
+
+
+@cache
+def _trust() -> ssl.SSLContext:
+    return ssl.create_default_context()
+
+
+def _connect(host: str) -> http.client.HTTPSConnection:
+    proxies = {} if urllib.request.proxy_bypass(host) else urllib.request.getproxies()
+    proxy = urllib.parse.urlsplit(proxies.get("https", ""))
+    if not proxy.hostname:
+        return http.client.HTTPSConnection(host, timeout=30, context=_trust())
+    way = http.client.HTTPSConnection(
+        proxy.hostname, proxy.port or 80, timeout=30, context=_trust()
+    )
+    headers = {}
+    if proxy.username:
+        user = (
+            f"{urllib.parse.unquote(proxy.username)}:{urllib.parse.unquote(proxy.password or '')}"
+        )
+        headers["Proxy-Authorization"] = f"Basic {base64.b64encode(user.encode()).decode()}"
+    way.set_tunnel(host, 443, headers)
+    return way
+
+
+def _fetch(url: str, accept: str = "application/json", method: str = "GET") -> bytes | None:
+    """The answer, None for "not found". Anything else is no answer."""
+    where = urllib.parse.urlsplit(url)
+    host, failure = where.hostname or "", ""
+    headers = {"User-Agent": "depquiet", "Accept": accept, "Accept-Encoding": "gzip"}
+    for wait in (0, 0, 2, 5):
+        time.sleep(wait)
+        # The first time with a connection that was open, which the other side may have closed.
+        open_one = _idle[host].pop() if _idle[host] and not failure else _connect(host)
+        try:
+            open_one.request(method, where.path, headers=headers)
+            answer = open_one.getresponse()
+            data = answer.read()
+        except (OSError, http.client.HTTPException) as e:
+            open_one.close()
+            failure = str(e) or type(e).__name__
+            continue
+        _idle[host].append(open_one)
+        if answer.status == 404:
+            return None
+        if answer.status == 200:
+            packed = data and answer.headers.get("Content-Encoding") == "gzip"
+            return gzip.decompress(data) if packed else data
+        failure = f"it answered {answer.status}"
+        if answer.status not in (429, 500, 502, 503, 504):
+            break
+    raise Unanswered(failure)
+
+
+class PyPI:
+    """What PyPI says about each name, asked only once."""
+
+    def __init__(self) -> None:
+        self._known: dict[str, Any] = {}
+
+    def _ask(self, key: str, read: Callable[[], Any]) -> Any:
+        if key not in self._known:
+            try:
+                self._known[key] = read()
+            except (Unanswered, ValueError, KeyError, TypeError, AttributeError) as e:
+                self._known[key] = Unanswered(str(e))
+        if isinstance(self._known[key], Unanswered):
+            raise self._known[key]
+        return self._known[key]
+
+    def project(self, name: str) -> Project | None:
+        """The package of that name, None when there is nothing to install."""
+        found: Project | None = self._ask(name, lambda: _project(name))
+        return found
+
+    def known(self, name: str) -> Project | None:
+        """The same, and None too when it did not answer."""
+        with suppress(Unanswered):
+            return self.project(name)
+        return None
+
+    def release(self, name: str, version: str) -> Release:
+        project = self.project(name)
+        if project is not None and version == project.newest:
+            return project.release
+        found: Release = self._ask(f"{name} {version}", lambda: _release(name, version))
+        return found
+
+    def state(self, name: str) -> str:
+        """Whether somebody has the name, and whether it can be installed."""
+        try:
+            known = isinstance(self._known.get(name), Project)
+            if known or self._ask(f"{name} !", lambda: _is_there(name)):
+                return THERE
+            state: str = self._ask(f"{name} ?", lambda: _state(name))
+        except Unanswered:
+            return UNKNOWN
+        return state
+
+    def refuses(self, name: str) -> str:
+        """Why PyPI gives this name to nobody, when that can be known from outside."""
+        if name.replace("-", "_") in sys.stdlib_module_names:
+            return "a module of Python has that name"
+        together = name.replace("-", "")
+        if together != name and self.state(together) in (THERE, EMPTY, QUARANTINED):
+            return f"{together} is too similar"
+        return ""
+
+    def many(self, ask: Callable[..., Any], questions: Iterable[tuple[str, ...]]) -> None:
+        """Ask many things at the same time. The answers are kept."""
+
+        def one(question: tuple[str, ...]) -> None:
+            with suppress(Unanswered):
+                ask(*question)
+
+        with ThreadPoolExecutor(_AT_ONCE) as pool:
+            list(pool.map(one, dict.fromkeys(questions)))
+
+    @property
+    def names(self) -> int:
+        """How many names it was asked about."""
+        return len({key.partition(" ")[0] for key in self._known})
+
+    @property
+    def unanswered(self) -> list[str]:
+        """What PyPI did not answer about."""
+        lost = (
+            key.partition(" ")[0] for key, v in self._known.items() if isinstance(v, Unanswered)
+        )
+        return sorted(set(lost))
+
+    @property
+    def silent(self) -> list[str]:
+        """The packages whose newest release does not say what it asks for."""
+        found = ((n, p) for n, p in self._known.items() if isinstance(p, Project))
+        return sorted(n for n, p in found if p.release.silent)
+
+
+def _fits(upload: dict[str, Any]) -> bool:
+    """Whether pip can take this file, with one of the Pythons of today."""
+    name, needs = str(upload.get("filename")), str(upload.get("requires_python") or "")
+    clauses = [c for part in needs.split(",") if (c := _CLAUSE.match(part))]
+    if upload.get("yanked") or not any(
+        all(_satisfies(f"{python}.0", c[1], c[2]) for c in clauses) for python in PYTHONS
+    ):
+        return False
+    if not name.endswith(".whl"):
+        return name.endswith((".tar.gz", ".zip", ".tar.bz2"))
+    tags = name.removesuffix(".whl").split("-")
+    pythons = set(tags[-3].split(".")) if len(tags) >= 5 else set()
+    if "abi3" in tags[-2]:
+        return True
+    return bool(pythons & {"py3", *(f"cp{p.replace('.', '')}" for p in PYTHONS)})
+
+
+def _json(path: str, accept: str = "application/json") -> Any:
+    raw = _fetch(f"https://pypi.org/{path}", accept)
+    return None if raw is None else json.loads(raw)
+
+
+def _declared(data: dict[str, Any]) -> Release:
+    """PyPI keeps what the first file of a release says, and a source file often says nothing."""
+    info, asks = data["info"], data["info"].get("requires_dist")
+    if asks is not None:
+        return Release(tuple(asks), tuple(info.get("provides_extra") or ()))
+    wheels = [u for u in data.get("urls") or () if str(u.get("filename")).endswith(".whl")]
+    wheels.sort(key=lambda u: _python2_only(u["filename"]))
+    raw = _fetch(f"{wheels[0]['url']}.metadata", "*/*") if wheels else None
+    if raw is None:
+        return Release((), (), silent=True)
+    head = [line.partition(":") for line in raw.decode("utf-8", "replace").splitlines()]
+    return Release(
+        tuple(value.strip() for key, _, value in head if key == "Requires-Dist"),
+        tuple(value.strip() for key, _, value in head if key == "Provides-Extra"),
+    )
+
+
+def _project(name: str) -> Project | None:
+    data = _json(f"pypi/{name}/json")
+    if data is None:
+        return None
+    info, days = data["info"], {}
+    for version, uploads in (data.get("releases") or {}).items():
+        if any(_fits(upload) for upload in uploads):
+            day = min(str(upload.get("upload_time") or "")[:10] for upload in uploads)
+            days[version] = date.fromisoformat(day) if day else None
+    pages = (info.get("home_page"), *(info.get("project_urls") or {}).values())
+    addresses = frozenset(str(page).lower() for page in pages if page)
+    return Project(str(info["version"]), _declared(data), days, addresses)
+
+
+def _release(name: str, version: str) -> Release:
+    data = _json(f"pypi/{name}/{version}/json")
+    if data is None:
+        raise Unanswered(f"{name} {version} is not there")
+    return _declared(data)
+
+
+def _is_there(name: str) -> bool:
+    url = f"https://pypi.org/pypi/{name}/json"
+    return _fetch(url, "application/json", method="HEAD") is not None
+
+
+def _state(name: str) -> str:
+    """A name without anything to install: nobody has it, or PyPI holds it back, or it is empty."""
+    data = _json(f"simple/{name}/", "application/vnd.pypi.simple.v1+json")
+    if data is None:
+        return NOBODY
+    if (data.get("project-status") or {}).get("status") == "quarantined":
+        return QUARANTINED
+    return THERE if data.get("files") else EMPTY

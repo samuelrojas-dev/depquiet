@@ -1,0 +1,448 @@
+"""``depquiet names``: does this project ask PyPI for a name that nobody has there?
+
+Whoever registers such a name decides what the next install runs. Nothing warns about it: when the
+newest release of a package asks for one, pip and uv go back to an older release that does not, and
+the most that they say is that it "does not provide the extra".
+
+Three places can ask for one:
+
+1. ``held``: a dependency. This reads what the newest release that the project allows asks for, with
+   the extras that the project uses, and goes on with the dependencies of the dependencies.
+2. ``asks``: the requirements of the project, and what its lockfiles took from PyPI.
+3. ``says``: the install commands in its documents, its messages and its Dockerfiles.
+
+It asks PyPI for names and for what each release declares. It installs nothing and runs nothing.
+A name that PyPI did not answer about is listed as not checked, never as fine.
+"""
+
+from __future__ import annotations
+
+import re
+import textwrap
+from collections import defaultdict
+from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass, field, replace
+from datetime import date
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from depquiet import installcommands
+from depquiet.dependabot_check import repository
+from depquiet.models import strip_control
+from depquiet.pynames import pep503
+from depquiet.pypi import (
+    EMPTY,
+    NOBODY,
+    NOTHING,
+    QUARANTINED,
+    UNKNOWN,
+    Project,
+    PyPI,
+    Release,
+    Unanswered,
+)
+from depquiet.pyrequirements import Wanted, Written, only_for, parse, written
+from depquiet.rangecheck_locks import pep440_key
+from depquiet.scanners import ScanError
+
+_TOGETHER = 16  # releases read at the same time
+_FARTHEST = 400  # releases read to find one that can be installed
+_MOST = 3000  # packages followed from the project's requirements
+
+
+@dataclass(frozen=True)
+class Missing:
+    """A name under which PyPI has nothing to install."""
+
+    name: str
+    state: str
+    refused: str = ""  # why PyPI would give it to nobody
+    only: str = ""  # "only on Windows"
+
+    @property
+    def what(self) -> str:
+        return {
+            EMPTY: "somebody has that name on PyPI, without a release",
+            QUARANTINED: "PyPI holds that name back (quarantine)",
+        }.get(self.state, "nobody has that name on PyPI")
+
+
+@dataclass(frozen=True)
+class Held:
+    """A dependency whose newest release asks for such a name."""
+
+    package: str  # "acme-office[slides]"
+    through: tuple[str, ...]  # how the project gets to it
+    where: str
+    newest: str
+    missing: tuple[Missing, ...]
+    first: str  # the first release that asks for one, and its day
+    since: date | None
+    instead: str  # the newest that does not, "" when there is none
+    day: date | None
+    back: int  # how many releases that is
+    lost: tuple[str, ...] = ()  # the extras that this one does not have
+    unsure: bool = False  # PyPI does not know what this one asks for
+    locked: str = ""  # the version in the lockfile
+
+
+@dataclass(frozen=True)
+class Asked:
+    """The project asks for such a name, or tells people to install it."""
+
+    missing: Missing
+    where: tuple[str, ...]
+    why: str = ""
+
+
+@dataclass
+class Report:
+    held: list[Held] = field(default_factory=list)
+    asks: list[Asked] = field(default_factory=list)
+    says: list[Asked] = field(default_factory=list)
+    apart: list[str] = field(default_factory=list)  # not on PyPI, and not taken from there
+    unknown: list[str] = field(default_factory=list)  # PyPI did not answer
+    silent: list[str] = field(default_factory=list)  # PyPI does not know what they ask for
+    files: list[str] = field(default_factory=list)  # where the requirements are
+    unread: list[str] = field(default_factory=list)
+    names: int = 0
+
+    @property
+    def found(self) -> bool:
+        return bool(self.held or self.asks or self.says)
+
+    @property
+    def complete(self) -> bool:
+        return not self.unknown and not self.unread and bool(self.files)
+
+    def to_dict(self) -> dict[str, Any]:
+        def missing(m: Missing) -> dict[str, str]:
+            return {"name": m.name, "pypi": m.state, "refused": m.refused, "only": m.only}
+
+        def asked(a: Asked) -> dict[str, Any]:
+            return {**missing(a.missing), "where": list(a.where), "why": a.why}
+
+        def day(d: date | None) -> str | None:
+            return d.isoformat() if d else None
+
+        return {
+            "held": [
+                {
+                    **{"package": h.package, "through": list(h.through), "where": h.where},
+                    **{"newest": h.newest, "asks_for": [missing(m) for m in h.missing]},
+                    **{"since": h.first, "since_day": day(h.since)},
+                    **{"instead": h.instead, "instead_day": day(h.day), "releases_back": h.back},
+                    **{"lost_extras": list(h.lost), "unsure": h.unsure, "locked": h.locked},
+                }
+                for h in self.held
+            ],
+            "asks": [asked(a) for a in self.asks],
+            "says": [asked(a) for a in self.says],
+            "from_elsewhere": self.apart,
+            "not_checked": self.unknown,
+            "only_source_code": self.silent,
+            "requirement_files": self.files,
+            "unreadable_files": self.unread,
+            "names_asked": self.names,
+        }
+
+
+# ------------------------------------------------------------------- the dependencies
+
+_FINAL = re.compile(
+    r"v?(?:\d+!)?\d+(?:\.\d+)*(?:[-._]?(?:post|rev|r)[-._]?\d*|-\d+)?(?:\+.*)?", re.IGNORECASE
+)
+
+
+def _allowed(project: Project, wanted: Wanted) -> list[str]:
+    """The releases that a requirement allows, the newest first, as pip chooses among them."""
+    keys = {v: key for v in project.days if (key := pep440_key(v)) and wanted.allows(v)}
+    finals = [v for v in keys if _FINAL.fullmatch(v)]
+    return sorted(finals or keys, key=lambda v: keys[v], reverse=True)
+
+
+@cache
+def _asked(release: Release, extras: tuple[str, ...]) -> tuple[tuple[Wanted, str], ...]:
+    """What a release asks for with those extras, and on which machines."""
+    out = []
+    for line in release.asks:
+        named = re.findall(r"extra\s*==\s*[\"']([^\"']+)", line)
+        if named and " or " not in line and not {pep503(e) for e in named} & set(extras):
+            continue
+        if (wanted := parse(line)) and (only := only_for(wanted.marker, extras)) is not None:
+            out.append((wanted, only))
+    return tuple(out)
+
+
+def _missing(pypi: PyPI, release: Release, extras: tuple[str, ...]) -> tuple[Missing, ...]:
+    found: dict[str, Missing] = {}
+    for wanted, only in _asked(release, extras):
+        known = found.get(wanted.name)
+        if known is not None:  # it asks twice: for some machines here, for others there
+            found[wanted.name] = known if known.only == only else replace(known, only="")
+        elif (state := pypi.state(wanted.name)) in NOTHING:
+            found[wanted.name] = Missing(wanted.name, state, pypi.refuses(wanted.name), only)
+    return tuple(found.values())
+
+
+def _go_back(pypi: PyPI, wanted: Wanted, allowed: list[str]) -> tuple[str, str, int]:
+    """The newest release that asks for no such name, the first that does, and how far back."""
+    first, extras = allowed[0], wanted.extras
+    for start in range(0, min(len(allowed), _FARTHEST), _TOGETHER):
+        some = allowed[start : start + _TOGETHER]
+        pypi.many(pypi.release, ((wanted.name, version) for version in some))
+        releases = [pypi.release(wanted.name, version) for version in some]
+        pypi.many(pypi.state, ((w.name,) for r in releases for w, _ in _asked(r, extras)))
+        for back, (version, release) in enumerate(zip(some, releases, strict=True), start):
+            if not _missing(pypi, release, extras):
+                return version, first, back
+            first = version
+    return "", first, len(allowed)
+
+
+def _hold(
+    pypi: PyPI, wanted: Wanted, project: Project, allowed: list[str], missing: tuple[Missing, ...]
+) -> Held:
+    newest, days = allowed[0], project.days
+    lost: set[str] = set()
+    try:
+        instead, first, back = _go_back(pypi, wanted, allowed)
+        older = pypi.release(wanted.name, instead) if instead else Release((), ())
+    except Unanswered:
+        instead, first, back, older = UNKNOWN, newest, 0, Release((), ())
+    if instead not in ("", UNKNOWN) and not older.silent:
+        lost = set(wanted.extras) - {pep503(e) for e in older.extras}
+    return Held(
+        *(wanted.text, (), wanted.where, newest, missing, first, days.get(first)),
+        *(instead, days.get(instead), back, tuple(sorted(lost)), older.silent),
+    )
+
+
+def _follow(pypi: PyPI, roots: Iterable[Wanted]) -> Iterator[Held]:
+    """Every dependency that asks for such a name, as far as the newest releases lead."""
+    read: dict[str, set[str]] = defaultdict(set)
+    level: list[tuple[Wanted, tuple[str, ...]]] = []
+
+    def go_on(wanted: Wanted, through: tuple[str, ...]) -> None:
+        new = {"", *wanted.extras} - read[wanted.name]
+        if new and len(read) <= _MOST:
+            read[wanted.name] |= new
+            level.append((wanted, through))
+
+    for root in roots:
+        go_on(root, ())
+    while level:
+        now, level = level, []
+        pypi.many(pypi.project, ((w.name,) for w, _ in now))
+        chosen = []
+        for wanted, through in now:
+            project = pypi.known(wanted.name)
+            if project is not None and (allowed := _allowed(project, wanted)):
+                chosen.append((wanted, through, project, allowed))
+        pypi.many(pypi.release, ((w.name, allowed[0]) for w, _, _, allowed in chosen))
+        releases = []
+        for wanted, through, project, allowed in chosen:
+            try:
+                release = pypi.release(wanted.name, allowed[0])
+            except Unanswered:
+                continue
+            releases.append((wanted, through, project, allowed, _asked(release, wanted.extras)))
+        pypi.many(pypi.state, ((w.name,) for *_, asked in releases for w, _ in asked))
+        for wanted, through, project, allowed, asked in releases:
+            for child, _ in asked:
+                go_on(replace(child, where=wanted.where), (*through, wanted.text))
+            release = pypi.release(wanted.name, allowed[0])
+            if missing := _missing(pypi, release, wanted.extras):
+                yield replace(_hold(pypi, wanted, project, allowed, missing), through=through)
+
+
+# ------------------------------------------------------------------- the project
+
+
+def _own(pypi: PyPI, path: Path, packages: Iterable[str]) -> dict[str, Project]:
+    """The packages of this repository that are on PyPI, and not another one with that name."""
+    pypi.many(pypi.project, ((package,) for package in packages))
+    known = {package: found for package in packages if (found := pypi.known(package))}
+    here = f"github.com/{repository(path)}".lower() if known else ""
+    ends = re.compile(re.escape(here) + r"(?:\.git)?(?:[/#?]|$)")
+    return {
+        package: found
+        for package, found in known.items()
+        if here != "github.com/" and any(ends.search(page) for page in found.pages)
+    }
+
+
+def _asks(pypi: PyPI, path: Path, project: Written, report: Report) -> None:
+    """The requirements and the locked packages that PyPI does not have."""
+    places: dict[str, list[Wanted]] = defaultdict(list)
+    for w in project.wanted:
+        if only_for(w.marker) is not None:
+            places[w.name].append(w)
+    asked: dict[str, tuple[str, ...]] = {}  # name -> what of ours on PyPI asks for it
+    for package, found in _own(pypi, path, sorted(project.packages)).items():
+        extras = tuple(sorted(pep503(extra) for extra in found.release.extras))
+        pypi.many(pypi.state, ((w.name,) for w, _ in _asked(found.release, extras)))
+        for w, _ in _asked(found.release, extras):
+            if pypi.state(w.name) in NOTHING:
+                asked[w.name] = (*asked.get(w.name, ()), f"{package} {found.newest}")
+    for name in sorted({n for n in {*places, *project.locked, *asked} if pypi.state(n) in NOTHING}):
+        wanted = places[name]
+        beside = next((w.beside for w in wanted if w.beside), "")
+        version, lock = project.locked.get(name, ("", ""))
+        source = next((w.source for w in wanted if w.source), "")
+        source = source or ("this repository" if name in project.packages else "")
+        ours = " and ".join(dict.fromkeys(asked.get(name, ())))
+        if ours:
+            here = f"Here it comes from {source}, but y" if source else "Y"
+            why = f"{here}our {ours} on PyPI asks for it, and sends its users there."
+        elif beside.startswith("tool.poetry"):
+            why = f"Poetry asks PyPI before your other index, unless you name it ({beside})."
+        elif beside:
+            why = f"With {beside} PyPI is asked too, and the higher version of the two is taken."
+        elif version:
+            why = f"{lock} took {version} from PyPI, and it is not there any more."
+        elif not source:
+            why = "It cannot be installed from there."
+        else:
+            report.apart.append(name)
+            continue
+        where = tuple(dict.fromkeys(w.where for w in wanted)) or ((lock,) if lock else ())
+        report.asks.append(Asked(_look(pypi, name), where, why))
+
+
+def _look(pypi: PyPI, name: str) -> Missing:
+    return Missing(name, pypi.state(name), pypi.refuses(name))
+
+
+def read(path: Path, *, exclude: Sequence[str] = ()) -> Report:
+    """Ask PyPI about every name that a project asks for, or tells people to install."""
+    project, pypi = written(path), PyPI()
+    report = Report(files=project.files, unread=project.unread)
+    said: dict[str, dict[str, str]] = defaultdict(dict)
+    for place, command in installcommands.in_project(path, exclude):
+        for name in command.names:
+            said[name][place] = command.beside
+    names = {*(w.name for w in project.wanted), *project.locked, *said}
+    if names and pypi.state(min(names)) == pypi.state(max(names)) == UNKNOWN:
+        raise ScanError("PyPI did not answer, so no name was checked.")
+    pypi.many(pypi.state, ((name,) for name in names))
+
+    _asks(pypi, path, project, report)
+    roots = [
+        w
+        for w in project.wanted
+        if not w.source and w.name not in project.packages and only_for(w.marker) is not None
+    ]
+    for held in _follow(pypi, roots):
+        name = pep503(held.package.partition("[")[0])
+        report.held.append(replace(held, locked=project.locked.get(name, ("", ""))[0]))
+    told = {*(a.missing.name for a in report.asks), *report.apart}
+    for name in sorted(set(said) - told):
+        if pypi.state(name) in NOTHING:
+            beside = next((b for b in said[name].values() if b), "")
+            why = (
+                f"With {beside} pip asks PyPI too, and takes the higher version." if beside else ""
+            )
+            report.says.append(Asked(_look(pypi, name), tuple(said[name]), why))
+    report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
+    return report
+
+
+# ------------------------------------------------------------------- the words
+
+
+def _some(items: Sequence[str], shown: int = 6) -> str:
+    more = f" and {len(items) - shown} more" if len(items) > shown else ""
+    return ", ".join(items[:shown]) + more
+
+
+def _wrap(text: str, indent: int = 6) -> list[str]:
+    pad, text = " " * indent, strip_control(text)
+    return textwrap.wrap(
+        text, 100, initial_indent=pad, subsequent_indent=pad, break_on_hyphens=False
+    )
+
+
+def _held_lines(held: Held) -> Iterator[str]:
+    yield from _wrap(f"{held.package}  {held.where}", 2)
+    if held.through:
+        yield from _wrap(f"through {' > '.join(held.through)}")
+    by_state: dict[str, list[str]] = defaultdict(list)
+    for m in held.missing:
+        by_state[m.what].append(f"{m.name} ({m.only})" if m.only else m.name)
+    asked = "; ".join(f"{_some(names, 3)}, and {what}" for what, names in by_state.items())
+    text = f"{held.newest} asks for {asked}. "
+    if held.instead == UNKNOWN:
+        text += "PyPI did not answer about its older releases."
+    elif not held.instead:
+        text += "Every release that you allow does, so none can be installed."
+    else:
+        day = f" of {held.day.day} {held.day:%B %Y}" if held.day else ""
+        far = f"{held.back} release{'s' * (held.back > 1)} back"
+        text += (
+            f"The newest one that does not is {held.instead}{day}, {far}: pip and uv give you "
+            "that one or an older one, without saying why."
+        )
+        if held.unsure:
+            text += " It only has source code, so it may ask for one too."
+        if held.lost:
+            text += f" It has no extra called {' or '.join(held.lost)}."
+        if held.locked and held.locked != held.instead:
+            text += f" Your lockfile has {held.locked}."
+    yield from _wrap(text)
+
+
+def lines(report: Report) -> Iterator[str]:
+    """The report, for people."""
+    if report.held:
+        yield "The newest release asks for a name that PyPI does not have, so you get an older one:"
+        for held in report.held:
+            yield from _held_lines(held)
+        yield ""
+    for title, listed in (
+        ("Your project asks for names that PyPI does not have:", report.asks),
+        ("Your files tell people to install names that PyPI does not have:", report.says),
+    ):
+        if listed:
+            yield title
+        groups: dict[tuple[str, ...], list[str]] = defaultdict(list)
+        for asked in listed:
+            groups[asked.missing.what, asked.why, *asked.where].append(asked.missing.name)
+        for (what, why, *where), names in groups.items():
+            yield from _wrap(f"{_some(names, 9)}  {_some(where)}", 2)
+            yield from _wrap(f"{what[0].upper()}{what[1:]}. {why}".rstrip())
+        if listed:
+            yield ""
+    every = [m for h in report.held for m in h.missing]
+    every += [a.missing for a in (*report.asks, *report.says)]
+    if any(m.state in (NOBODY, EMPTY) and not m.refused for m in every):
+        yield from _wrap(
+            "Anybody can register a name that nobody has, and whoever has one can publish under it "
+            "at any time. Then their code is what gets installed. PyPI blocks some names, and "
+            "that cannot be seen from outside.",
+            0,
+        )
+    if refused := {m.name: m.refused for m in every if m.refused}:
+        shown = _some([f"{name} ({why})" for name, why in sorted(refused.items())], 4)
+        yield from _wrap(f"PyPI would not give these to anybody: {shown}.", 0)
+    if not report.files:
+        yield "No requirements here (pyproject.toml, requirements.txt, setup.cfg, setup.py):"
+        yield "this is only about the install commands."
+    elif not report.found and report.complete:
+        yield "PyPI has every name that this project asks for."
+    elif not report.found:
+        yield "PyPI has the names that could be checked, but these could not:"
+    if report.apart:
+        yield from _wrap(f"Not on PyPI, and not taken from there: {_some(report.apart)}.", 0)
+    if report.silent:
+        yield from _wrap(
+            "These only have source code, so PyPI does not know what they ask for: "
+            f"{_some(report.silent)}.",
+            0,
+        )
+    if report.unread:
+        yield from _wrap(f"NOT CHECKED, because they cannot be read: {_some(report.unread)}.", 0)
+    if report.unknown:
+        yield from _wrap(f"NOT CHECKED, because PyPI did not answer: {_some(report.unknown)}.", 0)
+    yield f"Asked PyPI about {report.names} names. Nothing was installed or run."

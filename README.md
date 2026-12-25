@@ -32,6 +32,15 @@ Until 0.116.0 depquiet missed them too.
 uvx depquiet history
 ```
 
+**Does your project ask PyPI for a name that nobody has there?** Whoever registers it decides what you install next. Nothing
+warns you: when the newest release of a package asks for such a name, pip and uv go back to an older one, without saying why.
+depquiet reads your requirements, what your dependencies ask for, and the install commands in your files
+([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md)).
+
+```bash
+uvx depquiet names
+```
+
 **Which AI models does your project ask for, and until when do they work?**
 [Paste your `requirements.txt` in this page](https://samuelrojas-dev.github.io/depquiet/) to see it now,
 without installing anything.
@@ -541,6 +550,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [PHP applications](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md) | Magento, Moodle, Mautic and others, checked by the name their advisories use, which no lockfile holds |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [What could not be checked](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md) | packages from git, a URL, a branch or a fork: how their code is compared with the fix, how often that is right, which are listed as not checked, and what other scanners say |
+| [Names that nobody has](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md) | `depquiet names`: names that your project, your dependencies or your documents ask PyPI for and anybody could take |
 | [AI models that are switched off](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/models.md) | `depquiet models`: the models that your code asks for, and the ones that your packages choose when you do not. `depquiet rehearse`: your program on the day they go |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |

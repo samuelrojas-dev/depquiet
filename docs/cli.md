@@ -172,6 +172,20 @@ depquiet history --json
 Exit codes: `0` none, `1` malware found, `2` it cannot tell (a shallow clone, no lockfile, or git or
 OSV.dev did not answer).
 
+## Names that nobody has on PyPI (`depquiet names`)
+
+Does this project ask PyPI for a name that nobody has there? Whoever registers it decides what you install next. It reads your
+requirements, what your dependencies ask for, and the install commands in your files ([Names](names.md)).
+
+```bash
+depquiet names                       # this project
+depquiet names ../other --exclude 'docs/*'
+depquiet names --json
+```
+
+Exit codes: `0` PyPI has every name, `1` there is one that it does not have, `2` none among those that it could check, and there is
+something that it could not.
+
 ## AI models that are switched off (`depquiet models`)
 
 Which AI models does this project ask for, and until when do they work? It reads your files and the

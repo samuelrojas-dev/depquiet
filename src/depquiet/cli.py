@@ -372,6 +372,59 @@ def models_main(argv: list[str]) -> int:
     return 1 if report.sure else 0
 
 
+def names_main(argv: list[str]) -> int:
+    """``depquiet names``: 1 for a name that PyPI does not have, 2 when it could not tell, or 0."""
+    from depquiet import names
+    from depquiet.scanners import ScanError
+
+    parser = argparse.ArgumentParser(
+        prog="depquiet names",
+        description=(
+            "Does this project ask PyPI for a name that nobody has there? Whoever registers it "
+            "decides what you install next. Reads your requirements, what the newest release of "
+            "each dependency asks for, and the install commands in your files. Sends the names "
+            "to PyPI. Installs nothing and runs nothing."
+        ),
+        epilog=(
+            "Exit code 1: there is one. Exit code 2: there is none among the names that it could "
+            "check, and PyPI did not answer about some, or a file could not be read, or the "
+            "project has no requirements."
+        ),
+    )
+    parser.add_argument(
+        "path",
+        nargs="?",
+        type=Path,
+        default=Path(),
+        help="the project (default: this directory)",
+    )
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="GLOB",
+        help="leave out the install commands of some files, such as 'docs/*' (can be repeated)",
+    )
+    parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    args = parser.parse_args(argv)
+    if not args.path.is_dir():
+        print(f"depquiet names: {args.path} is not a directory", file=sys.stderr)
+        return 2
+    try:
+        report = names.read(args.path, exclude=args.exclude)
+    except ScanError as exc:
+        print(f"depquiet names: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        json.dump(report.to_dict(), sys.stdout, indent=2)
+        print()
+    else:
+        print("\n".join(names.lines(report)))
+    if report.found:
+        return 1
+    return 0 if report.complete else 2
+
+
 def rehearse_main(argv: list[str]) -> int:
     """``depquiet rehearse``: run a program as if it were another day. Exits as the program does."""
     from datetime import date, timedelta
@@ -826,6 +879,8 @@ def _main(argv: list[str] | None = None) -> int:
         return models_main(effective[1:])
     if effective and effective[0] == "rehearse":
         return rehearse_main(effective[1:])
+    if effective and effective[0] == "names":
+        return names_main(effective[1:])
     if effective and effective[0] == "mcp":
         # The MCP server (depquiet-mcp), as a subcommand too: registries run a
         # PyPI server as `uvx <package> ...`, which is the `depquiet` script.
@@ -857,6 +912,7 @@ other commands:
   depquiet stats --from-json F      counts by verdict, reason and severity
   depquiet org OWNER                what scanners miss across a GitHub organization's repos
   depquiet history                  did this project ever depend on malware? reads all of git
+  depquiet names                    names you ask PyPI for that nobody has: anybody can take them
   depquiet models                   AI models you ask for that are switched off, or soon will be
   depquiet rehearse -- COMMAND      run your program as if those models were off already
   depquiet advisory <ID|FILE>       which published versions an advisory really flags
