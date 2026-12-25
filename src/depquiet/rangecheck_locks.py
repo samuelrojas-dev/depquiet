@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import io
 import json
-import os
 import re
 import subprocess
 import tarfile
@@ -46,6 +45,7 @@ from pathlib import Path
 from typing import Any
 
 from depquiet.fixevidence import Commit, Dist, fix_commits
+from depquiet.gitenv import git_env
 from depquiet.mavenversion import MavenVersion
 from depquiet.rangecheck import Missed, Sources, compare, ghsa_alias_rule, has_fix, still_has
 
@@ -428,7 +428,7 @@ def _is_merge(commit: Commit) -> bool | None:
                 capture_output=True,
                 text=True,
                 timeout=120,
-                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+                env=git_env(),
                 check=False,
             )
 

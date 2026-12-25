@@ -41,6 +41,7 @@ from depquiet.corrections import Correction, group, title, without_test_browsers
 from depquiet.corrections import check as check_corrections
 from depquiet.dependabot_check import config as dependabot_config
 from depquiet.fixevidence import HTTP_STATUS, _get_json
+from depquiet.gitenv import git_env
 from depquiet.open_ranges import OpenRange
 from depquiet.open_ranges import check as check_open_ranges
 from depquiet.parsers.osv import _LOCKFILE_PARSERS, parse_lockfiles, parse_runtimes
@@ -235,7 +236,7 @@ def _git_lockfiles(repo: str) -> dict[str, str] | None:
     by one hit its rate limit on large repositories (microsoft/vscode, December 2026).
     Symlinks are left out: the file they point to is listed under its own path."""
     with tempfile.TemporaryDirectory(prefix="depquiet-org-tree-") as tmp:
-        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        env = git_env()
 
         def git(*args: str, stdin: str | None = None, timeout: int = 300) -> Any:
             return subprocess.run(

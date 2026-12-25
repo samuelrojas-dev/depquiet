@@ -44,6 +44,7 @@ from the project or its dependencies:
 | `--fix` | `uv lock --upgrade-package`, or `npm install pkg@version` for a package the project already gets from npm; nothing for other ecosystems | Yes: npm 11 and older run install scripts; npm 12 only the ones you allow |
 | `depquiet history` | `git log`, `git cat-file` and other commands that read the repository; in a partial clone, `git fetch` for the old lockfiles it lacks | No |
 | Any scan of a git clone | `git remote get-url origin` and, for a [known application](docs/applications.md), `git describe --tags` | No |
+| Any scan of a project that takes a package from GitHub | `git fetch`, `diff`, `diff-tree` and `log` in empty temporary folders, to list the files of that package's releases ([why](docs/not-checked.md)). Nothing is checked out or run | No |
 
 Run those modes on code you trust, as you would `pip install` or `npm install`. In CI,
 treat a pull request from a fork accordingly; the Action's `fix-pr` refuses to run on pull
@@ -52,8 +53,9 @@ produced and start no scanner.
 
 ## What depquiet sends over the network
 
-Only package names, versions and advisory or CVE ids, never source code. `--offline` turns
-off every request depquiet makes itself:
+Only package names, versions and advisory or CVE ids, and the public or private address of a
+package that your project takes from GitHub. Never source code. `--offline` turns off every
+request depquiet makes itself:
 
 | Endpoint | When | What is sent |
 |---|---|---|
@@ -61,6 +63,7 @@ off every request depquiet makes itself:
 | `www.cisa.gov` (KEV catalog) | `--kev` | nothing (the catalog is downloaded) |
 | `api.osv.dev` | every scan of npm or Python dependencies, to find [known malware](docs/malware.md); lockfiles that depquiet looks up itself; `depquiet history`; advisories reported without a CVE id (npm audit); a [known PHP application](docs/applications.md) | names and versions of the locked packages, private ones included; for `history`, the names in every past lockfile, and versions only of packages that ever had a malicious release; advisory ids; the application's public name and version |
 | `registry.npmjs.org`, `pypi.org` | a release is reported as malware | the name and version of that release |
+| `github.com`, `raw.githubusercontent.com` | a package comes from GitHub, as a fork or a commit, and an advisory names it: [its code is compared with the fix](docs/not-checked.md) | the address of that repository, its commit, and the paths of the files that the fix changed |
 | `pypi.org` | `--license` | package names and versions |
 
 The scanners depquiet starts (pip-audit, npm, uv, Trivy) reach their own registries and

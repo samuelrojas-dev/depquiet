@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from depquiet import elsewhere
+
 
 @pytest.fixture(autouse=True)
 def _no_cve_alias_lookups(request, monkeypatch):
@@ -81,6 +83,18 @@ def _no_elsewhere_lookups(request, monkeypatch):
     Tests of that opt in with ``@pytest.mark.elsewhere_lookups`` and fake the answers.
     """
     if request.node.get_closest_marker("elsewhere_lookups") is None:
-        monkeypatch.setattr("depquiet.elsewhere.unknown", lambda *a, **k: [])
+        monkeypatch.setattr("depquiet.elsewhere.unnumbered", lambda *a, **k: elsewhere.Unnumbered())
         monkeypatch.setattr("depquiet.elsewhere.is_fork", lambda *a, **k: False)
         monkeypatch.setattr("depquiet.elsewhere.name_them", lambda found, *a, **k: found)
+
+
+@pytest.fixture(autouse=True)
+def _no_code_reading(request, monkeypatch, tmp_path):
+    """Scans in tests must not read code on GitHub, or the user's cache of fixes.
+
+    Tests of that opt in with ``@pytest.mark.fork_code`` and fake GitHub.
+    """
+    monkeypatch.setattr("depquiet.forkread.CACHE_DIR", tmp_path / "fixes")
+    if request.node.get_closest_marker("fork_code") is None:
+        monkeypatch.setattr("depquiet.forkread.read_code", lambda *a, **k: {})
+        monkeypatch.setattr("depquiet.forkread.read_alerts", lambda *a, **k: None)

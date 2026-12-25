@@ -43,6 +43,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.118.0] - 2026-12-24
+
+depquiet reads the code of the forks that you build, and says whether they have the fix.
+
+### Added
+- The code of a package with no release to compare (a fork or a folder in `go.mod`, a branch in `composer.lock`,
+  a commit in `requirements.txt` or `Pipfile.lock`) is compared with the fix of each advisory. If it lacks the
+  fix, it is an alert like any other. If it does not have the bug, the package is listed under CHECKED IN THE
+  CODE. What the code does not settle is still listed as not checked. [How it
+  works](docs/not-checked.md#the-code-is-compared-with-the-fix), and [how often it is
+  right](benchmarks/fork_check/README.md).
+- The same for a package from git that has a version number. A fork can have the fix and keep the old number:
+  its alert is filtered then, with the reason `fixed_in_code`.
+- The evidence is in every report: the commit, the files, and the release that they are the same as, or how many
+  lines were found. `depquiet explain` shows it for one alert. In `--json`, an alert has `fix_reading` and
+  `by_code`, and `checked_in_code` lists the packages that do not have some bugs. The MCP server's answer has
+  `fix_reading` and `checked_in_code`.
+- When GitHub does not answer, the report says so, and what could not be read stays not checked.
+
+### Changed
+- The alert of a fork went to REVIEW. Now its code decides, and it goes to REVIEW when that settles nothing.
+- An alert that is in CISA's list of exploited vulnerabilities goes to REVIEW, and not to ACTION, when the code
+  has the fix: there is nothing to update.
+- When a package comes from GitHub and an advisory names it, a scan asks GitHub for the files of the fix, and
+  uses `git fetch` in a temporary folder ([what is sent](SECURITY.md#what-depquiet-sends-over-the-network)).
+  `--offline` turns it off.
+
+### Fixed
+- In a git hook of a linked worktree (`git worktree`), `--range-check` and `--fix-evidence` marked the project's
+  main repository as bare, and git said there "this operation must be run in a work tree". Git gives the hook the
+  name of the repository in `GIT_DIR`, and depquiet's temporary ones used it. `git config core.bare false` repairs
+  one.
+- A lockfile with nothing but packages from git ended in an error when pip-audit was not installed.
+- An alert from `pnpm audit` did not say that the package comes from git.
+
 ## [0.117.0] - 2026-12-24
 
 Your next scan can show alerts that were always there: see *Security*.

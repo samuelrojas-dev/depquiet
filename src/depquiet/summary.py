@@ -12,7 +12,14 @@ from pathlib import Path
 from depquiet import malware
 from depquiet.corrections import Correction
 from depquiet.fixcheck import FixCheck
-from depquiet.models import FilterReason, ScanResult, epss_percent, first_items
+from depquiet.models import (
+    FilterReason,
+    ScanResult,
+    TriageResult,
+    advisory_url,
+    epss_percent,
+    first_items,
+)
 from depquiet.rangecheck import Missed
 
 _SHOWN = 10  # rows for one package and release in the corrections table
@@ -69,8 +76,9 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
 
     if not result.results:
         clean = "" if result.partial else "No vulnerabilities found. 🎉"
-        lines += [text for text in ("The scanner reports nothing." if missed else clean,) if text]
-        lines += _not_checked(result)
+        found = "The scanner reports nothing." if missed else clean
+        lines += [found, ""] if found else []
+        lines += [*_not_checked(result), *_checked_in_code(result)]
         return "\n".join(lines).rstrip("\n")
 
     lines.append("Priorities guide triage. Product impact remains under investigation.")
@@ -102,10 +110,11 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
             if r.vuln.url:
                 cve = f"[{r.vuln.cve}]({_md_url(r.vuln.url)})"
             lines.append(f"| {cve} | `{r.vuln.package}` | {sev} | {epss} | {fix} |")
-        lines.append("")
+        lines += ["", *_from_git(result.action)]
 
     lines.extend(_fix_checks(result))
     lines.extend(_not_checked(result))
+    lines.extend(_checked_in_code(result))
 
     # Review items table (collapsed if >5)
     if result.review:
@@ -128,10 +137,9 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
         if any(doubts.values()):
             lines.append("")
             lines += [f"- `{name}`, malware? {why}" for name, why in doubts.items() if why]
+        lines += ["", *_from_git(result.review)]
         if len(result.review) > 5:
-            lines.append("")
-            lines.append("</details>")
-        lines.append("")
+            lines += ["</details>", ""]
 
     # Filtered breakdown (collapsed)
     if result.filtered:
@@ -149,6 +157,7 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
             FilterReason.IGNORED: "Suppressed (.depquiet-ignore)",
             FilterReason.OUTSIDE_RANGE: "Outside GitHub's own range",
             FilterReason.WRONG_PACKAGE: "Advisory is about another product",
+            FilterReason.FIXED_IN_CODE: "Its code does not have the bug",
         }
 
         lines.append("<details>")
@@ -172,6 +181,21 @@ def render_summary(result: ScanResult, missed: int = 0) -> str:
     return "\n".join(lines)
 
 
+def _from_git(results: list[TriageResult]) -> list[str]:
+    """Where the packages that no registry gives come from, and what their code shows."""
+    lines: list[str] = []
+    apart = [r.vuln for r in results if r.vuln.locked_from]
+    for package, origin in dict.fromkeys((v.package, v.locked_from) for v in apart):
+        about = [v for v in apart if (v.package, v.locked_from) == (package, origin)]
+        read = [f"- {v.cve}: {_cell(v.fix_reading.text)}" for v in about if v.fix_reading]
+        fork = "" if read or not about[0].from_fork else " A fork may have the fix: look there."
+        lines += [f"`{_cell(package)}` is taken from {_cell(origin)}.{fork}", ""]
+        if read:
+            lines += ["<details>", "<summary>What its code shows</summary>", "", *read, ""]
+            lines += ["</details>", ""]
+    return lines
+
+
 def _not_checked(result: ScanResult) -> list[str]:
     """The locked packages with no release that an advisory can be compared with."""
     if not result.not_checked:
@@ -190,6 +214,26 @@ def _not_checked(result: ScanResult) -> list[str]:
         shown = first_items(links, _SHOWN) or "—"
         lines.append(f"| `{_cell(one.package)}`{severity} | {_cell(one.why)} | {shown} |")
     return [*lines, ""]
+
+
+def _checked_in_code(result: ScanResult) -> list[str]:
+    """The packages without a release to compare whose code does not have some known bugs."""
+    if not result.checked_in_code:
+        return []
+    n = len(result.checked_in_code)
+    packages = f"{n} package{'' if n == 1 else 's'} with no release to compare"
+    lines = [
+        "<details>",
+        f"<summary>✅ Checked in the code: {packages}</summary>",
+        "",
+        "| Package | Taken from | Its code does not have the bug of |",
+        "|---------|------------|-----------------------------------|",
+    ]
+    for one in result.checked_in_code:
+        links = [f"[{name}]({advisory_url(name)})" for name, _ in one.readings]
+        shown = first_items(links, _SHOWN)
+        lines.append(f"| `{_cell(one.package)}` | {_cell(one.source)} | {shown} |")
+    return [*lines, "", "</details>", ""]
 
 
 def _fix_checks(result: ScanResult) -> list[str]:

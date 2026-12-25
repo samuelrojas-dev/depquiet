@@ -26,6 +26,7 @@ from depquiet.models import (
     DecisionChange,
     DependencyEvidence,
     FilterReason,
+    FixReading,
     ScanResult,
     TriageResult,
     Verdict,
@@ -348,6 +349,16 @@ def explain_triage(tr: TriageResult, kev_checked: bool | None = True) -> Explana
             )
         )
 
+    if reading := tr.vuln.fix_reading:
+        signals.append(
+            Signal(
+                name="Fix in the code",
+                value=reading.verdict,
+                effect={"has": "filtered", "lacks": "escalated"}.get(reading.verdict, "review"),
+                detail=f"{reading.text}: {reading.fix}",
+            )
+        )
+
     if tr.vuln.wrong_package:
         signals.append(
             Signal(
@@ -479,6 +490,10 @@ def find_cve_in_json(data: dict[str, Any], cve_id: str) -> TriageResult | None:
         application=str(entry.get("application") or ""),
         advisory_name=str(entry.get("advisory_name") or ""),
         manifest=str(entry.get("manifest") or ""),
+        locked_from=str(entry.get("locked_from") or ""),
+        from_fork=entry.get("from_fork") is True,
+        by_code=entry.get("by_code") is True,
+        fix_reading=FixReading.from_dict(entry.get("fix_reading")),
         is_direct=entry.get("is_direct") is not False,
     )
     reasons = [

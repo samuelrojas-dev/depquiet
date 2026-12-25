@@ -15,8 +15,9 @@ alerts, real ones included.
 
 ## How it works
 
-depquiet filters one kind of alert on its own: what only development pulls in. Everything
-else it keeps, and it sorts and explains it:
+depquiet filters two kinds of alerts on its own: what only development pulls in, and what does
+not have the bug (the advisory is about [another product](wrong-packages.md), or the code
+already has the fix). Everything else it keeps, and it sorts and explains it:
 
 | Signal | Effect |
 |---|---|
@@ -25,6 +26,7 @@ else it keeps, and it sorts and explains it:
 | **Reachability** | Never filters. A production package that nothing imports, directly or through the production dependencies that bring it in, is shown for **review**: another library may load it at runtime |
 | **Test-only use** | Never filters. A production package imported only from test files is shown for **review**: an ORM loads its database driver from a dialect name (Sequelize, TypeORM, Knex and `pg`), Next.js loads `sharp`, PyJWT loads `cryptography`, and no import names them |
 | **EPSS scoring** | Off by default: EPSS only orders the report (known exploited first, then highest EPSS). With `--epss-threshold`, alerts scoring below it are filtered. EPSS is keyed by CVE id: pip-audit and uv audit give it as an alias, and for `npm audit`, which reports only GitHub advisory ids, depquiet looks the CVE up on OSV.dev (cached) |
+| **The fix is in the code** | A package from git or a fork keeps an old version number after somebody fixes it. depquiet compares its code with the fix: **filtered** when the code does not have the bug, and **review** when nobody can tell ([how](not-checked.md#the-code-is-compared-with-the-fix)) |
 | **Community templates** | A built-in template never dismisses on its own: when it matches, its note is added to the review. Custom templates without conditions, `.depquiet-ignore` and policy rules are your explicit dismissals |
 
 **Bundled frontends:** like `npm audit --omit=dev`, depquiet treats `devDependencies` as

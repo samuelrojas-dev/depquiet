@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import io
 import json
-import os
 import re
 import subprocess
 import sys
@@ -58,6 +57,7 @@ from depquiet.fixevidence import (
     fix_commits,
     project_site_dirs,
 )
+from depquiet.gitenv import git_env
 from depquiet.parsers.osv import parse_lockfiles, requirement_variants
 from depquiet.pynames import pep503
 
@@ -252,7 +252,7 @@ def _git_diff(commit: Commit) -> str | None:
     if not re.fullmatch(r"[0-9a-f]{40}", commit.sha):
         return None
     with tempfile.TemporaryDirectory(prefix="depquiet-range-") as tmp:
-        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        env = git_env()
 
         def git(*args: str) -> subprocess.CompletedProcess[str]:
             return subprocess.run(
@@ -270,7 +270,9 @@ def _git_diff(commit: Commit) -> str | None:
             url = f"https://github.com/{commit.owner}/{commit.repo}"
             if git("fetch", "-q", "--depth=2", url, commit.sha).returncode:
                 return None
-            done = git("diff", "--unified=0", "--no-renames", "FETCH_HEAD^1", "FETCH_HEAD")
+            # Not "git diff", which obeys the user's settings: another program can write it.
+            show = ("diff-tree", "-p", "--unified=0", "--no-renames")
+            done = git(*show, "FETCH_HEAD^1", "FETCH_HEAD")
         except (OSError, subprocess.TimeoutExpired):
             return None
         return done.stdout if done.returncode == 0 else None

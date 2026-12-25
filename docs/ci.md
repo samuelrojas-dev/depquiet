@@ -23,8 +23,9 @@ with ratings) to gate on it.
 - `3` — depquiet itself failed: an unexpected error, which is a bug. It prints one line to
   report and never counts as a clean scan; `DEPQUIET_DEBUG=1` shows the traceback.
 
-A package that [could not be compared](not-checked.md) with its advisories is listed, and does not change
-the exit code. To stop a build on one, read `not-checked` from the Action or `packages` from `--json`.
+A fork whose [code lacks a fix](not-checked.md) is an ordinary alert, and counts. A package that could not be
+checked is listed, and does not change the exit code. To stop a build on one, read `not-checked` from the Action
+or `packages` from `--json`.
 
 ## Set it up in one command (`depquiet init --github`)
 

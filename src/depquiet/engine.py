@@ -21,7 +21,7 @@ from itertools import chain
 from pathlib import Path
 from typing import Any, Protocol
 
-from depquiet import applications, elsewhere, malware
+from depquiet import applications, elsewhere, forkread, malware
 from depquiet.corrections import wrong_package
 from depquiet.cve_aliases import resolve_cve_aliases
 from depquiet.depgraph import OTHER_ECOSYSTEMS, DependencyGraph
@@ -33,7 +33,6 @@ from depquiet.models import (
     DecisionChange,
     DependencyEvidence,
     FilterReason,
-    NotChecked,
     ScanResult,
     Severity,
     TriageResult,
@@ -43,6 +42,7 @@ from depquiet.models import (
     first_items,
     package_key,
 )
+from depquiet.npm_semver import match_npm_range
 from depquiet.parsers.dependabot import DependabotParser
 from depquiet.parsers.govulncheck import GovulncheckParser, is_govulncheck
 from depquiet.parsers.grype import GrypeParser
@@ -201,6 +201,7 @@ def _scan_each(
         packages=set().union(*(part.packages for _, part in parts)),
         alerted=set().union(*(part.alerted for _, part in parts)),
         not_checked=[one for _, part in parts for one in part.not_checked],
+        checked_in_code=[one for _, part in parts for one in part.checked_in_code],
     )
 
 
@@ -305,7 +306,8 @@ def scan(
     packages: set[tuple[str, str]] = set()
     audit = _Audit()
     apart: list[elsewhere.Elsewhere] = []
-    not_checked: list[NotChecked] = []
+    unnumbered = elsewhere.Unnumbered()
+    web = forkread.GitHub()
     if audit_json is not None:
         # Use provided JSON (piped input or testing)
         # Auto-detect format — check SBOMs first, then scanner outputs
@@ -409,10 +411,10 @@ def scan(
             if audit.resolved:
                 apart = [e for e in apart if e.ecosystem]
             apart = elsewhere.name_them(apart, audit.packages, offline=skip_epss)
-            added, not_checked, unasked = _from_elsewhere(
-                apart, vulns, audit.packages, offline=skip_epss
+            added, unnumbered, unasked = _from_elsewhere(
+                apart, vulns, audit.packages, project, web, offline=skip_epss
             )
-            vulns += added
+            vulns += added + unnumbered.alerts
             if unread:
                 unasked = (
                     "The packages that come from git, a file or a fork could not be read in "
@@ -443,14 +445,21 @@ def scan(
         malware.question(vulns)
 
     forks: dict[elsewhere.Elsewhere, bool] = {}
+    numbered: list[tuple[Vulnerability, elsewhere.Elsewhere]] = []
     for vuln in vulns:
-        if one := _origin(vuln, apart):
+        if not vuln.by_code and (one := _origin(vuln, apart)):
             if one not in forks:
                 forks[one] = not skip_epss and elsewhere.is_fork(one)
             vuln.locked_from, vuln.from_fork = one.source, forks[one]
+            numbered.append((vuln, one))
+    if not skip_epss:
+        forkread.read_alerts(numbered, project, web)
     alerted = {
         key for key in packages if key[1] in {package_key(v.package, key[0])[1] for v in vulns}
     }
+    built = {v.locked_from for v in unnumbered.alerts}
+    alerted |= {package_key(e.fork, "Go") for e in apart if e.fork and e.source in built} & packages
+    not_checked, checked_in_code = unnumbered.not_checked, unnumbered.clear
 
     # In a run that merges ecosystems, what this one leaves out is scanned by another.
     partial = (bool(unscanned) and lockfiles is None) or not complete or bool(not_checked)
@@ -463,7 +472,11 @@ def scan(
     ):
         partial = True
         alone = "There is no composer.lock, so what the application depends on was not checked."
-    scan_note = " ".join(part for part in (scan_note, alone, unscanned) if part)
+    unread_code = " ".join(
+        f"{host} did not answer ({why}), so not all the code from git was compared with the fixes."
+        for host, why in sorted(web.silent.items())
+    )
+    scan_note = " ".join(part for part in (scan_note, alone, unread_code, unscanned) if part)
     if not vulns:
         return ScanResult(
             project_path=str(project),
@@ -475,6 +488,7 @@ def scan(
             source=source,
             packages=packages,
             not_checked=not_checked,
+            checked_in_code=checked_in_code,
         )
 
     # Step 2: Initialize filters
@@ -651,18 +665,23 @@ def scan(
             if note not in evidence.observations:
                 evidence.observations.insert(0, note)
 
+        reading = vuln.fix_reading
+        said = reading.verdict if reading else ""
         if vuln.locked_from:
-            evidence.observations.insert(
-                0,
-                f"The lockfile takes it from {vuln.locked_from}, and the advisory was compared "
-                f"with the version number it gives there."
-                + (
-                    " That is another repository than the one its registry names. A fork can have "
-                    "the fix and keep the old number, so look for it there."
-                    if vuln.from_fork
-                    else ""
-                ),
+            how = (
+                "which has no release number to compare."
+                if vuln.by_code
+                else "and the advisory was compared with the version number it gives there."
             )
+            if vuln.from_fork:
+                how += " That is another repository than the one its registry names."
+            if vuln.from_fork and not said:
+                how += " A fork can have the fix and keep the old number, so look for it there."
+            if reading:
+                how += f" Compared with {reading.fix}, {reading.text}."
+            evidence.observations.insert(0, f"The project takes it from {vuln.locked_from}, {how}")
+        if said == "has":
+            reasons.append(FilterReason.FIXED_IN_CODE)
 
         if vuln.outside_range:
             reasons.append(FilterReason.OUTSIDE_RANGE)
@@ -715,7 +734,7 @@ def scan(
             declared_unused
             or tested_only
             or not_called
-            or vuln.from_fork
+            or (said != "lacks" and (vuln.from_fork or vuln.by_code))
             or vuln.severity in (Severity.LOW, Severity.INFO)
         ):
             verdict = Verdict.REVIEW
@@ -807,6 +826,7 @@ def scan(
         packages=packages,
         alerted=alerted,
         not_checked=not_checked,
+        checked_in_code=checked_in_code,
     )
 
 
@@ -839,9 +859,11 @@ def _from_elsewhere(
     apart: list[elsewhere.Elsewhere],
     vulns: list[Vulnerability],
     audited: set[tuple[str, str]],
+    project: Path,
+    web: forkread.GitHub,
     *,
     offline: bool,
-) -> tuple[list[Vulnerability], list[NotChecked], str]:
+) -> tuple[list[Vulnerability], elsewhere.Unnumbered, str]:
     """What the scan did not look at among the packages that come from git, a file or a fork:
     their alerts, the ones without a number to compare, and a note when OSV.dev did not answer.
 
@@ -855,19 +877,35 @@ def _from_elsewhere(
             raise ScanError("--offline is set")
         added = [v for v in osv_alerts(listed) if not v.malware] if listed else []
         seen = {i for v in vulns + added for i in v.ids}
-        return added, elsewhere.unknown(rest, seen, offline=offline), ""
+        found = elsewhere.unnumbered(
+            rest,
+            seen,
+            offline=offline,
+            read_code=lambda asked: forkread.read_code(asked, project, web),
+        )
+        return added, found, ""
     except (ScanError, OSError) as e:
-        names = first_items(sorted({one.package for one in rest}), 5)
-        return [], [], f"Not checked, as they do not come from a registry: {names} ({e})."
+        left = first_items(sorted({one.package for one in rest}), 5)
+        note = f"Not checked, as they do not come from a registry: {left} ({e})."
+        return [], elsewhere.Unnumbered(), note
 
 
 def _origin(vuln: Vulnerability, apart: list[elsewhere.Elsewhere]) -> elsewhere.Elsewhere | None:
-    """The locked package the alert is about, when it does not come from a registry."""
+    """The locked package the alert is about, when it does not come from a registry. A commit in a
+    requirements file has no number there, and gets one from pip."""
     versions = malware.locked_versions(vuln)
     for one in apart:
-        if one.version in versions and elsewhere.same(one.package) == elsewhere.same(vuln.package):
+        if elsewhere.same(one.package) == elsewhere.same(vuln.package) and (
+            one.version in ("", *versions)
+            # pnpm audit gives the advisory's range, and not the version that is in it.
+            or _in_range(one.version, "" if versions else vuln.advisory_range)
+        ):
             return one
     return None
+
+
+def _in_range(version: str, advisory_range: str) -> bool:
+    return bool(advisory_range) and match_npm_range(version, advisory_range)[0] == "matched"
 
 
 def _unreported_malware(

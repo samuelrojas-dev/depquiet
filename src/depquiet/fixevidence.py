@@ -53,6 +53,7 @@ from typing import Any
 
 from depquiet.filters.dynamic_imports import python_dynamic_imports
 from depquiet.filters.reachability import _source_files, is_test_path
+from depquiet.gitenv import git_env
 from depquiet.pynames import pep503
 
 CACHE_DIR = Path.home() / ".cache" / "depquiet" / "fix-evidence"
@@ -181,7 +182,7 @@ def _git_files(url: str, sha: str) -> list[tuple[str, str]] | None:
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         return None  # a fetch by commit needs the full id
     with tempfile.TemporaryDirectory(prefix="depquiet-fix-") as tmp:
-        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        env = git_env()
 
         def git(*args: str) -> subprocess.CompletedProcess[str]:
             return subprocess.run(

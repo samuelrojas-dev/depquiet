@@ -56,6 +56,8 @@ _ALERT_FIELDS = (
     "epss_score",
     "url",
     "fix_evidence",
+    "locked_from",
+    "fix_reading",
 )
 
 
@@ -115,6 +117,7 @@ def triage_alerts(path: str, offline: bool = False, fix_evidence: bool = False) 
         "counts": counts,
         "packages": data.get("packages"),
         "not_checked": data.get("not_checked") or [],
+        "checked_in_code": data.get("checked_in_code") or [],
         "alerts": alerts,
         "notes": stderr or None,
         "next": (

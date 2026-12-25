@@ -44,6 +44,7 @@ _FILTER_TEXT = {
     FilterReason.IGNORED: "ignored in your depquiet configuration",
     FilterReason.OUTSIDE_RANGE: "outside the range GitHub's advisory gives",
     FilterReason.WRONG_PACKAGE: "the advisory is about another product",
+    FilterReason.FIXED_IN_CODE: "its code does not have the bug",
 }
 
 
