@@ -457,6 +457,12 @@ def test_reading_a_command(line: str, found: list[str]) -> None:
     assert [name for c in installcommands.commands(line) for name in c.names] == found
 
 
+def test_the_name_of_a_file_cannot_move_the_cursor(index: Index, tmp_path: Path) -> None:
+    write(tmp_path, a_md="pip install acme-gone\n")
+    (tmp_path / "a.md").rename(tmp_path / "a\x1b[2J.md")
+    assert not any("\x1b" in line for line in names.lines(names.read(tmp_path)))
+
+
 def test_a_command_that_looks_in_two_places(index: Index, tmp_path: Path) -> None:
     write(tmp_path, README_md="pip install acme-gpu -f https://acme.example/wheels\n")
     [said] = names.read(tmp_path).says

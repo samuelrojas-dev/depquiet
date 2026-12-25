@@ -29,6 +29,7 @@ from typing import Any
 
 from depquiet import installcommands
 from depquiet.dependabot_check import repository
+from depquiet.models import strip_control
 from depquiet.pynames import pep503
 from depquiet.pypi import (
     EMPTY,
@@ -357,14 +358,14 @@ def _some(items: Sequence[str], shown: int = 6) -> str:
 
 
 def _wrap(text: str, indent: int = 6) -> list[str]:
-    pad = " " * indent
+    pad, text = " " * indent, strip_control(text)
     return textwrap.wrap(
         text, 100, initial_indent=pad, subsequent_indent=pad, break_on_hyphens=False
     )
 
 
 def _held_lines(held: Held) -> Iterator[str]:
-    yield f"  {held.package}  {held.where}"
+    yield from _wrap(f"{held.package}  {held.where}", 2)
     if held.through:
         yield from _wrap(f"through {' > '.join(held.through)}")
     by_state: dict[str, list[str]] = defaultdict(list)
