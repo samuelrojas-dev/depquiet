@@ -5,11 +5,13 @@ name: site
 on:
   push:
     branches: [main]
-    paths:
+    paths: &paths
       - site/**
-      - research/2026-12-default-models/history.*
+      - research/2026-12-default-models/**
       - src/depquiet/data/ai_models.json
       - .github/workflows/site.yml
+  pull_request: # builds it as on main, and publishes nothing
+    paths: *paths
   schedule:
     - cron: "23 6 * * *"
   workflow_dispatch:
@@ -18,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: site
+  group: site-${{ github.ref }}
 
 jobs:
   build:
@@ -33,7 +35,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install .
+      - run: pip install . packaging
       - run: python site/build.py --again --out dist
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -46,7 +48,7 @@ jobs:
 
   publish:
     needs: build
-    if: needs.build.outputs.pages == 'true' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.pages == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
