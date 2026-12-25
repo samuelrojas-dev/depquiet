@@ -28,7 +28,7 @@ from depquiet.fixevidence import Dist
 HERE = pathlib.Path(__file__).resolve().parent
 TOP = "https://raw.githubusercontent.com/hugovk/top-pypi-packages/main/top-pypi-packages.json"
 LAST = dt.date(2027, 1, 31)
-LARGEST = 45_000_000  # bytes to download; the bigger ones are not read
+LARGEST = 80_000_000  # bytes to download; the bigger ones are not read
 
 
 def read(url):
@@ -50,27 +50,36 @@ def python_files(name, data):
                     yield i.name.split("/", 1)[-1].removeprefix("src/"), t.extractfile(i).read()
 
 
-def one(name):
-    """Whether a package could be read, and a row for each model that it has as a default."""
-    data = json.loads(read(f"https://pypi.org/pypi/{name}/json"))
-    kinds = (".whl", ".tar.gz", ".zip")
-    listed = [f for f in data["urls"] if f["filename"].endswith(kinds)]
-    # A wheel for every system, then one for Linux, then the source; the smallest one of its kind.
+def pick(files):
+    """The file of a release to read: a wheel for every system, then one for Linux, then the source; the smallest one of its kind."""
+    listed = [f for f in files if f["filename"].endswith((".whl", ".tar.gz", ".zip")) and f["size"] <= LARGEST]
     listed.sort(key=lambda f: (not f["filename"].endswith("none-any.whl"), not f["filename"].endswith(".whl"), "x86_64" not in f["filename"], f["size"]))
-    if not listed or listed[0]["size"] > LARGEST:
-        return False, []
-    version, folder, kept = data["info"]["version"], pathlib.Path(tempfile.mkdtemp(prefix="survey.")), []
+    return listed[0] if listed else None
+
+
+def choices(name, version, file):
+    """The places where a release has a model as a default, the ones that a program can use first."""
+    folder, kept = pathlib.Path(tempfile.mkdtemp(prefix="survey.")), []
     try:
-        for path, text in python_files(listed[0]["filename"], read(listed[0]["url"])):
+        for path, text in python_files(file["filename"], read(file["url"])):
             if ".." not in path and not path.startswith("/"):
                 (folder / path).parent.mkdir(parents=True, exist_ok=True)
                 (folder / path).write_bytes(text)
                 kept.append(path)
-        package = aimodels.Package(Dist(name, version, folder, kept), set())
+        found = aimodels.Package(Dist(name, version, folder, kept), set()).choices
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+    return sorted(found, key=lambda c: (c.kind in ("constant", "other"), c.path, c.line))
+
+
+def one(name):
+    """Whether a package could be read, and a row for each model that it has as a default."""
+    data = json.loads(read(f"https://pypi.org/pypi/{name}/json"))
+    file, version = pick(data["urls"]), data["info"]["version"]
+    if not file:
+        return False, []
     rows = {}
-    for c in sorted(package.choices, key=lambda c: (c.kind in ("constant", "other"), c.path, c.line)):
+    for c in choices(name, version, file):
         if c.model.day <= LAST:
             rows.setdefault(c.model.name, [name, version, c.model.name, c.model.day.isoformat(), c.owner, c.path, c.line])
     return True, list(rows.values())

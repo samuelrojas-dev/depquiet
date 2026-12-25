@@ -1,8 +1,9 @@
 """Writes the page to a folder: ``python site/build.py --out DIR``
 
-The models come from ``depquiet models``, and the packages from the study in
-research/2026-12-default-models. With ``--again`` it reads the newest version of each of those
-packages again, so one that is fixed leaves the page. It downloads them and runs nothing from them.
+The models come from ``depquiet models``, and the packages from history.csv of the study in
+research/2026-12-default-models: what each release of them asks for. With ``--again`` it also reads
+the ones that have a newer release, so one that is fixed leaves the page. It downloads them and runs
+nothing from them.
 """
 
 from __future__ import annotations
@@ -10,12 +11,13 @@ from __future__ import annotations
 import argparse
 import base64
 import concurrent.futures
-import csv
 import json
 import re
 import shutil
 import sys
 import time
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -25,42 +27,33 @@ from depquiet import aimodels
 HERE = Path(__file__).resolve().parent
 STUDY = HERE.parent / "research" / "2026-12-default-models"
 sys.path.insert(0, str(STUDY))
+import history  # noqa: E402
 import survey  # noqa: E402
 
-SURVEYED = "2026-12-25"  # the day on which survey.csv was made
+SURVEYED = "2026-12-25"  # the day of survey.csv and history.csv
 CHECKED = json.loads(
     (HERE.parent / "src/depquiet/data/ai_models.json").read_text(encoding="utf-8")
 )["checked"]
 ADDRESS = "https://samuelrojas-dev.github.io/depquiet/"
 
-# The name is for something else: two count tokens with it, and one is for Google Cloud.
-NOT_ASKED = {"abstract-utilities", "bigframes", "ouroboros-ai"}
-
-# What a person writes, where the survey has the class that it inherits from.
+# What a person writes, where the study has the class or the function that chooses.
 CALLS = {
-    ("chonkie", "OpenAIGenie"): "OpenAIGenie()",
-    ("crewai-tools", "DallETool"): "DallETool()",
-    ("google-adk", "AnthropicLlm"): "AnthropicLlm()",
-    ("google-adk", "OpenAILlm"): "OpenAILlm()",
-    ("google-adk", "OpenAIResponsesLlm"): "OpenAIResponsesLlm()",
+    ("crewai", "DEFAULT_LLM_MODEL"): "Agent()",
     ("langchain-openai", "BaseChatOpenAI"): "ChatOpenAI()",
     ("langchain-openai", "BaseOpenAI"): "OpenAI()",
-    ("langsmith", "LLMEvaluator"): "LLMEvaluator()",
     ("livekit-plugins-openai", "LLM"): "openai.LLM()",
+    ("livekit-plugins-openai", "STT"): "openai.STT()",
     ("livekit-plugins-openai", "TTS"): "openai.TTS()",
-    ("llama-index-llms-openai", "OpenAI"): "OpenAI()",
-    ("llama-index-llms-openai", "OpenAIResponses"): "OpenAIResponses()",
-    ("mem0ai", "LLMRerankerConfig"): "Memory()",
-    ("mlflow", "EvaluationModel"): "answer_similarity()",
-    ("mlflow", "get_default_model"): "Safety(), Correctness()",
-    ("mlflow-skinny", "EvaluationModel"): "answer_similarity()",
-    ("mlflow-skinny", "get_default_model"): "Safety(), Correctness()",
+    ("mem0ai", "OpenAILLM"): "Memory()",
+    ("mlflow", "AnswerCorrectnessMetric"): "answer_correctness()",
+    ("mlflow", "AnswerSimilarityMetric"): "answer_similarity()",
+    ("mlflow", "FaithfulnessMetric"): "faithfulness()",
+    ("mlflow", "get_default_model"): "Safety() Correctness()",
     ("neo4j-graphrag", "BaseGeminiLLM"): "GeminiLLM()",
+    ("openai-agents", "OpenAIProvider.get_model"): "Agent()",
+    ("openai-agents", "get_default_model"): "Agent()",
     ("pipecat-ai", "BaseOpenAILLMService"): "OpenAILLMService()",
-    ("pipecat-ai", "OpenAITTSService"): "OpenAITTSService()",
-    ("smolagents", "LiteLLMModel"): "LiteLLMModel()",
     ("strands-agents-tools", "get_provider_config"): "create_model()",
-    ("vanna", "OpenAILlmService"): "OpenAILlmService()",
 }
 
 
@@ -68,13 +61,18 @@ def plain(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def place(package: str, where: str) -> str:
-    """The name of a default, or nothing when it is one that only the package uses."""
-    called = CALLS.get((package, where))
-    if called:
-        return called
-    last = where.rsplit(".", 1)[-1]
-    return "" if last.startswith("_") else where
+def known(package: str, places: Sequence[str]) -> list[str]:
+    return [CALLS[key] for p in places if (key := (package.removesuffix("-skinny"), p)) in CALLS]
+
+
+def called(package: str, places: Sequence[str]) -> str:
+    """What a person writes for the places of a default, with a space between the names. Nothing
+    when only the package uses it."""
+    others = [p for p in places if not known(package, [p]) and p != "..."]
+    names = [f"{p}()" for p in others if not p.rsplit(".", 1)[-1].isupper()]
+    calls = list(dict.fromkeys(" ".join([*known(package, places), *names]).split()))
+    calls = calls or others[:1]  # a constant
+    return " ".join([*calls[:3], *["..."] * (len(calls) > 3 or "..." in places)])
 
 
 def module(path: str) -> str:
@@ -84,65 +82,84 @@ def module(path: str) -> str:
     return ".".join(parts[:deep])
 
 
-Rows = list[dict[str, str]]
+@dataclass
+class Package:
+    """What it asks for since each version: for a model, its places and the file of the first."""
+
+    version: str
+    since: list[tuple[str, dict[str, tuple[tuple[str, ...], str]]]]
+
+    def now(self) -> dict[str, tuple[tuple[str, ...], str]]:
+        return self.since[-1][1]
 
 
-def study() -> Rows:
-    with (STUDY / "survey.csv").open(encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+def study() -> dict[str, Package]:
+    return {
+        name: Package(newest, [(since, asks) for since, _, asks in changes])
+        for name, (newest, changes) in history.recorded().items()
+    }
 
 
-def read_again(rows: Rows) -> tuple[Rows, int]:
-    """What the newest version of each package says today, and how many could not be read."""
-    old: dict[str, Rows] = {}
-    for row in rows:
-        old.setdefault(row["package"], []).append(row)
+def read_again(packages: dict[str, Package]) -> int:
+    """Adds the newest release of each package that has one. Says how many could not be read."""
 
-    def newest(name: str) -> Rows | None:
+    def newest(name: str) -> bool:
+        package = packages[name]
         for wait in (0, 5, 20):
             time.sleep(wait)
             try:
                 about = json.loads(survey.read(f"https://pypi.org/pypi/{name}/json"))
-                if about["info"]["version"] == old[name][0]["version"]:
-                    return old[name]
-                was_read, found = survey.one(name)
+                version = about["info"]["version"]
+                if version == package.version:
+                    return True
+                file = survey.pick(about["urls"])
+                if not file:
+                    return False
+                asks = history.asks(survey.choices(name, version, file))
             except Exception as error:
                 print(f"{name}: {type(error).__name__}", file=sys.stderr)
                 continue
-            if was_read:
-                return [dict(zip(rows[0], map(str, one), strict=True)) for one in found]
-            break
-        return None
+            package.version = version
+            before = package.now()
+            if {m: p for m, (p, _) in asks.items()} != {m: p for m, (p, _) in before.items()}:
+                package.since.append((version, asks))
+            return True
+        return False
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
-        new = dict(zip(old, pool.map(newest, old), strict=True))
-    missed = sum(found is None for found in new.values())
-    if missed > len(old) // 10:
-        raise SystemExit(f"{missed} of the {len(old)} packages could not be read")
-    # One that could not be read stays as it was, with the version that it had.
-    return [
-        row for name, found in new.items() for row in (old[name] if found is None else found)
-    ], missed
+        missed = list(pool.map(newest, packages)).count(False)
+    if missed > len(packages) // 10:
+        raise SystemExit(f"{missed} of the {len(packages)} packages could not be read")
+    return missed
 
 
 def data(again: bool = False) -> dict[str, Any]:
     packages: dict[str, Any] = {}
     modules: dict[str, str] = {}
     models = aimodels.known()
-    rows, missed = read_again(study()) if again else (study(), 0)
-    for row in rows:
-        name = plain(row["package"])
-        if name in NOT_ASKED:
-            continue
-        found = packages.setdefault(name, {"version": row["version"], "asks": []})
-        ask = [place(name, row["in"]), row["model"]]
-        if ask not in found["asks"]:
-            found["asks"].append(ask)
-        of = module(row["file"])
-        # Two packages can have the same files: the import is of the one with its name.
-        if of not in modules or plain(of) == name:
-            modules[of] = name
+    usual = list(CALLS.values())
+    found = study()
+    missed = read_again(found) if again else 0
+    for title, package in found.items():
+        name = plain(title)
+        asks: list[tuple[str, str]] = []
+        since: list[tuple[str, list[int]]] = []
+        for version, chosen in package.since:
+            # First what most people use, in the order of CALLS, and then the first day.
+            first = {m: [usual.index(c) for c in known(name, p)] for m, (p, _) in chosen.items()}
+            order = sorted(chosen, key=lambda m: (min(first[m], default=99), models[m].day))
+            here = [(called(name, chosen[model][0]), model) for model in order]
+            asks += [ask for ask in here if ask not in asks]
+            numbers = [asks.index(ask) for ask in here]
+            if not since or since[-1][1] != numbers:
+                since.append((version, numbers))
+        packages[name] = {"version": package.version, "asks": asks, "since": since}
+        for of in {module(file) for _, file in package.now().values()}:
+            # Two packages can have the same files: the import is of the one with its name.
+            if of not in modules or plain(of) == name:
+                modules[of] = name
     brings = json.loads((HERE / "brings.json").read_text(encoding="utf-8"))
+    now = {name for name, package in packages.items() if package["since"][-1][1]}
     return {
         "checked": CHECKED,
         "surveyed": SURVEYED,
@@ -152,7 +169,7 @@ def data(again: bool = False) -> dict[str, Any]:
         "models": {n: [m.day.isoformat(), m.use, m.maker] for n, m in sorted(models.items())},
         "packages": packages,
         "modules": modules,
-        "brings": {k: [x for x in v if x in packages] for k, v in brings.items()},
+        "brings": {k: some for k, v in brings.items() if (some := [x for x in v if x in now])},
     }
 
 

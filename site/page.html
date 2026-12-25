@@ -59,8 +59,12 @@ textarea { display: block; width: 100%; min-height: 208px; border: 0; padding: 1
 .label .row > div { grid-area: ask; }
 .label .row > .stamp { grid-area: stamp; }
 .label .row > .quiet { grid-area: use; }
-.label .row:first-of-type { border-top: 0; padding-top: 0; }
-.label b { white-space: nowrap; }
+.label header + .row { border-top: 0; padding-top: 0; }
+.label details { border-top: 1px solid var(--ink); }
+.label details .row { margin-bottom: 8px; }
+.label .quiet b { color: var(--ink); white-space: normal; }
+.label b, .label .quiet code { white-space: nowrap; }
+.label code { font-size: .84em; }
 .label .days { grid-area: days; justify-self: end; }
 @media (max-width: 520px) { .label .row { grid-template: "ask ask" auto "stamp days" auto "use use" auto / minmax(0, 1fr) auto; } }
 .days { font-weight: 800; font-stretch: 80%; font-size: 16px; white-space: nowrap; padding: 1px 7px 2px; background: var(--tag); }
@@ -72,7 +76,7 @@ textarea { display: block; width: 100%; min-height: 208px; border: 0; padding: 1
   <p class="lead">Some Python packages choose an AI model for you when you do not. Models get switched off, and then your program asks for one that is gone. <span id="count"></span></p>
   <div class="tool" id="tool">
     <div class="paste">
-      <label class="name" for="text">Your requirements.txt, or your code</label>
+      <label class="name" for="text">Your requirements.txt, pip freeze, or code</label>
       <textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
       <div class="does">
         <span class="file"><label for="file">Open a file</label><input id="file" type="file" multiple></span>
@@ -101,7 +105,8 @@ summary { font-weight: 700; min-height: 44px; padding: 10px 0; cursor: pointer; 
 </style>
 <section class="band"><div class="in">
   <h2>What goes next</h2>
-  <p>The last day of each model, from the pages of OpenAI, Anthropic and Google. The bar is the number of packages that have one of them as a default, counted up to <span id="until"></span>.</p>
+  <p><b>Packages are late.</b> On the day that a model went, two of every three packages that had chosen it <a href="https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/README.md#older-versions">still had it in their newest version</a>.</p>
+  <p>The last day of each model, from the pages of OpenAI, Anthropic and Google. The bar is the number of packages on the shelf below that have one of them as a default.</p>
   <div class="dates" id="dates"></div>
   <details><summary>Later than that</summary><div class="dates" id="later"></div></details>
 </div></section>
@@ -168,8 +173,8 @@ footer { margin-top: 12px; padding-top: 18px; border-top: 9px solid var(--ink); 
   <h2>What this page knows</h2>
   <ul>
     <li>The dates come from the pages of <a href="https://developers.openai.com/api/docs/deprecations">OpenAI</a>, <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Anthropic</a> and <a href="https://ai.google.dev/gemini-api/docs/deprecations">Google</a>, read on <span id="checked"></span>. Azure, Amazon Bedrock and Vertex AI have other dates.</li>
-    <li>I read the code of the 15,000 most downloaded packages of PyPI on <span id="surveyed"></span>, without running it. <span id="again"></span> <a href="https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/survey.csv">Each place, with its file and line</a>.</li>
-    <li>I ran 24 of these packages to see that it is so: <a href="https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/README.md">20 asked for a model that is gone or goes in January</a>. The other 4 have it in a part that my program did not use.</li>
+    <li>I read the code of the 15,000 most downloaded packages of PyPI on <span id="surveyed"></span>, without running it. Of the 738 that work with AI models I also read the older versions, since January 2024. <a href="https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/history.csv">What each one asks for, and since when</a>. <span id="again"></span></li>
+    <li>I ran 24 of these packages to see that it is so: <a href="https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-default-models/README.md">20 asked for a model that is gone or goes in January</a>. The other 4 have it in a part that my program did not use. I ran 6 older versions too, and each one asked for the model that this page says.</li>
     <li>A default changes nothing when you always choose the model. Many of these are in a part that few people use, so look at the name before you worry.</li>
     <li>If a line of yours is not here, it is not one of those packages. It does not mean that it is right.</li>
     <li><a href="https://github.com/PurcarasPaul/model-shutdown-check">model-shutdown-check</a> knows the OpenAI model that 16 libraries choose, version by version, also of JavaScript, Java and Ruby.</li>

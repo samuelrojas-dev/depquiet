@@ -5,14 +5,11 @@
  "acryl-datahub[mlflow]": [
   "mlflow-skinny"
  ],
- "ag-ui-adk": [
-  "google-adk"
- ],
  "agent-framework-core[all]": [
   "agent-framework-ag-ui"
  ],
- "agent-framework-mem0": [
-  "mem0ai"
+ "agent-framework-lab[lightning]": [
+  "litellm"
  ],
  "agent-runtimes[memory]": [
   "mem0ai"
@@ -42,6 +39,9 @@
   "chromadb",
   "langchain-openai"
  ],
+ "agno[litellm]": [
+  "litellm"
+ ],
  "agno[mem0]": [
   "mem0ai"
  ],
@@ -50,6 +50,9 @@
  ],
  "agno[portkey]": [
   "portkey-ai"
+ ],
+ "agno[redis]": [
+  "redisvl"
  ],
  "agno[weave]": [
   "weave"
@@ -63,9 +66,6 @@
  "airbyte-cdk[vector-db-based]": [
   "langchain-community"
  ],
- "analytics-mcp": [
-  "google-adk"
- ],
  "apache-airflow-providers-common-ai[llamaindex]": [
   "llama-index-llms-openai"
  ],
@@ -75,8 +75,8 @@
  "attn-gym[viz]": [
   "marimo"
  ],
- "attoworld": [
-  "marimo"
+ "autoevals[litellm]": [
+  "litellm"
  ],
  "autogen-ext[chromadb]": [
   "chromadb"
@@ -87,6 +87,9 @@
  ],
  "autogen-ext[mem0]": [
   "mem0ai"
+ ],
+ "autogen-ext[redisvl]": [
+  "redisvl"
  ],
  "autogen-ext[task-centric-memory]": [
   "chromadb"
@@ -125,33 +128,35 @@
  "autogen[teachable]": [
   "chromadb"
  ],
- "azureml-mlflow": [
-  "mlflow-skinny"
- ],
  "azureml-train-automl[tabular]": [
   "mlflow-skinny"
  ],
- "beam-client": [
-  "beta9"
+ "banks[all]": [
+  "litellm"
  ],
  "bedrock-agentcore[deepeval]": [
   "deepeval"
  ],
  "bedrock-agentcore[ragas]": [
-  "langchain-community"
+  "langchain-community",
+  "ragas"
  ],
- "bfcl-eval": [
-  "qwen-agent"
+ "bitfab-py[livekit]": [
+  "livekit-agents"
  ],
  "blaxel[crewai]": [
   "crewai"
  ],
  "blaxel[googleadk]": [
-  "google-adk"
+  "google-adk",
+  "litellm"
  ],
  "blaxel[langgraph]": [
   "langchain-community",
   "langchain-openai"
+ ],
+ "blaxel[livekit]": [
+  "livekit-agents"
  ],
  "blaxel[llamaindex]": [
   "llama-index-llms-anthropic",
@@ -159,7 +164,11 @@
  ],
  "camel-ai[all]": [
   "chromadb",
+  "litellm",
   "mem0ai"
+ ],
+ "camel-ai[model-platforms]": [
+  "litellm"
  ],
  "camel-ai[rag]": [
   "chromadb"
@@ -171,11 +180,20 @@
  "chonkie[chroma]": [
   "chromadb"
  ],
+ "chonkie[litellm]": [
+  "litellm"
+ ],
  "chonkie[pinecone]": [
   "pinecone"
  ],
- "chroma-mcp": [
-  "chromadb"
+ "cocoindex[all]": [
+  "litellm"
+ ],
+ "cocoindex[entity-resolution-llm]": [
+  "litellm"
+ ],
+ "cocoindex[litellm]": [
+  "litellm"
  ],
  "code-sandboxes[all]": [
   "agent-runtimes"
@@ -183,8 +201,17 @@
  "code-sandboxes[datalayer]": [
   "agent-runtimes"
  ],
+ "codewords-client[agent]": [
+  "litellm"
+ ],
+ "codewords-client[all]": [
+  "litellm"
+ ],
  "cognee[deepeval]": [
   "deepeval"
+ ],
+ "cognee[langchain]": [
+  "langsmith"
  ],
  "conductor-python[adk]": [
   "google-adk"
@@ -201,17 +228,14 @@
  "coqui-tts-trainer[mlflow]": [
   "mlflow"
  ],
- "crawl4ai": [
-  "unclecode-litellm"
- ],
- "crewai-tools": [
-  "crewai"
- ],
  "crewai-tools[composio-core]": [
   "composio-core"
  ],
  "crewai[chromadb]": [
   "chromadb"
+ ],
+ "crewai[litellm]": [
+  "litellm"
  ],
  "crewai[mem0]": [
   "mem0ai"
@@ -246,63 +270,50 @@
  "dapr[rag-pinecone]": [
   "pinecone"
  ],
- "databricks-agents": [
-  "mlflow-skinny"
- ],
- "databricks-ai-bridge": [
-  "mlflow-skinny"
- ],
- "databricks-ai-search": [
-  "mlflow-skinny"
- ],
- "databricks-feature-engineering": [
-  "mlflow-skinny"
- ],
  "databricks-labs-dqx[anomaly]": [
   "mlflow"
  ],
- "databricks-langchain": [
-  "mlflow"
- ],
- "databricks-mcp": [
-  "mlflow"
- ],
- "databricks-openai": [
-  "mlflow"
+ "databricks-labs-dqx[llm]": [
+  "litellm"
  ],
  "databricks-sdk[openai]": [
   "langchain-openai"
  ],
- "databricks-vectorsearch": [
-  "mlflow-skinny"
- ],
- "datacurve-pier": [
-  "harbor"
- ],
  "datarobot-genai[crewai]": [
   "crewai",
-  "crewai-tools"
+  "crewai-tools",
+  "litellm"
  ],
  "datarobot-genai[dragent]": [
   "mem0ai"
+ ],
+ "datarobot-genai[eval]": [
+  "litellm"
+ ],
+ "datarobot-genai[langgraph]": [
+  "litellm"
+ ],
+ "datarobot-genai[llamaindex]": [
+  "litellm"
  ],
  "datarobot-moderations[all]": [
   "deepeval",
   "langchain-community",
   "langchain-openai",
+  "langsmith",
+  "litellm",
   "llama-index-llms-openai"
  ],
  "datarobot-moderations[llm-eval]": [
   "deepeval",
   "langchain-community",
   "langchain-openai",
+  "langsmith",
+  "litellm",
   "llama-index-llms-openai"
  ],
- "dbx": [
-  "mlflow-skinny"
- ],
- "deepagents-code": [
-  "langchain-openai"
+ "datarobot-moderations[nvidia]": [
+  "langsmith"
  ],
  "deepagents-code[all-providers]": [
   "langchain-openai"
@@ -316,23 +327,23 @@
  "deepspeed[inf]": [
   "lm-eval"
  ],
- "deepteam": [
-  "deepeval"
+ "dspy[litellm]": [
+  "litellm"
  ],
- "dspy": [
-  "gepa"
+ "ecologits[litellm]": [
+  "litellm"
  ],
  "elements[extra]": [
   "mlflow"
  ],
- "embedchain": [
-  "chromadb",
-  "langchain-community",
-  "langchain-openai",
-  "mem0ai"
+ "evidently[llm]": [
+  "litellm"
  ],
  "fast-agent-mcp[gepa]": [
   "gepa"
+ ],
+ "fastapi-openai-compat[haystack]": [
+  "haystack-ai"
  ],
  "feast[mlflow]": [
   "mlflow"
@@ -340,46 +351,64 @@
  "feast[pinecone]": [
   "pinecone"
  ],
- "fhlmi": [
-  "fhaviary"
- ],
- "forecasting-tools": [
-  "asknews"
+ "fhaviary[llm]": [
+  "litellm"
  ],
  "galileo[all]": [
-  "crewai"
+  "crewai",
+  "litellm"
  ],
  "galileo[crewai]": [
-  "crewai"
+  "crewai",
+  "litellm"
  ],
  "gandalf-the-grader[pinned]": [
+  "litellm",
   "tom-swe"
  ],
+ "gepa[confidence]": [
+  "litellm"
+ ],
  "gepa[full]": [
+  "litellm",
   "mlflow",
   "mlflow-skinny"
  ],
  "gepa[gskill]": [
   "swesmith"
  ],
+ "glances[llm-litellm]": [
+  "litellm"
+ ],
+ "gllm-inference-binary[litellm]": [
+  "litellm"
+ ],
+ "gllm-inference-binary[livekit]": [
+  "livekit-agents"
+ ],
  "gllm-inference-binary[portkey-ai]": [
   "portkey-ai"
  ],
  "google-adk[all]": [
   "crewai",
-  "gepa"
+  "gepa",
+  "litellm"
  ],
  "google-adk[eval]": [
   "gepa"
  ],
  "google-adk[extensions]": [
-  "crewai"
+  "crewai",
+  "litellm"
  ],
  "google-cloud-agentplatform[adk]": [
   "google-adk"
  ],
  "google-cloud-agentplatform[ag2]": [
   "autogen"
+ ],
+ "google-cloud-agentplatform[evaluation]": [
+  "litellm"
  ],
  "google-cloud-aiplatform[adk]": [
   "google-adk"
@@ -390,7 +419,11 @@
  "google-cloud-aiplatform[autologging]": [
   "mlflow"
  ],
+ "google-cloud-aiplatform[evaluation]": [
+  "litellm"
+ ],
  "google-cloud-aiplatform[full]": [
+  "litellm",
   "mlflow"
  ],
  "great-tables[marimo]": [
@@ -406,6 +439,12 @@
  ],
  "guardrails-ai[databricks]": [
   "mlflow"
+ ],
+ "harbor[langsmith]": [
+  "langsmith"
+ ],
+ "harbor[tinker]": [
+  "tinker-cookbook"
  ],
  "harbor[use-computer]": [
   "use-computer"
@@ -431,8 +470,14 @@
  "hermes-agent[mem0]": [
   "mem0ai"
  ],
+ "hol-guard[cisco]": [
+  "litellm"
+ ],
  "ibm-watsonx-ai[rag]": [
   "langchain-community"
+ ],
+ "instructor[litellm]": [
+  "litellm"
  ],
  "itables[all]": [
   "marimo"
@@ -463,7 +508,11 @@
   "mlflow"
  ],
  "kugelaudio[livekit-fluid]": [
+  "livekit-agents",
   "livekit-plugins-openai"
+ ],
+ "kugelaudio[livekit]": [
+  "livekit-agents"
  ],
  "kugelaudio[pipecat]": [
   "pipecat-ai"
@@ -471,29 +520,11 @@
  "langchain-aws[openai]": [
   "langchain-openai"
  ],
- "langchain-azure-ai": [
-  "langchain-openai"
- ],
- "langchain-baseten": [
-  "langchain-openai"
- ],
- "langchain-cerebras": [
-  "langchain-openai"
- ],
- "langchain-chroma": [
-  "chromadb"
- ],
  "langchain-classic[community]": [
   "langchain-community"
  ],
  "langchain-classic[openai]": [
   "langchain-openai"
- ],
- "langchain-deepseek": [
-  "langchain-openai"
- ],
- "langchain-experimental": [
-  "langchain-community"
  ],
  "langchain-graph-retriever[cassandra]": [
   "langchain-community"
@@ -507,18 +538,6 @@
  "langchain-graph-retriever[opensearch]": [
   "langchain-community"
  ],
- "langchain-neo4j": [
-  "neo4j-graphrag"
- ],
- "langchain-pinecone": [
-  "pinecone"
- ],
- "langchain-together": [
-  "langchain-openai"
- ],
- "langchain-xai": [
-  "langchain-openai"
- ],
  "langchain[community]": [
   "langchain-community"
  ],
@@ -528,11 +547,17 @@
  "langflow": [
   "langflow-base"
  ],
- "langflow-base": [
-  "langchain-community"
- ],
  "langflow-base[cleanlab]": [
   "cleanlab-tlm"
+ ],
+ "langflow-base[cuga]": [
+  "litellm"
+ ],
+ "langflow-base[langsmith]": [
+  "langsmith"
+ ],
+ "langflow-base[litellm]": [
+  "litellm"
  ],
  "langflow-base[mem0]": [
   "mem0ai"
@@ -555,14 +580,14 @@
  "langflow[sandbox]": [
   "langflow-base"
  ],
- "langmem": [
-  "langchain-openai"
- ],
  "langsmith[google-adk-live]": [
   "google-adk"
  ],
  "langsmith[google-adk]": [
   "google-adk"
+ ],
+ "langsmith[livekit]": [
+  "livekit-agents"
  ],
  "langsmith[pipecat]": [
   "pipecat-ai"
@@ -570,20 +595,24 @@
  "langsmith[strands-agents]": [
   "strands-agents-tools"
  ],
+ "langwatch[litellm]": [
+  "litellm"
+ ],
  "laya[agno]": [
   "agno"
  ],
  "laya[crewai]": [
   "crewai"
  ],
- "ldp": [
-  "fhaviary"
- ],
  "lightrag-hku[evaluation]": [
-  "langchain-community"
+  "langchain-community",
+  "ragas"
  ],
  "lightrag-hku[offline-llm]": [
   "llama-index-llms-openai"
+ ],
+ "litellm[extra-proxy]": [
+  "redisvl"
  ],
  "litellm[mlflow]": [
   "mlflow"
@@ -594,42 +623,20 @@
  "livekit-agents[openai]": [
   "livekit-plugins-openai"
  ],
+ "livekit-plugins-rime[stt]": [
+  "livekit-agents"
+ ],
  "llama-index": [
   "llama-index-llms-openai"
  ],
- "llama-index-agent-openai": [
-  "llama-index-llms-openai"
+ "lm-eval[litellm]": [
+  "litellm"
  ],
- "llama-index-cli": [
-  "llama-index-llms-openai"
+ "markitdown[all]": [
+  "speechrecognition"
  ],
- "llama-index-llms-azure-openai": [
-  "llama-index-llms-openai"
- ],
- "llama-index-llms-openai-like": [
-  "llama-index-llms-openai"
- ],
- "llama-index-multi-modal-llms-openai": [
-  "llama-index-llms-openai"
- ],
- "llama-index-program-openai": [
-  "llama-index-agent-openai",
-  "llama-index-llms-openai"
- ],
- "llama-index-question-gen-openai": [
-  "llama-index-llms-openai"
- ],
- "llama-index-vector-stores-chroma": [
-  "chromadb"
- ],
- "llama-index-vector-stores-pinecone": [
-  "pinecone"
- ],
- "lunary": [
-  "langchain-community"
- ],
- "marimo-lens": [
-  "marimo"
+ "markitdown[audio-transcription]": [
+  "speechrecognition"
  ],
  "mcp-agent[crewai]": [
   "crewai"
@@ -643,18 +650,16 @@
  "mcpadapt[smolagents]": [
   "smolagents"
  ],
- "meilisearch-mcp": [
-  "meilisearch"
- ],
  "mem0ai[extras]": [
   "langchain-community"
  ],
+ "mem0ai[llms]": [
+  "litellm"
+ ],
  "mem0ai[vector-stores]": [
   "chromadb",
-  "pinecone"
- ],
- "mempalace": [
-  "chromadb"
+  "pinecone",
+  "redisvl"
  ],
  "mindroom[chromadb]": [
   "chromadb"
@@ -662,14 +667,14 @@
  "mindroom[composio]": [
   "composio-core"
  ],
+ "mindroom[knowledge-graph]": [
+  "graphiti-core"
+ ],
+ "mindroom[matrix-calls]": [
+  "livekit-agents"
+ ],
  "mindroom[mem0]": [
   "mem0ai"
- ],
- "mistral-vibe": [
-  "mistralai-vibe-harness"
- ],
- "mistralai-agents": [
-  "mistralai-vibe-harness"
  ],
  "mistralai-agents[sessions-client]": [
   "mistralai-vibe-harness"
@@ -680,6 +685,9 @@
  "mmengine[all]": [
   "mlflow"
  ],
+ "model-library[tinker]": [
+  "tinker-cookbook"
+ ],
  "monai[all]": [
   "mlflow"
  ],
@@ -689,11 +697,23 @@
  "narwhals[sqlframe]": [
   "sqlframe"
  ],
+ "nemo-compass[langsmith]": [
+  "langsmith"
+ ],
  "nemo-compass[mlflow]": [
   "mlflow-skinny"
  ],
- "nemo-fabric-adapters-deepagents": [
-  "langchain-openai"
+ "nemo-fabric-adapters-mini-swe-agent[full]": [
+  "litellm"
+ ],
+ "nemo-fabric-adapters-mini-swe-agent[harness]": [
+  "litellm"
+ ],
+ "nemo-fabric-adapters-nooa[full]": [
+  "litellm"
+ ],
+ "nemo-fabric-adapters-nooa[harness]": [
+  "litellm"
  ],
  "nemo-fabric[harbor]": [
   "harbor"
@@ -701,8 +721,14 @@
  "nemo-relay[google-adk]": [
   "google-adk"
  ],
- "nova-act": [
-  "strands-agents-tools"
+ "nemo-relay[langchain]": [
+  "langsmith"
+ ],
+ "neo4j-graphrag[litellm]": [
+  "litellm"
+ ],
+ "npmai-agents[full]": [
+  "speechrecognition"
  ],
  "nvidia-modelopt[mlflow]": [
   "mlflow-skinny"
@@ -710,38 +736,23 @@
  "nvidia-nat-langchain[community]": [
   "langchain-community"
  ],
+ "nvidia-nat-langchain[litellm]": [
+  "litellm"
+ ],
  "nvidia-nat-langchain[openai]": [
   "langchain-openai"
- ],
- "omnibase-infra": [
-  "omnibase-core"
- ],
- "omnibase-spi": [
-  "omnibase-core"
- ],
- "omnimarket": [
-  "omnibase-core"
  ],
  "omnimarket[dep-health]": [
   "graphifyy"
  ],
- "omninode-memory": [
-  "omnibase-core"
- ],
- "open-webui": [
-  "chromadb"
- ],
  "open-webui[all]": [
   "pinecone"
  ],
+ "openai-agents[litellm]": [
+  "litellm"
+ ],
  "openenv[harbor]": [
   "harbor"
- ],
- "openevals": [
-  "langchain-openai"
- ],
- "openhands-tools": [
-  "tom-swe"
  ],
  "openinference-instrumentation-agno[instruments]": [
   "agno"
@@ -751,6 +762,12 @@
  ],
  "openinference-instrumentation-google-adk[instruments]": [
   "google-adk"
+ ],
+ "openinference-instrumentation-haystack[instruments]": [
+  "haystack-ai"
+ ],
+ "openmed[haystack]": [
+  "haystack-ai"
  ],
  "openmetadata-ingestion[all]": [
   "mlflow-skinny"
@@ -773,14 +790,32 @@
  "opentelemetry-instrumentation-crewai[instruments]": [
   "crewai"
  ],
+ "opentelemetry-instrumentation-haystack[instruments]": [
+  "haystack-ai"
+ ],
+ "opentelemetry-instrumentation-litellm[instruments]": [
+  "litellm"
+ ],
  "opentelemetry-instrumentation-pinecone[instruments]": [
   "pinecone"
+ ],
+ "openviking[eval]": [
+  "ragas"
+ ],
+ "opik[evaluation]": [
+  "litellm"
  ],
  "optuna-integration[mlflow]": [
   "mlflow"
  ],
  "orq-ai-sdk[google-adk]": [
   "google-adk"
+ ],
+ "ouroboros-ai[all]": [
+  "litellm"
+ ],
+ "ouroboros-ai[litellm]": [
+  "litellm"
  ],
  "paddlex[base]": [
   "langchain-community",
@@ -790,23 +825,14 @@
   "langchain-community",
   "langchain-openai"
  ],
- "paper-qa": [
-  "fhaviary"
- ],
- "paper-qa-pypdf": [
-  "paper-qa"
- ],
- "pdf2zh-next": [
-  "babeldoc"
+ "payments-py[langsmith]": [
+  "langsmith"
  ],
  "perspective-python[robyn]": [
   "robyn"
  ],
- "pipecat-ai-context-hub": [
-  "chromadb"
- ],
- "pipecat-ai-whisker": [
-  "pipecat-ai"
+ "pgmpy[optional]": [
+  "litellm"
  ],
  "pipecat-ai[langchain]": [
   "langchain-community",
@@ -829,9 +855,6 @@
  ],
  "pr-agent[langchain]": [
   "langchain-openai"
- ],
- "praisonai": [
-  "praisonaiagents"
  ],
  "praisonai[autogen-v4]": [
   "crewai"
@@ -866,8 +889,12 @@
   "chromadb",
   "mem0ai"
  ],
+ "praisonaiagents[llm]": [
+  "litellm"
+ ],
  "praisonaiagents[memory]": [
-  "chromadb"
+  "chromadb",
+  "litellm"
  ],
  "presidio-analyzer[langextract]": [
   "langextract"
@@ -878,9 +905,6 @@
  "probe-research[harbor]": [
   "harbor"
  ],
- "pycaret": [
-  "sktime"
- ],
  "pycaret[full]": [
   "evidently",
   "mlflow"
@@ -889,8 +913,11 @@
   "evidently",
   "mlflow"
  ],
- "pydantic-deep": [
-  "summarization-pydantic-ai"
+ "pygaeb[llm]": [
+  "litellm"
+ ],
+ "pyiceberg[daft]": [
+  "daft"
  ],
  "pymilvus[model]": [
   "pymilvus-model"
@@ -898,12 +925,20 @@
  "pynwb[termset]": [
   "oaklib"
  ],
+ "pypaimon[daft]": [
+  "daft"
+ ],
+ "pyrit[all]": [
+  "litellm"
+ ],
+ "pyrit[litellm]": [
+  "litellm"
+ ],
  "qianfan[langchain]": [
   "langchain-community"
  ],
- "ragas": [
-  "langchain-community",
-  "langchain-openai"
+ "ragas[ai-frameworks]": [
+  "haystack-ai"
  ],
  "ragas[tracing]": [
   "mlflow"
@@ -923,9 +958,6 @@
  "rfdetr[loggers]": [
   "mlflow"
  ],
- "sagemaker-mlflow": [
-  "mlflow-skinny"
- ],
  "sagemaker-mlflow[auth]": [
   "mlflow"
  ],
@@ -937,12 +969,6 @@
  ],
  "sagemaker-serve[mlflow]": [
   "mlflow"
- ],
- "sagemaker-train": [
-  "mlflow"
- ],
- "sap-ai-sdk-gen": [
-  "langchain-openai"
  ],
  "scvi-tools[all]": [
   "mlflow"
@@ -962,8 +988,15 @@
  "semantic-kernel[pinecone]": [
   "pinecone"
  ],
+ "semantic-kernel[redis]": [
+  "redisvl"
+ ],
  "semantic-router[all]": [
+  "litellm",
   "pinecone"
+ ],
+ "semantic-router[litellm]": [
+  "litellm"
  ],
  "semantic-router[pinecone]": [
   "pinecone"
@@ -971,14 +1004,20 @@
  "serena-agent[agno]": [
   "agno"
  ],
- "simile": [
-  "genagent"
- ],
  "sktime[mlflow2]": [
   "mlflow"
  ],
  "sktime[mlflow]": [
   "mlflow"
+ ],
+ "skylos[all]": [
+  "litellm"
+ ],
+ "skylos[llm]": [
+  "litellm"
+ ],
+ "smolagents[litellm]": [
+  "litellm"
  ],
  "smolmachines[harbor]": [
   "harbor"
@@ -995,8 +1034,8 @@
  "splunk-sdk[openai]": [
   "langchain-openai"
  ],
- "strands-agents-builder": [
-  "strands-agents-tools"
+ "stirrup[litellm]": [
+  "litellm"
  ],
  "strands-agents-evals[adk]": [
   "google-adk"
@@ -1004,12 +1043,22 @@
  "strands-agents-tools[mem0-memory]": [
   "mem0ai"
  ],
+ "strands-agents[all]": [
+  "litellm"
+ ],
+ "strands-agents[litellm]": [
+  "litellm"
+ ],
+ "swesmith[all]": [
+  "litellm"
+ ],
  "testcontainers[chroma]": [
   "chromadb-client"
  ],
  "tinker-cookbook[all]": [
   "chromadb",
-  "inspect-evals"
+  "inspect-evals",
+  "litellm"
  ],
  "tinker-cookbook[harbor]": [
   "harbor"
@@ -1017,17 +1066,14 @@
  "tinker-cookbook[inspect]": [
   "inspect-evals"
  ],
+ "tinker-cookbook[litellm]": [
+  "litellm"
+ ],
  "tinker-cookbook[tutorials]": [
   "marimo"
  ],
  "tinker-cookbook[vector-search]": [
   "chromadb"
- ],
- "toolbox-adk": [
-  "google-adk"
- ],
- "toolguard": [
-  "smolagents"
  ],
  "tooluniverse[smolagents]": [
   "smolagents"
@@ -1038,23 +1084,20 @@
  "uipath": [
   "uipath-platform"
  ],
- "uipath-langchain": [
-  "uipath-platform"
- ],
  "uipath-langchain-client[all]": [
   "langchain-openai"
  ],
  "uipath-langchain-client[openai]": [
   "langchain-openai"
  ],
- "uipath-llm-client": [
-  "uipath-platform"
+ "uipath-llm-client[all]": [
+  "litellm"
+ ],
+ "uipath-llm-client[litellm]": [
+  "litellm"
  ],
  "ultralytics[logging]": [
   "mlflow"
- ],
- "unitycatalog-langchain": [
-  "langchain-community"
  ],
  "unsloth[eval]": [
   "lm-eval"
@@ -1064,6 +1107,10 @@
  ],
  "unstructured-ingest[pinecone]": [
   "pinecone"
+ ],
+ "use-computer[agents]": [
+  "litellm",
+  "tinker-cookbook"
  ],
  "vanna[all]": [
   "chromadb",
@@ -1109,7 +1156,14 @@
   "langchain-community",
   "langchain-openai"
  ],
+ "weave[litellm]": [
+  "litellm"
+ ],
+ "weave[scorers]": [
+  "litellm"
+ ],
  "weave[smolagents]": [
+  "litellm",
   "smolagents"
  ],
  "whylogs[mlflow]": [

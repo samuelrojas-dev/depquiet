@@ -18,8 +18,6 @@ from pathlib import Path
 from build import data, plain
 
 TOP = "https://raw.githubusercontent.com/hugovk/top-pypi-packages/main/top-pypi-packages.json"
-# It comes with every langchain, and few people use the part that chooses a model.
-QUIET = {"langsmith"}
 FOR_ITS_AUTHORS = re.compile(r"dev|test|doc|lint|example|bench|typing")
 
 
@@ -47,19 +45,24 @@ def needs(name: str) -> tuple[str, list[str]]:
 
 
 def brings(all_needs: dict[str, list[str]]) -> dict[str, list[str]]:
-    packages = data()["packages"]
+    packages = {}  # what the newest version of each one asks for
+    for name, package in data()["packages"].items():
+        if numbers := package["since"][-1][1]:
+            packages[name] = {package["asks"][n] for n in numbers}
     out: dict[str, set[str]] = {}
     for name, lines in all_needs.items():
         for line in lines:
             of = re.match(r"\s*([A-Za-z0-9][\w.-]*)", line)
             brought = plain(of[1]) if of else ""
-            if brought not in packages or brought in QUIET or brought == plain(name):
+            if brought not in packages or brought == plain(name):
                 continue
-            own = packages.get(plain(name), {"asks": []})["asks"]
-            if all(ask in own for ask in packages[brought]["asks"]):
+            if packages[brought] <= packages.get(plain(name), set()):
                 continue  # mlflow and mlflow-skinny have the same files
             extra = re.search(r"extra\s*==\s*['\"]([\w.-]+)['\"]", line)
             if extra and FOR_ITS_AUTHORS.search(extra[1]):
+                continue
+            # llama-index is mostly llama-index-llms-openai. What others bring is for a use of it.
+            if not extra and not brought.startswith(plain(name) + "-"):
                 continue
             out.setdefault(plain(name) + (f"[{plain(extra[1])}]" if extra else ""), set()).add(
                 brought

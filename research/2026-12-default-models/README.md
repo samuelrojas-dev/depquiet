@@ -151,6 +151,45 @@ in [`results.csv`](results.csv).
 - An error is what the stand-in gives. Some packages could answer it by trying another model. None of these did.
 - The dates are the ones of the makers' own APIs. Azure, Amazon Bedrock and Vertex AI have others.
 
+## Older versions
+
+Many projects have an older version of these packages. [`history.py`](history.py) reads those too, for the 738 of the
+15,000 that work with AI models: 12 releases of each one since January 2024, and the ones in between until it has the
+first release of each change. [`history.csv`](history.csv) has what each one asks for, and since when. It is what [the
+page](https://samuelrojas-dev.github.io/depquiet/) knows. It also has six packages whose newest release was too large
+for the count above: daft, litellm, litellm-core, nanobot-ai, open-webui and openviking.
+
+**When a model goes, two of every three packages are late.** For each of the 33 days on which a model was switched off
+since September 2024, I took the packages that had it as a default in the year before. On that day, 157 of the 232 (68%)
+still had it in their newest release ([`in_time.py`](in_time.py)). These are the largest days:
+
+| The day | Models | Packages that still had one |
+|---|---|---|
+| 1 June 2026 | `gemini-2.0-flash` | 8 of 16 |
+| 15 June 2026 | `claude-sonnet-4`, `claude-opus-4` | 12 of 17 |
+| 23 October 2026 | `gpt-3.5-turbo`, `gpt-4` and others | 37 of 43 |
+| 30 November 2026 | `claude-sonnet-4-5` | 9 of 15 |
+| 11 December 2026 | `gpt-5`, `gpt-5-mini`, `gpt-5-nano` | 17 of 29 |
+
+Others did change: 61 packages had one of these models in an older release and have none in the newest one. Among them
+are openai-agents (none since 0.28.0) and pydantic-ai-slim.
+
+To check it, I ran six older releases as above, each one with the packages of its time where the newest ones do not work
+with it. Each one asked for the model that `history.csv` says:
+
+| Package | What the program calls | It asks for |
+|---|---|---|
+| crewai 0.150.0 | `Agent()` | `gpt-4o-mini` |
+| crewai 1.10.0 | `Agent()` | `gpt-4.1-mini` |
+| haystack-ai 2.18.0 | `OpenAIChatGenerator()` | `gpt-4o-mini` |
+| mem0ai 0.1.118 | `Memory()` | `gpt-4o-mini` |
+| mem0ai 1.0.5 | `Memory()` | `gpt-4.1-nano-2025-04-14` |
+| openai-agents 0.9.0 | `Agent()` | `gpt-4.1` |
+
+[model-shutdown-check](https://github.com/PurcarasPaul/model-shutdown-check), which was made apart from this, has the
+same releases for the changes in these four. A default that came and went between two of the releases that were read can
+be missing.
+
 ## What was known
 
 That libraries do this is not new. Before the shutdown of October,

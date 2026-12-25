@@ -11,8 +11,9 @@ in your own files finds that. `depquiet models` reads your files and the Python 
 installed, and says who asks for what, and until when it works.
 
 Without installing anything, [this page](https://samuelrojas-dev.github.io/depquiet/) does it with your
-`requirements.txt`. It knows the packages that ask for such a model among the 15,000 most downloaded of
-PyPI, in their newest version. The command reads the ones that you have.
+`requirements.txt`, your lock file or the output of `pip freeze`. It knows what each version since 2024 asks
+for, in the packages that work with AI models among the 15,000 most downloaded of PyPI. The command reads
+the ones that you have, whatever they are.
 
 - [In a project](#in-a-project)
 - [The three answers](#the-three-answers)
