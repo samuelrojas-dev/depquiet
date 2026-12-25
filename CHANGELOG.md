@@ -43,6 +43,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads, and the suggested edit sent there (golang/vulndb#7157 to #7160). The late-ranges study
   now counts 23 corrections, with NukeViet and the tag-based check.
 
+## [0.120.0] - 2026-12-25
+
+What will your program do on the day that its AI model is switched off?
+
+### Added
+- **`depquiet rehearse --day 2027-01-14 -- python my_app.py`** runs any program as if it were another day. The models of
+  OpenAI, Anthropic and Google that are off by then answer "not found", as their APIs do, and the other calls go on to
+  the real API, with your key. At the end it says which models the program asked for
+  ([how](docs/models.md#what-will-my-program-do-that-day)).
+
 ## [0.119.0] - 2026-12-25
 
 Which AI models does your project ask for, and until when do they work?

@@ -372,6 +372,57 @@ def models_main(argv: list[str]) -> int:
     return 1 if report.sure else 0
 
 
+def rehearse_main(argv: list[str]) -> int:
+    """``depquiet rehearse``: run a program as if it were another day. Exits as the program does."""
+    from datetime import date, timedelta
+
+    from depquiet import rehearsal
+
+    parser = argparse.ArgumentParser(
+        prog="depquiet rehearse",
+        usage="depquiet rehearse [--day DAY] [--gone MODEL] -- COMMAND ...",
+        description=(
+            "Runs your program as if it were another day: the AI models of OpenAI, Anthropic and "
+            "Google that are switched off by then answer 'not found', as their APIs do. The other "
+            "calls go on to the real API, with your key and at your cost. If your program has a "
+            "guard, give it a text that the guard has to refuse, and see whether it still does."
+        ),
+        epilog=(
+            "The program is reached through the variables that the makers' libraries read: "
+            "OPENAI_BASE_URL, ANTHROPIC_BASE_URL and GOOGLE_GEMINI_BASE_URL. A model that is not "
+            "in the list at the end did not come this way, and nothing was rehearsed for it."
+        ),
+    )
+    parser.add_argument(
+        "--day", metavar="DAY", help="for example 2027-01-14 (default: 30 days from today)"
+    )
+    parser.add_argument(
+        "--gone",
+        action="append",
+        default=[],
+        metavar="MODEL",
+        help="one more model to switch off, whatever its day (can be repeated)",
+    )
+    parser.add_argument("command", nargs=argparse.REMAINDER, help="your program, after --")
+    args = parser.parse_args(argv)
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        parser.error("which program? depquiet rehearse --day 2027-01-14 -- python my_app.py")
+    try:
+        day = date.fromisoformat(args.day) if args.day else date.today() + timedelta(days=30)
+    except ValueError:
+        parser.error(f"{args.day} is not a day like 2027-01-14")
+    rehearsal.say(f"your program runs as if it were {day.day} {day:%B %Y}")
+    try:
+        code, seen = rehearsal.run(command, day, args.gone)
+    except FileNotFoundError:
+        parser.error(f"{command[0]} was not found")
+    rehearsal.say(f"the program ended with {code}")
+    for line in rehearsal.lines(seen):
+        rehearsal.say(line)
+    return code
+
+
 def baseline_main(argv: list[str]) -> int:
     """Create an explicit v2 acceptance document from a completed saved scan."""
     from depquiet.baseline import create_baseline
@@ -773,6 +824,8 @@ def _main(argv: list[str] | None = None) -> int:
         return history_main(effective[1:])
     if effective and effective[0] == "models":
         return models_main(effective[1:])
+    if effective and effective[0] == "rehearse":
+        return rehearse_main(effective[1:])
     if effective and effective[0] == "mcp":
         # The MCP server (depquiet-mcp), as a subcommand too: registries run a
         # PyPI server as `uvx <package> ...`, which is the `depquiet` script.
@@ -805,6 +858,7 @@ other commands:
   depquiet org OWNER                what scanners miss across a GitHub organization's repos
   depquiet history                  did this project ever depend on malware? reads all of git
   depquiet models                   AI models you ask for that are switched off, or soon will be
+  depquiet rehearse -- COMMAND      run your program as if those models were off already
   depquiet advisory <ID|FILE>       which published versions an advisory really flags
   depquiet init                     write a .depquiet.yaml for this project
   depquiet init --github            write the GitHub workflow that opens the fix PR
