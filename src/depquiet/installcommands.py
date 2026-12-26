@@ -178,6 +178,7 @@ _PAST = re.compile(r"^(?:change|history|news|releas|what.?s.?new|migrat|upgrad)"
 _CODE = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
 _FOR_TESTS = re.compile(r"(?:^|[._-])(?:tests?|specs?|mocks?|fixtures?|e2e)[._-]", re.IGNORECASE)
 _LARGEST = 3_000_000  # bytes of one file
+_LONGEST = 8_000  # characters of one command
 _QUICK = re.compile(rb"pip|npx|uvx|bunx|npm |yarn |bun |easy_install|\buv[ \"']|poetry|pdm")
 
 
@@ -230,7 +231,7 @@ def _list(text: str, start: int) -> list[str]:
     items: list[str] = []
     now: list[str] = []
     depth = 0
-    for token in _TOKEN.finditer(text, start, start + 2_000):
+    for token in _TOKEN.finditer(text, start, start + _LONGEST):
         double, single, nothing, other = token.groups()
         if nothing is not None:
             continue
@@ -295,7 +296,9 @@ def _said(text: str, start: int, end: int) -> tuple[list[str], bool, bool] | Non
         return None
     if _TITLE.match(text, end):
         return None
-    rest = re.split(r"(?<!\\)\n", text[end : end + 400], maxsplit=1)[0]
+    rest = re.split(r"(?<!\\)\n", text[end : end + _LONGEST], maxsplit=1)[0]
+    if len(rest) == _LONGEST:  # its last name can be half of one
+        rest = rest[: max(rest.rfind(" "), 0)]
     rest = re.sub(r"\\\n\s*", " ", rest)
     rest = _VARIABLE.sub(_variable, rest)
     rest = re.sub(r"\s+@\s+", "@", rest)  # "acme @ git+https://..."

@@ -530,6 +530,17 @@ def test_reading_a_command(line: str, found: list[str]) -> None:
     assert [name for c in installcommands.commands(line) for name in c.names] == found
 
 
+def test_a_long_command_is_read_to_its_end() -> None:
+    names = [f"acme-part-{n:03}" for n in range(60)]
+    (said,) = installcommands.commands("RUN pip install " + " \\\n    ".join(names))
+    assert list(said.names) == names
+
+    names = [f"acme-part-{n:03}" for n in range(999)]  # too long: no name is cut in two
+    (said,) = installcommands.commands("RUN pip install " + " \\\n    ".join(names))
+    assert list(said.names) == names[: len(said.names)]
+    assert len(said.names) > 60
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows does not allow such a name")
 def test_the_name_of_a_file_cannot_move_the_cursor(index: Index, tmp_path: Path) -> None:
     write(tmp_path, a_md="pip install acme-gone\n")
@@ -565,12 +576,12 @@ def test_the_files_of_an_image_and_of_an_agent(index: Index, tmp_path: Path) -> 
         path.write_text("RUN pip install acme-gone\n", encoding="utf-8")
     (tmp_path / "README.html").write_text("pip install acme-in-a-page\n", encoding="utf-8")
     [said] = names.read(tmp_path).says
-    assert said.where == (
+    assert set(said.where) == {  # Windows sorts them in another way
         ".cursor/rules/a.mdc:1",
         "Dockerfile.ci:1",
         "Dockerfiles.md:1",
         "docker/Dockerfile.gpu:1",
-    )
+    }
 
 
 def test_a_program_of_the_package_of_the_repository(index: Index, tmp_path: Path) -> None:
