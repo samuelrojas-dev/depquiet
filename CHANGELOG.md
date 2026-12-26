@@ -25,6 +25,7 @@ What npm asks for by itself, and what coding agents run.
 
 ### Fixed
 - `depquiet names` left out commands such as `uv --no-config pip install`.
+- It read only the first 400 characters of a command. A long one in a Dockerfile was cut, and half of a name counted as a name.
 - It no longer reports commands that a text says not to run ("Do not suggest `pip install acme`", "`pip install acme` does not
   work"), or a list for apt or conda that has the name of a requirements file.
 
