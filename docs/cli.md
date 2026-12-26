@@ -175,18 +175,19 @@ OSV.dev did not answer).
 ## Names that nobody has (`depquiet names`)
 
 Does this project ask PyPI or npm for a name that nobody has there? Whoever registers it decides what you install next. Or for
-one that somebody else has already, with almost nothing inside? It reads your requirements, what your dependencies ask for,
-your `package.json` files, the install commands in your files and the MCP servers of your configurations ([Names](names.md)).
+one that somebody else has already, with almost nothing inside, or that somebody took after you wrote it? It reads your
+requirements, what your dependencies ask for, your `package.json` files, the install commands in your files, the MCP servers
+of your configurations and the history of your repository ([Names](names.md)).
 
 ```bash
 depquiet names                       # this project
 depquiet names ../other --exclude 'docs/*'
-depquiet names --accept acme-print   # almost empty, and you know whose it is
+depquiet names --accept acme-print   # you know whose it is
 depquiet names --json
 ```
 
-Exit codes: `0` PyPI and npm have every name, `1` there is one that they do not have or that is almost empty, `2` none among
-those that it could check, and there is something that it could not.
+Exit codes: `0` PyPI and npm have every name, `1` there is one that they do not have, that is almost empty or that somebody took
+after you, `2` none among those that it could check, and there is something that it could not.
 
 ## AI models that are switched off (`depquiet models`)
 

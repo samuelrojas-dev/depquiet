@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.125.0] - 2026-12-26
+
+Names that somebody took after you.
+
+### Added
+- **`depquiet names` finds the names that your files had before PyPI did.** A guide says `pip install acme-tool` for a package that
+  was never published. The day that somebody takes the name, the command works again, with their code, and a tool that asks
+  whether the package exists sees no problem. For every name that is new on PyPI (the last year), it asks git since when your
+  files have it. If they had it first, and nothing says that the package is yours, it tells you since when, who has it now and
+  where its page says that it comes from ([Names that somebody took after you](docs/names.md#names-that-somebody-took-after-you)).
+- `--json` has them in `taken_by_somebody`, with `history_is_cut` for a clone without its whole history. In GitHub Actions, give
+  `actions/checkout` `fetch-depth: 0`.
+
+### Changed
+- `--accept` is for these too: a package that is fine, because you know whose it is.
+- The exit code is 2 when git does not answer about a name, and there is nothing else to report.
+
 ## [0.124.0] - 2026-12-26
 
 What npm asks for by itself, and what coding agents run.

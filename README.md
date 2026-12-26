@@ -37,7 +37,7 @@ who follow your README, install next. Nothing warns you: when the newest release
 go back to an older one, without saying why, npm leaves out an optional part that is not there, and `npx` and `uvx` run
 whatever has the name that day. depquiet reads your requirements, what your dependencies ask for, the install commands in your
 files, the instructions for your coding agents and the MCP servers of your configurations. It also finds the names that somebody
-else took already with an almost empty package
+else has already: with an almost empty package, or with one that came to PyPI after your files asked for it
 ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md)).
 
 ```bash
@@ -553,7 +553,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [PHP applications](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md) | Magento, Moodle, Mautic and others, checked by the name their advisories use, which no lockfile holds |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [What could not be checked](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md) | packages from git, a URL, a branch or a fork: how their code is compared with the fix, how often that is right, which are listed as not checked, and what other scanners say |
-| [Names that nobody has](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md) | `depquiet names`: names that your project, your dependencies, your documents or your MCP servers ask PyPI or npm for and anybody could take, or that somebody else holds with an almost empty package |
+| [Names that nobody has](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md) | `depquiet names`: names that your project, your dependencies, your documents or your MCP servers ask PyPI or npm for and anybody could take, or that somebody else took |
 | [AI models that are switched off](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/models.md) | `depquiet models`: the models that your code asks for, and the ones that your packages choose when you do not. `depquiet rehearse`: your program on the day they go |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |

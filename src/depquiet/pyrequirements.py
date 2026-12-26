@@ -379,6 +379,7 @@ class Written:
 
     wanted: list[Wanted] = field(default_factory=list)
     packages: set[str] = field(default_factory=set)  # the ones that the project itself makes
+    manifests: list[str] = field(default_factory=list)  # the files where those say what they are
     programs: dict[str, str] = field(default_factory=dict)  # command -> the one that has it
     locked: dict[str, tuple[str, str]] = field(default_factory=dict)  # from PyPI: version, file
     files: list[str] = field(default_factory=list)
@@ -427,6 +428,7 @@ def written(project: Path) -> Written:
             out.files += [rel.as_posix()] if found else []
             out.wanted += found
             out.packages |= {own} - {""}
+            out.manifests += [rel.as_posix()] if own else []
     return out
 
 

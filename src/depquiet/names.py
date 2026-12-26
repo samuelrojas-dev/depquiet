@@ -36,7 +36,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from depquiet import installcommands, npmnames
+from depquiet import installcommands, npmnames, taken
 from depquiet.dependabot_check import repository
 from depquiet.models import strip_control
 from depquiet.pynames import pep503
@@ -131,6 +131,9 @@ class Report:
     says: list[Asked] = field(default_factory=list)
     parts: list[Asked] = field(default_factory=list)  # of the packages of npm
     bare: list[Nearly] = field(default_factory=list)
+    taken: list[taken.Taken] = field(default_factory=list)  # somebody else has them now
+    undated: list[str] = field(default_factory=list)  # git did not answer about these
+    short: bool = False  # the clone does not have the whole history
     apart: list[str] = field(default_factory=list)  # not on PyPI, and not taken from there
     apart_npm: list[str] = field(default_factory=list)  # another registry has them
     owned: list[str] = field(default_factory=list)  # not on npm, and only their owner can take them
@@ -143,11 +146,12 @@ class Report:
 
     @property
     def found(self) -> bool:
-        return bool(self.held or self.asks or self.says or self.parts or self.bare)
+        found = (self.held, self.asks, self.says, self.parts, self.bare, self.taken)
+        return any(found)
 
     @property
     def complete(self) -> bool:
-        return not self.unknown and not self.unread and bool(self.files)
+        return not (self.unknown or self.unread or self.undated) and bool(self.files)
 
     def to_dict(self) -> dict[str, Any]:
         def missing(m: Missing) -> dict[str, str]:
@@ -183,6 +187,14 @@ class Report:
                 }
                 for b in self.bare
             ],
+            "taken_by_somebody": [
+                {
+                    **{"name": t.name, "where": list(t.where), "asked_since": day(t.asked)},
+                    **{"on_pypi_since": day(t.first), "accounts": list(t.accounts)},
+                    **{"page": t.page, "made_here": t.makes},
+                }
+                for t in self.taken
+            ],
             "from_elsewhere": self.apart,
             "from_another_registry_than_npm": self.apart_npm,
             "only_for_the_owner_of_the_scope": self.owned,
@@ -190,6 +202,8 @@ class Report:
             "only_source_code": self.silent,
             "requirement_files": self.files,
             "unreadable_files": self.unread,
+            "history_not_read": self.undated,
+            "history_is_cut": self.short,
             "names_asked": self.names,
             "npm_names_asked": self.npm_names,
         }
@@ -497,9 +511,33 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
             own,
         )
     )
+    _taken(pypi, path, project, said, own, known - project.packages, report)
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
     _ask_npm(npmnames.asks(path), said_npm, {name for npm, name in runs if npm}, report)
     return report
+
+
+def _taken(
+    pypi: PyPI,
+    path: Path,
+    project: Written,
+    said: dict[str, dict[str, str]],
+    own: dict[str, Project],
+    accepted: set[str],
+    report: Report,
+) -> None:
+    """The names that the project had first, and that somebody else has on PyPI now."""
+    asked: dict[str, list[str]] = defaultdict(list)
+    for wanted in project.wanted:
+        if not wanted.source and wanted.name not in project.packages:
+            asked[wanted.name].append(wanted.where)
+    for name, places in said.items():
+        asked[name] += places
+    there = {n: p for n in asked if n not in accepted and n not in own and (p := pypi.known(n))}
+    found = taken.find(path, asked, there, own.values(), project.packages, project.manifests)
+    report.taken, report.undated, report.short = found.taken, found.unread, found.short
+    late = {t.name for t in report.taken}
+    report.bare = [b for b in report.bare if b.name not in late]
 
 
 def _ask_npm(
@@ -607,6 +645,20 @@ def _bare_lines(bare: Nearly) -> Iterator[str]:
     yield from _wrap(f"{text} {bare.why}".rstrip())
 
 
+def _taken_lines(late: taken.Taken) -> Iterator[str]:
+    def day(when: date) -> str:
+        return f"{when.day} {when:%B %Y}"
+
+    yield from _wrap(f"{late.name}  {_some(late.where)}", 2)
+    text = f"Your files ask for it since {day(late.asked)}. Its first release on PyPI is of "
+    text += f"{day(late.first)}"
+    text += f", and it belongs to {_some(late.accounts, 3)}. " if late.accounts else ". "
+    text += f"It says that it comes from {late.page}." if late.page else "It has no link to you."
+    if late.makes:
+        text += " Your project makes a package with that name."
+    yield from _wrap(text)
+
+
 def lines(report: Report) -> Iterator[str]:
     """The report, for people."""
     if report.held:
@@ -655,6 +707,17 @@ def lines(report: Report) -> Iterator[str]:
             0,
         )
         yield ""
+    if report.taken:
+        yield "Your files had these names before PyPI did, and somebody has them there now:"
+        for late in report.taken:
+            yield from _taken_lines(late)
+        yield from _wrap(
+            "If the package is yours, or you know whose it is, use --accept. If not, whoever has "
+            "it decides what the people who follow your files install: take the name out of them, "
+            "and write to PyPI in private.",
+            0,
+        )
+        yield ""
     every = [m for h in report.held for m in h.missing]
     every += [a.missing for a in (*report.asks, *report.says, *report.parts)]
     if any(m.state in (NOBODY, EMPTY, npmnames.REMOVED) and not m.refused for m in every):
@@ -695,6 +758,18 @@ def lines(report: Report) -> Iterator[str]:
         )
     if report.unread:
         yield from _wrap(f"NOT CHECKED, because they cannot be read: {_some(report.unread)}.", 0)
+    if report.undated:
+        yield from _wrap(
+            "NOT CHECKED, because git did not answer: since when your files ask for "
+            f"{_some(report.undated)}.",
+            0,
+        )
+    if report.short:
+        yield from _wrap(
+            "This clone does not have the whole history, so it cannot tell since when your files "
+            "ask for each name. In GitHub Actions, give actions/checkout fetch-depth: 0.",
+            0,
+        )
     if report.unknown:
         who = "PyPI or npm" if asked_npm else "PyPI"
         yield from _wrap(f"NOT CHECKED, because {who} did not answer: {_some(report.unknown)}.", 0)
