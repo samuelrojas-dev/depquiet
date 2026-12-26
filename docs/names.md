@@ -22,11 +22,16 @@ which they list as optional. When npm does not have one of them, it installs the
 Somebody may have taken the name already, with a package that has almost nothing inside. Then nothing fails at all:
 everything installs, and what you get next is up to them.
 
+Or with one that looks like a real package. Somebody goes through a list of names that guides ask for and that nobody has,
+takes them, and fills each one with code that an AI wrote. Nothing is empty, nothing fails, and your guide sends people to a
+stranger. What gives it away is the date: **your files had the name before PyPI did**.
+
 `depquiet names` finds all of these.
 
 - [In a project](#in-a-project)
 - [Where it looks](#where-it-looks)
 - [Almost empty packages](#almost-empty-packages)
+- [Names that somebody took after you](#names-that-somebody-took-after-you)
 - [What to do](#what-to-do)
 - [Options and exit codes](#options-and-exit-codes)
 - [What it does not see](#what-it-does-not-see)
@@ -76,6 +81,13 @@ PyPI has these, but there is almost nothing inside:
       through acme-office[paper]
       It has 2 lines of code and one release: 0.1.0, of 3 June 2024. On PyPI it belongs to somebody,
       and acme-office to acme-inc.
+
+Your files had these names before PyPI did, and somebody has them there now:
+  acme-tool  docs/start.md:3
+      Your files ask for it since 10 March 2026. Its first release on PyPI is of 2 October 2026, and
+      it belongs to somebody. It has no link to you.
+If the package is yours, or you know whose it is, use --accept. If not, whoever has it decides what
+the people who follow your files install: take the name out of them, and write to PyPI in private.
 ```
 
 It sends the names to PyPI and npm and reads what they say about each one, and the file of the Python packages that are very
@@ -140,6 +152,27 @@ depquiet names --accept acme-print
 If its `setup.py` runs programs or uses the network when it is installed, the report says so. Do not install that one to see
 what it does.
 
+## Names that somebody took after you
+
+You write `pip install acme-tool` in a guide, for a package that you want to publish, that has another name, or that a program
+wrote there by mistake. It is never published. Months later somebody takes the name, and the command works, with their code.
+
+For every name in your requirements and in your install commands that is **new on PyPI (the last year)**, it asks git since when
+your files have it. The name is reported when they had it more than a day before its first release, unless PyPI and your files
+say that it is yours: the account, the owner of the repository, the author or the description are the same. A package of an
+[organization](https://docs.pypi.org/organization-accounts/) is not reported either.
+
+It is a question, not an accusation. It can also be a partner who published the package after you wrote about it, somebody who
+did it for the author, or your own package without a link to your repository. If you know whose it is, use `--accept`, and if it
+is yours, give it that link: `project.urls` in `pyproject.toml`. And no report does not mean that a package is yours: look at its
+page.
+
+It needs the history of the repository. A shallow clone, as `actions/checkout` makes by default, does not have it, and the report
+says so: use `fetch-depth: 0`.
+
+I tried it on 145 well-known projects, taken at random from the ones whose documents have commands for Python. It reported one
+name, and it was true: somebody else than its authors had published the package.
+
 ## What to do
 
 - **A dependency asks for it.** Tell its maintainers. Until they fix it, ask for the version that you need
@@ -157,6 +190,9 @@ what it does.
   --omit=optional` leaves out all the optional ones, if you do not need any.
 - **It is almost empty.** If it was only on your own index, treat it as one that PyPI does not have: do not let PyPI take part. If
   a dependency asks for it, tell its maintainers in private, since they may not know that somebody has it.
+- **Somebody took it after you.** Do not install it to see what it does. Take the name out of your files, or write there where the
+  real one is (`acme-tool @ git+https://...`). Then write to [PyPI's security team](https://pypi.org/security/) in private, with
+  the date of your guide and the one of the package.
 
 Do not register a name that is not yours, not even to protect it: a researcher who did it to prove the point
 [lost his PyPI account](https://sensepost.com/blog/2025/depscanner-find-orphaned-packages-before-the-bad-guys-do/). If the
@@ -168,7 +204,7 @@ open issue tells everybody which name is free.
 ```bash
 depquiet names                       # this project
 depquiet names ../other --exclude 'docs/*'
-depquiet names --accept acme-print   # almost empty, and you know whose it is
+depquiet names --accept acme-print   # you know whose it is
 depquiet names --json                # every name, also where the report says "and 5 more"
 ```
 
@@ -176,9 +212,9 @@ depquiet names --json                # every name, also where the report says "a
 
 | Exit code | |
 |:--|:--|
-| `0` | PyPI and npm have every name, and none of the packages is almost empty |
-| `1` | there is one that they do not have, or that is almost empty |
-| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, a file cannot be read, or the project has no requirements |
+| `0` | PyPI and npm have every name, and none of the packages is almost empty or was taken after you |
+| `1` | there is one that they do not have, that is almost empty, or that somebody took after you |
+| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git did not answer, a file cannot be read, or the project has no requirements |
 
 What it could not check is listed as `NOT CHECKED`.
 
@@ -195,7 +231,9 @@ What it could not check is listed as `NOT CHECKED`.
   reasons.
 - The other dependencies of the packages of npm. When one of them is not there, npm fails and says which one.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
-- The almost empty packages are only looked for on PyPI.
+- The almost empty packages, and the names that somebody took after you, are only looked for on PyPI.
+- A name that somebody took more than a year ago, one that is in a command of more than one line, or a file that was renamed: git
+  then only knows since when it has its new name.
 
 ## Other tools
 

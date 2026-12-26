@@ -185,8 +185,9 @@ jobs:
 
 ## Do you ask PyPI or npm for a name that nobody has? (`depquiet names`)
 
-It fails when there is one, or when somebody else has it with almost nothing inside ([Names](names.md)), and when they do not
-answer (exit code 2). It needs nothing installed:
+It fails when there is one, when somebody else has it with almost nothing inside, or when somebody took it after you wrote it
+([Names](names.md)), and when they do not answer (exit code 2). It needs nothing installed, and the history to know since when
+your files have each name:
 
 ```yaml
 name: names
@@ -202,6 +203,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - run: pipx run depquiet names
 ```

@@ -60,6 +60,8 @@ class Project:
     pages: frozenset[str] = frozenset()  # the addresses that it gives, in small letters
     accounts: frozenset[str] = frozenset()  # who has it on PyPI
     organization: str = ""  # PyPI looks at each of these before it approves it
+    people: frozenset[str] = frozenset()  # its authors and their addresses, in small letters
+    summary: str = ""
     first: date | None = None  # the day of its first release
     releases: int = 0
     small: tuple[str, str] = ("", "")  # its newest file, when it never had a large one: name, url
@@ -316,10 +318,19 @@ def _project(name: str) -> Project | None:
         addresses,
         accounts=frozenset(user for user in users if user),
         organization=group,
+        people=_people(info),
+        summary=str(info.get("summary") or "").strip(),
         first=date.fromisoformat(min(first)) if first else None,
         releases=len(releases),
         small=_small(data.get("urls") or [], releases.values()),
     )
+
+
+def _people(info: dict[str, Any]) -> frozenset[str]:
+    """The names and the addresses in "Ada <ada@acme.example>, Bob"."""
+    keys = ("author", "author_email", "maintainer", "maintainer_email")
+    said = ",".join(str(info.get(key) or "") for key in keys).lower()
+    return frozenset(one for part in re.split(r"[<>,;]", said) if (one := part.strip(' "')))
 
 
 def _small(
