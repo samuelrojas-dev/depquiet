@@ -77,6 +77,7 @@ def test_somebody_took_the_name_after_the_guide(
         {
             **{"name": "acme-tool", "where": ["docs/start.md:3"], "asked_since": BEFORE},
             **{"on_pypi_since": SINCE, "accounts": ["acme-bot"], "page": "", "made_here": False},
+            **{"why": "", "malware_records": []},
         }
     ]
     assert (listed["history_is_cut"], listed["history_not_read"]) == (False, [])
@@ -138,6 +139,7 @@ def test_a_package_that_the_project_makes(index: Index, tmp_path: Path) -> None:
     [
         {"requirements": "acme-core\nacme.tool>=1\n"},
         {"pyproject": APP + 'dependencies = [\n  "acme_tool>=1",\n]\n'},
+        {"README_md": "Run `uvx acme-tool` first.\n"},
         {"_mcp_json": '{"mcpServers": {"a": {\n"command": "uvx",\n"args": ["acme-tool"]\n}}}'},
     ],
 )
@@ -174,9 +176,9 @@ def test_git_that_does_not_answer(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    ask = taken._Git.__call__
+    ask = taken.History._git
     monkeypatch.setattr(
-        taken._Git, "__call__", lambda git, *args: None if "-G" in args else ask(git, *args)
+        taken.History, "_git", lambda git, *args: None if "-G" in args else ask(git, *args)
     )
     assert main(["names", str(guide)]) == 2
     shown = " ".join(capsys.readouterr().out.split())

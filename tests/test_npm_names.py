@@ -19,12 +19,13 @@ class Registries:
         self.npm = {"acme-core", "@acme/core"}
         self.has: dict[str, dict[str, Any]] = {}  # what the newest release of each declares
         self.removed: set[str] = set()  # npm had them
+        self.whole: dict[str, dict[str, Any]] = {}  # what npm says of all its releases
         self.scopes = {"acme"}
         self.pypi: set[str] = set()
         self.down: set[str] = set()
         self.asked: list[str] = []
 
-    def fetch(self, url: str, accept: str = "", method: str = "GET") -> bytes | None:
+    def fetch(self, url: str, accept: str = "", method: str = "GET", most: int = 0) -> bytes | None:
         self.asked.append(url)
         host, _, path = url.removeprefix("https://").partition("/")
         if host == "registry.npmjs.org":
@@ -36,7 +37,8 @@ class Registries:
                 raise pypi.Unanswered("it answered 503")
             if name in self.npm:
                 newest = {"version": "1.0.0", **self.has.get(name, {})}
-                return json.dumps(newest if latest else {"versions": {"1.0.0": {}}}).encode()
+                whole = {"versions": {"1.0.0": {}}, **self.whole.get(name, {})}
+                return json.dumps(newest if latest else whole).encode()
             return b'{"time": {}}' if name in self.removed and not latest else None
         kind, name = path.split("/")[:2]
         if name not in self.pypi:
@@ -153,6 +155,12 @@ def test_a_name_that_npm_would_refuse(registries: Registries, tmp_path: Path) ->
         ("bunx acme-a", ["acme-a"]),
         ("npm create acme@latest my-app -- --template react", ["create-acme"]),
         ("npm init @acme/app", ["@acme/create-app"]),
+        ("npm install @acme/create-app", ["@acme/create-app"]),
+        ("pnpm create @acme/create-app", ["@acme/create-app"]),
+        ("npm install -g acme-a --unsafe-perm true", ["acme-a"]),
+        ("npm install --cpu x64 --os linux acme-a", ["acme-a"]),
+        ("bun install --linker hoisted", []),
+        ("bunx --env-file ci.env acme-a", ["acme-a"]),
         ("ACME_KEY=1 npx acme-a", ["acme-a"]),
         ("claude mcp add acme -- npx -y acme-mcp", ["acme-mcp"]),
         ('"command": "npx -y acme-mcp"', ["acme-mcp"]),
@@ -163,6 +171,10 @@ def test_a_name_that_npm_would_refuse(registries: Registries, tmp_path: Path) ->
         # not a name that npm would be asked for
         ("npm install", []),
         ("npm init -y", []),
+        ("bun init acme-folder", []),
+        ("npx --no-install acme-a build", []),
+        ("npx --no acme-a build", []),
+        ('"command": "npx", "args": ["--offline", "acme-a"]', []),
         ("npm run build", []),
         ("npm install ./acme acme.tgz acme/acme github:acme/acme", []),
         ("npm install --registry https://npm.acme.example acme-a", []),

@@ -37,7 +37,8 @@ who follow your README, install next. Nothing warns you: when the newest release
 go back to an older one, without saying why, npm leaves out an optional part that is not there, and `npx` and `uvx` run
 whatever has the name that day. depquiet reads your requirements, what your dependencies ask for, the install commands in your
 files, the instructions for your coding agents and the MCP servers of your configurations. It also finds the names that somebody
-else has already: with an almost empty package, or with one that came to PyPI after your files asked for it
+else has already (with an almost empty package, or with one that came to PyPI or npm after your files asked for it), and the ones
+that npm took away because they were malware while your guide still says to install them, with the days when it did
 ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md)).
 
 ```bash

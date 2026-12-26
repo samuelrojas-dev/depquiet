@@ -32,7 +32,7 @@ _NPM = re.compile(
     r"|pnpm(?:[ \t]+(?:--filter|-F|--dir|-C)[ \t=]+\S+)*[ \t]+(?:i|install|add)"
     r"|bun[ \t]+(?:i|install|add))"
     r"|(?P<one>npx|bunx|pnpx|(?:pnpm|yarn)[ \t]+dlx|npm[ \t]+exec)"
-    r"|(?P<create>(?:npm|yarn|pnpm|bun)[ \t]+(?:create|init)))(?=[ \t])"
+    r"|(?P<create>npm[ \t]+init|(?:npm|yarn|pnpm|bun)[ \t]+create))(?=[ \t])"
 )
 _WITH = r"(?:[\w./~-]*/)?(?:python[\d.]*\s+-m\s+)?$"  # venv/bin/, python3 -m
 _BEFORE = re.compile(
@@ -115,8 +115,12 @@ _NPM_TAKES_ONE = {
     *("--tag", "--loglevel", "--cache", "--userconfig", "-c", "--call", "--omit", "--include"),
     *("--store-dir", "--virtual-store-dir", "--modules-dir", "--global-dir", "--reporter"),
     *("--cache-folder", "--modules-folder", "--mutex", "--network-timeout", "--node-linker"),
-    *("-p", "--package", "--config", "--allow-build"),
+    *("-p", "--package", "--config", "--allow-build", "--cpu", "--os", "--libc", "--linker"),
+    *("--backend", "--env-file", "--install-strategy", "--location", "--access", "--before"),
+    *("--network-concurrency", "--child-concurrency", "--lockfile-dir", "--script-shell"),
+    *("--fetch-timeout", "--fetch-retries", "--maxsockets", "--depth"),
 }
+_NPM_ONLY_LOCAL = {"--no-install", "--no", "--offline"}  # npx runs what is there, or nothing
 _NPM_NAME = re.compile(r"((?:@[a-z\d~-][\w.~-]*/)?[A-Za-z\d~][\w.~-]*)(?:@[\w.^~<>=*|+-]*)?")
 _NPM_NOT_A_NAME = re.compile(
     r"\.(?:[cm]?[jt]sx?|json|md|tgz|git|sh|gz|zip|vsix|node|exe|cmd|bat|ps1)$|^v?[\d.]+(?:-[\w.]+)?$|^[.\d]",
@@ -261,6 +265,10 @@ def _read_npm(said: Iterable[str], only_first: bool) -> list[str]:
         option, _, value = word.partition("=")
         if option in _NPM_TAKES_ONE and not value and words and not words[0].startswith("-"):
             value = words.pop(0)
+        elif words and words[0] in ("true", "false"):  # --unsafe-perm true
+            words.pop(0)
+        if only_first and option in _NPM_ONLY_LOCAL and value != "false":
+            return []
         if option == "--registry" and "registry.npmjs.org" not in value:
             return []  # npm is not asked
         if option in ("-p", "--package"):
@@ -274,9 +282,11 @@ def _npm_example(name: str) -> bool:
     return bool(_NPM_EXAMPLE.match(name)) or any(_EXAMPLE.search(part) for part in parts)
 
 
-def _created(name: str) -> str:
+def _created(name: str, tool: str) -> str:
     """``npm create acme`` runs create-acme, and ``npm create @acme/app`` @acme/create-app."""
     scope, _, name = name.rpartition("/")
+    if tool.startswith("pnpm") and name.startswith("create-"):  # pnpm does not add it twice
+        return f"{scope}/{name}" if scope else name
     return f"{scope}/create-{name}" if scope else f"create-{name}"
 
 
@@ -363,7 +373,7 @@ def _npm(text: str) -> Iterator[Command]:
             continue
         kept = [n for n in names if not ((goes_on or loose) and re.fullmatch(r"[a-z]+", n))]
         if m["create"]:
-            kept = [_created(name) for name in kept]
+            kept = [_created(name, m["create"]) for name in kept]
         if kept:
             line = text.count("\n", 0, m.start()) + 1
             yield Command(tuple(dict.fromkeys(kept)), line, npm=True, runs=bool(m["one"]))

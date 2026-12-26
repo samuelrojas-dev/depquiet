@@ -777,7 +777,10 @@ def test_exit_codes_and_json(
     data = json.loads(capsys.readouterr().out)
     assert data["held"][0]["instead"] == "1.9"
     assert data["held"][0]["asks_for"] == [
-        {"name": "acme-fonts", "pypi": "nobody", "refused": "", "only": ""}
+        {
+            **{"name": "acme-fonts", "pypi": "nobody", "refused": "", "only": ""},
+            "malware_records": [],
+        }
     ]
     assert main(["names", str(tmp_path / "nowhere")]) == 2
 

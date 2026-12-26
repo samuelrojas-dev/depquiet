@@ -13,19 +13,34 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 from depquiet.filters.reachability import _source_files, is_test_path
-from depquiet.pypi import NOBODY, THERE, UNKNOWN, Registry, Unanswered, _fetch, hyphens
+from depquiet.malware import placeholder
+from depquiet.pypi import NOBODY, THERE, UNKNOWN, Registry, TooLong, Unanswered, _fetch, hyphens
 
 REMOVED = "removed"  # npm had it, and now anybody can take the name
+HELD = "held"  # npm took the package away, and keeps the name
 OWNED = "owned"  # npm does not have it, and only the owner of its scope can publish it
 
 _PARTS = ("dependencies", "devDependencies", "optionalDependencies")
 _LOCKS = ("package-lock.json", "npm-shrinkwrap.json")
 _NPM = r"https?://registry\.(?:npmjs\.org|yarnpkg\.com)"
+# "npm install fs" does nothing, because these are part of Node.js.
+OF_NODE = {
+    *("assert", "async_hooks", "buffer", "child_process", "cluster", "console", "constants"),
+    *("crypto", "dgram", "diagnostics_channel", "dns", "domain", "events", "fs", "http"),
+    *("http2", "https", "inspector", "module", "net", "os", "path", "perf_hooks", "process"),
+    *("punycode", "querystring", "readline", "repl", "stream", "string_decoder", "sys"),
+    *("timers", "tls", "trace_events", "tty", "url", "util", "v8", "vm", "wasi"),
+    *("worker_threads", "zlib"),
+}
+_LONG = 1_000_000  # bytes, packed: only packages with hundreds of releases have so much to say
+_NPM_ITSELF = frozenset({"npm"})  # its account, when a package has one after it was taken away
+_STAGED = "0.0.0-stage"  # what npm publishes first, when somebody has to approve the release
 _NAME = re.compile(r"(?:@[a-z0-9~-][a-z0-9._~-]*/)?[a-zA-Z0-9~-][a-zA-Z0-9._~-]*")
 
 
@@ -36,6 +51,27 @@ class Latest:
     version: str
     programs: frozenset[str]  # the commands that it has
     parts: tuple[str, ...]  # what npm installs with it when npm has it
+    day: date | None = None
+    accounts: frozenset[str] = frozenset()  # who has it on npm
+    pages: frozenset[str] = frozenset()  # the addresses that it gives, in small letters
+    people: frozenset[str] = frozenset()  # its author, in small letters
+    summary: str = ""
+
+
+@dataclass(frozen=True)
+class Package:
+    """Since when somebody has a package, and who."""
+
+    first: date | None  # of the releases that are there today
+    earliest: date | None  # also of the ones that were removed
+    releases: int
+    accounts: frozenset[str] = frozenset()
+    pages: frozenset[str] = frozenset()
+    people: frozenset[str] = frozenset()
+    summary: str = ""
+    organization: str = ""
+    versions: tuple[str, ...] = ()
+    gone: date | None = None  # when npm took it away
 
 
 class Npm(Registry):
@@ -60,6 +96,23 @@ class Npm(Registry):
         except Unanswered:
             return UNKNOWN
         return state
+
+    def package(self, name: str) -> Package | None:
+        """The whole story of a package. None when npm did not answer, or when it is very long."""
+        try:
+            found: Package | None = self._ask(f"{name} *", lambda: _package(name))
+        except Unanswered:
+            return None
+        newest = self.latest(name)
+        if found is None or newest is None:
+            return found
+        return replace(
+            found,
+            accounts=found.accounts | newest.accounts,
+            pages=newest.pages,
+            people=newest.people,
+            summary=newest.summary,
+        )
 
     def refuses(self, name: str) -> str:
         """Why npm gives this name to nobody, when that can be known from outside."""
@@ -88,12 +141,78 @@ def _look(name: str) -> tuple[str, Latest | None]:
             str(newest.get("version") or ""),
             frozenset(_programs(name, newest.get("bin"))),
             tuple(part for _, part in _names(parts)),
+            _published(newest),
+            _accounts(newest),
+            _pages(newest),
+            _people(newest.get("author")),
+            str(newest.get("description") or "").strip(),
         )
-        return THERE, found
+        # Only npm can take the last account away from a package, or put its own there.
+        held = placeholder(found.version) and found.accounts <= _NPM_ITSELF
+        return HELD if held else THERE, found
     whole = _json(path)
     if whole is None:
         return NOBODY, None
     return (THERE if whole.get("versions") else REMOVED), None
+
+
+def _package(name: str) -> Package | None:
+    try:
+        raw = _fetch(f"https://registry.npmjs.org/{name.replace('/', '%2f')}", most=_LONG)
+    except TooLong:
+        return None
+    whole = json.loads(raw) if raw else {}
+    days = {
+        version: date.fromisoformat(when[:10])
+        for version, when in (whole.get("time") or {}).items()
+        if version not in ("created", "modified", _STAGED) and isinstance(when, str)
+    }
+    accounts = _accounts(whole)
+    of_npm = {v for v in days if accounts <= _NPM_ITSELF and placeholder(v)}
+    theirs = {version: day for version, day in days.items() if version not in of_npm}
+    today, last = whole.get("versions") or {}, max(theirs.values(), default=date.min)
+    return Package(
+        first=min((day for version, day in theirs.items() if version in today), default=None),
+        earliest=min(theirs.values(), default=None),
+        releases=len(theirs),
+        accounts=accounts,
+        versions=tuple(theirs),
+        gone=min((days[version] for version in of_npm if days[version] >= last), default=None),
+    )
+
+
+def _published(release: dict[str, Any]) -> date | None:
+    """The day of a release, which npm only writes down in the name of a file that it used."""
+    used = str((release.get("_npmOperationalInternal") or {}).get("tmp") or "")
+    when = re.search(r"_(\d{13})_[\d.]+$", used)
+    return datetime.fromtimestamp(int(when[1]) / 1000, UTC).date() if when else None
+
+
+def _accounts(package: dict[str, Any]) -> frozenset[str]:
+    listed = package.get("maintainers")
+    names = (m.get("name") for m in listed or () if isinstance(m, dict))
+    return frozenset(str(name) for name in names if name)
+
+
+def _pages(release: dict[str, Any]) -> frozenset[str]:
+    """The repository and the other addresses of a release. "acme/app" is one on GitHub."""
+    found = []
+    for key in ("repository", "homepage", "bugs"):
+        page = release.get(key)
+        page = str((page.get("url") if isinstance(page, dict) else page) or "").lower()
+        short = re.fullmatch(r"(?:github:)?([\w.-]+/[\w.-]+)", page)
+        page = f"https://github.com/{short[1]}" if short else page
+        found.append(re.sub(r"^git\+|\.git$", "", page))
+    return frozenset(page for page in found if page)
+
+
+def _people(author: Any) -> frozenset[str]:
+    """The name and the address in "Ada <ada@acme.example> (https://acme.example)"."""
+    said = author if isinstance(author, str) else ""
+    if isinstance(author, dict):
+        said = f"{author.get('name') or ''}<{author.get('email') or ''}>"
+    parts = re.split(r"[<>]", said.partition("(")[0].lower())
+    return frozenset(one for part in parts if (one := part.strip()))
 
 
 def _programs(package: str, listed: Any) -> Iterator[str]:

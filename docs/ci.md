@@ -185,8 +185,8 @@ jobs:
 
 ## Do you ask PyPI or npm for a name that nobody has? (`depquiet names`)
 
-It fails when there is one, when somebody else has it with almost nothing inside, or when somebody took it after you wrote it
-([Names](names.md)), and when they do not answer (exit code 2). It needs nothing installed, and the history to know since when
+It fails when there is one, when somebody else has it with almost nothing inside, when somebody took it after you wrote it, or when
+npm took it away because it was malware ([Names](names.md)), and when they do not answer (exit code 2). It needs nothing installed, and the history to know since when
 your files have each name:
 
 ```yaml

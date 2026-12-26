@@ -381,16 +381,17 @@ def names_main(argv: list[str]) -> int:
         prog="depquiet names",
         description=(
             "Does this project ask PyPI or npm for a name that nobody has there, or that somebody "
-            "else holds with an almost empty package, or took after your files had it? They decide "
-            "what you install next. Reads "
-            "your requirements, what the newest release of each dependency asks for, your "
+            "else holds with an almost empty package, or took after your files had it, or that npm "
+            "took away because it was malware? Whoever has a name decides what you install next. "
+            "Reads your requirements, what the newest release of each dependency asks for, your "
             "package.json files, the install commands in your files and the MCP servers of your "
-            "configurations. Sends the names to PyPI and npm. Installs nothing and runs nothing."
+            "configurations. Sends the names to PyPI and npm, and the ones of the report to "
+            "OSV.dev. Installs nothing and runs nothing."
         ),
         epilog=(
             "Exit code 1: there is one. Exit code 2: there is none among the names that it could "
-            "check, and PyPI, npm or git did not answer about some, a file could not be read, or "
-            "the project has no requirements."
+            "check, and PyPI, npm, OSV.dev or git did not answer about some, a file could not be "
+            "read, or the project has no requirements."
         ),
     )
     parser.add_argument(

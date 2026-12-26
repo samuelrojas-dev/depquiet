@@ -24,7 +24,11 @@ everything installs, and what you get next is up to them.
 
 Or with one that looks like a real package. Somebody goes through a list of names that guides ask for and that nobody has,
 takes them, and fills each one with code that an AI wrote. Nothing is empty, nothing fails, and your guide sends people to a
-stranger. What gives it away is the date: **your files had the name before PyPI did**.
+stranger. What gives it away is the date: **your files had the name before the registry did**.
+
+Some of those packages are malware. When npm finds out, it takes the package away and keeps the name, with an empty package. The
+command in your guide works again and does no harm, so nobody looks at it, and nobody hears that for some days or weeks it
+installed something else.
 
 `depquiet names` finds all of these.
 
@@ -32,6 +36,7 @@ stranger. What gives it away is the date: **your files had the name before PyPI 
 - [Where it looks](#where-it-looks)
 - [Almost empty packages](#almost-empty-packages)
 - [Names that somebody took after you](#names-that-somebody-took-after-you)
+- [Names that were malware](#names-that-were-malware)
 - [What to do](#what-to-do)
 - [Options and exit codes](#options-and-exit-codes)
 - [What it does not see](#what-it-does-not-see)
@@ -88,10 +93,19 @@ Your files had these names before PyPI did, and somebody has them there now:
       it belongs to somebody. It has no link to you.
 If the package is yours, or you know whose it is, use --accept. If not, whoever has it decides what
 the people who follow your files install: take the name out of them, and write to PyPI in private.
+
+npm took these packages away, and your files still ask for them:
+  acme-deploy  README.md:15
+      It is listed as malware (MAL-2026-0000). Its first release was of 3 June 2026, and npm has the
+      name since 27 June 2026. Your files ask for it since 10 March 2026: from 3 June 2026 to 27 June
+      2026, whoever did what they say got what somebody had put there.
+npm keeps these names and has an empty package there, so today the command does no harm. Correct it,
+and look for the old package in the computers and the CI that may have run it.
 ```
 
 It sends the names to PyPI and npm and reads what they say about each one, and the file of the Python packages that are very
-small. It installs nothing and runs nothing: not even a `setup.py`, which it only reads.
+small. It asks [OSV.dev](https://osv.dev) whether the names of the report have a record of malware. It installs nothing and runs
+nothing: not even a `setup.py`, which it only reads.
 
 ## Where it looks
 
@@ -157,10 +171,11 @@ what it does.
 You write `pip install acme-tool` in a guide, for a package that you want to publish, that has another name, or that a program
 wrote there by mistake. It is never published. Months later somebody takes the name, and the command works, with their code.
 
-For every name in your requirements and in your install commands that is **new on PyPI (the last year)**, it asks git since when
-your files have it. The name is reported when they had it more than a day before its first release, unless PyPI and your files
-say that it is yours: the account, the owner of the repository, the author or the description are the same. A package of an
-[organization](https://docs.pypi.org/organization-accounts/) is not reported either.
+For every name in your requirements, your `package.json` files and your install commands that is **new on PyPI or npm (the last
+year)**, it asks git since when your files have it. The name is reported when they had it more than a day before its first
+release, unless the registry and your files say that it is yours: the account, the owner of the repository, the author or the
+description are the same. A package of an [organization](https://docs.pypi.org/organization-accounts/) of PyPI is not reported
+either, nor a name of npm with a scope, which only its owner can publish.
 
 It is a question, not an accusation. It can also be a partner who published the package after you wrote about it, somebody who
 did it for the author, or your own package without a link to your repository. If you know whose it is, use `--accept`, and if it
@@ -171,7 +186,27 @@ It needs the history of the repository. A shallow clone, as `actions/checkout` m
 says so: use `fetch-depth: 0`.
 
 I tried it on 145 well-known projects, taken at random from the ones whose documents have commands for Python. It reported one
-name, and it was true: somebody else than its authors had published the package.
+name, and it was true: somebody else than its authors had published the package. For npm I tried it on 162 projects taken at random
+from the ones whose files ask for its packages, about 11,800 names in all. It reported one name, and that was true too: a
+security company had taken it, with an empty package, so that nobody else could.
+
+## Names that were malware
+
+When npm removes a package because of what was inside, it publishes an empty one in its place (`0.0.1-security`), and nobody else
+can have the name. If your files still ask for it, the report has:
+
+- the record of the malware, from the [OpenSSF's list](https://github.com/ossf/malicious-packages) in OSV.dev;
+- from when to when somebody else had the name, as npm tells it;
+- since when your files have it. If they had it in those days, whoever did what they say got what was there.
+
+A record says that npm or a scanner classified the package as malware. It does not always say what it did, and some of them were
+the test of a researcher. depquiet cannot see whether somebody installed it.
+
+A program of one of your dependencies (`npx acme-run`) is left out, because it is there before anybody runs it. The names that npm
+keeps without a record of malware, and the ones that are part of Node.js, such as `fs`, are only named at the end: installing them
+does nothing.
+
+The report also says when a name that nobody has today, or that somebody took after you, has a record of malware.
 
 ## What to do
 
@@ -194,6 +229,10 @@ name, and it was true: somebody else than its authors had published the package.
   real one is (`acme-tool @ git+https://...`). Then write to [PyPI's security team](https://pypi.org/security/) in private, with
   the date of your guide and the one of the package.
 
+- **It was malware.** Correct the name today: npm keeps the old one, so you can do it in public. Then look for the old package where
+  people followed your files in those days: `npm ls acme-deploy`, the lockfiles, `~/.npm/_npx`, the logs of the CI. If it was
+  installed, take the secrets of that computer as known, and change them.
+
 Do not register a name that is not yours, not even to protect it: a researcher who did it to prove the point
 [lost his PyPI account](https://sensepost.com/blog/2025/depscanner-find-orphaned-packages-before-the-bad-guys-do/). If the
 name is in somebody else's package, write to them and to [PyPI's security team](https://pypi.org/security/) in private: an
@@ -212,9 +251,9 @@ depquiet names --json                # every name, also where the report says "a
 
 | Exit code | |
 |:--|:--|
-| `0` | PyPI and npm have every name, and none of the packages is almost empty or was taken after you |
-| `1` | there is one that they do not have, that is almost empty, or that somebody took after you |
-| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git did not answer, a file cannot be read, or the project has no requirements |
+| `0` | PyPI and npm have every name, and none of the packages is almost empty, was taken after you or was malware |
+| `1` | there is one that they do not have, that is almost empty, that somebody took after you, or that npm took away as malware |
+| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git or OSV.dev did not answer, a file cannot be read, or the project has no requirements |
 
 What it could not check is listed as `NOT CHECKED`.
 
@@ -231,7 +270,9 @@ What it could not check is listed as `NOT CHECKED`.
   reasons.
 - The other dependencies of the packages of npm. When one of them is not there, npm fails and says which one.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
-- The almost empty packages, and the names that somebody took after you, are only looked for on PyPI.
+- The almost empty packages are only looked for on PyPI. The names that somebody took after you, on npm, are not looked for among
+  the packages with a very long history, which have hundreds of releases.
+- PyPI does not say from when to when somebody had a name that it removed. There the report only has the record of the malware.
 - A name that somebody took more than a year ago, one that is in a command of more than one line, or a file that was renamed: git
   then only knows since when it has its new name.
 

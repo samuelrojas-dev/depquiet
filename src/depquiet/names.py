@@ -15,6 +15,10 @@ Three places can ask PyPI for a name:
 2. ``asks``: the requirements of the project, and what its lockfiles took from PyPI.
 3. ``says``: the install commands in its documents, its messages and its Dockerfiles.
 
+``taken`` has the names that the project had first and that somebody else has there now, and
+``pulled`` the ones that npm took away because of what was inside, and that the project still asks
+for. OSV.dev says which names have a record of malware.
+
 For npm it looks at the last two: the package.json files, and commands such as ``npx acme``, which
 runs whatever npm has under that name. The configuration of an MCP server is a command too, and so
 are the instructions for a coding agent. ``parts`` has what npm installs by itself with the packages
@@ -29,14 +33,14 @@ from __future__ import annotations
 import re
 import textwrap
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import date
+from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
 from typing import Any
 
-from depquiet import installcommands, npmnames, taken
+from depquiet import installcommands, malware, npmnames, taken
 from depquiet.dependabot_check import repository
 from depquiet.models import strip_control
 from depquiet.pynames import pep503
@@ -45,6 +49,7 @@ from depquiet.pypi import (
     NOBODY,
     NOTHING,
     QUARANTINED,
+    THERE,
     UNKNOWN,
     Project,
     PyPI,
@@ -69,9 +74,16 @@ class Missing:
     refused: str = ""  # why PyPI would give it to nobody
     only: str = ""  # "only on Windows"
     on: str = "PyPI"
+    records: tuple[str, ...] = ()  # of malware with that name
 
     @property
     def what(self) -> str:
+        before = ". It was there once" if self.state in (NOBODY, npmnames.REMOVED) else ""
+        listed = f"{before}, and it is listed as malware ({_some(self.records, 2)})"
+        return self._state + (listed if self.records else "")
+
+    @property
+    def _state(self) -> str:
         return {
             EMPTY: f"somebody has that name on {self.on}, without a release",
             QUARANTINED: f"{self.on} holds that name back (quarantine)",
@@ -124,6 +136,20 @@ class Nearly:
     why: str = ""
 
 
+@dataclass(frozen=True)
+class Pulled:
+    """A name that npm keeps, because the package that had it was malware."""
+
+    name: str
+    where: tuple[str, ...]
+    records: tuple[str, ...]
+    came: date | None  # the first release of that package
+    gone: date | None  # when npm put its empty one there
+    versions: tuple[str, ...] = ()
+    asked: date | None = None  # since when the project asks for it
+    why: str = ""
+
+
 @dataclass
 class Report:
     held: list[Held] = field(default_factory=list)
@@ -132,6 +158,9 @@ class Report:
     parts: list[Asked] = field(default_factory=list)  # of the packages of npm
     bare: list[Nearly] = field(default_factory=list)
     taken: list[taken.Taken] = field(default_factory=list)  # somebody else has them now
+    pulled: list[Pulled] = field(default_factory=list)  # npm took them away
+    kept: list[str] = field(default_factory=list)  # npm keeps them, without a record of malware
+    unlisted: list[str] = field(default_factory=list)  # OSV.dev did not answer about these
     undated: list[str] = field(default_factory=list)  # git did not answer about these
     short: bool = False  # the clone does not have the whole history
     apart: list[str] = field(default_factory=list)  # not on PyPI, and not taken from there
@@ -146,16 +175,20 @@ class Report:
 
     @property
     def found(self) -> bool:
-        found = (self.held, self.asks, self.says, self.parts, self.bare, self.taken)
+        found = (self.held, self.asks, self.says, self.parts, self.bare, self.taken, self.pulled)
         return any(found)
 
     @property
     def complete(self) -> bool:
-        return not (self.unknown or self.unread or self.undated) and bool(self.files)
+        lost = self.unknown or self.unread or self.undated or self.unlisted
+        return not lost and bool(self.files)
 
     def to_dict(self) -> dict[str, Any]:
-        def missing(m: Missing) -> dict[str, str]:
-            return {"name": m.name, m.on.lower(): m.state, "refused": m.refused, "only": m.only}
+        def missing(m: Missing) -> dict[str, Any]:
+            return {
+                **{"name": m.name, m.on.lower(): m.state, "refused": m.refused, "only": m.only},
+                "malware_records": list(m.records),
+            }
 
         def asked(a: Asked) -> dict[str, Any]:
             return {**missing(a.missing), "where": list(a.where), "why": a.why}
@@ -190,11 +223,21 @@ class Report:
             "taken_by_somebody": [
                 {
                     **{"name": t.name, "where": list(t.where), "asked_since": day(t.asked)},
-                    **{"on_pypi_since": day(t.first), "accounts": list(t.accounts)},
-                    **{"page": t.page, "made_here": t.makes},
+                    **{f"on_{t.on.lower()}_since": day(t.first), "accounts": list(t.accounts)},
+                    **{"page": t.page, "made_here": t.makes, "why": t.why},
+                    "malware_records": list(t.records),
                 }
                 for t in self.taken
             ],
+            "removed_as_malware": [
+                {
+                    **{"name": p.name, "where": list(p.where), "malware_records": list(p.records)},
+                    **{"published": day(p.came), "removed": day(p.gone)},
+                    **{"versions": list(p.versions), "asked_since": day(p.asked), "why": p.why},
+                }
+                for p in self.pulled
+            ],
+            "kept_by_npm": self.kept,
             "from_elsewhere": self.apart,
             "from_another_registry_than_npm": self.apart_npm,
             "only_for_the_owner_of_the_scope": self.owned,
@@ -202,6 +245,7 @@ class Report:
             "only_source_code": self.silent,
             "requirement_files": self.files,
             "unreadable_files": self.unread,
+            "malware_not_checked": self.unlisted,
             "history_not_read": self.undated,
             "history_is_cut": self.short,
             "names_asked": self.names,
@@ -338,13 +382,14 @@ def _own(pypi: PyPI, path: Path, packages: Iterable[str]) -> dict[str, Project]:
     """The packages of this repository that are on PyPI, and not another one with that name."""
     pypi.many(pypi.project, ((package,) for package in packages))
     known = {package: found for package in packages if (found := pypi.known(package))}
-    here = f"github.com/{repository(path)}".lower() if known else ""
+    return {p: found for p, found in known.items() if _from_here(path, found.pages)}
+
+
+def _from_here(path: Path, pages: Iterable[str]) -> bool:
+    """Whether one of the pages of a package is this repository."""
+    here = f"github.com/{repository(path)}".lower()
     ends = re.compile(re.escape(here) + r"(?:\.git)?(?:[/#?]|$)")
-    return {
-        package: found
-        for package, found in known.items()
-        if here != "github.com/" and any(ends.search(page) for page in found.pages)
-    }
+    return here != "github.com/" and any(ends.search(page) for page in pages)
 
 
 def _asks(pypi: PyPI, own: dict[str, Project], project: Written, report: Report) -> None:
@@ -511,15 +556,19 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
             own,
         )
     )
-    _taken(pypi, path, project, said, own, known - project.packages, report)
+    history = taken.History(path)
+    _taken(pypi, history, project, said, own, known - project.packages, report)
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
-    _ask_npm(npmnames.asks(path), said_npm, {name for npm, name in runs if npm}, report)
+    asks = npmnames.asks(path)
+    _ask_npm(asks, said_npm, {name for npm, name in runs if npm}, set(accept), history, report)
+    report.short = history.start is not None and history.short
+    _look_up(report)
     return report
 
 
 def _taken(
     pypi: PyPI,
-    path: Path,
+    history: taken.History,
     project: Written,
     said: dict[str, dict[str, str]],
     own: dict[str, Project],
@@ -534,14 +583,19 @@ def _taken(
     for name, places in said.items():
         asked[name] += places
     there = {n: p for n in asked if n not in accepted and n not in own and (p := pypi.known(n))}
-    found = taken.find(path, asked, there, own.values(), project.packages, project.manifests)
-    report.taken, report.undated, report.short = found.taken, found.unread, found.short
+    found = taken.find(history, asked, there, own.values(), project.packages, project.manifests)
+    report.taken, report.undated = found.taken, found.unread
     late = {t.name for t in report.taken}
     report.bare = [b for b in report.bare if b.name not in late]
 
 
 def _ask_npm(
-    asks: npmnames.Asks, said: dict[str, list[str]], runs: set[str], report: Report
+    asks: npmnames.Asks,
+    said: dict[str, list[str]],
+    runs: set[str],
+    accepted: set[str],
+    history: taken.History,
+    report: Report,
 ) -> None:
     """The names of npm in the package.json files, in the commands, and in the packages."""
     npm = npmnames.Npm()
@@ -553,19 +607,28 @@ def _ask_npm(
             asker = f"{name} {found.version}".strip()
             asks.parts.setdefault(part, {}).setdefault(asker, asks.wanted[name][0])
     npm.many(npm.state, ((part,) for part in asks.parts))
+    held: dict[str, Pulled] = {}
+    there: dict[str, list[str]] = {}
     for name in sorted({*asks.wanted, *said}):
         state = npm.state(name)
+        places = [*asks.wanted.get(name, ()), *said.get(name, ())]
+        package = programs.get(name, name)
+        right = _right(name, package, name in runs, npm=True) if package != name else ""
         if state == npmnames.OWNED:
             report.owned.append(name)
+        elif state == npmnames.HELD:
+            # A program of a dependency is there before anybody runs it, and npm keeps the name.
+            if package == name or name in asks.programs:
+                held[name] = Pulled(name, tuple(places), (), None, None, why=right)
+        elif state == THERE and not name.startswith("@") and name not in accepted:
+            there[name] = places
         elif state in (NOBODY, npmnames.REMOVED):
             missing = Missing(name, state, npm.refuses(name), on="npm")
             if name in asks.wanted:
                 why = "npm goes on without it and does not say so." if name in asks.optional else ""
                 report.asks.append(Asked(missing, tuple(asks.wanted[name]), why))
             if name in said:
-                package = programs.get(name, name)
-                why = _right(name, package, name in runs, npm=True) if package != name else ""
-                report.says.append(Asked(missing, tuple(said[name]), why))
+                report.says.append(Asked(missing, tuple(said[name]), right))
     for part in sorted(set(asks.parts) - set(asks.wanted)):
         if (state := npm.state(part)) in (NOBODY, npmnames.REMOVED):
             askers = asks.parts[part]
@@ -573,11 +636,106 @@ def _ask_npm(
             report.parts.append(Asked(Missing(part, state, npm.refuses(part), on="npm"), where))
         elif state == npmnames.OWNED:
             report.owned.append(part)
+    _pulled(npm, held, accepted, history, report)
+    for late in _taken_npm(npm, there, asks, history, report):
+        package = programs.get(late.name, late.name)
+        right = _right(late.name, package, late.name in runs, npm=True)
+        report.taken.append(replace(late, why=right if package != late.name else ""))
     report.files += asks.files
     report.unread += asks.unread
     report.apart_npm = sorted(asks.apart)
     report.unknown += npm.unanswered
     report.npm_names = npm.names
+
+
+def _pulled(
+    npm: npmnames.Npm,
+    held: dict[str, Pulled],
+    accepted: set[str],
+    history: taken.History,
+    report: Report,
+) -> None:
+    """The names that npm keeps: the ones with a record of malware, and the others."""
+    listed = _records(((name, "npm") for name in held), report)
+    npm.many(npm.package, ((name,) for name, _ in listed))
+    for name, pulled in held.items():
+        records = listed.get((name, "npm"), ())
+        if not records or name in npmnames.OF_NODE:
+            report.kept.append(name)
+        elif name not in accepted:
+            package = npm.package(name)
+            if package is not None:
+                pulled = replace(pulled, came=package.earliest, gone=package.gone)
+                pulled = replace(pulled, versions=package.versions)
+            try:
+                asked = history.asked(name, pulled.where, npm=True)
+            except TimeoutError:
+                asked = None
+                report.undated.append(name)
+            report.pulled.append(replace(pulled, records=records, asked=asked))
+
+
+def _taken_npm(
+    npm: npmnames.Npm,
+    asked: dict[str, list[str]],
+    asks: npmnames.Asks,
+    history: taken.History,
+    report: Report,
+) -> list[taken.Taken]:
+    """The names that the project had first, and that somebody else has on npm now."""
+    since = datetime.now(UTC).date() - taken.NEW
+    young = [
+        name
+        for name in asked
+        if (newest := npm.latest(name)) and (newest.day is None or newest.day >= since)
+    ]
+    if history.start is None or not young:
+        return []
+    npm.many(npm.package, ((name,) for name in young))
+    known = {name: package for name in young if (package := npm.package(name))}
+    ours = npmnames.Npm()  # the packages that this project makes
+    ours.many(ours.latest, ((name,) for name in asks.packages))
+    own = [
+        npmnames.Package(newest.day, newest.day, 1, newest.accounts)
+        for name in asks.packages
+        if (newest := ours.latest(name)) and _from_here(history.path, newest.pages)
+    ]
+    found = taken.find(history, asked, known, own, asks.packages, asks.files, npm=True)
+    report.undated += found.unread
+    return found.taken
+
+
+def _records(names: Iterable[tuple[str, str]], report: Report) -> dict[tuple[str, str], Any]:
+    """The records of malware of each name and its registry."""
+    asked = list(dict.fromkeys(names))
+    try:
+        ids = malware.recorded(asked)
+    except (ScanError, OSError, ValueError):
+        report.unlisted += [name for name, _ in asked]
+        return {}
+    return {name: tuple(found) for name, found in zip(asked, ids, strict=True) if found}
+
+
+def _look_up(report: Report) -> None:
+    """Whether a name of the report was malware before, or is."""
+    listed: Mapping[tuple[str, str], Any] = _records(
+        (
+            *((m.name, m.on) for h in report.held for m in h.missing),
+            *((a.missing.name, a.missing.on) for a in (*report.asks, *report.says, *report.parts)),
+            *((t.name, t.on) for t in report.taken),
+        ),
+        report,
+    )
+
+    def with_records(missing: Missing) -> Missing:
+        return replace(missing, records=listed.get((missing.name, missing.on), ()))
+
+    report.held = [
+        replace(h, missing=tuple(with_records(m) for m in h.missing)) for h in report.held
+    ]
+    for asks in (report.asks, report.says, report.parts):
+        asks[:] = [replace(a, missing=with_records(a.missing)) for a in asks]
+    report.taken = [replace(t, records=listed.get((t.name, t.on), ())) for t in report.taken]
 
 
 # ------------------------------------------------------------------- the words
@@ -645,18 +803,37 @@ def _bare_lines(bare: Nearly) -> Iterator[str]:
     yield from _wrap(f"{text} {bare.why}".rstrip())
 
 
-def _taken_lines(late: taken.Taken) -> Iterator[str]:
-    def day(when: date) -> str:
-        return f"{when.day} {when:%B %Y}"
+def _day(when: date) -> str:
+    return f"{when.day} {when:%B %Y}"
 
+
+def _taken_lines(late: taken.Taken) -> Iterator[str]:
     yield from _wrap(f"{late.name}  {_some(late.where)}", 2)
-    text = f"Your files ask for it since {day(late.asked)}. Its first release on PyPI is of "
-    text += f"{day(late.first)}"
+    text = f"Your files ask for it since {_day(late.asked)}. Its first release on {late.on} is of "
+    text += f"{_day(late.first)}"
     text += f", and it belongs to {_some(late.accounts, 3)}. " if late.accounts else ". "
     text += f"It says that it comes from {late.page}." if late.page else "It has no link to you."
+    if late.records:
+        text += f" There is a record of malware with that name ({_some(late.records, 2)})."
     if late.makes:
         text += " Your project makes a package with that name."
-    yield from _wrap(text)
+    yield from _wrap(f"{text} {late.why}".rstrip())
+
+
+def _pulled_lines(pulled: Pulled) -> Iterator[str]:
+    yield from _wrap(f"{pulled.name}  {_some(pulled.where)}", 2)
+    text = f"It is listed as malware ({_some(pulled.records, 2)})."
+    if pulled.came and pulled.gone:
+        text += f" Its first release was of {_day(pulled.came)}, and npm has the name since "
+        text += f"{_day(pulled.gone)}."
+    if pulled.asked:
+        text += f" Your files ask for it since {_day(pulled.asked)}"
+        if pulled.came and pulled.gone and pulled.asked < pulled.gone:
+            since = max(pulled.asked, pulled.came)
+            text += f": from {_day(since)} to {_day(pulled.gone)}, whoever did what they say got "
+            text += "what somebody had put there"
+        text += "."
+    yield from _wrap(f"{text} {pulled.why}".rstrip())
 
 
 def lines(report: Report) -> Iterator[str]:
@@ -707,14 +884,27 @@ def lines(report: Report) -> Iterator[str]:
             0,
         )
         yield ""
-    if report.taken:
-        yield "Your files had these names before PyPI did, and somebody has them there now:"
-        for late in report.taken:
+    for on in ("PyPI", "npm"):
+        if not (found := [late for late in report.taken if late.on == on]):
+            continue
+        yield f"Your files had these names before {on} did, and somebody has them there now:"
+        for late in found:
             yield from _taken_lines(late)
         yield from _wrap(
             "If the package is yours, or you know whose it is, use --accept. If not, whoever has "
             "it decides what the people who follow your files install: take the name out of them, "
-            "and write to PyPI in private.",
+            f"and write to {on} in private.",
+            0,
+        )
+        yield ""
+    if report.pulled:
+        yield "npm took these packages away, and your files still ask for them:"
+        for pulled in report.pulled:
+            yield from _pulled_lines(pulled)
+        yield from _wrap(
+            "npm keeps these names and has an empty package there, so today the command does no "
+            "harm. Correct it, and look for the old package in the computers and the CI that may "
+            "have run it.",
             0,
         )
         yield ""
@@ -744,6 +934,10 @@ def lines(report: Report) -> Iterator[str]:
         yield from _wrap(f"Not on PyPI, and not taken from there: {_some(report.apart)}.", 0)
     if report.apart_npm:
         yield from _wrap(f"Taken from another registry than npm: {_some(report.apart_npm)}.", 0)
+    if report.kept:
+        yield from _wrap(
+            f"npm keeps these names, and what it installs is empty: {_some(report.kept)}.", 0
+        )
     if report.owned:
         yield from _wrap(
             "Not on npm, but nobody else can take them, because their scope has an owner: "
@@ -758,6 +952,12 @@ def lines(report: Report) -> Iterator[str]:
         )
     if report.unread:
         yield from _wrap(f"NOT CHECKED, because they cannot be read: {_some(report.unread)}.", 0)
+    if report.unlisted:
+        yield from _wrap(
+            "NOT CHECKED, because OSV.dev did not answer: whether there is a record of malware for "
+            f"{_some(report.unlisted)}.",
+            0,
+        )
     if report.undated:
         yield from _wrap(
             "NOT CHECKED, because git did not answer: since when your files ask for "

@@ -19,6 +19,12 @@ def _no_cve_alias_lookups(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_malware_lookups(monkeypatch):
+    """``depquiet names`` in tests must not ask OSV.dev about malware."""
+    monkeypatch.setattr("depquiet.malware.recorded", lambda names: [[] for _ in names])
+
+
+@pytest.fixture(autouse=True)
 def _no_pip_audit_lookups(request, monkeypatch):
     """Fix plans in tests must not look up the advisories of candidate releases.
 

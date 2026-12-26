@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.126.0] - 2026-12-26
+
+Names that were malware, and names of npm that somebody took after you.
+
+### Added
+- **`depquiet names` finds the names that npm took away because they were malware, while your files still ask for them.** npm keeps
+  such a name with an empty package, so the command in your guide works and nobody looks at it. The report has the record of the
+  malware, from when to when somebody else had the name, and since when your files have it: whoever did what they say in those days
+  got what was there ([Names that were malware](docs/names.md#names-that-were-malware)).
+- **It finds the names of npm that somebody took after you**, as it did with PyPI: in your `package.json` files, in `npm install`, `npx`
+  and `npm create`, and in the MCP servers of your configurations.
+- It asks OSV.dev whether the names of the report have a record of malware, and says so: also for a name that nobody has today.
+- `--json` has `removed_as_malware`, `kept_by_npm`, `malware_not_checked`, and `malware_records` for each name. In
+  `taken_by_somebody`, a name of npm has `on_npm_since`.
+
+### Changed
+- The exit code is 2 when OSV.dev does not answer about a name that npm keeps, and there is nothing else to report.
+
+### Fixed
+- A guide that says `uvx acme-tool`, with nothing between the two, was not found in the history, so a name that somebody took after
+  it was not reported.
+- `npx --no-install acme`, `npx --no acme` and `npx --offline acme` never ask npm, and are not reported any more. Neither are the
+  values in `--unsafe-perm true`, `--cpu x64`, `--linker hoisted` and `bunx --env-file ci.env`, nor the folder in `bun init acme`.
+- `pnpm create @acme/create-app` is `@acme/create-app`, and not `@acme/create-create-app`.
+
 ## [0.125.0] - 2026-12-26
 
 Names that somebody took after you.

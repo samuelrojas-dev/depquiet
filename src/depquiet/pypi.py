@@ -41,6 +41,10 @@ class Unanswered(Exception):
     """PyPI did not answer: nothing can be said about that name."""
 
 
+class TooLong(Exception):
+    """The answer is longer than what was asked for."""
+
+
 @dataclass(frozen=True)
 class Release:
     """What one release declares."""
@@ -63,6 +67,7 @@ class Project:
     people: frozenset[str] = frozenset()  # its authors and their addresses, in small letters
     summary: str = ""
     first: date | None = None  # the day of its first release
+    earliest: date | None = None  # PyPI does not tell when the ones that were removed came out
     releases: int = 0
     small: tuple[str, str] = ("", "")  # its newest file, when it never had a large one: name, url
 
@@ -95,8 +100,13 @@ def _connect(host: str) -> http.client.HTTPSConnection:
     return way
 
 
-def _fetch(url: str, accept: str = "application/json", method: str = "GET") -> bytes | None:
-    """The answer, None for "not found". Anything else is no answer."""
+def _fetch(
+    url: str, accept: str = "application/json", method: str = "GET", most: int = 0
+) -> bytes | None:
+    """The answer, None for "not found". Anything else is no answer.
+
+    ``most`` is how many bytes to read, packed as they come, before it is ``TooLong``.
+    """
     where = urllib.parse.urlsplit(url)
     host, failure = where.hostname or "", ""
     headers = {"User-Agent": "depquiet", "Accept": accept, "Accept-Encoding": "gzip"}
@@ -107,11 +117,14 @@ def _fetch(url: str, accept: str = "application/json", method: str = "GET") -> b
         try:
             open_one.request(method, where.path, headers=headers)
             answer = open_one.getresponse()
-            data = answer.read()
+            data = answer.read(most + 1) if most else answer.read()
         except (OSError, http.client.HTTPException) as e:
             open_one.close()
             failure = str(e) or type(e).__name__
             continue
+        if most and len(data) > most:
+            open_one.close()
+            raise TooLong
         _idle[host].append(open_one)
         if answer.status == 404:
             return None
