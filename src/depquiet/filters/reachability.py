@@ -332,8 +332,12 @@ def _source_files(
     onerror: Callable[[OSError], None] | None = None,
     exclude_roots: list[Path] | None = None,
     on_scope_error: _ScopeErrorHandler | None = None,
+    also: re.Pattern[str] | None = None,
 ) -> list[Path]:
-    """Walk project tree and collect source files, skipping vendored dirs."""
+    """Walk project tree and collect source files, skipping vendored dirs.
+
+    ``also`` matches the start of more file names, whatever their extension is.
+    """
     files: list[Path] = []
     scope = _SourceScope(project, exclude_roots)
     for root, dirs, filenames in os.walk(project, onerror=onerror):
@@ -344,7 +348,8 @@ def _source_files(
         ]
         for f in filenames:
             p = Path(root) / f
-            if p.suffix in extensions and scope.includes(p, on_scope_error):
+            wanted = p.suffix in extensions or (also is not None and also.match(f) is not None)
+            if wanted and scope.includes(p, on_scope_error):
                 files.append(p)
     return files
 

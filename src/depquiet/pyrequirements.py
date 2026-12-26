@@ -279,6 +279,13 @@ def _pyproject(path: Path, rel: str, root_uv: dict[str, Any]) -> tuple[list[Want
     return out, own
 
 
+def _scripts(path: Path) -> Iterator[str]:
+    """The commands of the package of a pyproject.toml, as PyPI writes a name."""
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    for table in (_table(data, "project", "scripts"), _table(data, "tool", "poetry", "scripts")):
+        yield from (pep503(program) for program in table)
+
+
 def _numbered(path: Path) -> Iterator[tuple[int, str]]:
     """The lines of a requirements file, joined where they go on, with their number."""
     start, pending = 0, ""
@@ -356,6 +363,14 @@ _FILES = re.compile(
     r"|requirements/[^/]+\.(?:txt|in))$"
 )
 _LOCKS = ("uv.lock", "poetry.lock", "pdm.lock")
+# A list for apt or conda can have the name of a requirements file, and it is not for pip.
+_NOT_FOR_PIP = re.compile(
+    r"(?:^|[-_.])(?:apt|apk|bindep|brew|conda|deb|dnf|rpm|yum)(?:[-_.]|$)", re.IGNORECASE
+)
+_OF_THE_SYSTEM = re.compile(
+    r"^(?:lib[\w.+-]+-dev(?:el)?|build-essential|python3-(?:dev|pip|venv))\s*(?:#.*)?$",
+    re.MULTILINE,
+)
 
 
 @dataclass
@@ -364,6 +379,7 @@ class Written:
 
     wanted: list[Wanted] = field(default_factory=list)
     packages: set[str] = field(default_factory=set)  # the ones that the project itself makes
+    programs: dict[str, str] = field(default_factory=dict)  # command -> the one that has it
     locked: dict[str, tuple[str, str]] = field(default_factory=dict)  # from PyPI: version, file
     files: list[str] = field(default_factory=list)
     unread: list[str] = field(default_factory=list)
@@ -384,9 +400,16 @@ def written(project: Path) -> Written:
 
     def read(path: Path, rel: str) -> tuple[list[Wanted], str]:
         if path.name == "pyproject.toml":
-            return _pyproject(path, rel, root_uv if path.resolve() in members else {})
+            found, own = _pyproject(path, rel, root_uv if path.resolve() in members else {})
+            for program in _scripts(path) if own else ():
+                out.programs.setdefault(program, own)
+            return found, own
         if path.name in ("setup.cfg", "setup.py"):
             return (_setup_cfg if path.name == "setup.cfg" else _setup_py)(path, rel)
+        if _NOT_FOR_PIP.search(path.stem) or _OF_THE_SYSTEM.search(
+            path.read_text("utf-8", "replace")
+        ):
+            return [], ""
         return _requirements(path.resolve(), project.resolve(), included), ""
 
     for path in sorted(_source_files(project, {".toml", ".txt", ".in", ".cfg", ".py", ".lock"})):

@@ -16,7 +16,9 @@ Three places can ask PyPI for a name:
 3. ``says``: the install commands in its documents, its messages and its Dockerfiles.
 
 For npm it looks at the last two: the package.json files, and commands such as ``npx acme``, which
-runs whatever npm has under that name. The configuration of an MCP server is a command too.
+runs whatever npm has under that name. The configuration of an MCP server is a command too, and so
+are the instructions for a coding agent. ``parts`` has what npm installs by itself with the packages
+of the project when it has it, and goes on without when it does not.
 
 It asks the registries for names and for what each release declares. It installs nothing and runs
 nothing. A name that they did not answer about is listed as not checked, never as fine.
@@ -127,6 +129,7 @@ class Report:
     held: list[Held] = field(default_factory=list)
     asks: list[Asked] = field(default_factory=list)
     says: list[Asked] = field(default_factory=list)
+    parts: list[Asked] = field(default_factory=list)  # of the packages of npm
     bare: list[Nearly] = field(default_factory=list)
     apart: list[str] = field(default_factory=list)  # not on PyPI, and not taken from there
     apart_npm: list[str] = field(default_factory=list)  # another registry has them
@@ -140,7 +143,7 @@ class Report:
 
     @property
     def found(self) -> bool:
-        return bool(self.held or self.asks or self.says or self.bare)
+        return bool(self.held or self.asks or self.says or self.parts or self.bare)
 
     @property
     def complete(self) -> bool:
@@ -169,6 +172,7 @@ class Report:
             ],
             "asks": [asked(a) for a in self.asks],
             "says": [asked(a) for a in self.says],
+            "optional_parts": [asked(a) for a in self.parts],
             "almost_empty": [
                 {
                     **{"name": b.name, "where": list(b.where), "through": list(b.through)},
@@ -355,7 +359,7 @@ def _asks(pypi: PyPI, own: dict[str, Project], project: Written, report: Report)
         elif beside.startswith("tool.poetry"):
             why = f"Poetry asks PyPI before your other index, unless you name it ({beside})."
         elif beside:
-            why = f"With {beside} PyPI is asked too, and the higher version of the two is taken."
+            why = _both(beside)
         elif version:
             why = f"{lock} took {version} from PyPI, and it is not there any more."
         elif not source:
@@ -369,6 +373,29 @@ def _asks(pypi: PyPI, own: dict[str, Project], project: Written, report: Report)
 
 def _look(pypi: PyPI, name: str) -> Missing:
     return Missing(name, pypi.state(name), pypi.refuses(name))
+
+
+def _both(beside: str) -> str:
+    """What happens with a name when there is another index."""
+    if beside.startswith("$"):
+        return (
+            f"What {beside} has is not in the file. If it is --extra-index-url, PyPI is asked "
+            "too, and the higher version of the two is taken."
+        )
+    return f"With {beside} PyPI is asked too, and the higher version of the two is taken."
+
+
+def _right(name: str, package: str, runs: bool, npm: bool) -> str:
+    """How to ask for a program by the name of the package that has it."""
+    if not runs:
+        return f"It is a program of {package}, so that is the package to install."
+    if npm:
+        return (
+            f"It is a program of {package}. Where that one is not installed, npx asks npm for "
+            f"{name}, and with an agent or in CI it does not ask you first. Write npx "
+            f"--package={package} {name}."
+        )
+    return f"It is a program of {package}. Write uvx --from {package} {name}."
 
 
 def _bare(
@@ -412,9 +439,7 @@ def _bare(
             acts=inside.acts,
             accounts=tuple(sorted(found.accounts)),
             askers=tuple(sorted(_people(asks))) if asks else (),
-            why=f"With {beside} PyPI is asked too, and the higher version is taken."
-            if beside
-            else "",
+            why=_both(beside) if beside else "",
         )
 
 
@@ -431,7 +456,9 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     report = Report(files=project.files, unread=project.unread)
     said: dict[str, dict[str, str]] = defaultdict(dict)
     said_npm: dict[str, list[str]] = defaultdict(list)
+    runs: set[tuple[bool, str]] = set()  # what uvx (False) and npx (True) run
     for place, command in installcommands.in_project(path, exclude):
+        runs |= {(command.npm, name) for name in command.names if command.runs}
         for name in command.names:
             if not command.npm:
                 said[name][place] = command.beside
@@ -456,9 +483,10 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     for name in sorted(set(said) - {a.missing.name for a in report.asks}):
         if pypi.state(name) in NOTHING:
             beside = next((b for b in said[name].values() if b), "")
-            why = (
-                f"With {beside} pip asks PyPI too, and takes the higher version." if beside else ""
-            )
+            why = _both(beside) if beside else ""
+            package = project.programs.get(name, name)
+            if package != name:
+                why = _right(name, package, (False, name) in runs, npm=False)
             report.says.append(Asked(_look(pypi, name), tuple(said[name]), why))
     known = {*project.packages, *(pep503(name) for name in accept)}
     report.bare = list(
@@ -470,14 +498,23 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
         )
     )
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
-    _ask_npm(npmnames.asks(path), said_npm, report)
+    _ask_npm(npmnames.asks(path), said_npm, {name for npm, name in runs if npm}, report)
     return report
 
 
-def _ask_npm(asks: npmnames.Asks, said: dict[str, list[str]], report: Report) -> None:
-    """The names of npm in the package.json files, and in the commands."""
+def _ask_npm(
+    asks: npmnames.Asks, said: dict[str, list[str]], runs: set[str], report: Report
+) -> None:
+    """The names of npm in the package.json files, in the commands, and in the packages."""
     npm = npmnames.Npm()
     npm.many(npm.state, ((name,) for name in (*asks.wanted, *said)))
+    newest = {name: found for name in sorted(asks.wanted) if (found := npm.latest(name))}
+    programs = {p: name for name, found in newest.items() for p in found.programs} | asks.programs
+    for name, found in newest.items():
+        for part in found.parts:
+            asker = f"{name} {found.version}".strip()
+            asks.parts.setdefault(part, {}).setdefault(asker, asks.wanted[name][0])
+    npm.many(npm.state, ((part,) for part in asks.parts))
     for name in sorted({*asks.wanted, *said}):
         state = npm.state(name)
         if state == npmnames.OWNED:
@@ -488,7 +525,16 @@ def _ask_npm(asks: npmnames.Asks, said: dict[str, list[str]], report: Report) ->
                 why = "npm goes on without it and does not say so." if name in asks.optional else ""
                 report.asks.append(Asked(missing, tuple(asks.wanted[name]), why))
             if name in said:
-                report.says.append(Asked(missing, tuple(said[name])))
+                package = programs.get(name, name)
+                why = _right(name, package, name in runs, npm=True) if package != name else ""
+                report.says.append(Asked(missing, tuple(said[name]), why))
+    for part in sorted(set(asks.parts) - set(asks.wanted)):
+        if (state := npm.state(part)) in (NOBODY, npmnames.REMOVED):
+            askers = asks.parts[part]
+            where = tuple(dict.fromkeys(f"{by} ({file})" for by, file in askers.items()))
+            report.parts.append(Asked(Missing(part, state, npm.refuses(part), on="npm"), where))
+        elif state == npmnames.OWNED:
+            report.owned.append(part)
     report.files += asks.files
     report.unread += asks.unread
     report.apart_npm = sorted(asks.apart)
@@ -584,6 +630,20 @@ def lines(report: Report) -> Iterator[str]:
                 yield from _wrap(f"{what[0].upper()}{what[1:]}. {why}".rstrip())
             if groups:
                 yield ""
+    if report.parts:
+        yield "npm installs these by itself with your packages, and it does not have them:"
+        by: dict[tuple[str, ...], list[str]] = defaultdict(list)
+        for asked in report.parts:
+            by[asked.missing.what, *asked.where].append(asked.missing.name)
+        for (what, *where), names in by.items():
+            yield from _wrap(f"{_some(names, 9)}  asked by {_some(where, 3)}", 2)
+            yield from _wrap(f"{what[0].upper()}{what[1:]}.")
+        yield from _wrap(
+            "They are optional, so npm goes on without them and says nothing. If somebody takes "
+            "one of the names, the next install brings what they put there.",
+            0,
+        )
+        yield ""
     if report.bare:
         yield "PyPI has these, but there is almost nothing inside:"
         for bare in report.bare:
@@ -596,7 +656,7 @@ def lines(report: Report) -> Iterator[str]:
         )
         yield ""
     every = [m for h in report.held for m in h.missing]
-    every += [a.missing for a in (*report.asks, *report.says)]
+    every += [a.missing for a in (*report.asks, *report.says, *report.parts)]
     if any(m.state in (NOBODY, EMPTY, npmnames.REMOVED) and not m.refused for m in every):
         yield from _wrap(
             "Anybody can register a name that nobody has, and whoever has one can publish under it "

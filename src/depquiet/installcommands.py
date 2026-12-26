@@ -22,7 +22,7 @@ from depquiet.pynames import pep503
 from depquiet.pyrequirements import is_pypi
 
 _TOOL = re.compile(
-    r"(?<![\w-])(?:(?P<all>(?:uv[ \t]+)?pip[\d.]*[ \t]+install|easy_install"
+    r"(?<![\w-])(?:(?P<all>(?:uv(?:[ \t]+--[\w-]+)*[ \t]+)?pip[\d.]*[ \t]+install|easy_install"
     r"|(?:uv|poetry|pdm)[ \t]+add)"
     r"|(?P<one>uvx|pipx[ \t]+(?:install|run)|uv[ \t]+tool[ \t]+(?:install|run)))(?=[ \t])"
 )
@@ -45,9 +45,17 @@ _QUOTED = re.compile(r"([`'\"])(\s*)" + _WITH)
 _SENTENCE = re.compile(
     r"(?<!^)\b(?:run|running|via|with|using|use|try|do|execute|type|by|or|and|then|command)\s*$"
 )
+# "Do not run pip install acme" and "pip install acme does not work" tell nobody to do it.
 _DENIED = re.compile(
-    r"\b(?:not|never|don't|instead of|rather than)[\s`'\"*]*(?:(?:need|have|want)\s+to\s+)?"
-    r"(?:(?:use|run|type|try|do|execute)[\s`'\"*]*)?$",
+    r"(?:\b(?:not|never|don't|don\u2019t|instead of|rather than|no longer|cannot|can't)[\s`'\"*]*"
+    r"(?:(?:need|have|want)\s+to\s+)?"
+    r"(?:(?:use|run|type|try|do|execute|suggest|recommend|write|call|say|assume)[\s`'\"*]*)?"
+    r"|\b(?:avoid|avoiding|stop using|wrong|bad)[\s`'\"*:]*|\u274c[^\n`]*)$",
+    re.IGNORECASE,
+)
+_DENIED_AFTER = re.compile(
+    r"[\s`'\"*)]*(?:(?:is|are|was)\s+(?:not\b|wrong\b)|isn't\b|(?:does|do|did|will|would|can)(?:\s+not|n't)\s"
+    r"+(?:work|exist|install)|won't\s+work|fails\b|will\s+fail)",
     re.IGNORECASE,
 )
 # In a workflow, "name: pip install the requirements" is the title of a step.
@@ -66,7 +74,8 @@ _GOES_ON = re.compile(
 )
 # "pip install failed": what is said of an install, and no package has these names.
 _PROSE = {
-    *("already", "anyway", "automatically", "command", "commands", "complete", "completed", "do"),
+    *("already", "anyway", "automatically", "cannot", "command", "commands", "complete"),
+    *("completed", "did", "do", "does", "doesn't"),
     *("documentation", "eggfile", "error", "errors", "everything", "everywhere", "exited"),
     *("fail", "failed", "fails", "failure", "fallback", "file", "had", "hangs", "install"),
     *("installed", "installing", "installs", "interrupted", "launches", "locally", "manually"),
@@ -135,6 +144,10 @@ _EXAMPLE = re.compile(
     re.IGNORECASE,
 )
 
+# A variable with the address of another index: $ACME_INDEX_URL, ${ACME_INDEXES[@]}.
+_INDEX = re.compile(r"\$\w*(?:INDEX|FIND_LINKS)\w*", re.IGNORECASE)
+_VARIABLE = re.compile(r"\$?\{\{.*?\}\}|\$\([^)]*\)|\$\{[^}]*\}")
+
 # In Python, a command is also a list: ["pip", "install", "acme"].
 _LISTED = re.compile(
     r"""(?:[\[(]|["']-m["']\s*,|["']uv["']\s*,)\s*"""
@@ -157,9 +170,10 @@ _WRITTEN = {
     *(".md", ".rst", ".txt", ".adoc", ".mdx", ".py", ".ipynb", ".sh", ".bash", ".zsh", ".ps1"),
     *(".bat", ".yml", ".yaml", ".toml", ".cfg", ".mk", ".j2", ".dockerfile", ""),
     *(".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte", ".astro"),
-    *(".json", ".jsonc"),
+    *(".json", ".jsonc", ".mdc"),
 }
 _BARE = re.compile(r"^(?:Dockerfile|Containerfile|Makefile|justfile|README|INSTALL)", re.IGNORECASE)
+_IMAGE = re.compile(r"^(?:Dockerfile|Containerfile|Makefile)\.", re.IGNORECASE)  # Dockerfile.ci
 _PAST = re.compile(r"^(?:change|history|news|releas|what.?s.?new|migrat|upgrad)", re.IGNORECASE)
 _CODE = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
 _FOR_TESTS = re.compile(r"(?:^|[._-])(?:tests?|specs?|mocks?|fixtures?|e2e)[._-]", re.IGNORECASE)
@@ -175,6 +189,7 @@ class Command:
     line: int
     beside: str = ""  # the option that makes pip look in another place and in PyPI
     npm: bool = False  # npm has these names, or PyPI
+    runs: bool = False  # it runs the first one right away: uvx, npx
 
 
 def _read(said: Iterable[str], only_first: bool) -> tuple[list[str], str]:
@@ -185,6 +200,9 @@ def _read(said: Iterable[str], only_first: bool) -> tuple[list[str], str]:
     words = [w for word in words for w in (word.split() if _APART.match(word) else [word])]
     while words:
         word = words.pop(0)
+        if _INDEX.fullmatch(word):  # its options are not here, and it may be --extra-index-url
+            beside = beside or word
+            continue
         if not word.startswith("-"):
             out.append(word)
             continue
@@ -261,6 +279,12 @@ def _created(name: str) -> str:
     return f"{scope}/create-{name}" if scope else f"create-{name}"
 
 
+def _variable(found: re.Match[str]) -> str:
+    """What stands for a variable: its name when it is an index, and else nobody knows."""
+    named = re.search(r"\w*(?:INDEX|FIND_LINKS)\w*", found[0], re.IGNORECASE)
+    return f"${named[0]}" if named else "{}"
+
+
 def _said(text: str, start: int, end: int) -> tuple[list[str], bool, bool] | None:
     """The words of a command, whether its sentence goes on, and whether it is loose in one.
 
@@ -273,7 +297,7 @@ def _said(text: str, start: int, end: int) -> tuple[list[str], bool, bool] | Non
         return None
     rest = re.split(r"(?<!\\)\n", text[end : end + 400], maxsplit=1)[0]
     rest = re.sub(r"\\\n\s*", " ", rest)
-    rest = re.sub(r"\$?\{\{.*?\}\}|\$\([^)]*\)|\$\{[^}]*\}", "{}", rest)
+    rest = _VARIABLE.sub(_variable, rest)
     rest = re.sub(r"\s+@\s+", "@", rest)  # "acme @ git+https://..."
     # The quote that the command is in ends it. An apostrophe can be part of a word.
     quoted, inside = _QUOTED.search(before), False
@@ -281,8 +305,10 @@ def _said(text: str, start: int, end: int) -> tuple[list[str], bool, bool] | Non
         alone = re.compile(rf"(?<!\\){mark}")  # not one that is inside of a text: \"
         opened = mark != "'" and len(alone.findall(before)) % 2
         if opened or (quoted and quoted[1] == mark and (mark == "'" or not quoted[2])):
-            rest = alone.split(rest, maxsplit=1)[0].rstrip(" .!").replace(f"\\{mark}", mark)
-            inside = True
+            rest, *after = alone.split(rest, maxsplit=1)
+            if after and _DENIED_AFTER.match(after[0]):
+                return None
+            rest, inside = rest.rstrip(" .!").replace(f"\\{mark}", mark), True
         elif quoted and quoted[1] == mark:
             rest = ""  # it is closed: each can use "its" uvx version
     said, *more = _GOES_ON.split(_ENDS.split(rest, maxsplit=1)[0], maxsplit=1)
@@ -296,9 +322,11 @@ def commands(text: str) -> Iterator[Command]:
     yield from _started(text)
 
 
-def _command(text: str, at: int, names: Iterable[str], beside: str = "") -> Command:
+def _command(
+    text: str, at: int, names: Iterable[str], beside: str = "", runs: bool = False
+) -> Command:
     line = text.count("\n", 0, at) + 1
-    return Command(tuple(dict.fromkeys(pep503(name) for name in names)), line, beside)
+    return Command(tuple(dict.fromkeys(pep503(name) for name in names)), line, beside, runs=runs)
 
 
 def _pip(text: str) -> Iterator[Command]:
@@ -317,7 +345,8 @@ def _pip(text: str) -> Iterator[Command]:
         # An ordinary word in the middle of a sentence is a word of the sentence.
         kept = [n for n in names if not (goes_on and re.fullmatch(r"[a-z]+", n))]
         if kept:
-            yield _command(text, m.start(), kept, beside)
+            runs = bool(m["one"]) and not m["one"].endswith("install")
+            yield _command(text, m.start(), kept, beside, runs)
 
 
 def _npm(text: str) -> Iterator[Command]:
@@ -334,7 +363,7 @@ def _npm(text: str) -> Iterator[Command]:
             kept = [_created(name) for name in kept]
         if kept:
             line = text.count("\n", 0, m.start()) + 1
-            yield Command(tuple(dict.fromkeys(kept)), line, npm=True)
+            yield Command(tuple(dict.fromkeys(kept)), line, npm=True, runs=bool(m["one"]))
 
 
 def _started(text: str) -> Iterator[Command]:
@@ -360,9 +389,10 @@ def _started(text: str) -> Iterator[Command]:
         if tool == "uvx":
             names, beside = _read(items, only_first=True)
             if names:
-                yield _command(text, m.start(), names, beside)
+                yield _command(text, m.start(), names, beside, runs=True)
         elif tool and (names := _read_npm(items, only_first=True)):
-            yield Command(tuple(names), text.count("\n", 0, m.start()) + 1, npm=True)
+            line = text.count("\n", 0, m.start()) + 1
+            yield Command(tuple(names), line, npm=True, runs=True)
 
 
 def _notebook(data: bytes) -> Iterator[tuple[str, str]]:
@@ -377,7 +407,7 @@ def _notebook(data: bytes) -> Iterator[tuple[str, str]]:
 
 def in_project(project: Path, exclude: Sequence[str] = ()) -> Iterator[tuple[str, Command]]:
     """Every install command of a project and its place, without its tests and its changelog."""
-    for path in sorted(_source_files(project, _WRITTEN)):
+    for path in sorted(_source_files(project, _WRITTEN, also=_IMAGE)):
         rel = path.relative_to(project)
         if path.suffix == "" and not _BARE.match(path.name):
             continue
