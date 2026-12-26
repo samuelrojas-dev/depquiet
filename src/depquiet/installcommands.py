@@ -1,7 +1,8 @@
-"""The install commands of a project: ``pip install acme``, ``uvx acme``.
+"""The install commands of a project: ``pip install acme``, ``uvx acme``, ``npx acme``.
 
 It tells people to run them, in its documents and in the messages of its code, or runs them itself:
 in Dockerfiles, in workflows, or in Python as ``[sys.executable, "-m", "pip", "install", "acme"]``.
+The configuration of an MCP server is one too: ``"command": "npx", "args": ["-y", "acme"]``.
 
 A sentence about a command is not one ("each pip install takes a minute"), so what stands before
 and after it has to be what stands around a command: a line, a quote, "run", a prompt.
@@ -25,18 +26,33 @@ _TOOL = re.compile(
     r"|(?:uv|poetry|pdm)[ \t]+add)"
     r"|(?P<one>uvx|pipx[ \t]+(?:install|run)|uv[ \t]+tool[ \t]+(?:install|run)))(?=[ \t])"
 )
+_NPM = re.compile(
+    r"(?<![\w./@-])(?:(?P<all>npm(?:[ \t]+--prefix[ \t=]+\S+)?[ \t]+(?:i|install|add)"
+    r"|yarn(?:[ \t]+(?:global|workspace[ \t]+\S+))?[ \t]+add"
+    r"|pnpm(?:[ \t]+(?:--filter|-F|--dir|-C)[ \t=]+\S+)*[ \t]+(?:i|install|add)"
+    r"|bun[ \t]+(?:i|install|add))"
+    r"|(?P<one>npx|bunx|pnpx|(?:pnpm|yarn)[ \t]+dlx|npm[ \t]+exec)"
+    r"|(?P<create>(?:npm|yarn|pnpm|bun)[ \t]+(?:create|init)))(?=[ \t])"
+)
 _WITH = r"(?:[\w./~-]*/)?(?:python[\d.]*\s+-m\s+)?$"  # venv/bin/, python3 -m
 _BEFORE = re.compile(
-    r"(?:^|[`'\"\u201c\u2018(>:;=|&$%!#*+-]|\d[.)]|\\n|\bRUN|\bsudo(?: -H)?"
+    r"(?:^|[`'\"\u201c\u2018(>:;=|&$%!#*+-]|\d[.)]|\\n|\bRUN|\bsudo(?: -H)?|\b[A-Z][A-Z\d_]*=\S*"
     r"|\b(?:run|running|via|with|using|use|try|do|execute|type|by|or|and|then|command|install))\s*"
     + _WITH,
     re.IGNORECASE,
 )
 _QUOTED = re.compile(r"([`'\"])(\s*)" + _WITH)
+_SENTENCE = re.compile(
+    r"(?<!^)\b(?:run|running|via|with|using|use|try|do|execute|type|by|or|and|then|command)\s*$"
+)
 _DENIED = re.compile(
     r"\b(?:not|never|don't|instead of|rather than)[\s`'\"*]*(?:(?:need|have|want)\s+to\s+)?"
     r"(?:(?:use|run|type|try|do|execute)[\s`'\"*]*)?$",
     re.IGNORECASE,
+)
+# In a workflow, "name: pip install the requirements" is the title of a step.
+_NAMED = re.compile(
+    r"^\s*(?:-\s*)?(?:name|displayName|title|label)\s*:\s*[\"']?\s*$", re.IGNORECASE
 )
 # Where a command ends, and where the sentence around it goes on.
 _ENDS = re.compile(
@@ -50,7 +66,7 @@ _GOES_ON = re.compile(
 )
 # "pip install failed": what is said of an install, and no package has these names.
 _PROSE = {
-    *("already", "anyway", "automatically", "command", "commands", "complete", "completed"),
+    *("already", "anyway", "automatically", "command", "commands", "complete", "completed", "do"),
     *("documentation", "eggfile", "error", "errors", "everything", "everywhere", "exited"),
     *("fail", "failed", "fails", "failure", "fallback", "file", "had", "hangs", "install"),
     *("installed", "installing", "installs", "interrupted", "launches", "locally", "manually"),
@@ -69,6 +85,7 @@ _TAKES_ONE = {
     *("--override", "--overrides", "--directory", "--project", "--rev", "--branch", "--tag"),
     *("--script", "--package", "--bounds", "--resolution", "--prerelease", "--link-mode"),
     *("--exclude-newer", "--marker", "-m", "--optional", "--retries", "--report", "-g"),
+    "-ErrorAction",  # of PowerShell
     *(
         "--python-platform",
         "--python-preference",
@@ -78,6 +95,25 @@ _TAKES_ONE = {
         "--with",
     ),
 }
+_NPM_PROSE = {
+    *_PROSE,
+    *("again", "all", "are", "at", "dependencies", "dependency", "finishes", "first", "from"),
+    *("global", "globally", "has", "is", "itself", "now", "once", "only", "output", "package"),
+    *("process", "script", "scripts", "steps", "the", "tool", "warnings", "was", "will"),
+}
+_NPM_TAKES_ONE = {
+    *("-w", "--workspace", "--prefix", "--registry", "--filter", "-F", "-C", "--dir", "--cwd"),
+    *("--tag", "--loglevel", "--cache", "--userconfig", "-c", "--call", "--omit", "--include"),
+    *("--store-dir", "--virtual-store-dir", "--modules-dir", "--global-dir", "--reporter"),
+    *("--cache-folder", "--modules-folder", "--mutex", "--network-timeout", "--node-linker"),
+    *("-p", "--package", "--config", "--allow-build"),
+}
+_NPM_NAME = re.compile(r"((?:@[a-z\d~-][\w.~-]*/)?[A-Za-z\d~][\w.~-]*)(?:@[\w.^~<>=*|+-]*)?")
+_NPM_NOT_A_NAME = re.compile(
+    r"\.(?:[cm]?[jt]sx?|json|md|tgz|git|sh|gz|zip|vsix|node|exe|cmd|bat|ps1)$|^v?[\d.]+(?:-[\w.]+)?$|^[.\d]",
+    re.IGNORECASE,
+)
+_NPM_EXAMPLE = re.compile(r"@(?:org|scope|company|user|username|author|namespace|vendor|team)/")
 _APART = re.compile(r"-[^=]*$")
 _WORD = re.compile(r"""(?:[^\s"']|"[^"\n]*"|'[^'\n]*')+""")  # "3 days" is one
 _NAME = re.compile(  # "acme {version}" is acme, and nobody knows what "acme-cu{version}" is
@@ -104,16 +140,31 @@ _LISTED = re.compile(
     r"""(?:[\[(]|["']-m["']\s*,|["']uv["']\s*,)\s*"""
     r"""["']pip[\d.]*["']\s*,\s*["']install["']\s*,"""
 )
-_TOKEN = re.compile(r"""[A-Za-z]{0,2}(?:"([^"\n]*)"|'([^'\n]*)')|(#.*|\s+)|(\w+|.)""")
+_TOKEN = re.compile(r"""[A-Za-z]{0,2}(?:"([^"\n]*)"|'([^'\n]*)')|(#.*|//.*|\s+)|(\w+|.)""")
+# run("npx", ["acme"]), run(["npx", "acme"]) and "command": "npx", "args": ["-y", "acme"].
+_RUNNER = r"""["'](?:[\w./\\:-]*[/\\])?(npx|bunx|uvx|pipx|pnpm|yarn|npm|cmd)(?:\.cmd|\.exe)?["']"""
+_RUNS = re.compile(rf"""[\[(]\s*{_RUNNER}\s*,\s*\[?|,\s*{_RUNNER}\s*,\s*\[""")
+_TOOLS = {"npm", "npx", "pnpm", "yarn", "bun", "bunx", "uv", "uvx", "pip", "pipx", "node", "deno"}
+_TOOLS |= {"python", "python3", "docker"}  # ["npx", "uvx", "python"] is a list of programs
+_SERVER = re.compile(rf"""["']?command["']?\s*[:=]\s*{_RUNNER}\s*,?\s*["']?args["']?\s*[:=]\s*\[""")
+_SERVER_YAML = re.compile(
+    r"""command:[ \t]*["']?(npx|bunx|uvx|pipx)["']?[ \t]*\n\s*args:[ \t]*\n"""
+    r"((?:[ \t]*-[ \t].*\n?)+)"
+)
 _TITLE = re.compile(r"[^`<]*<https?:")  # `pip install docs <https://...>`_ is a link in a .rst
 
 _WRITTEN = {
     *(".md", ".rst", ".txt", ".adoc", ".mdx", ".py", ".ipynb", ".sh", ".bash", ".zsh", ".ps1"),
     *(".bat", ".yml", ".yaml", ".toml", ".cfg", ".mk", ".j2", ".dockerfile", ""),
+    *(".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte", ".astro"),
+    *(".json", ".jsonc"),
 }
 _BARE = re.compile(r"^(?:Dockerfile|Containerfile|Makefile|justfile|README|INSTALL)", re.IGNORECASE)
 _PAST = re.compile(r"^(?:change|history|news|releas|what.?s.?new|migrat|upgrad)", re.IGNORECASE)
+_CODE = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
+_FOR_TESTS = re.compile(r"(?:^|[._-])(?:tests?|specs?|mocks?|fixtures?|e2e)[._-]", re.IGNORECASE)
 _LARGEST = 3_000_000  # bytes of one file
+_QUICK = re.compile(rb"pip|npx|uvx|bunx|npm |yarn |bun |easy_install|\buv[ \"']|poetry|pdm")
 
 
 @dataclass(frozen=True)
@@ -123,6 +174,7 @@ class Command:
     names: tuple[str, ...]
     line: int
     beside: str = ""  # the option that makes pip look in another place and in PyPI
+    npm: bool = False  # npm has these names, or PyPI
 
 
 def _read(said: Iterable[str], only_first: bool) -> tuple[list[str], str]:
@@ -176,41 +228,141 @@ def _list(text: str, start: int) -> list[str]:
     return []
 
 
+def _read_npm(said: Iterable[str], only_first: bool) -> list[str]:
+    """The packages after ``npm install``, or the one that ``npx`` runs."""
+    out, chosen = [], []
+    words = [word.strip("\"',.:;") for word in said]
+    while words:
+        word = words.pop(0)
+        if not word.startswith("-"):
+            out.append(word)
+            if only_first:  # the rest is for the program
+                break
+            continue
+        option, _, value = word.partition("=")
+        if option in _NPM_TAKES_ONE and not value and words and not words[0].startswith("-"):
+            value = words.pop(0)
+        if option == "--registry" and "registry.npmjs.org" not in value:
+            return []  # npm is not asked
+        if option in ("-p", "--package"):
+            chosen.append(value)
+    names = [m[1] for word in chosen or out if (m := _NPM_NAME.fullmatch(word))]
+    return [name for name in names if not _NPM_NOT_A_NAME.search(name) and not _npm_example(name)]
+
+
+def _npm_example(name: str) -> bool:
+    parts = name.removeprefix("@").split("/")
+    return bool(_NPM_EXAMPLE.match(name)) or any(_EXAMPLE.search(part) for part in parts)
+
+
+def _created(name: str) -> str:
+    """``npm create acme`` runs create-acme, and ``npm create @acme/app`` @acme/create-app."""
+    scope, _, name = name.rpartition("/")
+    return f"{scope}/create-{name}" if scope else f"create-{name}"
+
+
+def _said(text: str, start: int, end: int) -> tuple[list[str], bool, bool] | None:
+    """The words of a command, whether its sentence goes on, and whether it is loose in one.
+
+    None when it is not a command.
+    """
+    before = text[text.rfind("\n", 0, start) + 1 : start]
+    if not _BEFORE.search(before) or _DENIED.search(before) or _NAMED.match(before):
+        return None
+    if _TITLE.match(text, end):
+        return None
+    rest = re.split(r"(?<!\\)\n", text[end : end + 400], maxsplit=1)[0]
+    rest = re.sub(r"\\\n\s*", " ", rest)
+    rest = re.sub(r"\$?\{\{.*?\}\}|\$\([^)]*\)|\$\{[^}]*\}", "{}", rest)
+    rest = re.sub(r"\s+@\s+", "@", rest)  # "acme @ git+https://..."
+    # The quote that the command is in ends it. An apostrophe can be part of a word.
+    quoted, inside = _QUOTED.search(before), False
+    for mark in ('"', "`", "'"):
+        alone = re.compile(rf"(?<!\\){mark}")  # not one that is inside of a text: \"
+        opened = mark != "'" and len(alone.findall(before)) % 2
+        if opened or (quoted and quoted[1] == mark and (mark == "'" or not quoted[2])):
+            rest = alone.split(rest, maxsplit=1)[0].rstrip(" .!").replace(f"\\{mark}", mark)
+            inside = True
+        elif quoted and quoted[1] == mark:
+            rest = ""  # it is closed: each can use "its" uvx version
+    said, *more = _GOES_ON.split(_ENDS.split(rest, maxsplit=1)[0], maxsplit=1)
+    return _WORD.findall(said), bool(more), not inside and bool(_SENTENCE.search(before))
+
+
 def commands(text: str) -> Iterator[Command]:
     """The install commands in a text."""
+    yield from _pip(text)
+    yield from _npm(text)
+    yield from _started(text)
+
+
+def _command(text: str, at: int, names: Iterable[str], beside: str = "") -> Command:
+    line = text.count("\n", 0, at) + 1
+    return Command(tuple(dict.fromkeys(pep503(name) for name in names)), line, beside)
+
+
+def _pip(text: str) -> Iterator[Command]:
     for m in _LISTED.finditer(text):
         names, beside = _read(_list(text, m.end()), only_first=False)
         if names:
-            line = text.count("\n", 0, m.start()) + 1
-            yield Command(tuple(dict.fromkeys(pep503(n) for n in names)), line, beside)
+            yield _command(text, m.start(), names, beside)
     for m in _TOOL.finditer(text):
-        before = text[text.rfind("\n", 0, m.start()) + 1 : m.start()]
-        if not _BEFORE.search(before) or _DENIED.search(before):
+        found = _said(text, m.start(), m.end())
+        if found is None:
             continue
-        if _TITLE.match(text, m.end()):
-            continue
-        rest = re.split(r"(?<!\\)\n", text[m.end() : m.end() + 400], maxsplit=1)[0]
-        rest = re.sub(r"\\\n\s*", " ", rest)
-        rest = re.sub(r"\$?\{\{.*?\}\}|\$\([^)]*\)", "{}", rest)
-        rest = re.sub(r"\s+@\s+", "@", rest)  # "acme @ git+https://..."
-        # The quote that the command is in ends it. An apostrophe can be part of a word.
-        quoted = _QUOTED.search(before)
-        for mark in ('"', "`", "'"):
-            alone = re.compile(rf"(?<!\\){mark}")  # not one that is inside of a text: \"
-            opened = mark != "'" and len(alone.findall(before)) % 2
-            if opened or (quoted and quoted[1] == mark and (mark == "'" or not quoted[2])):
-                rest = alone.split(rest, maxsplit=1)[0].rstrip(" .!").replace(f"\\{mark}", mark)
-            elif quoted and quoted[1] == mark:
-                rest = ""  # it is closed: each can use "its" uvx version
-        said, *more = _GOES_ON.split(_ENDS.split(rest, maxsplit=1)[0], maxsplit=1)
-        names, beside = _read(_WORD.findall(said), only_first=bool(m["one"]))
+        words, goes_on, _ = found
+        names, beside = _read(words, only_first=bool(m["one"]))
         if any(name.lower() in _PROSE for name in names):
             continue
         # An ordinary word in the middle of a sentence is a word of the sentence.
-        kept = [n for n in names if not (more and re.fullmatch(r"[a-z]+", n))]
+        kept = [n for n in names if not (goes_on and re.fullmatch(r"[a-z]+", n))]
+        if kept:
+            yield _command(text, m.start(), kept, beside)
+
+
+def _npm(text: str) -> Iterator[Command]:
+    for m in _NPM.finditer(text):
+        found = _said(text, m.start(), m.end())
+        if found is None:
+            continue
+        words, goes_on, loose = found
+        names = _read_npm(words, only_first=not m["all"])
+        if any(name in _NPM_PROSE for name in names):
+            continue
+        kept = [n for n in names if not ((goes_on or loose) and re.fullmatch(r"[a-z]+", n))]
+        if m["create"]:
+            kept = [_created(name) for name in kept]
         if kept:
             line = text.count("\n", 0, m.start()) + 1
-            yield Command(tuple(dict.fromkeys(pep503(n) for n in kept)), line, beside)
+            yield Command(tuple(dict.fromkeys(kept)), line, npm=True)
+
+
+def _started(text: str) -> Iterator[Command]:
+    """What a program or the configuration of an MCP server starts with npx or uvx."""
+    found = [(m, m[1], _list(text, m.end())) for m in _SERVER.finditer(text)]
+    found += [(m, m[1] or m[2], _list(text, m.end())) for m in _RUNS.finditer(text)]
+    for m in _SERVER_YAML.finditer(text):
+        items = [re.sub(r"^\s*-\s+|\s+#.*$", "", item) for item in m[2].splitlines()]
+        found.append((m, m[1], [item.strip().strip("\"'") for item in items if item.strip()]))
+    for m, tool, items in found:
+        if tool == "cmd":  # Windows: cmd /c npx acme
+            tool, items = next(
+                ((x, items[i + 1 :]) for i, x in enumerate(items) if x in ("npx", "uvx", "bunx")),
+                ("", []),
+            )
+        if tool in ("pnpm", "yarn", "npm", "pipx"):  # pnpm dlx acme, npm exec acme, pipx run acme
+            runs = {"npm": ("exec", "x"), "pipx": ("run",)}.get(tool, ("dlx",))
+            if not items or items[0] not in runs:
+                continue
+            tool, items = "uvx" if tool == "pipx" else "npx", items[1:]
+        if items and items[0] in _TOOLS:
+            continue
+        if tool == "uvx":
+            names, beside = _read(items, only_first=True)
+            if names:
+                yield _command(text, m.start(), names, beside)
+        elif tool and (names := _read_npm(items, only_first=True)):
+            yield Command(tuple(names), text.count("\n", 0, m.start()) + 1, npm=True)
 
 
 def _notebook(data: bytes) -> Iterator[tuple[str, str]]:
@@ -231,15 +383,21 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> Iterator[tuple[str
             continue
         if is_test_path(rel) or _PAST.match(path.name):
             continue
+        if path.suffix in _CODE and _FOR_TESTS.search(path.name):
+            continue
         if any(fnmatch(rel.as_posix(), pattern) for pattern in exclude):
             continue
         try:
             data = path.read_bytes()
         except OSError:
             continue
-        if len(data) > _LARGEST or not re.search(rb"install|uvx|pipx|add", data):
+        if len(data) > _LARGEST or not _QUICK.search(data):
             continue
-        if path.suffix == ".ipynb":
+        if path.suffix in (".json", ".jsonc") and path.name != "package.json":
+            if len(data) < _LARGEST // 10 and b"command" in data:  # the servers of a configuration
+                for command in _started(data.decode("utf-8", "replace")):
+                    yield f"{rel.as_posix()}:{command.line}", command
+        elif path.suffix == ".ipynb":
             for cell, text in _notebook(data):
                 for command in commands(text):
                     yield f"{rel.as_posix()}{cell}", command

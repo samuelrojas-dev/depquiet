@@ -183,9 +183,9 @@ jobs:
       - run: pipx run depquiet history --since "3 months ago"
 ```
 
-## Do you ask PyPI for a name that nobody has? (`depquiet names`)
+## Do you ask PyPI or npm for a name that nobody has? (`depquiet names`)
 
-It fails when there is one, or when somebody else has it with almost nothing inside ([Names](names.md)), and when PyPI does not
+It fails when there is one, or when somebody else has it with almost nothing inside ([Names](names.md)), and when they do not
 answer (exit code 2). It needs nothing installed:
 
 ```yaml
@@ -193,7 +193,7 @@ name: names
 on:
   schedule: [{cron: "17 6 * * 1"}]
   pull_request:
-    paths: ["**/pyproject.toml", "**/requirements*.txt", "**/*.md"]
+    paths: ["**/pyproject.toml", "**/requirements*.txt", "**/package.json", "**/*.md", "**/*mcp*.json"]
 permissions:
   contents: read
 jobs:

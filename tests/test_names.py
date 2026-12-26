@@ -319,6 +319,13 @@ def test_packages_that_do_not_come_from_pypi(index: Index, tmp_path: Path) -> No
     assert "Not on PyPI, and not taken from there: acme-corp, acme-folder, acme-git." in shown
 
 
+def test_a_document_sends_others_to_pypi_for_them(index: Index, tmp_path: Path) -> None:
+    index.add("acme-core")
+    write(tmp_path, pyproject=PYPROJECT, README_md="pip install acme-folder\n")
+    [said] = names.read(tmp_path).says
+    assert (said.missing.name, said.where) == ("acme-folder", ("README.md:1",))
+
+
 def test_our_own_release_sends_its_users_to_pypi_for_them(index: Index, tmp_path: Path) -> None:
     """What ``tool.uv.sources`` says stays here: the package on PyPI only has the names."""
     index.add("acme-core")
@@ -445,6 +452,7 @@ def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> 
         ("uvx --from acme-cli@latest acme --help", ["acme-cli"]),
         ("pipx run --spec acme-cli acme", ["acme-cli"]),
         ("pip install --target lib --python-version 3.12 acme", ["acme"]),
+        ("pip install acme -ErrorAction SilentlyContinue", ["acme"]),
         ("pip install \\\n    acme \\\n    acme-two", ["acme", "acme-two"]),
         # a command that Python runs
         ('run([sys.executable, "-m", "pip", "install", "-q", "acme"])', ["acme"]),
@@ -504,6 +512,7 @@ def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> 
         ('print(f"pip install - Linked Against: {version}")', []),
         ("see `pip install docs <https://pip.pypa.io>`_", []),
         ("The name is free, so pip install 404s.", []),
+        ("    - name: pip install system test requirements", []),
     ],
 )
 def test_reading_a_command(line: str, found: list[str]) -> None:
