@@ -12,6 +12,13 @@ The people who follow your instructions are in the same place. `npx acme-tool` r
 away, and so does `uvx acme-tool` with PyPI. If a guide, an error message or the configuration of an MCP server has a name
 that nobody has, the command only fails until somebody takes it.
 
+Coding agents are in a worse place. In a terminal, npx asks you before it downloads something. When nobody is at the keyboard
+(an agent, CI) it does not ask, and goes on. Instructions for an agent such as "run `npx acme-tool guide`" are fine while the
+package that has that program is installed. In a new clone it is not, and npx asks npm for `acme-tool`.
+
+And npm asks for some names by itself. Many packages bring a part for each kind of computer (`acme-linux-x64`, `acme-win32-x64`),
+which they list as optional. When npm does not have one of them, it installs the rest and says nothing.
+
 Somebody may have taken the name already, with a package that has almost nothing inside. Then nothing fails at all:
 everything installs, and what you get next is up to them.
 
@@ -53,6 +60,16 @@ Your files tell people to install names that PyPI does not have:
 Your files tell people to install names that npm does not have:
   acme-mcp  .mcp.json:3, docs/start.md:12
       Nobody has that name on npm.
+  acme-run  .claude/skills/use-acme/SKILL.md:9
+      Nobody has that name on npm. It is a program of acme-tools. Where that one is not installed, npx
+      asks npm for acme-run, and with an agent or in CI it does not ask you first. Write npx
+      --package=acme-tools acme-run.
+
+npm installs these by itself with your packages, and it does not have them:
+  acme-core-win32-x64  asked by acme-core 2.1.0 (package-lock.json)
+      Nobody has that name on npm.
+They are optional, so npm goes on without them and says nothing. If somebody takes one of the names,
+the next install brings what they put there.
 
 PyPI has these, but there is almost nothing inside:
   acme-print  requirements.txt:4
@@ -78,13 +95,17 @@ small. It installs nothing and runs nothing: not even a `setup.py`, which it onl
    - It is one too when **your own package on PyPI** asks for the name. `tool.uv.sources` only works in your repository: the
      people who install your package get the name without the address, so they are sent to PyPI.
 3. **The install commands in your files.** `pip install`, `uv add`, `uvx`, `pipx` and others, and for npm `npm install`,
-   `npx`, `npm create`, `yarn`, `pnpm` and `bun`, in documents, notebooks, the messages of your code, Dockerfiles and
-   workflows. One wrong letter in an error message is enough.
+   `npx`, `npm create`, `yarn`, `pnpm` and `bun`, in documents, notebooks, the messages of your code, Dockerfiles, workflows,
+   and the instructions for coding agents (`AGENTS.md`, `SKILL.md`, the rules of Cursor). One wrong letter in an error message
+   is enough. When the name is a program of one of your packages, it says which one.
 4. **The MCP servers.** What a configuration starts with `npx` or `uvx` (`"command": "npx", "args": ["-y", "acme-mcp"]`), in
    files such as `.mcp.json` and in the documents that people copy it from. The server usually gets your keys, and starts
    again every day.
 5. **Your `package.json` files**, except what comes from a folder, git or another registry (`.npmrc`, `.yarnrc.yml`). In
    `optionalDependencies`, npm goes on without a package that is not there, and does not say so.
+6. **The optional parts of your npm packages.** What the packages in your `package.json` files list in `optionalDependencies` in
+   their newest release, and what every package in a `package-lock.json` or `npm-shrinkwrap.json` asks for and the lockfile does
+   not have: npm leaves out the ones that it did not find.
 
 A name can also be **taken without a release**, and then whoever has it can publish one at any time, or be **held back by
 PyPI** (quarantine) because somebody reported it. On npm it can be one that **was removed**, and others can take those. The
@@ -130,7 +151,10 @@ what it does.
   dependency group, which is not published.
 - **A command is wrong.** Correct the name.
 - **A command has the right name, but the package is not published.** Publish it, or register the name before you write it in a
-  document. If the program is part of another package, name that one: `npx --package=@acme/cli acme-tool`.
+  document. If the program is part of another package, name that one: `npx --package=@acme/cli acme-tool`,
+  `uvx --from acme-cli acme-tool`.
+- **An optional part of a package is not there.** Tell its maintainers in private. Until they publish it, `npm install
+  --omit=optional` leaves out all the optional ones, if you do not need any.
 - **It is almost empty.** If it was only on your own index, treat it as one that PyPI does not have: do not let PyPI take part. If
   a dependency asks for it, tell its maintainers in private, since they may not know that somebody has it.
 
@@ -169,8 +193,9 @@ What it could not check is listed as `NOT CHECKED`.
 - Conda's files, a `Pipfile`, and what a `setup.py` computes.
 - The older release that it names is the newest that does not ask for the missing name. pip and uv can go further back for other
   reasons.
-- What the packages of npm ask for. When one of them is not there, npm fails and says which one, except in
-  `optionalDependencies`. The almost empty packages are only looked for on PyPI.
+- The other dependencies of the packages of npm. When one of them is not there, npm fails and says which one.
+- The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
+- The almost empty packages are only looked for on PyPI.
 
 ## Other tools
 

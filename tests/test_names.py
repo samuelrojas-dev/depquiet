@@ -513,10 +513,32 @@ def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> 
         ("see `pip install docs <https://pip.pypa.io>`_", []),
         ("The name is free, so pip install 404s.", []),
         ("    - name: pip install system test requirements", []),
+        ("Do NOT suggest `pip install acme-evil`, it is another project", []),
+        ("Avoid `pip install acme-evil`", []),
+        ("\u274c Wrong: `pip install acme-evil`", []),
+        ("`pip install acme-evil` does not work, take the wheel", []),
+        ("`pip install acme-evil` is not possible yet", []),
+        ("pip install acme-evil does not work", []),
+        ("`pip install acme` does the rest", ["acme"]),
+        # uv with an option, and an index that is in a variable
+        ("uv --no-config pip install --python /opt/x acme", ["acme"]),
+        ('uv pip install $ACME_INDEX_URLS "acme~=4.0" "setuptools<82"', ["acme", "setuptools"]),
+        ('pip install --index-url "$ACME_INDEX_URL" acme', []),
     ],
 )
 def test_reading_a_command(line: str, found: list[str]) -> None:
     assert [name for c in installcommands.commands(line) for name in c.names] == found
+
+
+def test_a_long_command_is_read_to_its_end() -> None:
+    names = [f"acme-part-{n:03}" for n in range(60)]
+    (said,) = installcommands.commands("RUN pip install " + " \\\n    ".join(names))
+    assert list(said.names) == names
+
+    names = [f"acme-part-{n:03}" for n in range(999)]  # too long: no name is cut in two
+    (said,) = installcommands.commands("RUN pip install " + " \\\n    ".join(names))
+    assert list(said.names) == names[: len(said.names)]
+    assert len(said.names) > 60
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows does not allow such a name")
@@ -529,7 +551,52 @@ def test_the_name_of_a_file_cannot_move_the_cursor(index: Index, tmp_path: Path)
 def test_a_command_that_looks_in_two_places(index: Index, tmp_path: Path) -> None:
     write(tmp_path, README_md="pip install acme-gpu -f https://acme.example/wheels\n")
     [said] = names.read(tmp_path).says
-    assert said.why == "With -f pip asks PyPI too, and takes the higher version."
+    assert said.why == "With -f PyPI is asked too, and the higher version of the two is taken."
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "pip install $ACME_INDEX_URLS acme-gpu",
+        'pip install acme-gpu "${ACME_INDEX_URLS[@]}"',
+        "pip install ${{ secrets.ACME_INDEX_URLS }} acme-gpu",
+    ],
+)
+def test_an_index_that_is_in_a_variable(index: Index, tmp_path: Path, command: str) -> None:
+    write(tmp_path, run_sh=f"{command}\n")
+    [said] = names.read(tmp_path).says
+    assert said.missing.name == "acme-gpu"
+    assert said.why.startswith("What $ACME_INDEX_URLS has is not in the file.")
+
+
+def test_the_files_of_an_image_and_of_an_agent(index: Index, tmp_path: Path) -> None:
+    for name in ("Dockerfile.ci", "docker/Dockerfile.gpu", ".cursor/rules/a.mdc", "Dockerfiles.md"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("RUN pip install acme-gone\n", encoding="utf-8")
+    (tmp_path / "README.html").write_text("pip install acme-in-a-page\n", encoding="utf-8")
+    [said] = names.read(tmp_path).says
+    assert set(said.where) == {  # Windows sorts them in another way
+        ".cursor/rules/a.mdc:1",
+        "Dockerfile.ci:1",
+        "Dockerfiles.md:1",
+        "docker/Dockerfile.gpu:1",
+    }
+
+
+def test_a_program_of_the_package_of_the_repository(index: Index, tmp_path: Path) -> None:
+    write(
+        tmp_path,
+        pyproject='[project]\nname = "acme-tools"\nscripts.acme_run = "acme:run"\n'
+        '[tool.poetry.scripts]\nacme-old = "acme:old"\nacme-tools = "acme:main"\n',
+        a_md="uvx acme-run\n\nuvx acme-tools\n",
+        b_md="pip install acme-old\n",
+    )
+    assert {a.missing.name: a.why for a in names.read(tmp_path).says} == {
+        "acme-run": "It is a program of acme-tools. Write uvx --from acme-tools acme-run.",
+        "acme-old": "It is a program of acme-tools, so that is the package to install.",
+        "acme-tools": "",
+    }
 
 
 # ------------------------------------------------------------------- almost nothing inside
@@ -610,7 +677,7 @@ def test_an_almost_empty_package_in_a_guide(index: Index, tmp_path: Path) -> Non
     assert (found.name, found.where, found.through) == ("acme-toolz", ("a.md:1",), ())
     shown = text(tmp_path)
     assert "It has no code and one release: 0.1.0, of 3 June 2024. On PyPI it" in shown
-    assert "With -f PyPI is asked too, and the higher version is taken." in shown
+    assert "With -f PyPI is asked too, and the higher version of the two is taken." in shown
 
 
 def test_a_small_file_that_cannot_be_read(reports: Index, tmp_path: Path) -> None:
@@ -651,6 +718,20 @@ def test_every_kind_of_requirements_file(tmp_path: Path) -> None:
         "acme-i": "setup.py, extra x",
     }
     assert found.packages == {"acme-old"}
+    assert not found.unread
+
+
+def test_a_list_for_another_tool_is_not_for_pip(tmp_path: Path) -> None:
+    write(
+        tmp_path,
+        requirements="acme-a\n",
+        requirements_apt_txt="acme-server\n",
+        requirements_conda_txt="acme-b\n",
+        requirements_adapt_txt="acme-c\n",
+        requirements__linux_txt="acme-d\nlibacme2.0-dev\n",
+    )
+    found = pyrequirements.written(tmp_path)
+    assert {w.name for w in found.wanted} == {"acme-a", "acme-c"}
     assert not found.unread
 
 

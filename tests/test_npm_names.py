@@ -17,6 +17,7 @@ class Registries:
 
     def __init__(self) -> None:
         self.npm = {"acme-core", "@acme/core"}
+        self.has: dict[str, dict[str, Any]] = {}  # what the newest release of each declares
         self.removed: set[str] = set()  # npm had them
         self.scopes = {"acme"}
         self.pypi: set[str] = set()
@@ -34,7 +35,8 @@ class Registries:
             if name in self.down:
                 raise pypi.Unanswered("it answered 503")
             if name in self.npm:
-                return json.dumps({"version": "1.0.0", "versions": {"1.0.0": {}}}).encode()
+                newest = {"version": "1.0.0", **self.has.get(name, {})}
+                return json.dumps(newest if latest else {"versions": {"1.0.0": {}}}).encode()
             return b'{"time": {}}' if name in self.removed and not latest else None
         kind, name = path.split("/")[:2]
         if name not in self.pypi:
@@ -176,6 +178,8 @@ def test_a_name_that_npm_would_refuse(registries: Registries, tmp_path: Path) ->
         ("use npx to run the tool", []),
         ("Then run npm install finishes", []),
         ("Never run `npx acme-evil`", []),
+        ("Do not call `npx acme-evil`", []),
+        ("`npx acme-evil` won't work here", []),
         ("npx: command not found", []),
     ],
 )
@@ -189,6 +193,27 @@ def test_the_code_for_tests_is_left_out(registries: Registries, tmp_path: Path) 
         (tmp_path / name).write_text('run("npx acme-in-a-test")\n', encoding="utf-8")
     (tmp_path / "cli.ts").write_text('throw new Error("Run npx acme-tool")\n', encoding="utf-8")
     assert [a.missing.name for a in names.read(tmp_path).says] == ["acme-tool"]
+
+
+def test_a_program_of_another_package(registries: Registries, tmp_path: Path) -> None:
+    """The instructions of an agent say ``npx acme-run``, and the package is acme-core."""
+    registries.has = {"acme-core": {"bin": {"acme-run": "cli.js", "acme-core": "cli.js"}}}
+    package(tmp_path, devDependencies={"acme-core": "^1"})
+    package(tmp_path, "cli/package.json", name="@acme/cli", bin="cli.js")
+    skill = tmp_path / ".claude" / "skills" / "use-acme" / "SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("1. `npx acme-run guide`\n2. `npx acme-core x`\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text("npm i -g cli\n\nnpx acme-other\n", encoding="utf-8")
+    says = {a.missing.name: a for a in names.read(tmp_path).says}
+    assert set(says) == {"acme-run", "cli", "acme-other"}
+    assert says["acme-run"].where == (".claude/skills/use-acme/SKILL.md:1",)
+    assert says["acme-run"].why == (
+        "It is a program of acme-core. Where that one is not installed, npx asks npm for acme-run, "
+        "and with an agent or in CI it does not ask you first. Write npx --package=acme-core "
+        "acme-run."
+    )
+    assert says["cli"].why == "It is a program of @acme/cli, so that is the package to install."
+    assert says["acme-other"].why == ""
 
 
 # ------------------------------------------------------------------- package.json
@@ -217,6 +242,61 @@ def test_what_a_package_json_asks_for(registries: Registries, tmp_path: Path) ->
     shown = text(tmp_path)
     assert "Your project asks for names that npm does not have:" in shown
     assert "acme-fast package.json Nobody has that name on npm. npm goes on without it" in shown
+
+
+PARTS = {"acme-core-linux": "1.0.0", "acme-core-mac": "1.0.0", "@acme/core-win": "1.0.0"}
+
+
+def test_the_parts_that_npm_installs_by_itself(
+    registries: Registries, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    registries.npm |= {"acme-core-linux"}
+    registries.has = {"acme-core": {"optionalDependencies": PARTS}}
+    package(tmp_path, dependencies={"acme-core": "^1"})
+    report = names.read(tmp_path)
+    assert [(a.missing.name, a.where) for a in report.parts] == [
+        ("acme-core-mac", ("acme-core 1.0.0 (package.json)",))
+    ]
+    assert report.owned == ["@acme/core-win"]  # nobody else can take it
+    shown = text(tmp_path)
+    assert "npm installs these by itself with your packages, and it does not have them:" in shown
+    assert "acme-core-mac asked by acme-core 1.0.0 (package.json) Nobody has that name" in shown
+    assert "Anybody can register a name that nobody has" in shown
+
+    assert main(["names", str(tmp_path), "--json"]) == 1
+    [part] = json.loads(capsys.readouterr().out)["optional_parts"]
+    assert (part["name"], part["npm"]) == ("acme-core-mac", "nobody")
+
+
+def test_the_parts_of_the_packages_in_a_lockfile(registries: Registries, tmp_path: Path) -> None:
+    registries.npm |= {"acme-real"}
+    registry = "https://registry.npmjs.org/x.tgz"
+    parts = {"acme-deep-linux": "2.0.0", "acme-deep-mac": "2.0.0", "acme-alias": "npm:acme-real@1"}
+    lock = {
+        "": {"name": "acme-app", "dependencies": {"acme-core": "^1"}},
+        "node_modules/acme-core/node_modules/acme-deep": {
+            **{"version": "2.0.0", "resolved": registry},
+            "optionalDependencies": {
+                **parts,
+                "acme-git": "github:acme/git",
+                "acme-gone": "npm:g@1",
+            },
+        },
+        "node_modules/acme-deep-linux": {"version": "2.0.0", "resolved": registry},
+        "node_modules/acme-corp": {
+            **{"version": "3.0.0", "resolved": "https://npm.corp.example/x.tgz"},
+            "optionalDependencies": {"acme-corp-linux": "3.0.0"},
+        },
+        "node_modules/acme-old": "not what it should be",
+    }
+    package(tmp_path, dependencies={"acme-core": "^1"})
+    package(tmp_path, "package-lock.json", lockfileVersion=3, packages=lock)
+    package(tmp_path, "old/package-lock.json", dependencies={"acme-x": {"version": "1.0.0"}})
+    package(tmp_path, "tests/package-lock.json", packages=lock)
+    assert {a.missing.name: a.where for a in names.read(tmp_path).parts} == {
+        "acme-deep-mac": ("acme-deep 2.0.0 (package-lock.json)",),
+        "g": ("acme-deep 2.0.0 (package-lock.json)",),
+    }
 
 
 @pytest.mark.parametrize(

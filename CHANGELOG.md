@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.124.0] - 2026-12-26
+
+What npm asks for by itself, and what coding agents run.
+
+### Added
+- **`depquiet names` looks at the optional parts of your npm packages.** Many packages bring one for each kind of computer, such
+  as `acme-linux-x64`. When npm does not have it, it installs the rest and says nothing, and whoever takes the name is in the next
+  install. It checks what the packages of your `package.json` files ask for in their newest release, and every package of a
+  `package-lock.json` ([Where it looks](docs/names.md#where-it-looks)).
+- **It says how to write the command.** `npx acme-run` asks npm for `acme-run`, also when it is a program of `acme-tools`. If one of
+  your packages has that program, the report names it and gives the command that asks for the right one: `npx --package=acme-tools
+  acme-run`, or `uvx --from acme-tools acme-run`.
+- It reads more files: `Dockerfile.ci` and other images with an ending of their own, and the rules of Cursor (`.mdc`).
+- An index that is in a variable (`pip install $ACME_INDEX_URL acme`) counts as another index: the report says that it cannot see
+  which one it is, and what happens if PyPI is asked too.
+
+### Fixed
+- `depquiet names` left out commands such as `uv --no-config pip install`.
+- It read only the first 400 characters of a command. A long one in a Dockerfile was cut, and half of a name counted as a name.
+- It no longer reports commands that a text says not to run ("Do not suggest `pip install acme`", "`pip install acme` does not
+  work"), or a list for apt or conda that has the name of a requirements file.
+
 ## [0.123.0] - 2026-12-25
 
 npm, `npx` and MCP servers.

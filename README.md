@@ -34,9 +34,10 @@ uvx depquiet history
 
 **Does your project ask PyPI or npm for a name that nobody has there?** Whoever registers it decides what you, or the people
 who follow your README, install next. Nothing warns you: when the newest release of a package asks for such a name, pip and uv
-go back to an older one, without saying why, and `npx` and `uvx` run whatever has the name that day. depquiet reads your
-requirements, what your dependencies ask for, the install commands in your files and the MCP servers of your configurations.
-It also finds the names that somebody else took already with an almost empty package
+go back to an older one, without saying why, npm leaves out an optional part that is not there, and `npx` and `uvx` run
+whatever has the name that day. depquiet reads your requirements, what your dependencies ask for, the install commands in your
+files, the instructions for your coding agents and the MCP servers of your configurations. It also finds the names that somebody
+else took already with an almost empty package
 ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md)).
 
 ```bash
