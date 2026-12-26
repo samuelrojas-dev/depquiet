@@ -380,14 +380,15 @@ def names_main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="depquiet names",
         description=(
-            "Does this project ask PyPI for a name that nobody has there, or that somebody else "
-            "holds with an almost empty package? They decide what you install next. Reads your "
-            "requirements, what the newest release of each dependency asks for, and the install "
-            "commands in your files. Sends the names to PyPI. Installs nothing and runs nothing."
+            "Does this project ask PyPI or npm for a name that nobody has there, or that somebody "
+            "else holds with an almost empty package? They decide what you install next. Reads "
+            "your requirements, what the newest release of each dependency asks for, your "
+            "package.json files, the install commands in your files and the MCP servers of your "
+            "configurations. Sends the names to PyPI and npm. Installs nothing and runs nothing."
         ),
         epilog=(
             "Exit code 1: there is one. Exit code 2: there is none among the names that it could "
-            "check, and PyPI did not answer about some, or a file could not be read, or the "
+            "check, and there was no answer about some, or a file could not be read, or the "
             "project has no requirements."
         ),
     )
@@ -927,7 +928,7 @@ other commands:
   depquiet stats --from-json F      counts by verdict, reason and severity
   depquiet org OWNER                what scanners miss across a GitHub organization's repos
   depquiet history                  did this project ever depend on malware? reads all of git
-  depquiet names                    names you ask PyPI for that nobody has: anybody can take them
+  depquiet names                    names you ask PyPI or npm for that nobody has there
   depquiet models                   AI models you ask for that are switched off, or soon will be
   depquiet rehearse -- COMMAND      run your program as if those models were off already
   depquiet advisory <ID|FILE>       which published versions an advisory really flags

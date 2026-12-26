@@ -1,4 +1,4 @@
-"""``depquiet names``: does this project ask PyPI for a name that nobody has there?
+"""``depquiet names``: does this project ask PyPI or npm for a name that nobody has there?
 
 Whoever registers such a name decides what the next install runs. Nothing warns about it: when the
 newest release of a package asks for one, pip and uv go back to an older release that does not, and
@@ -8,15 +8,18 @@ Somebody may have taken it already, with an empty package. Then everything insta
 and the next release can bring anything. ``bare`` has the ones with almost nothing inside that
 belong to other people than the package that asks for them.
 
-Three places can ask for a name:
+Three places can ask PyPI for a name:
 
 1. ``held``: a dependency. This reads what the newest release that the project allows asks for, with
    the extras that the project uses, and goes on with the dependencies of the dependencies.
 2. ``asks``: the requirements of the project, and what its lockfiles took from PyPI.
 3. ``says``: the install commands in its documents, its messages and its Dockerfiles.
 
-It asks PyPI for names and for what each release declares. It installs nothing and runs nothing.
-A name that PyPI did not answer about is listed as not checked, never as fine.
+For npm it looks at the last two: the package.json files, and commands such as ``npx acme``, which
+runs whatever npm has under that name. The configuration of an MCP server is a command too.
+
+It asks the registries for names and for what each release declares. It installs nothing and runs
+nothing. A name that they did not answer about is listed as not checked, never as fine.
 """
 
 from __future__ import annotations
@@ -31,7 +34,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from depquiet import installcommands
+from depquiet import installcommands, npmnames
 from depquiet.dependabot_check import repository
 from depquiet.models import strip_control
 from depquiet.pynames import pep503
@@ -57,19 +60,21 @@ _MOST = 3000  # packages followed from the project's requirements
 
 @dataclass(frozen=True)
 class Missing:
-    """A name under which PyPI has nothing to install."""
+    """A name under which PyPI, or npm, has nothing to install."""
 
     name: str
     state: str
     refused: str = ""  # why PyPI would give it to nobody
     only: str = ""  # "only on Windows"
+    on: str = "PyPI"
 
     @property
     def what(self) -> str:
         return {
-            EMPTY: "somebody has that name on PyPI, without a release",
-            QUARANTINED: "PyPI holds that name back (quarantine)",
-        }.get(self.state, "nobody has that name on PyPI")
+            EMPTY: f"somebody has that name on {self.on}, without a release",
+            QUARANTINED: f"{self.on} holds that name back (quarantine)",
+            npmnames.REMOVED: f"{self.on} had it, it was removed, and anybody can take the name",
+        }.get(self.state, f"nobody has that name on {self.on}")
 
 
 @dataclass(frozen=True)
@@ -124,11 +129,14 @@ class Report:
     says: list[Asked] = field(default_factory=list)
     bare: list[Nearly] = field(default_factory=list)
     apart: list[str] = field(default_factory=list)  # not on PyPI, and not taken from there
-    unknown: list[str] = field(default_factory=list)  # PyPI did not answer
+    apart_npm: list[str] = field(default_factory=list)  # another registry has them
+    owned: list[str] = field(default_factory=list)  # not on npm, and only their owner can take them
+    unknown: list[str] = field(default_factory=list)  # there was no answer about these
     silent: list[str] = field(default_factory=list)  # PyPI does not know what they ask for
     files: list[str] = field(default_factory=list)  # where the requirements are
     unread: list[str] = field(default_factory=list)
     names: int = 0
+    npm_names: int = 0
 
     @property
     def found(self) -> bool:
@@ -140,7 +148,7 @@ class Report:
 
     def to_dict(self) -> dict[str, Any]:
         def missing(m: Missing) -> dict[str, str]:
-            return {"name": m.name, "pypi": m.state, "refused": m.refused, "only": m.only}
+            return {"name": m.name, m.on.lower(): m.state, "refused": m.refused, "only": m.only}
 
         def asked(a: Asked) -> dict[str, Any]:
             return {**missing(a.missing), "where": list(a.where), "why": a.why}
@@ -172,11 +180,14 @@ class Report:
                 for b in self.bare
             ],
             "from_elsewhere": self.apart,
+            "from_another_registry_than_npm": self.apart_npm,
+            "only_for_the_owner_of_the_scope": self.owned,
             "not_checked": self.unknown,
             "only_source_code": self.silent,
             "requirement_files": self.files,
             "unreadable_files": self.unread,
             "names_asked": self.names,
+            "npm_names_asked": self.npm_names,
         }
 
 
@@ -419,9 +430,13 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     project, pypi = written(path), PyPI()
     report = Report(files=project.files, unread=project.unread)
     said: dict[str, dict[str, str]] = defaultdict(dict)
+    said_npm: dict[str, list[str]] = defaultdict(list)
     for place, command in installcommands.in_project(path, exclude):
         for name in command.names:
-            said[name][place] = command.beside
+            if not command.npm:
+                said[name][place] = command.beside
+            elif place not in said_npm[name]:
+                said_npm[name].append(place)
     names = {*(w.name for w in project.wanted), *project.locked, *said}
     if names and pypi.state(min(names)) == pypi.state(max(names)) == UNKNOWN:
         raise ScanError("PyPI did not answer, so no name was checked.")
@@ -438,8 +453,7 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     for held in _follow(pypi, roots, ways):
         name = pep503(held.package.partition("[")[0])
         report.held.append(replace(held, locked=project.locked.get(name, ("", ""))[0]))
-    told = {*(a.missing.name for a in report.asks), *report.apart}
-    for name in sorted(set(said) - told):
+    for name in sorted(set(said) - {a.missing.name for a in report.asks}):
         if pypi.state(name) in NOTHING:
             beside = next((b for b in said[name].values() if b), "")
             why = (
@@ -456,7 +470,30 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
         )
     )
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
+    _ask_npm(npmnames.asks(path), said_npm, report)
     return report
+
+
+def _ask_npm(asks: npmnames.Asks, said: dict[str, list[str]], report: Report) -> None:
+    """The names of npm in the package.json files, and in the commands."""
+    npm = npmnames.Npm()
+    npm.many(npm.state, ((name,) for name in (*asks.wanted, *said)))
+    for name in sorted({*asks.wanted, *said}):
+        state = npm.state(name)
+        if state == npmnames.OWNED:
+            report.owned.append(name)
+        elif state in (NOBODY, npmnames.REMOVED):
+            missing = Missing(name, state, npm.refuses(name), on="npm")
+            if name in asks.wanted:
+                why = "npm goes on without it and does not say so." if name in asks.optional else ""
+                report.asks.append(Asked(missing, tuple(asks.wanted[name]), why))
+            if name in said:
+                report.says.append(Asked(missing, tuple(said[name])))
+    report.files += asks.files
+    report.unread += asks.unread
+    report.apart_npm = sorted(asks.apart)
+    report.unknown += npm.unanswered
+    report.npm_names = npm.names
 
 
 # ------------------------------------------------------------------- the words
@@ -532,19 +569,21 @@ def lines(report: Report) -> Iterator[str]:
             yield from _held_lines(held)
         yield ""
     for title, listed in (
-        ("Your project asks for names that PyPI does not have:", report.asks),
-        ("Your files tell people to install names that PyPI does not have:", report.says),
+        ("Your project asks for names that {} does not have:", report.asks),
+        ("Your files tell people to install names that {} does not have:", report.says),
     ):
-        if listed:
-            yield title
-        groups: dict[tuple[str, ...], list[str]] = defaultdict(list)
-        for asked in listed:
-            groups[asked.missing.what, asked.why, *asked.where].append(asked.missing.name)
-        for (what, why, *where), names in groups.items():
-            yield from _wrap(f"{_some(names, 9)}  {_some(where)}", 2)
-            yield from _wrap(f"{what[0].upper()}{what[1:]}. {why}".rstrip())
-        if listed:
-            yield ""
+        for on in ("PyPI", "npm"):
+            groups: dict[tuple[str, ...], list[str]] = defaultdict(list)
+            for asked in listed:
+                if asked.missing.on == on:
+                    groups[asked.missing.what, asked.why, *asked.where].append(asked.missing.name)
+            if groups:
+                yield title.format(on)
+            for (what, why, *where), names in groups.items():
+                yield from _wrap(f"{_some(names, 9)}  {_some(where)}", 2)
+                yield from _wrap(f"{what[0].upper()}{what[1:]}. {why}".rstrip())
+            if groups:
+                yield ""
     if report.bare:
         yield "PyPI has these, but there is almost nothing inside:"
         for bare in report.bare:
@@ -558,25 +597,36 @@ def lines(report: Report) -> Iterator[str]:
         yield ""
     every = [m for h in report.held for m in h.missing]
     every += [a.missing for a in (*report.asks, *report.says)]
-    if any(m.state in (NOBODY, EMPTY) and not m.refused for m in every):
+    if any(m.state in (NOBODY, EMPTY, npmnames.REMOVED) and not m.refused for m in every):
         yield from _wrap(
             "Anybody can register a name that nobody has, and whoever has one can publish under it "
-            "at any time. Then their code is what gets installed. PyPI blocks some names, and "
-            "that cannot be seen from outside.",
+            "at any time. Then their code is what gets installed. PyPI and npm block some names, "
+            "and that cannot be seen from outside.",
             0,
         )
-    if refused := {m.name: m.refused for m in every if m.refused}:
-        shown = _some([f"{name} ({why})" for name, why in sorted(refused.items())], 4)
-        yield from _wrap(f"PyPI would not give these to anybody: {shown}.", 0)
+    for on in ("PyPI", "npm"):
+        if refused := {m.name: m.refused for m in every if m.refused and m.on == on}:
+            shown = _some([f"{name} ({why})" for name, why in sorted(refused.items())], 4)
+            yield from _wrap(f"{on} would not give these to anybody: {shown}.", 0)
+    asked_npm = f" and npm about {report.npm_names}" if report.npm_names else ""
     if not report.files:
-        yield "No requirements here (pyproject.toml, requirements.txt, setup.cfg, setup.py):"
-        yield "this is only about the install commands."
+        yield "No requirements here (pyproject.toml, requirements.txt, setup.cfg, setup.py,"
+        yield "package.json): this is only about the install commands."
     elif not report.found and report.complete:
-        yield "PyPI has every name that this project asks for."
+        both = "PyPI and npm have" if asked_npm else "PyPI has"
+        yield f"{both} every name that this project asks for."
     elif not report.found:
-        yield "PyPI has the names that could be checked, but these could not:"
+        yield "The names that could be checked are there, but these could not:"
     if report.apart:
         yield from _wrap(f"Not on PyPI, and not taken from there: {_some(report.apart)}.", 0)
+    if report.apart_npm:
+        yield from _wrap(f"Taken from another registry than npm: {_some(report.apart_npm)}.", 0)
+    if report.owned:
+        yield from _wrap(
+            "Not on npm, but nobody else can take them, because their scope has an owner: "
+            f"{_some(report.owned)}.",
+            0,
+        )
     if report.silent:
         yield from _wrap(
             "These only have source code, so PyPI does not know what they ask for: "
@@ -586,5 +636,6 @@ def lines(report: Report) -> Iterator[str]:
     if report.unread:
         yield from _wrap(f"NOT CHECKED, because they cannot be read: {_some(report.unread)}.", 0)
     if report.unknown:
-        yield from _wrap(f"NOT CHECKED, because PyPI did not answer: {_some(report.unknown)}.", 0)
-    yield f"Asked PyPI about {report.names} names. Nothing was installed or run."
+        who = "PyPI or npm" if asked_npm else "PyPI"
+        yield from _wrap(f"NOT CHECKED, because {who} did not answer: {_some(report.unknown)}.", 0)
+    yield f"Asked PyPI about {report.names} names{asked_npm}. Nothing was installed or run."

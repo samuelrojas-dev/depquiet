@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.123.0] - 2026-12-25
+
+npm, `npx` and MCP servers.
+
+### Added
+- **`depquiet names` knows npm.** `npx acme-tool` runs whatever npm has under that name, right away. It now finds the names that
+  nobody has, and the ones that were removed and that others can take:
+  - in the commands of your documents, messages, workflows and Dockerfiles: `npm install`, `npx`, `npm create`, `yarn`, `pnpm`
+    and `bun`;
+  - in your `package.json` files. In `optionalDependencies` npm goes on without a package that is not there, and does not say
+    so.
+- **The MCP servers of a configuration.** What `"command": "npx"` or `"command": "uvx"` starts, in files such as `.mcp.json`, and
+  in the documents that people copy it from ([Where it looks](docs/names.md#where-it-looks)).
+- A name with a scope that somebody has, such as `@acme/tool`, is only mentioned: nobody else can publish it. A scope that nobody
+  has is reported.
+- It says when PyPI or npm would refuse a name because it is too similar to a package that exists: another hyphen, and on PyPI
+  `l` or `1` instead of `i` too.
+
 ## [0.122.0] - 2026-12-25
 
 Names that somebody else took already.

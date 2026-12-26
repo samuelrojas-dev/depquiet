@@ -9,14 +9,16 @@ from __future__ import annotations
 import base64
 import gzip
 import http.client
+import itertools
 import json
+import re
 import ssl
 import sys
 import time
 import urllib.parse
 import urllib.request
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass
@@ -120,11 +122,21 @@ def _fetch(url: str, accept: str = "application/json", method: str = "GET") -> b
     raise Unanswered(failure)
 
 
-class PyPI:
-    """What PyPI says about each name, asked only once."""
+class Registry:
+    """What a registry says about each name, asked only once."""
 
     def __init__(self) -> None:
         self._known: dict[str, Any] = {}
+
+    def state(self, name: str) -> str:
+        """Whether somebody has the name."""
+        raise NotImplementedError
+
+    def _taken(self, similar: Iterable[str]) -> str:
+        """The first of these names that somebody has. The project does not ask for them."""
+        others, names = type(self)(), list(dict.fromkeys(similar))
+        others.many(others.state, ((name,) for name in names))
+        return next((n for n in names if others.state(n) in (THERE, EMPTY, QUARANTINED)), "")
 
     def _ask(self, key: str, read: Callable[[], Any]) -> Any:
         if key not in self._known:
@@ -135,6 +147,50 @@ class PyPI:
         if isinstance(self._known[key], Unanswered):
             raise self._known[key]
         return self._known[key]
+
+    def many(self, ask: Callable[..., Any], questions: Iterable[tuple[str, ...]]) -> None:
+        """Ask many things at the same time. The answers are kept."""
+
+        def one(question: tuple[str, ...]) -> None:
+            with suppress(Unanswered):
+                ask(*question)
+
+        with ThreadPoolExecutor(_AT_ONCE) as pool:
+            list(pool.map(one, dict.fromkeys(questions)))
+
+    @property
+    def names(self) -> int:
+        """How many names it was asked about."""
+        return len({key.partition(" ")[0] for key in self._known})
+
+    @property
+    def unanswered(self) -> list[str]:
+        """What it did not answer about."""
+        lost = (
+            key.partition(" ")[0] for key, v in self._known.items() if isinstance(v, Unanswered)
+        )
+        return sorted(set(lost))
+
+
+def hyphens(name: str) -> Iterator[str]:
+    """The same letters with the hyphen in another place, or without it: acmetool, ac-metool."""
+    plain = re.sub(r"[-_.]", "", name)
+    yield plain
+    yield from (f"{plain[:i]}-{plain[i:]}" for i in range(1, len(plain)))
+
+
+def _lookalikes(name: str) -> Iterator[str]:
+    """For PyPI, l, i and 1 are the same letter, and o and 0 too."""
+    same = [next((s for s in ("li1", "o0") if letter in s), letter) for letter in name]
+    if sum(len(s) > 1 for s in same) > 4:  # too many together: one at a time
+        for i, letters in enumerate(same):
+            yield from (f"{name[:i]}{x}{name[i + 1 :]}" for x in letters if len(letters) > 1)
+    else:
+        yield from map("".join, itertools.product(*same))
+
+
+class PyPI(Registry):
+    """What PyPI says about each name."""
 
     def project(self, name: str) -> Project | None:
         """The package of that name, None when there is nothing to install."""
@@ -187,33 +243,8 @@ class PyPI:
         """Why PyPI gives this name to nobody, when that can be known from outside."""
         if name.replace("-", "_") in sys.stdlib_module_names:
             return "a module of Python has that name"
-        together = name.replace("-", "")
-        if together != name and self.state(together) in (THERE, EMPTY, QUARANTINED):
-            return f"{together} is too similar"
-        return ""
-
-    def many(self, ask: Callable[..., Any], questions: Iterable[tuple[str, ...]]) -> None:
-        """Ask many things at the same time. The answers are kept."""
-
-        def one(question: tuple[str, ...]) -> None:
-            with suppress(Unanswered):
-                ask(*question)
-
-        with ThreadPoolExecutor(_AT_ONCE) as pool:
-            list(pool.map(one, dict.fromkeys(questions)))
-
-    @property
-    def names(self) -> int:
-        """How many names it was asked about."""
-        return len({key.partition(" ")[0] for key in self._known})
-
-    @property
-    def unanswered(self) -> list[str]:
-        """What PyPI did not answer about."""
-        lost = (
-            key.partition(" ")[0] for key, v in self._known.items() if isinstance(v, Unanswered)
-        )
-        return sorted(set(lost))
+        other = self._taken(n for n in (*hyphens(name), *_lookalikes(name)) if n != name)
+        return f"{other} is too similar" if other else ""
 
     @property
     def silent(self) -> list[str]:
