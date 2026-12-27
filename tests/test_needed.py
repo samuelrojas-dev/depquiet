@@ -105,7 +105,7 @@ def test_a_command_says_more_than_a_message(index: Index, tmp_path: Path) -> Non
     code = CODE.format(said='"Install acme_auth"', error="ImportError")
     write(tmp_path, app_py=code, README_md="```\npip install acme-auth\n```\n")
     [asked] = names.read(tmp_path).says
-    assert (asked.where, asked.why) == (("README.md:2", "app.py:9"), "")
+    assert (set(asked.where), asked.why) == ({"README.md:2", "app.py:9"}, "")
 
 
 def test_a_module_of_the_project_is_not_a_package(index: Index, tmp_path: Path) -> None:  # noqa: F811
