@@ -33,6 +33,9 @@ installed something else.
 And there are the names of your own new packages. The code is on GitHub for weeks or months before the first release, and in the
 meantime anybody can take the name.
 
+Last, a good name can have a bad release. When somebody hijacks a package, `"acme-settings": "^0.2.0"` gets what they published,
+until the registry removes it. Sometimes the registry forgets one.
+
 `depquiet names` finds all of these.
 
 - [In a project](#in-a-project)
@@ -40,6 +43,7 @@ meantime anybody can take the name.
 - [Almost empty packages](#almost-empty-packages)
 - [Names that somebody took after you](#names-that-somebody-took-after-you)
 - [Names that were malware](#names-that-were-malware)
+- [Malware with the next install](#malware-with-the-next-install)
 - [Your packages that are not published yet](#your-packages-that-are-not-published-yet)
 - [The names of your packages without the scope](#the-names-of-your-packages-without-the-scope)
 - [What to do](#what-to-do)
@@ -213,6 +217,29 @@ does nothing.
 
 The report also says when a name that nobody has today, or that somebody took after you, has a record of malware.
 
+## Malware with the next install
+
+A lockfile keeps you on the versions that it has. Without one, and in every update, your ranges decide: `^0.2.0` gets the newest
+0.2.x that npm has that day. A scanner that reads your lockfile only sees a bad release once it is in there, and by then it
+has been installed.
+
+```
+An install without a lockfile, or an update, brings MALWARE today:
+  acme-settings ^0.2.0  package.json
+      npm gives 0.2.2 for that today, and it is listed as malware (MAL-2026-1). There is no record of
+      malware for 0.2.0, nor for 0.9.0, the newest: ask for exactly one of them.
+```
+
+depquiet asks OSV.dev which of the packages in your `package.json` files and your Python requirements have a record of malware. For
+those it works out the version that npm or pip would choose today, and looks that one up. In December 2026 we compared its choice
+with npm's own code on 12,512 ranges of 60 packages, and there was one difference, in a kind of tag that it does not read.
+
+This is rare, and most useful in the hours of an attack. We also tried it with the main `package.json` of 9,730 public
+repositories: none of their ranges got malware, and there was no false alarm.
+
+When something contradicts the record ([Reports that may be false alarms](malware.md#reports-that-may-be-false-alarms)), the report
+says what, and the exit code does not change.
+
 ## Your packages that are not published yet
 
 A new package is in your repository long before its first release, with its name. Whoever reads it can take that name on PyPI or
@@ -302,6 +329,8 @@ If one looks bad, do not install it. Tell npm: its page has a button called **Re
 - **Your package on PyPI asks for it.** Publish what is missing, or take it out of the extras. What is only for you can go in a
   dependency group, which is not published.
 - **A command is wrong.** Correct the name.
+- **A range brings malware.** Ask for exactly a version that has no record, write the lockfile again, and look in it for the bad one.
+  If it was installed somewhere, treat that computer as compromised.
 - **A command has the right name, but the package is not published.** Publish it, or register the name before you write it in a
   document. If the program is part of another package, name that one: `npx --package=@acme/cli acme-tool`,
   `uvx --from acme-cli acme-tool`.
@@ -338,8 +367,8 @@ depquiet names --scope @acme         # no project: the names of the packages of 
 
 | Exit code | |
 |:--|:--|
-| `0` | PyPI and npm have every name that you ask for, and none of the packages is almost empty, was taken after you or was malware |
-| `1` | there is one that they do not have, that is almost empty, that somebody took after you, or that npm took away as malware |
+| `0` | PyPI and npm have every name that you ask for, and none of the packages is almost empty, was taken after you or is malware |
+| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today |
 | `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git or OSV.dev did not answer, a file cannot be read, or the project has no requirements |
 
 What it could not check is listed as `NOT CHECKED`.
@@ -355,7 +384,11 @@ What it could not check is listed as `NOT CHECKED`.
 - Conda's files, a `Pipfile`, and what a `setup.py` computes.
 - The older release that it names is the newest that does not ask for the missing name. pip and uv can go further back for other
   reasons.
-- The other dependencies of the packages of npm. When one of them is not there, npm fails and says which one.
+- The other dependencies of the packages of npm. When one of them is not there, npm fails and says which one. And the malware that
+  a dependency of your dependencies would bring: write the lockfile without running anything (`npm install --package-lock-only
+  --ignore-scripts`), and run `depquiet` on it.
+- For the malware of the next install: the versions in pnpm's catalogs, the ranges of a version before its release
+  (`^1.0.0-beta.1`), what `npx` runs, and malware that nobody has reported yet.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
 - Names that only show where the real one goes, such as `my-package`, are not reported when nobody has them. On npm they are, when
   somebody took them after your files or they were malware. On PyPI they are left out.
@@ -368,6 +401,10 @@ What it could not check is listed as `NOT CHECKED`.
   then only knows since when it has its new name.
 
 ## Other tools
+
+[Safe Chain](https://github.com/AikidoSec/safe-chain) stands between you and npm, pip and others, and stops malware while you
+install. It also sees the dependencies of your dependencies, on the computers that have it. depquiet reads your files, and
+needs nothing installed.
 
 These look at the names in your own files, some of them for npm too: [confused](https://github.com/visma-prodsec/confused),
 [DustiLock](https://github.com/Checkmarx/dustilock), [Confusion Hunter](https://pypi.org/project/confusion-hunter/) and

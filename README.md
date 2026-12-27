@@ -29,7 +29,7 @@ Go to the folder of your project and run one of these. You do not have to instal
 | What to change so that your dependency alerts close | `uvx --with pip-audit depquiet --fix-plan` |
 | Which alerts matter, and which are only of your development tools | `uvx --with pip-audit depquiet` |
 | Whether there is malware in your lockfile, or was at any time | `uvx depquiet history` |
-| Whether your files ask for a package name that anybody can take | `uvx depquiet names` |
+| Whether your files ask for a package name that anybody can take, or for a range that brings malware today | `uvx depquiet names` |
 | Who has the names of your npm packages without the scope | `uvx depquiet names --scope @acme` |
 | Which AI models you use that will be switched off | `uvx depquiet models` |
 

@@ -17,7 +17,8 @@ Three places can ask PyPI for a name:
 
 ``taken`` has the names that the project had first and that somebody else has there now, and
 ``pulled`` the ones that npm took away because of what was inside, and that the project still asks
-for. OSV.dev says which names have a record of malware.
+for. OSV.dev says which names have a record of malware. ``brings`` has the ranges of the project
+that get a bad release of a good package today.
 
 For npm it looks at the last two: the package.json files, and commands such as ``npx acme``, which
 runs whatever npm has under that name. The configuration of an MCP server is a command too, and so
@@ -42,6 +43,7 @@ from pathlib import Path
 from typing import Any
 
 from depquiet import installcommands, malware, notyet, npmnames, taken
+from depquiet.brings import Brings, Range, find, npm_allows
 from depquiet.models import strip_control
 from depquiet.pynames import pep503
 from depquiet.pypi import (
@@ -174,6 +176,8 @@ class Report:
     bare: list[Nearly] = field(default_factory=list)
     taken: list[taken.Taken] = field(default_factory=list)  # somebody else has them now
     pulled: list[Pulled] = field(default_factory=list)  # npm took them away
+    brings: list[Brings] = field(default_factory=list)  # malware, with the next install
+    unsure: list[Brings] = field(default_factory=list)  # the same, or a false alarm
     new: list[Asked] = field(default_factory=list)  # the project makes them: not published yet
     kept: list[str] = field(default_factory=list)  # npm keeps them, without a record of malware
     unlisted: list[str] = field(default_factory=list)  # OSV.dev did not answer about these
@@ -193,7 +197,7 @@ class Report:
     @property
     def found(self) -> bool:
         found = (self.held, self.asks, self.says, self.parts, self.bare, self.taken, self.pulled)
-        return any(found)
+        return any(found) or bool(self.brings)
 
     @property
     def complete(self) -> bool:
@@ -213,7 +217,16 @@ class Report:
         def day(d: date | None) -> str | None:
             return d.isoformat() if d else None
 
+        def gets(b: Brings) -> dict[str, Any]:
+            return {
+                **{"name": b.name, "on": b.on, "asks_for": b.asks, "where": list(b.where)},
+                **{"gets": b.gets, "malware_records": list(b.records)},
+                **{"instead": b.instead, "newest": b.newest, "doubt": b.doubt},
+            }
+
         return {
+            "brings_malware": [gets(b) for b in self.brings],
+            "may_bring_malware": [gets(b) for b in self.unsure],
             "held": [
                 {
                     **{"package": h.package, "through": list(h.through), "where": h.where},
@@ -609,6 +622,7 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
         )
     )
     _new_on_pypi(pypi, path, own, project, report)
+    _brings_from_pypi(pypi, [w for w in roots if w.name not in known], report)
     history = taken.History(path)
     _taken(pypi, history, project, said, own, known - project.packages, report)
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
@@ -619,7 +633,57 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     report.new = [a for a in report.new if a.missing.name not in fine]
     report.short = history.start is not None and history.short
     _look_up(report)
+    report.unlisted = sorted(set(report.unlisted))
     return report
+
+
+def _brings_from_pypi(pypi: PyPI, asked: Iterable[Wanted], report: Report) -> None:
+    """What pip and uv get today for each requirement of the project."""
+    ranges: dict[tuple[str, str], tuple[Wanted, list[str]]] = {}
+    for wanted in asked:
+        if pypi.known(wanted.name):
+            places = ranges.setdefault((wanted.name, wanted.versions), (wanted, []))[1]
+            if wanted.where not in places:
+                places.append(wanted.where)
+    listed = _records(((name, "PyPI") for name, _ in ranges), report)
+    _bring(
+        (
+            Range(
+                *(name, "PyPI", versions, tuple(places), tuple(_allowed(project, wanted))),
+                newest=project.newest,
+            )
+            for (name, versions), (wanted, places) in ranges.items()
+            if (name, "PyPI") in listed and (project := pypi.known(name))
+        ),
+        report,
+    )
+
+
+def _brings_from_npm(
+    npm: npmnames.Npm, asks: npmnames.Asks, accepted: set[str], report: Report
+) -> None:
+    """What npm gets today for each range in the package.json files."""
+    there = [n for n in asks.wanted if n not in accepted and npm.state(n) == THERE]
+    listed = _records(((name, "npm") for name in there), report)
+    npm.many(npm.versions, ((name,) for name, _ in listed))
+    _bring(
+        (
+            Range(
+                *(name, "npm", spec, tuple(places), npm_allows(package, spec)),
+                newest=str((package.get("dist-tags") or {}).get("latest") or ""),
+            )
+            for (name, spec), places in asks.ranges.items()
+            if (name, "npm") in listed and (package := npm.versions(name))
+        ),
+        report,
+    )
+
+
+def _bring(ranges: Iterable[Range], report: Report) -> None:
+    found = find(ranges)
+    report.brings += found.sure
+    report.unsure += found.unsure
+    report.unlisted += found.unanswered
 
 
 def _taken(
@@ -722,6 +786,7 @@ def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
         package = programs.get(late.name, late.name)
         right = _right(late.name, package, late.name in runs, npm=True)
         report.taken.append(replace(late, why=right if package != late.name else ""))
+    _brings_from_npm(npm, asks, accepted, report)
     report.files += asks.files
     report.unread += asks.unread
     report.apart_npm = sorted(asks.apart)
@@ -944,8 +1009,42 @@ def _pulled_lines(pulled: Pulled) -> Iterator[str]:
     yield from _wrap(f"{text} {pulled.why}".rstrip())
 
 
+def _brings_lines(one: Brings) -> Iterator[str]:
+    yield from _wrap(f"{one.name} {one.asks}".rstrip() + f"  {_some(one.where)}", 2)
+    if one.doubt:
+        yield from _wrap(f"{one.on} gives {one.gets} for that. {one.doubt}")
+        return
+    text = f"{one.on} gives {one.gets} for that today, and it is listed as malware "
+    text += f"({_some(one.records, 2)}). "
+    newest = f"{one.newest}, the newest" if one.newest else ""
+    if one.instead and newest and one.instead != one.newest:
+        text += f"There is no record of malware for {one.instead}, nor for {newest}: ask for "
+        text += "exactly one of them."
+    elif other := newest or one.instead:
+        text += f"There is no record of malware for {other}: ask for exactly that one."
+    else:
+        text += "The versions that depquiet looked at have a record too: look for another package."
+    yield from _wrap(text)
+
+
 def lines(report: Report) -> Iterator[str]:
     """The report, for people."""
+    if report.brings:
+        yield "An install without a lockfile, or an update, brings MALWARE today:"
+        for one in report.brings:
+            yield from _brings_lines(one)
+        yield from _wrap(
+            "A lockfile keeps the version that it has, until somebody updates it. Treat every "
+            "computer and CI job that installed one of these as compromised, and change the "
+            "passwords and tokens that they could read.",
+            0,
+        )
+        yield ""
+    if report.unsure:
+        yield "These are listed as malware too, but something contradicts it:"
+        for one in report.unsure:
+            yield from _brings_lines(one)
+        yield ""
     if report.held:
         yield "The newest release asks for a name that PyPI does not have, so you get an older one:"
         for held in report.held:

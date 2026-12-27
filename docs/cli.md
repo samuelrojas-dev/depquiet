@@ -176,7 +176,7 @@ OSV.dev did not answer).
 
 Does this project ask PyPI or npm for a name that nobody has there? Whoever registers it decides what you install next. Or for
 one that somebody else has already, with almost nothing inside, or that somebody took after you wrote it, or that npm took away
-because it was malware? It reads your requirements, what your dependencies ask for, your `package.json` files, the install commands in your files, the MCP servers
+because it was malware? Or for a range that gets a hijacked release today? It reads your requirements, what your dependencies ask for, your `package.json` files, the install commands in your files, the MCP servers
 of your configurations and the history of your repository ([Names](names.md)). It also lists the packages that your project
 makes and that are not published yet, because anybody can take their names until then. That does not change the exit code.
 
@@ -189,7 +189,7 @@ depquiet names --scope @acme         # who has the names of your npm packages wi
 ```
 
 Exit codes: `0` PyPI and npm have every name, `1` there is one that they do not have, that is almost empty, that somebody took
-after you or that was malware, `2` none among those that it could check, and there is something that it could not.
+after you, that was malware or that brings malware today, `2` none among those that it could check, and there is something that it could not.
 
 ## AI models that are switched off (`depquiet models`)
 

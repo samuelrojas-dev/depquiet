@@ -41,6 +41,7 @@ OF_NODE = {
 }
 _LONG = 1_000_000  # bytes, packed: only packages with hundreds of releases have so much to say
 _NPM_ITSELF = frozenset({"npm"})  # its account, when a package has one after it was taken away
+_FOR_INSTALLS = "application/vnd.npm.install-v1+json"  # much shorter than all that npm knows
 _STAGED = "0.0.0-stage"  # what npm publishes first, when somebody has to approve the release
 _NAME = re.compile(r"(?:@[a-z0-9~-][a-z0-9._~-]*/)?[a-zA-Z0-9~-][a-zA-Z0-9._~-]*")
 
@@ -116,6 +117,19 @@ class Npm(Registry):
             summary=newest.summary,
         )
 
+    def versions(self, name: str) -> dict[str, Any] | None:
+        """The versions that npm has, as it tells them to whoever installs. None without them."""
+
+        def ask() -> dict[str, Any]:
+            raw = _fetch(f"https://registry.npmjs.org/{name.replace('/', '%2f')}", _FOR_INSTALLS)
+            return dict(json.loads(raw)) if raw else {}
+
+        try:
+            found: dict[str, Any] = self._ask(f"{name} versions", ask)
+        except Unanswered:
+            return None
+        return found
+
     def refuses(self, name: str) -> str:
         """Why npm gives this name to nobody, when that can be known from outside."""
         if name.startswith("@"):
@@ -151,7 +165,7 @@ def _look(name: str) -> tuple[str, Latest | None]:
         found = Latest(
             str(newest.get("version") or ""),
             frozenset(_programs(name, newest.get("bin"))),
-            tuple(part for _, part in _names(parts)),
+            tuple(part for _, part, _ in _names(parts)),
             _published(newest),
             _accounts(newest),
             _pages(newest),
@@ -248,6 +262,7 @@ class Asks:
     """The names in every package.json of a project."""
 
     wanted: dict[str, list[str]] = field(default_factory=dict)  # name -> where
+    ranges: dict[tuple[str, str], list[str]] = field(default_factory=dict)  # name, range -> where
     optional: set[str] = field(default_factory=set)  # in no other part than optionalDependencies
     apart: set[str] = field(default_factory=set)  # another registry has them
     packages: set[str] = field(default_factory=set)  # the names of the project's own packages
@@ -287,15 +302,18 @@ def asks(project: Path) -> Asks:
         if own in found.packages and is_name(own) and not elsewhere & {"", own.partition("/")[0]}:
             made = notyet.for_npm(rel.as_posix(), read, _pages(read))
             found.made |= {own: made} if made and own not in found.made else {}
-        for part, name in _names(read):
+        for part, name, spec in _names(read):
             if name in found.packages:
                 continue
             if "" in elsewhere or name.partition("/")[0] in elsewhere:
                 found.apart.add(name)
                 continue
-            places = found.wanted.setdefault(name, [])
-            if rel.as_posix() not in places:
-                places.append(rel.as_posix())
+            for places in (
+                found.wanted.setdefault(name, []),
+                found.ranges.setdefault((name, spec), []),
+            ):
+                if rel.as_posix() not in places:
+                    places.append(rel.as_posix())
             if part != "optionalDependencies":
                 required.add(name)
     found.optional = set(found.wanted) - required
@@ -321,22 +339,25 @@ def _lost(lock: dict[str, Any]) -> Iterator[tuple[str, str]]:
         asker = package.get("name") or place.rpartition("node_modules/")[2]
         for written, spec in parts.items():
             if written not in has:
-                for _, name in _names({"optionalDependencies": {written: spec}}):
+                for _, name, _ in _names({"optionalDependencies": {written: spec}}):
                     yield name, f"{asker} {package.get('version') or ''}".strip()
 
 
-def _names(package: dict[str, Any]) -> Iterator[tuple[str, str]]:
+def _names(package: dict[str, Any]) -> Iterator[tuple[str, str, str]]:
+    """The part of a package.json, the name, and the range of each package that it asks npm for."""
     for part in _PARTS:
         listed = package.get(part)
         for name, spec in listed.items() if isinstance(listed, dict) else ():
             if not isinstance(spec, str):
                 continue
             if spec.startswith("npm:"):  # another name for a package: "npm:acme@^1"
-                name = re.sub(r"(?<=.)@.*", "", spec.removeprefix("npm:"))
+                name, _, spec = re.sub(
+                    r"(?<=.)@", " ", spec.removeprefix("npm:"), count=1
+                ).partition(" ")
             elif "/" in spec or (":" in spec and not spec.startswith("catalog:")):
                 continue
             if _NAME.fullmatch(name):
-                yield part, name
+                yield part, name, spec
 
 
 def _registries(project: Path, folder: Path) -> set[str]:

@@ -14,7 +14,8 @@ from collections.abc import Callable, Iterable
 from functools import partial
 from pathlib import Path
 
-# A manifest, the lockfile that is missing, and the command that writes it.
+# A manifest, the lockfile that is missing, and the command that writes it. None of them runs the
+# scripts of a package: nobody has looked at those versions yet.
 _WRITES = (
     ("Cargo.toml", "Cargo.lock", "cargo generate-lockfile"),
     ("composer.json", "composer.lock", "composer update --no-install"),
@@ -25,7 +26,7 @@ _WRITES = (
 _NODE = {
     "npm": ("package-lock.json", "npm install --package-lock-only --ignore-scripts"),
     "pnpm": ("pnpm-lock.yaml", "pnpm install --lockfile-only"),
-    "yarn": ("yarn.lock", "yarn install"),
+    "yarn": ("yarn.lock", "yarn install --mode=update-lockfile"),
     "bun": ("bun.lock", "bun install --lockfile-only"),
 }
 _OLD_BUN = (
@@ -142,6 +143,8 @@ def _manifest(here: Path) -> tuple[str, str, str] | None:
         except (OSError, ValueError, RecursionError) as e:
             return "package.json", "", f"{e}"
         said = str(data.get("packageManager") or "") if isinstance(data, dict) else ""
+        if said.startswith("yarn@1."):
+            return "package.json", "yarn.lock", "yarn install --ignore-scripts"
         return "package.json", *_NODE.get(said.partition("@")[0], _NODE["npm"])
     return next((row for row in _WRITES if (here / row[0]).is_file()), None)
 

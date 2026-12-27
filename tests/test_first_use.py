@@ -71,6 +71,8 @@ def why(project: Path) -> str:
     ("file", "text", "said"),
     [
         ("package.json", "{}", '"npm install --package-lock-only --ignore-scripts"'),
+        ("package.json", '{"packageManager": "yarn@4.9.1"}', "--mode=update-lockfile"),
+        ("package.json", '{"packageManager": "yarn@1.22.22+sha1.ac"}', "--ignore-scripts"),
         (
             "package.json",
             '{"packageManager": "pnpm@9.1.0"}',

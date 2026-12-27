@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.132.0] - 2026-12-27
+
+Malware that the next install would bring.
+
+### Added
+- **`depquiet names` finds the ranges that get malware today.** A scanner that reads your lockfile sees a hijacked release once it is
+  in there, and by then it has been installed. depquiet now also asks which version npm or pip would choose today for each range in
+  your `package.json` files and your Python requirements. If that one is listed as malware, it says so, with a version to ask for
+  instead, and the exit code is 1. When something contradicts the record it says what, and the exit code does not change.
+  We compared the versions that it chooses with npm's own code on 12,512 ranges, and we tried it with the main `package.json` of 9,730
+  public repositories: none of them got malware, and there was no false alarm
+  ([Names](docs/names.md#malware-with-the-next-install)).
+
+### Changed
+- `depquiet names` now sends to OSV.dev the names that your project asks for and that PyPI or npm have. Before, it sent only the ones
+  in its report. The names that your project takes from another registry are not sent.
+
+### Fixed
+- **The command that depquiet gives to write a missing `yarn.lock` no longer runs the scripts of the packages.** It said `yarn install`,
+  which runs them before anybody has looked at the versions. Now it is `yarn install --mode=update-lockfile`, and
+  `yarn install --ignore-scripts` for Yarn 1.
+
 ## [0.131.0] - 2026-12-27
 
 Malware that npm forgot to remove.

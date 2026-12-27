@@ -391,11 +391,13 @@ def names_main(argv: list[str]) -> int:
             "Does this project ask PyPI or npm for a name that nobody has there, or that somebody "
             "else holds with an almost empty package, or took after your files had it, or that npm "
             "took away because it was malware? Whoever has a name decides what you install next. "
+            "Or for a range that gets a release that is listed as malware today? "
             "Reads your requirements, what the newest release of each dependency asks for, your "
             "package.json files, the install commands in your files and the MCP servers of your "
             "configurations. Also lists the packages that your project makes and that are not "
             "published yet, whose names anybody can take. Sends the names to PyPI and npm, and the "
-            "ones of the report to OSV.dev. Installs nothing and runs nothing."
+            "ones that they have, and those of the report, to OSV.dev. Installs nothing and runs "
+            "nothing."
         ),
         epilog=(
             "Exit code 1: your project asks for one that is not safe. Exit code 2: there is none "
