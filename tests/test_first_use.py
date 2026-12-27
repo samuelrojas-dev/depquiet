@@ -120,7 +120,26 @@ def test_the_lockfile_is_further_up(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     (tmp_path / ".git").mkdir()
     up = Path("..") / ".."
     assert f"its lockfile is in {tmp_path.resolve()}" in why(Path())
-    assert why(Path()).endswith(f'Run "depquiet --path {up}".')
+    assert why(Path()).endswith(f". Scan it there: depquiet --path {up}")
+
+
+@pytest.mark.parametrize("folder", ["project", "my project"])
+def test_the_lockfile_is_in_another_drive(
+    folder: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On Windows there is no way from D: to C: without its letter."""
+
+    def relpath(*_: object) -> str:
+        raise ValueError("path is on mount 'C:', start on mount 'D:'")
+
+    web = tmp_path / folder / "web"
+    web.mkdir(parents=True)
+    (web / "package.json").write_text("{}")
+    (web.parent / "bun.lock").write_text("{}")
+    (web.parent / ".git").mkdir()
+    monkeypatch.setattr("os.path.relpath", relpath)
+    way = f'"{web.parent.resolve()}"' if " " in folder else str(web.parent.resolve())
+    assert why(web).endswith(f"depquiet --path {way}")
 
 
 @pytest.mark.parametrize(

@@ -41,8 +41,7 @@ def why(project: Path, can_scan: Callable[[Path], bool]) -> str:
     if above := _above(here, can_scan):
         if manifest:
             return _no_lock(*manifest, above)
-        up = os.path.relpath(above, Path.cwd())
-        return f'there is a lockfile in {above}. Run "depquiet --path {up}".'
+        return f"there is a lockfile in {above}. {_run_in(above)}"
     if manifest is None:
         return (
             f"no supported manifest or lockfile in {here}: run depquiet in a project directory, "
@@ -117,10 +116,18 @@ def _has(folder: Path, names: Iterable[str]) -> bool:
     return any((folder / name).is_file() for name in names)
 
 
+def _run_in(folder: Path) -> str:
+    try:
+        way = os.path.relpath(folder, Path.cwd())
+    except ValueError:  # another drive of Windows
+        way = str(folder)
+    way = f'"{way}"' if " " in way else way
+    return f"Scan it there: depquiet --path {way}"
+
+
 def _no_lock(name: str, lock: str, command: str, above: Path | None = None) -> str:
     if above:
-        up = os.path.relpath(above, Path.cwd())
-        return f'{name} is here, and its lockfile is in {above}. Run "depquiet --path {up}".'
+        return f"{name} is here, and its lockfile is in {above}. {_run_in(above)}"
     return (
         f"{name} has no lockfile, and only {lock} says which versions you get. Write it with "
         f'"{command}" and run depquiet again.'

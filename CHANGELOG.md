@@ -27,6 +27,8 @@ Projects of Bun, and no more silence about what a scan left out.
   The exit code does not change.
 - With two lockfiles of JavaScript in the same folder, such as `package-lock.json` and `bun.lock`, only the one of npm or pnpm was
   read, in silence. Now the report says which one it left out.
+- On Windows, with the project in another drive than the terminal, 0.128.0 stopped with an error when the lockfile was in a folder
+  further up.
 - `depquiet --fix-plan ./my-app` took the folder for the file where to write the diff.
 
 ## [0.128.0] - 2026-12-26
