@@ -170,6 +170,7 @@ class Report:
     silent: list[str] = field(default_factory=list)  # PyPI does not know what they ask for
     files: list[str] = field(default_factory=list)  # where the requirements are
     unread: list[str] = field(default_factory=list)
+    scopes: list[str] = field(default_factory=list)  # of the npm packages of the project
     names: int = 0
     npm_names: int = 0
 
@@ -248,6 +249,7 @@ class Report:
             "malware_not_checked": self.unlisted,
             "history_not_read": self.undated,
             "history_is_cut": self.short,
+            "scopes": self.scopes,
             "names_asked": self.names,
             "npm_names_asked": self.npm_names,
         }
@@ -515,9 +517,13 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     report = Report(files=project.files, unread=project.unread)
     said: dict[str, dict[str, str]] = defaultdict(dict)
     said_npm: dict[str, list[str]] = defaultdict(list)
+    shown: dict[str, list[str]] = defaultdict(list)  # examples of names: my-package
     runs: set[tuple[bool, str]] = set()  # what uvx (False) and npx (True) run
     for place, command in installcommands.in_project(path, exclude):
         runs |= {(command.npm, name) for name in command.names if command.runs}
+        for name in command.examples:
+            if place not in shown[name]:
+                shown[name].append(place)
         for name in command.names:
             if not command.npm:
                 said[name][place] = command.beside
@@ -560,7 +566,9 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     _taken(pypi, history, project, said, own, known - project.packages, report)
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
     asks = npmnames.asks(path)
-    _ask_npm(asks, said_npm, {name for npm, name in runs if npm}, set(accept), history, report)
+    report.scopes = sorted({p.partition("/")[0] for p in asks.packages if p.startswith("@")})
+    asked = _AskedNpm(asks, said_npm, shown, {name for npm, name in runs if npm}, set(accept))
+    _ask_npm(asked, history, report)
     report.short = history.start is not None and history.short
     _look_up(report)
     return report
@@ -589,16 +597,19 @@ def _taken(
     report.bare = [b for b in report.bare if b.name not in late]
 
 
-def _ask_npm(
-    asks: npmnames.Asks,
-    said: dict[str, list[str]],
-    runs: set[str],
-    accepted: set[str],
-    history: taken.History,
-    report: Report,
-) -> None:
+@dataclass(frozen=True)
+class _AskedNpm:
+    asks: npmnames.Asks
+    said: dict[str, list[str]]  # in a command -> where
+    shown: dict[str, list[str]]  # as an example, in a command: only when somebody has it -> where
+    runs: set[str]  # with npx
+    accepted: set[str]
+
+
+def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
     """The names of npm in the package.json files, in the commands, and in the packages."""
     npm = npmnames.Npm()
+    asks, said, runs, accepted = asked.asks, asked.said, asked.runs, asked.accepted
     npm.many(npm.state, ((name,) for name in (*asks.wanted, *said)))
     newest = {name: found for name in sorted(asks.wanted) if (found := npm.latest(name))}
     programs = {p: name for name, found in newest.items() for p in found.programs} | asks.programs
@@ -636,6 +647,14 @@ def _ask_npm(
             report.parts.append(Asked(Missing(part, state, npm.refuses(part), on="npm"), where))
         elif state == npmnames.OWNED:
             report.owned.append(part)
+    # "npm install my-package" is not wrong. It is a danger when somebody takes that name.
+    examples = {n: places for n, places in asked.shown.items() if n not in asks.packages}
+    npm.many(npm.state, ((name,) for name in examples))
+    for name in sorted(set(examples) - set(there) - set(held)):
+        if (state := npm.state(name)) == npmnames.HELD:
+            held[name] = Pulled(name, tuple(examples[name]), (), None, None)
+        elif state == THERE and not name.startswith("@") and name not in accepted:
+            there[name] = examples[name]
     _pulled(npm, held, accepted, history, report)
     for late in _taken_npm(npm, there, asks, history, report):
         package = programs.get(late.name, late.name)
@@ -973,4 +992,10 @@ def lines(report: Report) -> Iterator[str]:
     if report.unknown:
         who = "PyPI or npm" if asked_npm else "PyPI"
         yield from _wrap(f"NOT CHECKED, because {who} did not answer: {_some(report.unknown)}.", 0)
+    if report.scopes:
+        yield from _wrap(
+            f"This project has packages of {_some(report.scopes, 3)}. To see who has their names "
+            f"without the scope: depquiet names --scope {report.scopes[0]}",
+            0,
+        )
     yield f"Asked PyPI about {report.names} names{asked_npm}. Nothing was installed or run."

@@ -195,6 +195,7 @@ class Command:
     beside: str = ""  # the option that makes pip look in another place and in PyPI
     npm: bool = False  # npm has these names, or PyPI
     runs: bool = False  # it runs the first one right away: uvx, npx
+    examples: tuple[str, ...] = ()  # names of npm that show where the real one goes: my-package
 
 
 def _read(said: Iterable[str], only_first: bool) -> tuple[list[str], str]:
@@ -274,12 +275,22 @@ def _read_npm(said: Iterable[str], only_first: bool) -> list[str]:
         if option in ("-p", "--package"):
             chosen.append(value)
     names = [m[1] for word in chosen or out if (m := _NPM_NAME.fullmatch(word))]
-    return [name for name in names if not _NPM_NOT_A_NAME.search(name) and not _npm_example(name)]
+    return [name for name in names if not _NPM_NOT_A_NAME.search(name)]
 
 
 def _npm_example(name: str) -> bool:
     parts = name.removeprefix("@").split("/")
     return bool(_NPM_EXAMPLE.match(name)) or any(_EXAMPLE.search(part) for part in parts)
+
+
+def _command_npm(text: str, at: int, names: Iterable[str], runs: bool) -> Command:
+    named, examples = list(dict.fromkeys(names)), []
+    for name in named[:]:
+        if _npm_example(name):
+            named.remove(name)
+            examples.append(name)
+    line = text.count("\n", 0, at) + 1
+    return Command(tuple(named), line, npm=True, runs=runs, examples=tuple(examples))
 
 
 def _created(name: str, tool: str) -> str:
@@ -375,8 +386,7 @@ def _npm(text: str) -> Iterator[Command]:
         if m["create"]:
             kept = [_created(name, m["create"]) for name in kept]
         if kept:
-            line = text.count("\n", 0, m.start()) + 1
-            yield Command(tuple(dict.fromkeys(kept)), line, npm=True, runs=bool(m["one"]))
+            yield _command_npm(text, m.start(), kept, bool(m["one"]))
 
 
 def _started(text: str) -> Iterator[Command]:
@@ -404,8 +414,7 @@ def _started(text: str) -> Iterator[Command]:
             if names:
                 yield _command(text, m.start(), names, beside, runs=True)
         elif tool and (names := _read_npm(items, only_first=True)):
-            line = text.count("\n", 0, m.start()) + 1
-            yield Command(tuple(names), line, npm=True, runs=True)
+            yield _command_npm(text, m.start(), names, runs=True)
 
 
 def _notebook(data: bytes) -> Iterator[tuple[str, str]]:

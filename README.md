@@ -43,6 +43,7 @@ that npm took away because they were malware while your guide still says to inst
 
 ```bash
 uvx depquiet names
+uvx depquiet names --scope @acme  # you publish npm packages: who has their names without the scope?
 ```
 
 **Which AI models does your project ask for, and until when do they work?**

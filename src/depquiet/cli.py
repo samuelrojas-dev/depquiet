@@ -374,7 +374,7 @@ def models_main(argv: list[str]) -> int:
 
 def names_main(argv: list[str]) -> int:
     """``depquiet names``: 1 for a name that is not safe, 2 when it could not tell, or 0."""
-    from depquiet import names
+    from depquiet import names, shortnames
     from depquiet.scanners import ScanError
 
     parser = argparse.ArgumentParser(
@@ -409,6 +409,12 @@ def names_main(argv: list[str]) -> int:
         help="leave out the install commands of some files, such as 'docs/*' (can be repeated)",
     )
     parser.add_argument(
+        "--scope",
+        metavar="@SCOPE",
+        help="look at the packages of a scope of npm, and not at a project: who has the name of "
+        "@scope/tool without the scope, or the name of one of its programs",
+    )
+    parser.add_argument(
         "--accept",
         action="append",
         default=[],
@@ -420,8 +426,14 @@ def names_main(argv: list[str]) -> int:
     if not args.path.is_dir():
         print(f"depquiet names: {args.path} is not a directory", file=sys.stderr)
         return 2
+    report: names.Report | shortnames.Report
     try:
-        report = names.read(args.path, exclude=args.exclude, accept=args.accept)
+        if args.scope:
+            report = shortnames.read(args.scope, accept=args.accept)
+            said = shortnames.lines(report)
+        else:
+            report = names.read(args.path, exclude=args.exclude, accept=args.accept)
+            said = names.lines(report)
     except ScanError as exc:
         print(f"depquiet names: {exc}", file=sys.stderr)
         return 2
@@ -429,7 +441,7 @@ def names_main(argv: list[str]) -> int:
         json.dump(report.to_dict(), sys.stdout, indent=2)
         print()
     else:
-        print("\n".join(names.lines(report)))
+        print("\n".join(said))
     if report.found:
         return 1
     return 0 if report.complete else 2
@@ -931,6 +943,7 @@ other commands:
   depquiet org OWNER                what scanners miss across a GitHub organization's repos
   depquiet history                  did this project ever depend on malware? reads all of git
   depquiet names                    names you ask PyPI or npm for that nobody has there
+  depquiet names --scope @SCOPE     who has the names of your npm packages without the scope
   depquiet models                   AI models you ask for that are switched off, or soon will be
   depquiet rehearse -- COMMAND      run your program as if those models were off already
   depquiet advisory <ID|FILE>       which published versions an advisory really flags

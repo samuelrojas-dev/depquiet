@@ -37,6 +37,7 @@ installed something else.
 - [Almost empty packages](#almost-empty-packages)
 - [Names that somebody took after you](#names-that-somebody-took-after-you)
 - [Names that were malware](#names-that-were-malware)
+- [The names of your packages without the scope](#the-names-of-your-packages-without-the-scope)
 - [What to do](#what-to-do)
 - [Options and exit codes](#options-and-exit-codes)
 - [What it does not see](#what-it-does-not-see)
@@ -208,6 +209,48 @@ does nothing.
 
 The report also says when a name that nobody has today, or that somebody took after you, has a record of malware.
 
+## The names of your packages without the scope
+
+`@acme/tool` can only be published by acme. `tool` can belong to anybody, and it is what a person or a coding agent installs when
+they forget the scope. Your documents can be right and it happens all the same. Whoever goes after the users of a company takes
+these names, and also the ones of its programs: `npx acme-run` asks npm for `acme-run` where `@acme/kit` is not installed.
+
+npm lists the packages of a scope, so this needs no repository:
+
+```bash
+uvx depquiet names --scope @acme
+```
+
+```
+These are names of @acme without the scope, and they were malware:
+  acme-wallet  @acme/acme-wallet
+      It is listed as malware (MAL-2026-0000). Its first release was of 3 June 2026, and npm has the
+      name since 4 June 2026.
+
+These too, and somebody took them, without the scope, after the package was there:
+  acme-run  a program of @acme/kit
+      Somebody has it since 3 June 2026 (somebody). It says: "A small test package." It runs something
+      when it is installed.
+Most of the time that is a project with the same name, or somebody who protects it. Look at each
+one, and use --accept for the ones that are fine. Do not install one to see what it does.
+
+12 names that nobody has, and that anybody could take. They are not listed here, because a log can
+be public: --json has them. npm does not allow to take names only to keep them, so ask its support
+for the ones that worry you, and write the whole name in your documents.
+Older than the package, and of other people: kit, tool.
+Looked at 16 names of 14 packages of @acme. Nothing was installed or run.
+```
+
+- A name is reported when its first release came **after** the one of your package, and it is not yours: neither the accounts nor
+  the owner of the repository are the ones of any package of the scope.
+- It is a question, not an accusation: a project can have the same name by chance. Look first at the ones that are new, that say
+  nothing about themselves, or that run something when they are installed.
+- The exit code is `1` when there is one that you did not `--accept`. Once a week in CI, it tells you in the first days:
+  `depquiet names --scope @acme --accept kit`.
+- It makes one or two questions for each package. For a scope with thousands of packages it takes some minutes.
+
+If one looks bad, do not install it. Tell npm: its page has a button called **Report malware**.
+
 ## What to do
 
 - **A dependency asks for it.** Tell its maintainers. Until they fix it, ask for the version that you need
@@ -245,6 +288,7 @@ depquiet names                       # this project
 depquiet names ../other --exclude 'docs/*'
 depquiet names --accept acme-print   # you know whose it is
 depquiet names --json                # every name, also where the report says "and 5 more"
+depquiet names --scope @acme         # no project: the names of the packages of @acme without the scope
 ```
 
 `--exclude` is for the files with install commands. It can be repeated, and `--accept` too.
@@ -270,6 +314,8 @@ What it could not check is listed as `NOT CHECKED`.
   reasons.
 - The other dependencies of the packages of npm. When one of them is not there, npm fails and says which one.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
+- Names that only show where the real one goes, such as `my-package`, are not reported when nobody has them. On npm they are, when
+  somebody took them after your files or they were malware. On PyPI they are left out.
 - The almost empty packages are only looked for on PyPI. The names that somebody took after you, on npm, are not looked for among
   the packages with a very long history, which have hundreds of releases.
 - PyPI does not say from when to when somebody had a name that it removed. There the report only has the record of the malware.

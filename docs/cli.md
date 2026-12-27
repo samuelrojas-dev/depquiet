@@ -184,6 +184,7 @@ depquiet names                       # this project
 depquiet names ../other --exclude 'docs/*'
 depquiet names --accept acme-print   # you know whose it is
 depquiet names --json
+depquiet names --scope @acme         # who has the names of your npm packages without the scope?
 ```
 
 Exit codes: `0` PyPI and npm have every name, `1` there is one that they do not have, that is almost empty, that somebody took

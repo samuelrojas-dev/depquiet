@@ -21,6 +21,7 @@ class Registries:
         self.removed: set[str] = set()  # npm had them
         self.whole: dict[str, dict[str, Any]] = {}  # what npm says of all its releases
         self.scopes = {"acme"}
+        self.packages: dict[str, list[str]] = {}  # of each scope
         self.pypi: set[str] = set()
         self.down: set[str] = set()
         self.asked: list[str] = []
@@ -30,7 +31,9 @@ class Registries:
         host, _, path = url.removeprefix("https://").partition("/")
         if host == "registry.npmjs.org":
             if path.startswith("-/org/"):
-                return b"{}" if path.split("/")[2] in self.scopes else None
+                scope = path.split("/")[2]
+                packages = self.packages.get(scope, [] if scope in self.scopes else None)
+                return None if packages is None else json.dumps(dict.fromkeys(packages)).encode()
             name, _, latest = path.replace("%2f", "\0").partition("/")
             name = name.replace("\0", "/")
             if name in self.down:

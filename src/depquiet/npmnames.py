@@ -56,6 +56,7 @@ class Latest:
     pages: frozenset[str] = frozenset()  # the addresses that it gives, in small letters
     people: frozenset[str] = frozenset()  # its author, in small letters
     summary: str = ""
+    acts: bool = False  # it runs something when it is installed
 
 
 @dataclass(frozen=True)
@@ -97,10 +98,10 @@ class Npm(Registry):
             return UNKNOWN
         return state
 
-    def package(self, name: str) -> Package | None:
+    def package(self, name: str, most: int = _LONG) -> Package | None:
         """The whole story of a package. None when npm did not answer, or when it is very long."""
         try:
-            found: Package | None = self._ask(f"{name} *", lambda: _package(name))
+            found: Package | None = self._ask(f"{name} *{most}", lambda: _package(name, most))
         except Unanswered:
             return None
         newest = self.latest(name)
@@ -123,7 +124,16 @@ class Npm(Registry):
 
     def scope(self, scope: str) -> bool:
         """Whether somebody has the scope: a user or an organization with that name."""
-        found: bool = self._ask(scope, lambda: _json(f"-/org/{scope[1:]}/package") is not None)
+        return self.packages(scope) is not None
+
+    def packages(self, scope: str) -> frozenset[str] | None:
+        """Every package of whoever has the scope, also without it. None when nobody has it."""
+
+        def ask() -> frozenset[str] | None:
+            listed = _json(f"-/org/{scope[1:]}/package")
+            return None if listed is None else frozenset(listed)
+
+        found: frozenset[str] | None = self._ask(scope, ask)
         return found
 
 
@@ -146,6 +156,7 @@ def _look(name: str) -> tuple[str, Latest | None]:
             _pages(newest),
             _people(newest.get("author")),
             str(newest.get("description") or "").strip(),
+            bool({"preinstall", "install", "postinstall"} & set(newest.get("scripts") or ())),
         )
         # Only npm can take the last account away from a package, or put its own there.
         held = placeholder(found.version) and found.accounts <= _NPM_ITSELF
@@ -156,9 +167,14 @@ def _look(name: str) -> tuple[str, Latest | None]:
     return (THERE if whole.get("versions") else REMOVED), None
 
 
-def _package(name: str) -> Package | None:
+def is_name(text: str) -> bool:
+    """Whether npm could have a package with this name."""
+    return bool(_NAME.fullmatch(text))
+
+
+def _package(name: str, most: int) -> Package | None:
     try:
-        raw = _fetch(f"https://registry.npmjs.org/{name.replace('/', '%2f')}", most=_LONG)
+        raw = _fetch(f"https://registry.npmjs.org/{name.replace('/', '%2f')}", most=most)
     except TooLong:
         return None
     whole = json.loads(raw) if raw else {}

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.127.0] - 2026-12-26
+
+Who has the names of your packages without the scope.
+
+### Added
+- **`depquiet names --scope @acme` looks at every package that a company has on npm.** `@acme/tool` can only be published by acme, and
+  `tool` by anybody: it is what a person or a coding agent installs when they forget the scope. It finds the names that somebody
+  else took after the package was there, and the ones that were malware, with their days, who has them, and whether they run
+  something when they are installed. The programs of the packages (`npx acme-run`) count too. It needs no repository
+  ([The names of your packages without the scope](docs/names.md#the-names-of-your-packages-without-the-scope)).
+- It says how many of the names nobody has, and does not list them, because the log of a CI can be public. `--json` has them.
+- In a project that has packages of a scope, `depquiet names` says how to look at them.
+- An example such as `npm install acme-config-example` is reported when somebody took the name after your files, or when it was
+  malware. When nobody has it, it still is not.
+
 ## [0.126.0] - 2026-12-26
 
 Names that were malware, and names of npm that somebody took after you.

@@ -206,6 +206,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: pipx run depquiet names
+      - run: pipx run depquiet names --scope @acme  # when you publish packages of a scope of npm
 ```
 
 ## Does an AI model you use go away? (`depquiet models`)

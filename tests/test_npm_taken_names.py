@@ -259,3 +259,32 @@ def test_osv_does_not_answer(
     assert main(["names", str(guide)]) == 2
     shown = " ".join(capsys.readouterr().out.split())
     assert "OSV.dev did not answer: whether there is a record of malware for acme-tool." in shown
+
+
+# ------------------------------------------------------------------- examples of names
+
+
+def test_somebody_took_the_name_of_an_example(
+    registries: Registries, tmp_path: Path, listed: set[tuple[str, str]]
+) -> None:
+    said = "    npm install acme-config-example\n    npm install my-acme-plugin acme-core\n"
+    commit(tmp_path, BEFORE, package_json="{}", docs__start_md=said)
+    report = names.read(tmp_path)
+    assert (report.found, report.says) == (False, [])  # nobody has them, and that is fine
+
+    publish(registries, "acme-config-example", SINCE)
+    take_away(registries, "my-acme-plugin", came=SINCE, gone=str(TODAY))
+    listed.add(("my-acme-plugin", "npm"))
+    report = names.read(tmp_path)
+    assert [(t.name, t.where) for t in report.taken] == [
+        ("acme-config-example", ("docs/start.md:1",))
+    ]
+    assert [(p.name, p.where) for p in report.pulled] == [("my-acme-plugin", ("docs/start.md:2",))]
+    accepted = names.read(tmp_path, accept=["acme-config-example", "my-acme-plugin"])
+    assert not accepted.found
+
+
+def test_a_project_with_packages_of_a_scope(registries: Registries, tmp_path: Path) -> None:
+    (tmp_path / "package.json").write_text('{"name": "@acme/tool"}')
+    assert names.read(tmp_path).scopes == ["@acme"]
+    assert "without the scope: depquiet names --scope @acme" in text(tmp_path)
