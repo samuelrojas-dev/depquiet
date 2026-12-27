@@ -27,8 +27,9 @@ write one, for example `npm install --package-lock-only --ignore-scripts`. In a 
 many, it says where the lockfile is.
 
 If the project has something else that a scan can read, such as a `requirements.txt` next to that
-`package.json`, the scan goes on, names the file that it left out, and does not call the project clean.
-Up to 0.128.0 it said nothing.
+`package.json`, the scan goes on, names the file that it left out, and does not call the project clean. The
+same when a project has two lockfiles of JavaScript, such as `package-lock.json` and `bun.lock`: `npm audit`
+reads the first one only. Up to 0.128.0 it said nothing.
 
 The SARIF parser reads dependency findings from Trivy, Grype, Snyk and other tools that emit
 SARIF v2.1.0: CVE, package name, severity (CVSS or level-based) and fix version come from the

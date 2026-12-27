@@ -158,6 +158,24 @@ def test_next_to_a_lockfile_what_has_none_is_not_clean(
     assert not engine.scan(tmp_path, scanner="pip").partial  # it was asked for that only
 
 
+@pytest.mark.parametrize(
+    ("read", "also"), [("package-lock.json", "bun.lock"), ("pnpm-lock.yaml", "yarn.lock")]
+)
+def test_two_lockfiles_of_the_same_project(
+    read: str, also: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """npm audit reads its own, and the project may install from the other one."""
+    monkeypatch.setattr(engine, "_run_scanner", lambda pm, *_, **__: ([], pm, "", True))
+    (tmp_path / "package.json").write_text('{"dependencies": {"a": "1"}}')
+    for name in (read, also):
+        (tmp_path / name).write_text("{}" if name.endswith("json") else "")
+    note = engine.scan(tmp_path, skip_epss=True).note
+    assert f"Not scanned: {also}. There is a {read} too, and only that one was read." in note
+    # Without npm, OSV.dev was asked about every lockfile.
+    monkeypatch.setattr(engine, "_run_scanner", lambda pm, *_, **__: ([], "osv", "", True))
+    assert "Not scanned" not in engine.scan(tmp_path, skip_epss=True).note
+
+
 def test_next_to_a_lockfile_the_one_of_a_workspace(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

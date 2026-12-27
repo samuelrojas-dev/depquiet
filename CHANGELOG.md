@@ -25,6 +25,8 @@ Projects of Bun, and no more silence about what a scan left out.
 - **So was a `package.json`, `Cargo.toml`, `composer.json`, `Gemfile` or `pubspec.yaml` that asks for packages and has no lockfile.** Now the
   report names it, with the command that writes the lockfile, and does not call the project clean (`"partial": true` in the JSON).
   The exit code does not change.
+- With two lockfiles of JavaScript in the same folder, such as `package-lock.json` and `bun.lock`, only the one of npm or pnpm was
+  read, in silence. Now the report says which one it left out.
 - `depquiet --fix-plan ./my-app` took the folder for the file where to write the diff.
 
 ## [0.128.0] - 2026-12-26

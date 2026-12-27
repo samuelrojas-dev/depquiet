@@ -71,14 +71,24 @@ _ASKS = {  # what a manifest looks like when it asks for packages
 }
 
 
-def left_out(project: Path) -> str:
-    """The manifests of a project that has other lockfiles, when a scan cannot read theirs.
+_READS = {"npm": "package-lock.json", "pnpm": "pnpm-lock.yaml"}  # the one that its audit reads
+
+
+def left_out(project: Path, scanners: Iterable[str] = ()) -> str:
+    """What the ``scanners`` left out of a project: a manifest without a lockfile, or a second one.
 
     Next to the ``requirements.txt`` of a service, a ``package.json`` without a lockfile was left
     out, and the report said "No vulnerabilities found".
     """
     here = project.resolve()
     found = []
+    if read := next((_READS[name] for name in scanners if name in _READS), ""):
+        also = [lock for lock in _NODE_LOCKS if lock != read and (here / lock).is_file()]
+        if also:
+            found.append(
+                f"{' and '.join(also)}. There is a {read} too, and only that one was read. "
+                "Keep the one that you install from."
+            )
     if not _has(here, _NODE_LOCKS) and _node_asks(here):
         if (here / "bun.lockb").is_file():
             found.append(_OLD_BUN)

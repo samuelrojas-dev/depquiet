@@ -225,7 +225,8 @@ def scan(project: Path, **options: Any) -> ScanResult:
     """
     result = _scan(project, **options)
     whole = options.get("scanner") is None and options.get("audit_json") is None
-    if whole and result.scanned and (left := nolock.left_out(project)):
+    scanners = result.package_manager.split("+")
+    if whole and result.scanned and (left := nolock.left_out(project, scanners)):
         result.note = f"{result.note} {left}".strip()
         result.partial = True
     return result
