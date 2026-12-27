@@ -393,13 +393,14 @@ def names_main(argv: list[str]) -> int:
             "took away because it was malware? Whoever has a name decides what you install next. "
             "Reads your requirements, what the newest release of each dependency asks for, your "
             "package.json files, the install commands in your files and the MCP servers of your "
-            "configurations. Sends the names to PyPI and npm, and the ones of the report to "
-            "OSV.dev. Installs nothing and runs nothing."
+            "configurations. Also lists the packages that your project makes and that are not "
+            "published yet, whose names anybody can take. Sends the names to PyPI and npm, and the "
+            "ones of the report to OSV.dev. Installs nothing and runs nothing."
         ),
         epilog=(
-            "Exit code 1: there is one. Exit code 2: there is none among the names that it could "
-            "check, and PyPI, npm, OSV.dev or git did not answer about some, a file could not be "
-            "read, or the project has no requirements."
+            "Exit code 1: your project asks for one that is not safe. Exit code 2: there is none "
+            "among the names that it could check, and PyPI, npm, OSV.dev or git did not answer "
+            "about some, a file could not be read, or the project has no requirements."
         ),
     )
     parser.add_argument(

@@ -30,6 +30,9 @@ Some of those packages are malware. When npm finds out, it takes the package awa
 command in your guide works again and does no harm, so nobody looks at it, and nobody hears that for some days or weeks it
 installed something else.
 
+And there are the names of your own new packages. The code is on GitHub for weeks or months before the first release, and in the
+meantime anybody can take the name.
+
 `depquiet names` finds all of these.
 
 - [In a project](#in-a-project)
@@ -37,6 +40,7 @@ installed something else.
 - [Almost empty packages](#almost-empty-packages)
 - [Names that somebody took after you](#names-that-somebody-took-after-you)
 - [Names that were malware](#names-that-were-malware)
+- [Your packages that are not published yet](#your-packages-that-are-not-published-yet)
 - [The names of your packages without the scope](#the-names-of-your-packages-without-the-scope)
 - [What to do](#what-to-do)
 - [Options and exit codes](#options-and-exit-codes)
@@ -209,6 +213,43 @@ does nothing.
 
 The report also says when a name that nobody has today, or that somebody took after you, has a record of malware.
 
+## Your packages that are not published yet
+
+A new package is in your repository long before its first release, with its name. Whoever reads it can take that name on PyPI or
+npm. You find out the day of the release, when the upload fails. And if one of your packages that people already install asks for
+the new one, its next release sends them to a stranger.
+
+```
+Your project makes these packages, and they are not on PyPI yet:
+  acme-office-fast  packages/fast/pyproject.toml
+      Nobody has that name on PyPI. acme-office asks for it, so its next release sends people there.
+Whoever reads your repository can take a name before you do, and a pending publisher of PyPI does
+not keep it. Publish a first version soon. If a package is not for PyPI, say so with the classifier
+"Private :: Do Not Upload".
+```
+
+Setting up the release does not keep the name:
+
+- PyPI's documentation says that a pending publisher
+  [does not reserve it](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) until it is used.
+- npm only sets up trusted publishing for [a package that is there](https://docs.npmjs.com/cli/v11/commands/npm-trust), so
+  somebody has to publish the first version by hand.
+
+Most of the packages in a repository are never published (examples, fixtures, applications), and few of them say so. That is why
+it only reports one when another package of the same repository is on that registry, and it
+
+- says that it comes from this repository (`repository` in `package.json`, `project.urls` in `pyproject.toml`) or has a
+  `publishConfig`, and in Python also has classifiers;
+- or, in Python, is in what a package of yours that is on PyPI asks for, except in its dependency groups.
+
+It leaves out the ones that say that they are private (`"private": true`, `Private :: Do Not Upload`, `package = false` in uv,
+`package-mode = false` in Poetry), the extensions of VS Code, and the folders of tests, documents, examples and templates.
+
+This does not change the exit code, because nobody asks for the name yet. When one of your documents already says to install it,
+it is reported there, and the exit code is `1`.
+
+When somebody has the name on PyPI without a release, the report says so. PyPI does not tell who it is: look whether it is you.
+
 ## The names of your packages without the scope
 
 `@acme/tool` can only be published by acme. `tool` can belong to anybody, and it is what a person or a coding agent installs when
@@ -264,6 +305,8 @@ If one looks bad, do not install it. Tell npm: its page has a button called **Re
 - **A command has the right name, but the package is not published.** Publish it, or register the name before you write it in a
   document. If the program is part of another package, name that one: `npx --package=@acme/cli acme-tool`,
   `uvx --from acme-cli acme-tool`.
+- **A new package of yours is not published yet.** Publish a first version that works, even if it is small, as soon as its code is
+  public. npm and PyPI do not allow empty packages that are only there to hold a name.
 - **An optional part of a package is not there.** Tell its maintainers in private. Until they publish it, `npm install
   --omit=optional` leaves out all the optional ones, if you do not need any.
 - **It is almost empty.** If it was only on your own index, treat it as one that PyPI does not have: do not let PyPI take part. If
@@ -295,7 +338,7 @@ depquiet names --scope @acme         # no project: the names of the packages of 
 
 | Exit code | |
 |:--|:--|
-| `0` | PyPI and npm have every name, and none of the packages is almost empty, was taken after you or was malware |
+| `0` | PyPI and npm have every name that you ask for, and none of the packages is almost empty, was taken after you or was malware |
 | `1` | there is one that they do not have, that is almost empty, that somebody took after you, or that npm took away as malware |
 | `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git or OSV.dev did not answer, a file cannot be read, or the project has no requirements |
 
@@ -316,6 +359,8 @@ What it could not check is listed as `NOT CHECKED`.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
 - Names that only show where the real one goes, such as `my-package`, are not reported when nobody has them. On npm they are, when
   somebody took them after your files or they were malware. On PyPI they are left out.
+- A new package of yours, when no other package of the repository is on that registry, or when it says nothing of where it comes
+  from. The ones that only have a `setup.py` or a `setup.cfg` are only seen when another one of yours asks for them.
 - The almost empty packages are only looked for on PyPI. The names that somebody took after you, on npm, are not looked for among
   the packages with a very long history, which have hundreds of releases.
 - PyPI does not say from when to when somebody had a name that it removed. There the report only has the record of the malware.

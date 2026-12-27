@@ -18,6 +18,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+from depquiet import notyet
 from depquiet.filters.reachability import _source_files, is_test_path
 from depquiet.malware import placeholder
 from depquiet.pypi import NOBODY, THERE, UNKNOWN, Registry, TooLong, Unanswered, _fetch, hyphens
@@ -250,6 +251,7 @@ class Asks:
     optional: set[str] = field(default_factory=set)  # in no other part than optionalDependencies
     apart: set[str] = field(default_factory=set)  # another registry has them
     packages: set[str] = field(default_factory=set)  # the names of the project's own packages
+    made: dict[str, notyet.Made] = field(default_factory=dict)  # the ones that are for npm
     programs: dict[str, str] = field(default_factory=dict)  # command -> the one that has it
     parts: dict[str, dict[str, str]] = field(default_factory=dict)  # name -> who asks, lockfile
     files: list[str] = field(default_factory=list)
@@ -281,7 +283,10 @@ def asks(project: Path) -> Asks:
             for program in _programs(own, read.get("bin")):
                 found.programs.setdefault(program, own)
     for rel, read in data.items():
-        elsewhere = _registries(project, rel.parent)
+        elsewhere, own = _registries(project, rel.parent), str(read.get("name"))
+        if own in found.packages and is_name(own) and not elsewhere & {"", own.partition("/")[0]}:
+            made = notyet.for_npm(rel.as_posix(), read, _pages(read))
+            found.made |= {own: made} if made and own not in found.made else {}
         for part, name in _names(read):
             if name in found.packages:
                 continue

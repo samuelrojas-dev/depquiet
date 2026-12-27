@@ -41,8 +41,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from depquiet import installcommands, malware, npmnames, taken
-from depquiet.dependabot_check import repository
+from depquiet import installcommands, malware, notyet, npmnames, taken
 from depquiet.models import strip_control
 from depquiet.pynames import pep503
 from depquiet.pypi import (
@@ -64,7 +63,21 @@ from depquiet.scanners import ScanError
 _TOGETHER = 16  # releases read at the same time
 _FARTHEST = 400  # releases read to find one that can be installed
 _SCOPES = 3  # scopes of a project that are looked for on npm
+_KNOWN = 12  # packages of a project that are read to see whether it publishes on npm
 _MOST = 3000  # packages followed from the project's requirements
+_MINE = "Your project makes it, and it is not published yet."
+_SOON = {
+    "PyPI": (
+        "Whoever reads your repository can take a name before you do, and a pending publisher of "
+        "PyPI does not keep it. Publish a first version soon. If a package is not for PyPI, say so "
+        'with the classifier "Private :: Do Not Upload".'
+    ),
+    "npm": (
+        "Whoever reads your repository can take a name before you do. npm only sets up trusted "
+        "publishing for a package that is there, so publish a first version by hand, and soon. If "
+        'a package is not for npm, say so in its package.json with "private": true.'
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -161,6 +174,7 @@ class Report:
     bare: list[Nearly] = field(default_factory=list)
     taken: list[taken.Taken] = field(default_factory=list)  # somebody else has them now
     pulled: list[Pulled] = field(default_factory=list)  # npm took them away
+    new: list[Asked] = field(default_factory=list)  # the project makes them: not published yet
     kept: list[str] = field(default_factory=list)  # npm keeps them, without a record of malware
     unlisted: list[str] = field(default_factory=list)  # OSV.dev did not answer about these
     undated: list[str] = field(default_factory=list)  # git did not answer about these
@@ -240,6 +254,7 @@ class Report:
                 }
                 for p in self.pulled
             ],
+            "not_published_yet": [asked(a) for a in self.new],
             "kept_by_npm": self.kept,
             "from_elsewhere": self.apart,
             "from_another_registry_than_npm": self.apart_npm,
@@ -386,14 +401,41 @@ def _own(pypi: PyPI, path: Path, packages: Iterable[str]) -> dict[str, Project]:
     """The packages of this repository that are on PyPI, and not another one with that name."""
     pypi.many(pypi.project, ((package,) for package in packages))
     known = {package: found for package in packages if (found := pypi.known(package))}
-    return {p: found for p, found in known.items() if _from_here(path, found.pages)}
+    from_here = notyet.here(path)
+    return {p: found for p, found in known.items() if from_here(found.pages)}
 
 
-def _from_here(path: Path, pages: Iterable[str]) -> bool:
-    """Whether one of the pages of a package is this repository."""
-    here = f"github.com/{repository(path)}".lower()
-    ends = re.compile(re.escape(here) + r"(?:\.git)?(?:[/#?]|$)")
-    return here != "github.com/" and any(ends.search(page) for page in pages)
+def _new_on_pypi(
+    pypi: PyPI, path: Path, own: Mapping[str, Project], project: Written, report: Report
+) -> None:
+    """The packages of the project that are for PyPI, and that are not there yet."""
+    if not own:  # nothing says that this project publishes there
+        return
+    from_here = notyet.here(path)
+    askers: dict[str, dict[str, str]] = defaultdict(dict)  # name -> a package on PyPI -> where
+    for w in project.wanted:
+        if w.of in own and w.name in project.packages and only_for(w.marker) is not None:
+            askers[w.name].setdefault(w.of, w.where)
+    names = {n for n, made in project.made.items() if made.sure or from_here(made.pages)}
+    pypi.many(pypi.state, ((name,) for name in {*names, *askers}))
+    told = {a.missing.name for a in (*report.asks, *report.says)}
+    for name in sorted({*names, *askers} - told):
+        if pypi.state(name) in NOTHING:
+            by, made = askers.get(name, {}), project.made.get(name)
+            where = (made.where,) if made else tuple(by.values())
+            report.new.append(Asked(_look(pypi, name), where, _next(list(by))))
+    new = {a.missing.name for a in report.new}
+    report.apart = [name for name in report.apart if name not in new]
+
+
+def _next(askers: Sequence[str]) -> str:
+    if not askers:
+        return ""
+    many = len(askers) > 1
+    return (
+        f"{_some(askers, 3)} {'ask' if many else 'asks'} for it, so "
+        f"{'their' if many else 'its'} next release sends people there."
+    )
 
 
 def _asks(pypi: PyPI, own: dict[str, Project], project: Written, report: Report) -> None:
@@ -554,6 +596,8 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
             package = project.programs.get(name, name)
             if package != name:
                 why = _right(name, package, (False, name) in runs, npm=False)
+            elif name in project.packages:
+                why = f"{_MINE} {why}".rstrip()
             report.says.append(Asked(_look(pypi, name), tuple(said[name]), why))
     known = {*project.packages, *(pep503(name) for name in accept)}
     report.bare = list(
@@ -564,12 +608,15 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
             own,
         )
     )
+    _new_on_pypi(pypi, path, own, project, report)
     history = taken.History(path)
     _taken(pypi, history, project, said, own, known - project.packages, report)
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
     asks = npmnames.asks(path)
     asked = _AskedNpm(asks, said_npm, shown, {name for npm, name in runs if npm}, set(accept))
     _ask_npm(asked, history, report)
+    fine = {*accept, *(pep503(name) for name in accept)}
+    report.new = [a for a in report.new if a.missing.name not in fine]
     report.short = history.start is not None and history.short
     _look_up(report)
     return report
@@ -652,7 +699,8 @@ def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
                 why = "npm goes on without it and does not say so." if name in asks.optional else ""
                 report.asks.append(Asked(missing, tuple(asks.wanted[name]), why))
             if name in said:
-                report.says.append(Asked(missing, tuple(said[name]), right))
+                mine = _MINE if name in asks.packages else ""
+                report.says.append(Asked(missing, tuple(said[name]), right or mine))
     for part in sorted(set(asks.parts) - set(asks.wanted)):
         if (state := npm.state(part)) in (NOBODY, npmnames.REMOVED):
             askers = asks.parts[part]
@@ -668,6 +716,7 @@ def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
             held[name] = Pulled(name, tuple(examples[name]), (), None, None)
         elif state == THERE and not name.startswith("@") and name not in accepted:
             there[name] = examples[name]
+    _new_on_npm(npm, history.path, asks, report)
     _pulled(npm, held, accepted, history, report)
     for late in _taken_npm(npm, there, asks, history, report):
         package = programs.get(late.name, late.name)
@@ -678,6 +727,29 @@ def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
     report.apart_npm = sorted(asks.apart)
     report.unknown += npm.unanswered
     report.npm_names = npm.names
+
+
+def _new_on_npm(npm: npmnames.Npm, path: Path, asks: npmnames.Asks, report: Report) -> None:
+    """The packages of the project that are for npm, and that are not there yet."""
+    from_here = notyet.here(path)
+    made = {n: m for n, m in asks.made.items() if m.sure or from_here(m.pages)}
+    # Nobody else can publish in a scope that has an owner, so one name of each scope is enough.
+    first = {name.partition("/")[0]: name for name in sorted(made, reverse=True) if name[0] == "@"}
+    npm.many(npm.state, ((name,) for name in made if name[0] != "@" or name in first.values()))
+    gone = (NOBODY, npmnames.REMOVED)
+    scopes = {scope for scope, name in first.items() if npm.state(name) in gone}
+    free = {n for n in made if n.partition("/")[0] in scopes}
+    free |= {n for n in made if n[0] != "@" and npm.state(n) in gone}
+    if not free:
+        return
+    others = sorted(set(asks.made) - free, key=lambda name: (name not in made, name))[:_KNOWN]
+    npm.many(npm.latest, ((name,) for name in others))
+    if not any((newest := npm.latest(name)) and from_here(newest.pages) for name in others):
+        return  # nothing says that this project publishes there
+    told = {a.missing.name for a in (*report.asks, *report.says) if a.missing.on == "npm"}
+    for name in sorted(free - told):
+        missing = Missing(name, npm.state(name), npm.refuses(name), on="npm")
+        report.new.append(Asked(missing, (made[name].where,)))
 
 
 def _pulled(
@@ -727,10 +799,11 @@ def _taken_npm(
     known = {name: package for name in young if (package := npm.package(name))}
     ours = npmnames.Npm()  # the packages that this project makes
     ours.many(ours.latest, ((name,) for name in asks.packages))
+    from_here = notyet.here(history.path)
     own = [
         npmnames.Package(newest.day, newest.day, 1, newest.accounts)
         for name in asks.packages
-        if (newest := ours.latest(name)) and _from_here(history.path, newest.pages)
+        if (newest := ours.latest(name)) and from_here(newest.pages)
     ]
     found = taken.find(history, asked, known, own, asks.packages, asks.files, npm=True)
     report.undated += found.unread
@@ -753,7 +826,10 @@ def _look_up(report: Report) -> None:
     listed: Mapping[tuple[str, str], Any] = _records(
         (
             *((m.name, m.on) for h in report.held for m in h.missing),
-            *((a.missing.name, a.missing.on) for a in (*report.asks, *report.says, *report.parts)),
+            *(
+                (a.missing.name, a.missing.on)
+                for a in (*report.asks, *report.says, *report.parts, *report.new)
+            ),
             *((t.name, t.on) for t in report.taken),
         ),
         report,
@@ -765,7 +841,7 @@ def _look_up(report: Report) -> None:
     report.held = [
         replace(h, missing=tuple(with_records(m) for m in h.missing)) for h in report.held
     ]
-    for asks in (report.asks, report.says, report.parts):
+    for asks in (report.asks, report.says, report.parts, report.new):
         asks[:] = [replace(a, missing=with_records(a.missing)) for a in asks]
     report.taken = [replace(t, records=listed.get((t.name, t.on), ())) for t in report.taken]
 
@@ -940,6 +1016,17 @@ def lines(report: Report) -> Iterator[str]:
             0,
         )
         yield ""
+    for on in ("PyPI", "npm"):
+        if not (new := [asked for asked in report.new if asked.missing.on == on]):
+            continue
+        yield f"Your project makes these packages, and they are not on {on} yet:"
+        for asked in new:
+            yield from _wrap(f"{asked.missing.name}  {_some(asked.where)}", 2)
+            who = " Look whether that is you." if asked.missing.state == EMPTY else ""
+            what = f"{asked.missing.what[0].upper()}{asked.missing.what[1:]}.{who}"
+            yield from _wrap(f"{what} {asked.why}".rstrip())
+        yield from _wrap(_SOON[on], 0)
+        yield ""
     every = [m for h in report.held for m in h.missing]
     every += [a.missing for a in (*report.asks, *report.says, *report.parts)]
     if any(m.state in (NOBODY, EMPTY, npmnames.REMOVED) and not m.refused for m in every):
@@ -959,7 +1046,7 @@ def lines(report: Report) -> Iterator[str]:
         yield "package.json): this is only about the install commands."
     elif not report.found and report.complete:
         both = "PyPI and npm have" if asked_npm else "PyPI has"
-        yield f"{both} every name that this project asks for."
+        yield f"{both} every {'other ' if report.new else ''}name that this project asks for."
     elif not report.found:
         yield "The names that could be checked are there, but these could not:"
     if report.apart:

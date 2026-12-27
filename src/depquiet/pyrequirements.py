@@ -17,6 +17,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from depquiet import notyet
 from depquiet.filters.reachability import _source_files, is_test_path
 from depquiet.fixplan import _CLAUSE, _REQUIREMENT, _member_pyprojects, _satisfies, _unparen
 from depquiet.poetryplan import allows as poetry_allows
@@ -379,6 +380,7 @@ class Written:
 
     wanted: list[Wanted] = field(default_factory=list)
     packages: set[str] = field(default_factory=set)  # the ones that the project itself makes
+    made: dict[str, notyet.Made] = field(default_factory=dict)  # the ones that are for PyPI
     manifests: list[str] = field(default_factory=list)  # the files where those say what they are
     programs: dict[str, str] = field(default_factory=dict)  # command -> the one that has it
     locked: dict[str, tuple[str, str]] = field(default_factory=dict)  # from PyPI: version, file
@@ -404,6 +406,8 @@ def written(project: Path) -> Written:
             found, own = _pyproject(path, rel, root_uv if path.resolve() in members else {})
             for program in _scripts(path) if own else ():
                 out.programs.setdefault(program, own)
+            if own and (made := notyet.for_pypi(rel, path)):
+                out.made.setdefault(own, made)
             return found, own
         if path.name in ("setup.cfg", "setup.py"):
             return (_setup_cfg if path.name == "setup.cfg" else _setup_py)(path, rel)

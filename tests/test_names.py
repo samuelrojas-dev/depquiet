@@ -595,7 +595,7 @@ def test_a_program_of_the_package_of_the_repository(index: Index, tmp_path: Path
     assert {a.missing.name: a.why for a in names.read(tmp_path).says} == {
         "acme-run": "It is a program of acme-tools. Write uvx --from acme-tools acme-run.",
         "acme-old": "It is a program of acme-tools, so that is the package to install.",
-        "acme-tools": "",
+        "acme-tools": "Your project makes it, and it is not published yet.",
     }
 
 

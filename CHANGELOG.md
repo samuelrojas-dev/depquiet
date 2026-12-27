@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.130.0] - 2026-12-27
+
+Your new packages, before somebody else takes their names.
+
+### Added
+- **`depquiet names` lists the packages that your project makes and that are not on PyPI or npm yet.** Their code is public before the
+  first release, and in the meantime anybody can take the name. A pending publisher of PyPI does not keep it, and npm wants the
+  package to be there before it sets up trusted publishing. It says when a package of yours that people already install will ask
+  for the new one in its next release.
+- It only lists the ones that look like packages to publish, in a repository that has others on that registry, and not the examples,
+  the fixtures or the ones that say that they are private. The exit code does not change. In the JSON, `not_published_yet`.
+
+### Changed
+- When a document says to install a package of your own that is not published yet, the report says that it is yours.
+
 ## [0.129.0] - 2026-12-27
 
 Projects of Bun, and no more silence about what a scan left out.
