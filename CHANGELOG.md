@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.133.0] - 2026-12-27
+
+The message that says "You must install acme_auth".
+
+### Added
+- **`depquiet names` reads the messages that say to install something without a command.** When a module is not there, a lot of
+  code says `"You must install acme_auth"`, and people write `pip install acme_auth`. If that package is only in the index of a
+  company, or has another name than the module, nobody has it on PyPI, and whoever takes the name gets those people. Until now
+  depquiet only read the messages with a command, such as `pip install acme-auth`. A message counts when the same file imports the
+  module and goes on without it, and when it writes the name as the code does. If somebody took the name after your code had it,
+  the report says that too ([Names](docs/names.md#where-it-looks)).
+
 ## [0.132.0] - 2026-12-27
 
 Malware that the next install would bring.

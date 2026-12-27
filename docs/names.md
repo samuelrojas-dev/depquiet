@@ -133,6 +133,10 @@ nothing: not even a `setup.py`, which it only reads.
    `npx`, `npm create`, `yarn`, `pnpm` and `bun`, in documents, notebooks, the messages of your code, Dockerfiles, workflows,
    and the instructions for coding agents (`AGENTS.md`, `SKILL.md`, the rules of Cursor). One wrong letter in an error message
    is enough. When the name is a program of one of your packages, it says which one.
+   - **Messages without a command.** `raise RuntimeError("You must install acme_auth")`: whoever reads that writes
+     `pip install acme_auth`. It counts when the same file imports the module and goes on without it. Sometimes the package has
+     another name than the module, and then the message sends people to the wrong one. Or it is a package that only your
+     company has, and nobody outside can know that.
 4. **The MCP servers.** What a configuration starts with `npx` or `uvx` (`"command": "npx", "args": ["-y", "acme-mcp"]`), in
    files such as `.mcp.json` and in the documents that people copy it from. The server usually gets your keys, and starts
    again every day.
@@ -328,7 +332,9 @@ If one looks bad, do not install it. Tell npm: its page has a button called **Re
   dependency its `source`.
 - **Your package on PyPI asks for it.** Publish what is missing, or take it out of the extras. What is only for you can go in a
   dependency group, which is not published.
-- **A command is wrong.** Correct the name.
+- **A command or a message is wrong.** Correct the name.
+- **A message names a package that only your company has.** Take the name on PyPI with an empty package and a low version, or say
+  in the message where to get it.
 - **A range brings malware.** Ask for exactly a version that has no record, write the lockfile again, and look in it for the bad one.
   If it was installed somewhere, treat that computer as compromised.
 - **A command has the right name, but the package is not published.** Publish it, or register the name before you write it in a

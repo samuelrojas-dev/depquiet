@@ -13,7 +13,8 @@ Three places can ask PyPI for a name:
 1. ``held``: a dependency. This reads what the newest release that the project allows asks for, with
    the extras that the project uses, and goes on with the dependencies of the dependencies.
 2. ``asks``: the requirements of the project, and what its lockfiles took from PyPI.
-3. ``says``: the install commands in its documents, its messages and its Dockerfiles.
+3. ``says``: the install commands in its documents, its messages and its Dockerfiles, and the
+   messages that say to install a module.
 
 ``taken`` has the names that the project had first and that somebody else has there now, and
 ``pulled`` the ones that npm took away because of what was inside, and that the project still asks
@@ -68,6 +69,9 @@ _SCOPES = 3  # scopes of a project that are looked for on npm
 _KNOWN = 12  # packages of a project that are read to see whether it publishes on npm
 _MOST = 3000  # packages followed from the project's requirements
 _MINE = "Your project makes it, and it is not published yet."
+_MODULE = (
+    "The code imports it, and says to install it. If its package has another name, say that one."
+)
 _SOON = {
     "PyPI": (
         "Whoever reads your repository can take a name before you do, and a pending publisher of "
@@ -576,6 +580,7 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     said_npm: dict[str, list[str]] = defaultdict(list)
     shown: dict[str, list[str]] = defaultdict(list)  # examples of names: my-package
     runs: set[tuple[bool, str]] = set()  # what uvx (False) and npx (True) run
+    ordered: set[str] = set()  # the names of PyPI that are in a command
     for place, command in installcommands.in_project(path, exclude):
         runs |= {(command.npm, name) for name in command.names if command.runs}
         for name in command.examples:
@@ -583,7 +588,8 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
                 shown[name].append(place)
         for name in command.names:
             if not command.npm:
-                said[name][place] = command.beside
+                said[name].setdefault(place, command.beside)
+                ordered |= set() if command.module else {name}
             elif place not in said_npm[name]:
                 said_npm[name].append(place)
     names = {*(w.name for w in project.wanted), *project.locked, *said}
@@ -605,7 +611,7 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     for name in sorted(set(said) - {a.missing.name for a in report.asks}):
         if pypi.state(name) in NOTHING:
             beside = next((b for b in said[name].values() if b), "")
-            why = _both(beside) if beside else ""
+            why = _both(beside) if beside else "" if name in ordered else _MODULE
             package = project.programs.get(name, name)
             if package != name:
                 why = _right(name, package, (False, name) in runs, npm=False)

@@ -3,6 +3,7 @@
 It tells people to run them, in its documents and in the messages of its code, or runs them itself:
 in Dockerfiles, in workflows, or in Python as ``[sys.executable, "-m", "pip", "install", "acme"]``.
 The configuration of an MCP server is one too: ``"command": "npx", "args": ["-y", "acme"]``.
+``needed`` finds the messages without a command: "You must install acme_auth".
 
 A sentence about a command is not one ("each pip install takes a minute"), so what stands before
 and after it has to be what stands around a command: a line, a quote, "run", a prompt.
@@ -17,6 +18,7 @@ from dataclasses import dataclass
 from fnmatch import fnmatch
 from pathlib import Path
 
+from depquiet import needed
 from depquiet.filters.reachability import _source_files, is_test_path
 from depquiet.pynames import pep503
 from depquiet.pyrequirements import is_pypi
@@ -196,6 +198,7 @@ class Command:
     npm: bool = False  # npm has these names, or PyPI
     runs: bool = False  # it runs the first one right away: uvx, npx
     examples: tuple[str, ...] = ()  # names of npm that show where the real one goes: my-package
+    module: bool = False  # a message says to install it, by the name that the code imports
 
 
 def _read(said: Iterable[str], only_first: bool) -> tuple[list[str], str]:
@@ -427,9 +430,16 @@ def _notebook(data: bytes) -> Iterator[tuple[str, str]]:
         return
 
 
+def _is_python(path: Path) -> bool:
+    return path.suffix == ".py"
+
+
 def in_project(project: Path, exclude: Sequence[str] = ()) -> Iterator[tuple[str, Command]]:
     """Every install command of a project and its place, without its tests and its changelog."""
-    for path in sorted(_source_files(project, _WRITTEN, also=_IMAGE)):
+    files = sorted(_source_files(project, _WRITTEN, also=_IMAGE))
+    parts = (path.relative_to(project).with_suffix("").parts for path in files if _is_python(path))
+    own = {part for place in parts for part in place}  # the modules of the project itself
+    for path in files:
         rel = path.relative_to(project)
         if path.suffix == "" and not _BARE.match(path.name):
             continue
@@ -443,7 +453,16 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> Iterator[tuple[str
             data = path.read_bytes()
         except OSError:
             continue
-        if len(data) > _LARGEST or not _QUICK.search(data):
+        if len(data) > _LARGEST:
+            continue
+        if _is_python(path) and b"nstall" in data:
+            for module, line in needed.modules(data.decode("utf-8", "replace")):
+                if module not in own:
+                    yield (
+                        f"{rel.as_posix()}:{line}",
+                        Command((pep503(module),), line, module=True),
+                    )
+        if not _QUICK.search(data):
             continue
         if path.suffix in (".json", ".jsonc") and path.name != "package.json":
             if len(data) < _LARGEST // 10 and b"command" in data:  # the servers of a configuration
