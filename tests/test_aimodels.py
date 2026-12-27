@@ -454,6 +454,73 @@ def test_a_project_without_its_packages_says_so(
     assert main(["models", str(tmp_path / "app")]) == 1
 
 
+ASKS_FOR = {
+    "requirements.txt": (
+        "chatlib==1.2\nother-lib>=2\n",
+        "uvx --with-requirements requirements.txt",
+    ),
+    "pyproject.toml": (
+        '[project]\nname = "app"\ndependencies = ["chatlib", "other-lib; python_version>\'3\'"]\n'
+        '[project.optional-dependencies]\npdf = ["pdf-lib"]\n'
+        '[dependency-groups]\ndev = ["dev-lib"]\n',
+        "uv run --with depquiet depquiet models",
+    ),
+}
+
+
+@pytest.mark.parametrize("file", ASKS_FOR)
+def test_packages_that_it_could_not_read_are_not_fine(
+    file: str,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """``uvx depquiet models`` in a project without .venv read depquiet's packages, and said 0."""
+    install(tmp_path / "here", "other-lib", "2.0")
+    here = aimodels.packages_in(tmp_path / "here" / ".venv")
+    monkeypatch.setattr(aimodels, "site_dirs", lambda project: here)
+    app = tmp_path / "app"
+    app.mkdir()
+    text, how = ASKS_FOR[file]
+    (app / file).write_text(text)
+    (app / "uv.lock").write_text("") if file == "pyproject.toml" else None
+    assert main(["models", str(app)]) == 2
+    said = capsys.readouterr().out
+    assert "Your files name no model that goes away before" in said
+    assert "NOT CHECKED, because they are not installed where I can see them: chatlib." in said
+    assert f"To read them: {how}" in said
+    assert main(["models", str(app), "--json"]) == 2
+    assert json.loads(capsys.readouterr().out)["not_installed"] == ["chatlib"]
+    (app / "app.py").write_text('ask(model="gpt-4o")\n')
+    assert main(["models", str(app)]) == 1  # it did find one
+    (app / "app.py").unlink()
+    install(app, "other-lib", "2.0")  # an environment that somebody forgot to bring up to date
+    assert main(["models", str(app)]) == 2
+    assert "I can see them: chatlib." in capsys.readouterr().out
+    install(app, "Chatlib", "1.2")
+    aimodels._dists.cache_clear()
+    assert main(["models", str(app)]) == 0
+    assert "Read 2 installed packages. Nothing was run." in capsys.readouterr().out
+
+
+def test_the_packages_of_an_example_are_of_the_example(tmp_path: Path) -> None:
+    write(tmp_path, app="import json\n")
+    (tmp_path / "examples").mkdir()
+    (tmp_path / "examples" / "requirements.txt").write_text("chatlib\n")
+    assert read(tmp_path).not_installed == []
+    (tmp_path / "service").mkdir()
+    (tmp_path / "service" / "requirements.txt").write_text("other-lib\n")
+    assert read(tmp_path).not_installed == ["other-lib"]
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "app"\n')
+    assert read(tmp_path).not_installed == []  # the project says that it needs nothing
+
+
+def test_a_project_without_python(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / "index.js").write_text("ask()\n")
+    assert main(["models", str(tmp_path)]) == 0
+    assert "There is no Python in this project, so no package was read." in capsys.readouterr().out
+
+
 @pytest.fixture(scope="module")
 def weekly() -> ModuleType:
     path = Path(__file__).resolve().parent.parent / "corrections" / "ai_models.py"

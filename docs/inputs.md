@@ -20,6 +20,13 @@ depquiet reads the dependency alerts of these scanners, natively or through SARI
 | **CycloneDX SBOM** | **JSON** | `depquiet --from-sbom vendor.cdx.json` |
 | **SPDX SBOM** | **JSON** | `depquiet --from-sbom vendor.spdx.json` |
 
+## A project without a lockfile
+
+Without a lockfile nobody can say which versions you get, so a scan stops with exit code 2 and says how to
+write one, for example `npm install --package-lock-only --ignore-scripts`. In a folder of a repository with
+many, it says where the lockfile is. depquiet does not read `bun.lock` in a scan yet (`depquiet history` does):
+write a `yarn.lock` next to it with `bun install --yarn`.
+
 The SARIF parser reads dependency findings from Trivy, Grype, Snyk and other tools that emit
 SARIF v2.1.0: CVE, package name, severity (CVSS or level-based) and fix version come from the
 standard SARIF fields and common scanner-specific properties. A result that names no package

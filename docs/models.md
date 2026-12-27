@@ -86,7 +86,20 @@ depquiet models --json
 ```
 
 Exit codes: `0` nothing, or only the reminders of the third kind; `1` your code asks for one, by its
-name or by leaving the choice to a package; `2` there is no such project or environment.
+name or by leaving the choice to a package; `2` there is no such project or environment, or it found
+none and **some packages that the project needs are not installed where it can read them**.
+
+That happens with `uvx depquiet models` in a project without a `.venv`: uvx runs depquiet apart from your
+packages. The report names them and says how to read them:
+
+```bash
+uv run --with depquiet depquiet models                          # a uv project
+uvx --with-requirements requirements.txt depquiet models        # a requirements file
+depquiet models --env "$(poetry env info --path)"               # Poetry
+```
+
+Until 0.128.0 it said "No model that goes away" there, with exit code 0, and only added below that it had
+read the packages of the Python that runs depquiet.
 For CI, see [the example](ci.md#does-an-ai-model-you-use-go-away-depquiet-models).
 
 ## What will my program do that day?

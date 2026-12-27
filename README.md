@@ -19,7 +19,28 @@ one line is in the way: your own pin, a parent package that caps the vulnerable 
 temporary copy of your project with **uv**, **Poetry** or **npm** and gives you the diff
 that lets the fixes install together. Your project is not touched until you apply it.
 
-**Is there malware in your lockfile? Was there ever?** On 22 December 2026 attackers published
+## Start here
+
+Go to the folder of your project and run one of these. You do not have to install anything first: `uvx` comes with
+[uv](https://docs.astral.sh/uv/), and `pipx run` works too. None of them changes your project.
+
+| You want to know | Run |
+|---|---|
+| What to change so that your dependency alerts close | `uvx --with pip-audit depquiet --fix-plan` |
+| Which alerts matter, and which are only of your development tools | `uvx --with pip-audit depquiet` |
+| Whether there is malware in your lockfile, or was at any time | `uvx depquiet history` |
+| Whether your files ask for a package name that anybody can take | `uvx depquiet names` |
+| Who has the names of your npm packages without the scope | `uvx depquiet names --scope @acme` |
+| Which AI models you use that will be switched off | `uvx depquiet models` |
+
+It reads projects of npm, pnpm, Yarn, uv, Poetry and pip, and lockfiles of Go, Rust, PHP, Ruby, Dart, .NET and Gradle
+([all of them](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md)).
+To have it every week, with a pull request that fixes what it can: `uvx depquiet init --github`.
+What it finds that other scanners do not is [further down](#what-other-scanners-miss).
+
+## Is there malware in your lockfile? Was there ever?
+
+On 22 December 2026 attackers published
 `pymilvus` 3.0.6. On a computer that has it installed, `pip-audit` answers "No known vulnerabilities
 found", exit code 0. It is the same for all 104 malicious releases that PyPI removed from 61 projects
 that are alive: pip-audit asks PyPI, and PyPI no longer has them. `npm audit` has no malware advisory
@@ -32,7 +53,9 @@ Until 0.116.0 depquiet missed them too.
 uvx depquiet history
 ```
 
-**Does your project ask PyPI or npm for a name that nobody has there?** Whoever registers it decides what you, or the people
+## Does your project ask for a name that nobody has?
+
+On PyPI or npm, whoever registers that name decides what you, or the people
 who follow your README, install next. Nothing warns you: when the newest release of a package asks for such a name, pip and uv
 go back to an older one, without saying why, npm leaves out an optional part that is not there, and `npx` and `uvx` run
 whatever has the name that day. depquiet reads your requirements, what your dependencies ask for, the install commands in your
@@ -46,7 +69,8 @@ uvx depquiet names
 uvx depquiet names --scope @acme  # you publish npm packages: who has their names without the scope?
 ```
 
-**Which AI models does your project ask for, and until when do they work?**
+## Which AI models do you ask for, and until when do they work?
+
 [Paste your `requirements.txt` in this page](https://samuelrojas-dev.github.io/depquiet/) to see it now,
 without installing anything.
 
@@ -71,6 +95,8 @@ If it has a guard, a second model that looks for attacks, see whether it still s
 through when their model is gone, among them OpenAI's for Python
 ([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-ai-guards/README.md)).
 
+## The fix for your alerts
+
 In a Python project you trust, open the directory containing `uv.lock` and preview the fix plan.
 
 ```bash
@@ -80,50 +106,7 @@ uvx --with pip-audit depquiet --fix-plan
 The preview leaves your project files alone. A completed scan exits with code `1` when it finds an actionable alert.
 Add `--fix-evidence` to see, under each Python alert, whether your imports even load the
 code the advisory's fix changed ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/fix-evidence.md)).
-Add `--range-check` to find what scanners miss: installed or locked releases an advisory's
-range leaves out that still have the code its fix removes (Python environments, `Cargo.lock`,
-`go.mod`, `composer.lock`, `Gemfile.lock`, `package-lock.json`). At least 6,049 public repositories lock
-such a release, 2,138 of them on transformers 5.9 to 5.16
-([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md);
-[the write-up](https://dev.to/samuelrojasdev/your-vulnerability-scanner-says-clean-sometimes-its-wrong-and-heres-why-2n9c)).
-Every scan also checks your lockfiles, offline, against the
-[advisory ranges the study found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md):
-174 corrections sent to GitHub (23 merged so far, 6 withdrawn), 17 confirmed by the package's
-maintainer, plus 12 of other people's that it checked and confirmed. For the ones still open, it names the release to upgrade to while GitHub reviews them. They are also published as OSV records. A [study of 12,943 advisory entries](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-fixed-versions) found 12 more whose fixed release does not contain the fix. [Another](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-late-ranges) found 29 whose range starts too late, leaving out older releases with the same vulnerable code; the releases left out of the node-tar and glob-parent advisories alone had about 37 million npm downloads in one week.
-It filters alerts [about another product](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md): pip-audit reports a bug in Selenium Server, a Java
-program, for the `selenium` Python package.
-And it catches the opposite, [vulnerable programs inside a package](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/bundled-programs.md):
-`npm audit` finds nothing in `deno` 2.5.0, which installs a Deno with 16 known vulnerabilities,
-because their advisories name only the Rust crate. It is the same for 60 advisories (8 critical)
-and 17 packages, among them `@microsoft/kiota` and `mise`.
-The biggest of those programs is [Node.js itself](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/node-runtime.md).
-`npm install node@22.10.0` installs one with 72 known vulnerabilities, one of them used in real
-attacks, and `npm audit` answers "found 0 vulnerabilities". PyPI's `nodejs-wheel-binaries` and
-`playwright` carry it too. Scans also find [62 Chromium bugs used in real attacks](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md)
-in the Electron you lock, 59 of them in no advisory that names it, the same bugs in
-[the browser your Playwright or Puppeteer installs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/browsers.md), and
-[exploited code in 23 packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) whose advisory names another one, such as
-`spring-cloud-gateway-server`.
-And it checks [PHP applications by the name their advisories use](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md). One in four
-PHP advisories names an application no lockfile is expected to hold: a shop on Magento 2.4.7 locks it under
-another name, so OSV.dev answers 0 alerts for it, and 100 under the right one, two of them used in mass
-attacks. It is the same for Adobe Commerce, Mautic and Concrete CMS, and for Moodle, Grav, Snipe-IT and
-others, whose own lockfile never lists them.
-It also catches [Go advisories that name the wrong module path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md):
-30 of GitHub's put a 2.x or later range on `github.com/foo/bar` when that major exists only as
-`github.com/foo/bar/v2`, so Dependabot reports those releases clean (argo-cd, nats-server,
-centrifugo, traefik and others), and 19 name a package instead of its module
-(`golang.org/x/net/html`, `go-chi/chi/v5/middleware`, OpenTelemetry's `baggage`). For 4 of the
-first, no database names the right module. Corrections for 35 are at GitHub so far: six applied by GitHub (OpenList, chi, Zarf, juju/utils, Argo CD and Git LFS), three approved by the package's maintainer (OpenList, Zarf and Juju).
-And [it reads the code of the forks you build](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md).
-When `go.mod` replaces a module with a fork, `govulncheck` looks for the fork's name, which no advisory has, and answers
-"No vulnerabilities found" even if the fork has the vulnerable code. depquiet compares that code with the fix of each
-advisory, and says that it has the fix, that it lacks it, or that nobody can tell. A project that builds
-`golang.org/x/net` from GitHub, at the commit of release 0.17.0, gets 21 alerts; `osv-scanner` 2.8.1 answers "No issues
-found". We asked it about 13,723 published releases without their number: 98.9% of its answers were right, and for 46%
-of the releases it said that nobody can tell
-([the measurement](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/fork_check/README.md)). Those are
-listed: every scan ends with three counts, packages with alerts, without, and not checked.
+
 [Would you apply the change it suggested?](https://github.com/samuelrojas-dev/depquiet/issues/new?template=fix_plan_feedback.yml)
 
 I used depquiet to prepare four dependency updates for MoneyPrinterTurbo. The maintainer
@@ -145,12 +128,12 @@ and says so at the top of the report.
 Or let the GitHub Action open the pull request for you, every week (the
 [workflow](#the-pull-request-dependabot-would-not-open) is below).
 
-Seven projects have merged dependency updates I worked on with depquiet. The [table below](#merged-upstream)
-also records what broke after the Wagtail merge.
+The maintainers of 13 projects have merged a change that I found or checked with depquiet. The
+[table below](#merged-upstream) also records what broke after the Wagtail merge.
 
 What holds fixes back in practice: in the 120 most-starred GitHub projects that use uv, the
 project's own `requires-python` holds back 991 security advisories, 4.4 times more than every
-other package combined. [The study](research/2026-11-blocker-index) has the method, the data
+other package combined. [The study](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-11-blocker-index) has the method, the data
 and the scripts to reproduce it.
 
 ## Before and after
@@ -385,6 +368,61 @@ depquiet init --github   # writes the workflow: a weekly fix pull request, teste
 Reads `uv.lock`, `poetry.lock`, requirement files, `package-lock.json`, `pnpm-lock.yaml` and
 `yarn.lock`, or the output of `uv audit`, govulncheck, Trivy, Grype, Snyk, Dependabot and SARIF tools.
 Runs locally, no account, MIT. All inputs: [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md).
+
+## What other scanners miss
+
+- **Releases that an advisory leaves out.** Add `--range-check` to find installed or locked releases an advisory's
+  range leaves out that still have the code its fix removes (Python environments, `Cargo.lock`, `go.mod`,
+  `composer.lock`, `Gemfile.lock`, `package-lock.json`). At least 6,049 public repositories lock such a release, 2,138
+  of them on transformers 5.9 to 5.16 ([the
+  study](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/range_check/README.md); [the
+  write-up](https://dev.to/samuelrojasdev/your-vulnerability-scanner-says-clean-sometimes-its-wrong-and-heres-why-2n9c)).
+- **Advisories with a wrong range.** Every scan checks your lockfiles, offline, against the [advisory ranges the study
+  found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md): 174 corrections sent to
+  GitHub (23 merged so far, 6 withdrawn), 17 confirmed by the package's maintainer, plus 12 of other people's that it
+  checked and confirmed. For the ones still open, it names the release to upgrade to while GitHub reviews them. They
+  are also published as OSV records. A [study of 12,943 advisory
+  entries](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-fixed-versions) found 12 more whose
+  fixed release does not contain the fix.
+  [Another](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-late-ranges) found 29 whose range
+  starts too late, leaving out older releases with the same vulnerable code; the releases left out of the node-tar and
+  glob-parent advisories alone had about 37 million npm downloads in one week.
+- **[Alerts about another product](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md).**
+  pip-audit reports a bug in Selenium Server, a Java program, for the `selenium` Python package. depquiet filters it.
+- **[Vulnerable programs inside a
+  package](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/bundled-programs.md).** `npm audit` finds
+  nothing in `deno` 2.5.0, which installs a Deno with 16 known vulnerabilities, because their advisories name only the
+  Rust crate. It is the same for 60 advisories (8 critical) and 17 packages, among them `@microsoft/kiota` and `mise`.
+  The biggest of those programs is [Node.js
+  itself](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/node-runtime.md). `npm install node@22.10.0`
+  installs one with 72 known vulnerabilities, one of them used in real attacks, and `npm audit` answers "found 0
+  vulnerabilities". PyPI's `nodejs-wheel-binaries` and `playwright` carry it too. It also finds [62 Chromium bugs used
+  in real attacks](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md) in the Electron you lock,
+  59 of them in no advisory that names it, the same bugs in [the browser your Playwright or Puppeteer
+  installs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/browsers.md), and [exploited code in 23
+  packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) whose advisory names
+  another one, such as `spring-cloud-gateway-server`.
+- **[PHP applications, by the name their advisories
+  use](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md).** One in four PHP advisories names
+  an application no lockfile is expected to hold: a shop on Magento 2.4.7 locks it under another name, so OSV.dev
+  answers 0 alerts for it, and 100 under the right one, two of them used in mass attacks. It is the same for Adobe
+  Commerce, Mautic and Concrete CMS, and for Moodle, Grav, Snipe-IT and others, whose own lockfile never lists them.
+- **[Go advisories that name the wrong module
+  path](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/module-paths.md).** 30 of GitHub's put a 2.x or
+  later range on `github.com/foo/bar` when that major exists only as `github.com/foo/bar/v2`, so Dependabot reports
+  those releases clean (argo-cd, nats-server, centrifugo, traefik and others), and 19 name a package instead of its
+  module (`golang.org/x/net/html`, `go-chi/chi/v5/middleware`, OpenTelemetry's `baggage`). For 4 of the first, no
+  database names the right module. Corrections for 35 are at GitHub so far: six applied by GitHub (OpenList, chi,
+  Zarf, juju/utils, Argo CD and Git LFS), three approved by the package's maintainer (OpenList, Zarf and Juju).
+- **[The forks you build](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md).** It reads their
+  code. When `go.mod` replaces a module with a fork, `govulncheck` looks for the fork's name, which no advisory has,
+  and answers "No vulnerabilities found" even if the fork has the vulnerable code. depquiet compares that code with
+  the fix of each advisory, and says that it has the fix, that it lacks it, or that nobody can tell. A project that
+  builds `golang.org/x/net` from GitHub, at the commit of release 0.17.0, gets 21 alerts; `osv-scanner` 2.8.1 answers
+  "No issues found". We asked it about 13,723 published releases without their number: 98.9% of its answers were
+  right, and for 46% of the releases it said that nobody can tell ([the
+  measurement](https://github.com/samuelrojas-dev/depquiet/blob/main/benchmarks/fork_check/README.md)). Those are
+  listed: every scan ends with three counts, packages with alerts, without, and not checked.
 
 ## Use it from a coding agent (MCP)
 

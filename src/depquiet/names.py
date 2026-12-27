@@ -32,8 +32,9 @@ from __future__ import annotations
 
 import re
 import textwrap
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from functools import cache
@@ -62,6 +63,7 @@ from depquiet.scanners import ScanError
 
 _TOGETHER = 16  # releases read at the same time
 _FARTHEST = 400  # releases read to find one that can be installed
+_SCOPES = 3  # scopes of a project that are looked for on npm
 _MOST = 3000  # packages followed from the project's requirements
 
 
@@ -170,7 +172,7 @@ class Report:
     silent: list[str] = field(default_factory=list)  # PyPI does not know what they ask for
     files: list[str] = field(default_factory=list)  # where the requirements are
     unread: list[str] = field(default_factory=list)
-    scopes: list[str] = field(default_factory=list)  # of the npm packages of the project
+    scopes: list[str] = field(default_factory=list)  # on npm, of the project's packages
     names: int = 0
     npm_names: int = 0
 
@@ -566,7 +568,6 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     _taken(pypi, history, project, said, own, known - project.packages, report)
     report.unknown, report.silent, report.names = pypi.unanswered, pypi.silent, pypi.names
     asks = npmnames.asks(path)
-    report.scopes = sorted({p.partition("/")[0] for p in asks.packages if p.startswith("@")})
     asked = _AskedNpm(asks, said_npm, shown, {name for npm, name in runs if npm}, set(accept))
     _ask_npm(asked, history, report)
     report.short = history.start is not None and history.short
@@ -606,11 +607,23 @@ class _AskedNpm:
     accepted: set[str]
 
 
+def _scopes(npm: npmnames.Npm, asks: npmnames.Asks) -> list[str]:
+    """The scopes on npm that hold packages of the project, first the one with the most."""
+    many = Counter(p.partition("/")[0] for p in asks.packages if p.startswith("@"))
+    found = []
+    for scope, _ in sorted(many.items(), key=lambda x: (-x[1], x[0]))[:_SCOPES]:
+        with suppress(Unanswered):
+            if asks.packages & (npm.packages(scope) or set()):
+                found.append(scope)
+    return found
+
+
 def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
     """The names of npm in the package.json files, in the commands, and in the packages."""
     npm = npmnames.Npm()
     asks, said, runs, accepted = asked.asks, asked.said, asked.runs, asked.accepted
     npm.many(npm.state, ((name,) for name in (*asks.wanted, *said)))
+    report.scopes = _scopes(npm, asks)
     newest = {name: found for name in sorted(asks.wanted) if (found := npm.latest(name))}
     programs = {p: name for name, found in newest.items() for p in found.programs} | asks.programs
     for name, found in newest.items():

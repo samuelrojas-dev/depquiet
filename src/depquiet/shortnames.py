@@ -15,7 +15,7 @@ It asks npm and OSV.dev. It installs nothing and runs nothing.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -93,11 +93,17 @@ class Report:
         }
 
 
-def read(scope: str, accept: Sequence[str] = ()) -> Report:
+def read(
+    scope: str, accept: Sequence[str] = (), tell: Callable[[str], object] = lambda _: None
+) -> Report:
     """Ask npm who has each name of the packages of a scope without the scope."""
-    scope = f"@{scope.strip().strip('/').removeprefix('@').lower()}"
+    said = scope.strip()
+    scope, _, package = said.strip("/").removeprefix("@").lower().partition("/")
+    scope = f"@{scope}"
+    if package:
+        raise ScanError(f"{said} is a package. Its scope is {scope}: --scope {scope}")
     if not re.fullmatch(r"@[a-z0-9~-][a-z0-9._~-]*", scope):
-        raise ScanError(f"{scope} is not a scope of npm.")
+        raise ScanError(f'"{said}" is not a scope of npm. It has to be like --scope @acme')
     npm, report = npmnames.Npm(), Report(scope)
     try:
         listed = npm.packages(scope)
@@ -106,6 +112,7 @@ def read(scope: str, accept: Sequence[str] = ()) -> Report:
     if listed is None:
         raise ScanError(f"nobody has {scope} on npm.")
     packages = sorted(name for name in listed if name.startswith(f"{scope}/"))
+    tell(f"Asking npm about the {len(packages)} packages of {scope}...")
     npm.many(npm.latest, ((name,) for name in packages))
     asked: dict[str, tuple[str, bool]] = {}
     for package in packages:

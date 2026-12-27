@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.128.0] - 2026-12-26
+
+The first five minutes: we used depquiet as somebody who never saw it, and corrected what we met.
+
+### Fixed
+- **`depquiet models` said "No model that goes away" when it had not read the packages of the project.** `uvx depquiet models`, the
+  command of the README, runs apart from your packages: in a project without a `.venv` it read the ones of depquiet itself, and
+  the exit code was 0. Now it names the packages that it could not read, says how to read them, and the exit code is 2. The same
+  for an environment that is out of date.
+- A `package.json` without a lockfile was "no supported manifest". Now it says that the lockfile is missing and which command
+  writes it, for npm, pnpm, Yarn, Bun, Cargo, Composer, Bundler, Pipenv and Dart. In a folder of a repository with many, it says
+  where the lockfile is. A `package.json` that is not valid JSON says so.
+- `depquiet names --scope ""`, a variable of a CI that is empty, looked at the project instead, and could end with 0. It is an
+  error. `--scope @acme/tool` says that the scope is `@acme`.
+- `depquiet names` offered to look at a scope that nobody has on npm, when a private package had it.
+
+### Added
+- `depquiet ./my-app` is the same as `depquiet --path ./my-app`. It was an error, below a list of every option.
+- `depquiet name` answers "Did you mean depquiet names?" in one line.
+- `depquiet names --scope` says how many packages it is asking about, when somebody is looking: the large ones take half a minute.
+- The README begins with what you want to know and the command for it. A test runs every command of the documentation through
+  the program, to see that it is understood.
+
 ## [0.127.0] - 2026-12-26
 
 Who has the names of your packages without the scope.

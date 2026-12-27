@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import difflib
 import hashlib
 import json
 import os
@@ -318,7 +319,8 @@ def models_main(argv: list[str]) -> int:
         epilog=(
             "Exit code 1: your code asks for a model that is off or goes in the next days, by its "
             "name or by leaving the choice to a package. A package that only could ask for one "
-            "does not change it."
+            "does not change it. Exit code 2: it found none, and some packages that the project "
+            "needs are not installed where it can read them."
         ),
     )
     parser.add_argument(
@@ -369,7 +371,13 @@ def models_main(argv: list[str]) -> int:
         print()
     else:
         print("\n".join(aimodels.lines(report, everything=args.all)))
-    return 1 if report.sure else 0
+    return 1 if report.sure else 2 if report.not_installed else 0
+
+
+def _tell(text: str) -> None:
+    """Something that somebody who waits wants to know. Not in a log or a pipe."""
+    if sys.stderr.isatty():
+        print(text, file=sys.stderr)
 
 
 def names_main(argv: list[str]) -> int:
@@ -428,8 +436,8 @@ def names_main(argv: list[str]) -> int:
         return 2
     report: names.Report | shortnames.Report
     try:
-        if args.scope:
-            report = shortnames.read(args.scope, accept=args.accept)
+        if args.scope is not None:  # "" is a variable of a CI that has nothing in it
+            report = shortnames.read(args.scope, accept=args.accept, tell=_tell)
             said = shortnames.lines(report)
         else:
             report = names.read(args.path, exclude=args.exclude, accept=args.accept)
@@ -885,6 +893,25 @@ def main(argv: list[str] | None = None) -> int:
         return 3
 
 
+_COMMANDS = (
+    *("advisory", "baseline", "diff", "explain", "history", "init", "mcp", "models", "names"),
+    *("org", "rehearse", "stats"),
+)
+
+
+def _no_command(word: str) -> int:
+    """``depquiet name`` or ``depquiet ./typo``: one line, and not every option there is."""
+    near = difflib.get_close_matches(word.lower(), _COMMANDS, 1)
+    if Path(word).is_file():
+        said = f"{word} is a file. To read the report of a scanner: depquiet --stdin < {word}"
+    elif near:
+        said = f"there is no command {word}. Did you mean depquiet {near[0]}?"
+    else:
+        said = f"{word} is not a command and not a directory. See depquiet --help"
+    print(f"depquiet: {said}", file=sys.stderr)
+    return 2
+
+
 def _main(argv: list[str] | None = None) -> int:
     _utf8_streams()
     # Dispatch to subcommands before argparse sees them
@@ -919,8 +946,12 @@ def _main(argv: list[str] | None = None) -> int:
         mcp_main()
         return 0
 
+    if effective and not effective[0].startswith("-") and not Path(effective[0]).is_dir():
+        return _no_command(effective[0])
+
     parser = argparse.ArgumentParser(
         prog="depquiet",
+        usage="depquiet [options] [directory]\n       depquiet COMMAND ... (see depquiet --help)",
         description=(
             "Tells you what to change to close your dependency alerts, verified with your "
             "project's own resolver (uv, Poetry or npm), and which alerts never reach production."
@@ -962,6 +993,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
         default=Path("."),
         help="Project directory to scan (default: current directory)",
     )
+    parser.add_argument("directory", nargs="?", type=Path, help="The same as --path")
     parser.add_argument(
         "--offline",
         action="store_true",
@@ -1258,8 +1290,13 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
     if args.fix_filtered and not (args.check_fixes or args.fix_plan is not None):
         print("Error: --fix-filtered needs --check-fixes or --fix-plan.", file=sys.stderr)
         return 2
+    if args.directory is not None:
+        if args.path != Path("."):
+            print(f"Error: two directories: {args.path} and {args.directory}.", file=sys.stderr)
+            return 2
+        args.path = args.directory
     if not args.path.exists():
-        print(f"Error: --path {args.path}: no such directory.", file=sys.stderr)
+        print(f"Error: {args.path}: no such directory.", file=sys.stderr)
         return 2
     # --fix applies the verified plan where the project has one: one version per
     # package, the fixes checked together, never a direct dependency moved back.

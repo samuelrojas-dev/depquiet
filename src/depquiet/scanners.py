@@ -433,7 +433,9 @@ def run_pip_audit(project: Path) -> dict[str, Any]:
     project = project.resolve()
     executable = shutil.which("pip-audit")
     if executable is None:
-        raise ScanError("pip-audit is not installed (pip install pip-audit).")
+        raise ScanError(
+            "pip-audit is not installed (pip install pip-audit, or uvx --with pip-audit depquiet)."
+        )
     with tempfile.TemporaryDirectory() as tmp:
         # (pip-audit arguments, pins to audit instead if those arguments fail)
         targets: list[tuple[list[str], list[str]]] = []

@@ -48,6 +48,9 @@ from depquiet.fixevidence import (
     _venv_sites,
     site_dirs,
 )
+from depquiet.pynames import pep503
+from depquiet.pyrequirements import only_for, written
+from depquiet.scanners import is_tooling_requirements
 
 WITHIN = 90  # days ahead
 SHOWN = 8  # places shown for each model, unless all are asked for
@@ -597,6 +600,9 @@ class Report:
     packages: int = 0
     environment: list[str] = field(default_factory=list)
     own_environment: bool = True  # False: the packages of the Python that runs depquiet
+    not_installed: list[str] = field(default_factory=list)  # asked for, and not in there
+    how: str = ""  # a command that installs them somewhere and reads them
+    python: bool = True  # False: the project has none
 
     @property
     def sure(self) -> bool:
@@ -635,6 +641,7 @@ class Report:
             "packages_read": self.packages,
             "environment": self.environment,
             "own_environment": self.own_environment,
+            "not_installed": self.not_installed,
         }
 
 
@@ -868,6 +875,37 @@ def _sites(project: Path, environment: Path | None) -> tuple[list[Path], bool]:
     return site_dirs(project), False
 
 
+_MANIFESTS = ("pyproject.toml", "setup.py", "setup.cfg", "requirements.txt")
+_OF_ANOTHER = re.compile(r"(^|/)(examples?|samples?|demos?|docs?|templates?|benchmarks?)/")
+
+
+def _asked(project: Path) -> tuple[set[str], str]:
+    """The packages that a project needs to run, and a command that reads them."""
+    all_of_it = written(project)
+    needed = [
+        w
+        for w in all_of_it.wanted
+        if w.name not in all_of_it.packages
+        and ", " not in w.where  # an extra or a group
+        and only_for(w.marker) == ""
+        and not is_tooling_requirements(Path(w.where.partition(":")[0]))
+    ]
+    first = [w for w in needed if "/" not in w.where.removeprefix("requirements/")]
+    if not any((project / name).is_file() for name in _MANIFESTS):  # a repository with many
+        first = first or [w for w in needed if not _OF_ANOTHER.search(w.where)]
+    files = sorted({w.where.partition(":")[0] for w in first})
+    how = ""
+    if (project / "uv.lock").is_file():
+        how = "uv run --with depquiet depquiet models"
+    elif (project / "poetry.lock").is_file():
+        how = 'depquiet models --env "$(poetry env info --path)"'
+    elif files and files[0].endswith(".txt"):
+        how = f"uvx --with-requirements {files[0]} depquiet models"
+    elif files == ["pyproject.toml"]:
+        how = "uvx --with . depquiet models"
+    return {w.name for w in first}, how
+
+
 def read(
     project: Path,
     *,
@@ -887,11 +925,15 @@ def read(
         if rel.suffix == ".py" and (tree := _parsed(text)):
             trees[rel.as_posix()] = tree
     sites, report.own_environment = _sites(project, environment)
+    asked, report.how = _asked(project)
+    if not report.own_environment and not asked and not trees:
+        sites, report.python = [], False  # what this computer has is of something else
     report.environment = [str(s) for s in sites]
     dists = sorted(
         (d for s in sites for d in _dists(s).values()), key=lambda d: (len(d.name), d.name)
     )
     report.packages = len(dists)
+    report.not_installed = sorted(asked - {pep503(d.name) for d in dists})
     claimed: set[Path] = set()
     packages = [package for d in dists if (package := Package(d, claimed)).choices]
     env = Environment(sites)
@@ -959,7 +1001,8 @@ def lines(report: Report, *, everything: bool = False) -> Iterator[str]:
             yield f"      {c.path}:{c.line}{more}{aside}"
         yield ""
     if not report.asks and not report.calls and not now:
-        yield f"No model that goes away before {report.until.day} {report.until:%B %Y}."
+        no = "Your files name no model" if report.not_installed else "No model"
+        yield f"{no} that goes away before {report.until.day} {report.until:%B %Y}."
         yield ""
     rest = sorted({f.package for f in report.falls_back if not f.loaded}, key=str.lower)
     if rest and not everything:
@@ -969,11 +1012,26 @@ def lines(report: Report, *, everything: bool = False) -> Iterator[str]:
             "not load at the start (--all).",
             100,
         )
+    if report.not_installed:
+        missing = report.not_installed
+        names = ", ".join(missing[:5]) + (f" and {len(missing) - 5} more" * (len(missing) > 5))
+        yield from textwrap.wrap(
+            f"NOT CHECKED, because they are not installed where I can see them: {names}. A package "
+            "chooses a model too, when your code does not.",
+            100,
+        )
+        if report.how:
+            yield f"To read them: {report.how}"
+        yield "If you have them in another place: --env DIR."
+        yield ""
     if report.own_environment:
         yield f"Read {report.packages} installed packages. Nothing was run."
-    else:
+    elif not report.python:
+        yield "Read your files. There is no Python in this project, so no package was read."
+    elif not report.not_installed:
+        one = report.packages == 1
         yield "This project has no environment of its own here (.venv), so I read the"
-        yield f"{report.packages} packages of the Python that runs depquiet."
+        yield f"{report.packages} package{'s' * (not one)} of the Python that runs depquiet."
         yield "If yours are elsewhere: --env DIR."
     checked = date.fromisoformat(_table()["checked"])
     yield f"Dates: OpenAI, Anthropic and Google, {checked.day} {checked:%B %Y}, for their own APIs."

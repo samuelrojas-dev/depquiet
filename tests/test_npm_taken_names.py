@@ -285,6 +285,15 @@ def test_somebody_took_the_name_of_an_example(
 
 
 def test_a_project_with_packages_of_a_scope(registries: Registries, tmp_path: Path) -> None:
-    (tmp_path / "package.json").write_text('{"name": "@acme/tool"}')
+    registries.packages["acme"] = ["@acme/tool", "@acme/core"]
+    registries.packages["ada"] = ["@ada/other"]
+    commit(
+        tmp_path,
+        BEFORE,
+        package_json='{"name": "@ada/tool"}',  # the project does not publish it
+        a__package_json='{"name": "@acme/tool"}',
+        b__package_json='{"name": "@acme/core"}',
+        c__package_json='{"name": "@aaa-inside/web", "private": true}',  # nobody has that scope
+    )
     assert names.read(tmp_path).scopes == ["@acme"]
     assert "without the scope: depquiet names --scope @acme" in text(tmp_path)

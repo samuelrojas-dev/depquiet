@@ -21,7 +21,7 @@ from itertools import chain
 from pathlib import Path
 from typing import Any, Protocol
 
-from depquiet import applications, elsewhere, forkread, malware
+from depquiet import applications, elsewhere, forkread, malware, nolock
 from depquiet.corrections import wrong_package
 from depquiet.cve_aliases import resolve_cve_aliases
 from depquiet.depgraph import OTHER_ECOSYSTEMS, DependencyGraph
@@ -286,9 +286,8 @@ def scan(
                     "Drop --offline, or pipe in scanner output with --stdin."
                 )
             else:
-                note = (
-                    f"no supported manifest or lockfile in {project.resolve()}: run depquiet in "
-                    "a project directory, pass --path, or pipe in scanner output with --stdin."
+                note = nolock.why(
+                    project, lambda p: bool(detect_package_manager(p) or OsvScanner.detect(p))
                 )
             return ScanResult(
                 project_path=str(project),

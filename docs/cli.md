@@ -8,8 +8,8 @@ Every command and flag outside the fix plan, which has its own page: [Fix plans]
 # Auto-detect lockfiles and scan (no scanner needed — uses OSV.dev)
 depquiet
 
-# Scan a specific directory
-depquiet --path ./my-app
+# Scan a specific directory (the same as --path ./my-app)
+depquiet ./my-app
 
 # Pipe in existing audit output
 npm audit --json | depquiet --stdin
@@ -203,7 +203,8 @@ depquiet models --json
 ```
 
 Exit codes: `0` nothing that your code asks for, `1` your code asks for one, by its name or by leaving
-the choice to a package, `2` there is no such project or environment.
+the choice to a package, `2` there is no such project or environment, or packages that the project
+needs are not installed where it can read them.
 
 What will your program do that day? This runs it as if those models were off already, and exits as it does
 ([how](models.md#what-will-my-program-do-that-day)):
