@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.131.0] - 2026-12-27
+
+Malware that npm forgot to remove.
+
+### Fixed
+- **depquiet called a real worm a possible false alarm, with exit code 0.** When npm still serves a release long after it was
+  reported, and GitHub has no advisory that names it, depquiet takes the report for a possible false alarm and asks you to read it.
+  Most of the time that is right. But npm can also forget one: we found working copies of a worm from March 2026 that npm still
+  serves. Now a release that Google's open source security team named stays malware, whatever the registry did: it comes first in
+  the report, no filter applies, and the exit code is 1. We looked at the releases that Google had named and npm still served, and
+  all of them were real.
+
 ## [0.130.0] - 2026-12-27
 
 Your new packages, before somebody else takes their names.
