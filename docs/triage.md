@@ -164,7 +164,7 @@ depquiet builds a dependency graph from the project before filtering:
 
 | Ecosystem | Direct dependencies from | Dependency paths from |
 |---|---|---|
-| npm | `package.json`, `package-lock.json`, `pnpm-lock.yaml` importers | `package-lock.json` (v1-v3), `yarn.lock` (v1, berry), `pnpm-lock.yaml` (v5-v9) |
+| npm | `package.json`, `package-lock.json`, `pnpm-lock.yaml` importers, `bun.lock` workspaces | `package-lock.json` (v1-v3), `yarn.lock` (v1, berry), `pnpm-lock.yaml` (v5-v9), `bun.lock` |
 | Python | `uv.lock`, `pyproject.toml` (PEP 621, PEP 735, Poetry), `Pipfile`, `requirements.in`, hand-written `requirements.txt` | `uv.lock`, `poetry.lock`, pip-compile `# via` comments |
 | Rust | `Cargo.lock` workspace crates | `Cargo.lock` |
 | Ruby | `Gemfile.lock` | `Gemfile.lock` |

@@ -36,12 +36,6 @@ _FILES = 6  # files shown for one release
 _NONE = "0" * 40
 
 
-def _parse_bun_lock(path: Path) -> list[PackageInfo]:
-    """bun.lock: ``"axios": ["axios@1.14.1", "", {...}, "sha512-..."]``, one package per line."""
-    line = re.compile(r'^\s*"[^"]+": \["((?:@[^/"@]+/)?[^@"]+)@(\d[^"]*)"', re.MULTILINE)
-    return [(name, version, "npm") for name, version in line.findall(path.read_text("utf-8"))]
-
-
 _SECTIONS = ("dependencies", "devDependencies", "optionalDependencies")
 _NAMED = re.compile(
     r"^(?:npm:(?P<real>(?:@[^/@]+/)?[^/@]+)@)?[\^~=v]*(?P<version>\d+\.\d+\.\d+[\w.+-]*)$"
@@ -67,7 +61,6 @@ def _parse_package_json(path: Path) -> list[PackageInfo]:
 _READERS: dict[str, Callable[[Path], list[PackageInfo]]] = {
     **dict(osv._LOCKFILE_PARSERS),
     "npm-shrinkwrap.json": osv._parse_package_lock,
-    "bun.lock": _parse_bun_lock,
     "package.json": _parse_package_json,
 }
 _REQUIREMENTS = re.compile(r"(^|/)([\w.-]*requirements[\w.-]*\.txt|requirements/[\w.-]+\.txt)$")

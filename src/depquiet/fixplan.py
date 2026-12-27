@@ -1476,6 +1476,7 @@ UNSUPPORTED_NOTE = (
     "--fix-plan works on projects with a uv.lock, a poetry.lock or a package-lock.json "
     "(uv, Poetry, npm): it verifies the change with that resolver. This project has none of them."
 )
+BUN = "With a recent Bun, `bun audit fix --dry-run` shows what it can change inside your ranges."
 # No alert left to act on has a fixed version: there is nothing to plan, which
 # is not the same as a plan that failed.
 NOTHING_TO_FIX = "Nothing to fix: no Python alert left to act on has a fixed version."
@@ -1502,7 +1503,8 @@ def build_fix_plan(
     # The project first: fix_targets counts Python alerts only, so on an npm
     # project "nothing to fix" would be false.
     if not (project / "uv.lock").is_file():
-        return FixPlan("unsupported", note=UNSUPPORTED_NOTE)
+        bun = f" {BUN}" if (project / "bun.lock").is_file() else ""
+        return FixPlan("unsupported", note=UNSUPPORTED_NOTE + bun)
     linked = _linked_outside(project)
     if linked:
         return FixPlan("unsupported", note=LINKED_OUTSIDE_NOTE.format(files="; ".join(linked)))

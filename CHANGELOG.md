@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.129.0] - 2026-12-27
+
+Projects of Bun, and no more silence about what a scan left out.
+
+### Added
+- **depquiet scans projects of Bun.** It reads `bun.lock` (lockfileVersion 0 to 3) with its workspaces, catalogs, aliases, nested
+  versions, private registries and packages from git, a URL or a file. What only development needs is filtered, as in npm. We
+  compared it with `bun audit` of Bun 1.4.4 on the lockfiles of nine public projects: none of its 981 alerts was missing, and
+  nothing that `bun audit --prod` reports was filtered. For `bun.lockb`, the binary lockfile of older versions, it says how to
+  write the new one.
+- In a Bun project, `--fix` and `--fix-plan` point to `bun audit fix --dry-run`, and `--license` reads the installed packages.
+
+### Fixed
+- **A `bun.lock` next to Python or another lockfile was left out without a word.** A project with a clean `requirements.txt` and a Bun
+  frontend with 43 alerts got "No vulnerabilities found in 1 locked package", exit code 0.
+- **So was a `package.json`, `Cargo.toml`, `composer.json`, `Gemfile` or `pubspec.yaml` that asks for packages and has no lockfile.** Now the
+  report names it, with the command that writes the lockfile, and does not call the project clean (`"partial": true` in the JSON).
+  The exit code does not change.
+- `depquiet --fix-plan ./my-app` took the folder for the file where to write the diff.
+
 ## [0.128.0] - 2026-12-26
 
 The first five minutes: we used depquiet as somebody who never saw it, and corrected what we met.

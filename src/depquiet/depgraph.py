@@ -60,6 +60,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from depquiet import bunlock
+
 Directness = Literal["direct", "transitive", "unknown"]
 
 _SKIP_DIRS = {"node_modules", ".git", "vendor", "target", ".venv", "venv", "dist", "build"}
@@ -410,6 +412,7 @@ _WORKSPACE_LOCKS = {
     "npm-shrinkwrap.json",
     "yarn.lock",
     "pnpm-lock.yaml",
+    "bun.lock",
     "uv.lock",
 }
 
@@ -421,6 +424,7 @@ def _source_ecosystem(filename: str) -> str:
         "npm-shrinkwrap.json",
         "yarn.lock",
         "pnpm-lock.yaml",
+        "bun.lock",
     }:
         return "npm"
     if filename in {
@@ -782,6 +786,30 @@ def _load_pnpm_lock(path: Path) -> DependencyGraph:
     for parent, children in lock.edges.items():
         for child in children:
             g.add_edge(parent, child)
+    return g
+
+
+def _load_bun_lock(path: Path) -> DependencyGraph:
+    """bun.lock: the direct dependencies of the root, and the edges of packages and workspaces."""
+    lock = bunlock.read(path)
+    g = DependencyGraph(has_manifest="" in lock.workspaces)
+    for place, asked in lock.workspaces.items():
+        for section in _NPM_DEP_KEYS:
+            for name in asked.get(section) or {}:
+                if not place:
+                    g.add_direct(name, dev=section == "devDependencies")
+                elif section != "devDependencies" and asked.get("name"):
+                    g.add_edge(str(asked["name"]), name)
+    for entry in lock.entries:
+        commands = entry.about.get("bin")
+        if isinstance(commands, str):
+            commands = {entry.name.rsplit("/", 1)[-1]: commands}
+        for command in commands or {}:
+            g.bins.setdefault(command.lower(), set()).add(_norm(entry.name))
+        for name in entry.needs:
+            g.add_edge(entry.name, name)
+        if entry.installed_as != entry.name:
+            g.add_edge(entry.installed_as, entry.name)  # an alias leads to the real package
     return g
 
 
@@ -1297,6 +1325,7 @@ _LOADERS: dict[str, Any] = {
     "npm-shrinkwrap.json": _load_package_lock,
     "yarn.lock": _load_yarn_lock,
     "pnpm-lock.yaml": _load_pnpm_lock,
+    "bun.lock": _load_bun_lock,
     "pyproject.toml": _load_pyproject,
     "Pipfile": _load_pipfile,
     "requirements.in": _load_requirements_in,

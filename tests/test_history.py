@@ -187,6 +187,7 @@ def test_since_starts_with_the_lockfiles_of_that_day(repo) -> None:
 
 
 BUN = """{
+  "lockfileVersion": 1,
   "packages": {
     "axios": ["axios@1.14.1", "", {}, "sha512-x"],
   }

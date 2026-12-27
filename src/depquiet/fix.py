@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from depquiet.fixcheck import FixCheck, _classify, _explain
+from depquiet.fixplan import BUN
 from depquiet.models import ScanResult, TriageResult, Verdict, clip, first_items, version_key
 from depquiet.parsers.osv import parse_lockfiles
 
@@ -58,6 +59,7 @@ class FixReport:
     failed: list[FixResult] = field(default_factory=list)
     # Fixes depquiet cannot apply itself: the change to make by hand.
     manual: list[FixResult] = field(default_factory=list)
+    hint: str = ""  # what the project's own tool can do of it
 
     @property
     def total_fixable(self) -> int:
@@ -99,6 +101,8 @@ def apply_fixes(
     report = FixReport()
     pm = scan_result.package_manager
     from_npm = _from_npm(project)
+    if (project / "bun.lock").is_file():
+        report.hint = BUN
 
     for group in _groups(scan_result):
         tr = max(group, key=lambda t: version_key(t.vuln.fix_version))
@@ -301,6 +305,8 @@ def print_fix_report(report: FixReport, *, dry_run: bool = False) -> None:
         )
         for line in _manual_lines(report.manual):
             print(f"   {line}", file=sys.stderr)
+        if report.hint:
+            print(f"   {report.hint}", file=sys.stderr)
 
     if report.skipped:
         print(

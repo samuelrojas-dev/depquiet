@@ -24,8 +24,11 @@ depquiet reads the dependency alerts of these scanners, natively or through SARI
 
 Without a lockfile nobody can say which versions you get, so a scan stops with exit code 2 and says how to
 write one, for example `npm install --package-lock-only --ignore-scripts`. In a folder of a repository with
-many, it says where the lockfile is. depquiet does not read `bun.lock` in a scan yet (`depquiet history` does):
-write a `yarn.lock` next to it with `bun install --yarn`.
+many, it says where the lockfile is.
+
+If the project has something else that a scan can read, such as a `requirements.txt` next to that
+`package.json`, the scan goes on, names the file that it left out, and does not call the project clean.
+Up to 0.128.0 it said nothing.
 
 The SARIF parser reads dependency findings from Trivy, Grype, Snyk and other tools that emit
 SARIF v2.1.0: CVE, package name, severity (CVSS or level-based) and fix version come from the
@@ -79,7 +82,7 @@ Lockfiles that no native scanner reads are looked up in [OSV.dev](https://osv.de
 
 | Lockfile | Ecosystem |
 |---|---|
-| `package-lock.json` / `yarn.lock` (Yarn 1 and Berry) / `pnpm-lock.yaml` (v5 to v9) | npm |
+| `package-lock.json` / `yarn.lock` (Yarn 1 and Berry) / `pnpm-lock.yaml` (v5 to v9) / `bun.lock` | npm |
 | `uv.lock` / `poetry.lock` / `requirements.txt` / `Pipfile.lock` | PyPI |
 | `go.sum` | Go (the modules the `go.mod` beside it requires, at those versions) |
 | `Cargo.lock` | crates.io |
@@ -116,6 +119,13 @@ malware, the ones in development requirement files included: `npm audit` does no
 A project with `pnpm-lock.yaml` is audited with `pnpm audit` when pnpm is installed, and
 through OSV.dev otherwise. A Yarn project is scanned from `yarn.lock` through OSV.dev:
 `npm audit` cannot read that file.
+
+A Bun project is scanned from `bun.lock` through OSV.dev too, with its workspaces, aliases and packages from
+git or a URL. We compared it with `bun audit` of Bun 1.4.4 on the lockfiles of nine public projects, from 42 to
+2,565 releases (26 December 2026): none of its 981 alerts was missing, and nothing that `bun audit --prod` reports
+was marked as development only. `bun.lockb`, the binary lockfile from before Bun 1.2, is not read: the scan says how to
+write the new one. Up to 0.128.0 a `bun.lock` next to Python or other dependencies was left out without a word:
+the report could say "No vulnerabilities found" of the rest.
 
 A Python project without `uv.lock` or `poetry.lock` is audited from its requirement files:
 `requirements*.txt` at the root and `requirements/*.txt`. Files named for tooling

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from depquiet import bunlock
 from depquiet.models import (
     CheckedInCode,
     FixReading,
@@ -212,6 +213,21 @@ def _yarn(text: str) -> Iterable[Elsewhere]:
                 yield Elsewhere(named[1], "npm", "yarn.lock", where, version[1])
 
 
+def _bun(text: str) -> Iterable[Elsewhere]:
+    for entry in bunlock.parse(text).entries:
+        url, _, commit = entry.source.partition("#")
+        archive = re.search(r"-v?(\d+\.\d+\.\d+[\w.+-]*?)\.(?:tgz|tar\.gz)$", url)
+        if re.match(r"git|ssh:", url):
+            where = _git(url, commit)
+        elif re.match(r"https?:", url):
+            where = place(url)
+        elif archive or url.endswith((".tgz", ".tar.gz")):
+            where = f"the file {url.removeprefix('file:')}"
+        else:
+            continue  # a release, a workspace or a folder of the project
+        yield Elsewhere(entry.name, "npm", "bun.lock", where, archive[1] if archive else "")
+
+
 def _pnpm(text: str) -> Iterable[Elsewhere]:
     inside = False
     for block in re.split(r"\n(?=(?: {2})?\S)", text):
@@ -357,6 +373,7 @@ _READERS: dict[str, Callable[[str], Iterable[Elsewhere]]] = {
     "package-lock.json": _npm,
     "yarn.lock": _yarn,
     "pnpm-lock.yaml": _pnpm,
+    "bun.lock": _bun,
     "Gemfile.lock": _gemfile,
     "Cargo.lock": _cargo,
     "composer.lock": _composer,

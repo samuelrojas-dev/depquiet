@@ -119,6 +119,7 @@ _MENTION_EXCLUDED_NAMES = {
     "npm-shrinkwrap.json",
     "yarn.lock",
     "pnpm-lock.yaml",
+    "bun.lock",
     "pyproject.toml",
     "poetry.lock",
     "uv.lock",

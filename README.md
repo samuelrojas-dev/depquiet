@@ -33,7 +33,7 @@ Go to the folder of your project and run one of these. You do not have to instal
 | Who has the names of your npm packages without the scope | `uvx depquiet names --scope @acme` |
 | Which AI models you use that will be switched off | `uvx depquiet models` |
 
-It reads projects of npm, pnpm, Yarn, uv, Poetry and pip, and lockfiles of Go, Rust, PHP, Ruby, Dart, .NET and Gradle
+It reads projects of npm, pnpm, Yarn, Bun, uv, Poetry and pip, and lockfiles of Go, Rust, PHP, Ruby, Dart, .NET and Gradle
 ([all of them](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md)).
 To have it every week, with a pull request that fixes what it can: `uvx depquiet init --github`.
 What it finds that other scanners do not is [further down](#what-other-scanners-miss).
@@ -366,7 +366,7 @@ depquiet init --github   # writes the workflow: a weekly fix pull request, teste
 ```
 
 Reads `uv.lock`, `poetry.lock`, requirement files, `package-lock.json`, `pnpm-lock.yaml` and
-`yarn.lock`, or the output of `uv audit`, govulncheck, Trivy, Grype, Snyk, Dependabot and SARIF tools.
+`yarn.lock`, `bun.lock`, or the output of `uv audit`, govulncheck, Trivy, Grype, Snyk, Dependabot and SARIF tools.
 Runs locally, no account, MIT. All inputs: [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md).
 
 ## What other scanners miss

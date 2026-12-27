@@ -14,7 +14,9 @@ a fully standalone tool::
 
 Supported lockfiles:
 - package-lock.json (npm)
-- yarn.lock (Yarn v1)
+- yarn.lock (Yarn v1 and Berry)
+- pnpm-lock.yaml (pnpm)
+- bun.lock (Bun)
 - requirements.txt / Pipfile.lock (Python)
 - go.sum (Go)
 - Cargo.lock (Rust)
@@ -39,7 +41,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from depquiet import applications, elsewhere, malware
+from depquiet import applications, bunlock, elsewhere, malware
 from depquiet.models import Severity, Vulnerability, short_title
 from depquiet.scanners import ScanError, is_tooling_requirements, requirement_files
 
@@ -461,12 +463,19 @@ def _parse_python_lock(path: Path) -> list[PackageInfo]:
     return out
 
 
+def _parse_bun_lock(path: Path) -> list[PackageInfo]:
+    """Parse bun.lock: the releases that come from a registry."""
+    found = ((e.name, e.version, _ECOSYSTEM_NPM) for e in bunlock.read(path).entries if e.version)
+    return list(dict.fromkeys(found))
+
+
 _LOCKFILE_PARSERS: list[tuple[str, Any]] = [
     ("uv.lock", _parse_python_lock),
     ("poetry.lock", _parse_python_lock),
     ("package-lock.json", _parse_package_lock),
     ("yarn.lock", _parse_yarn_lock),
     ("pnpm-lock.yaml", _parse_pnpm_lock),
+    ("bun.lock", _parse_bun_lock),
     ("Pipfile.lock", _parse_pipfile_lock),
     ("requirements.txt", _parse_requirements_txt),
     ("go.sum", _parse_go_sum),
@@ -481,7 +490,7 @@ _LOCKFILE_PARSERS: list[tuple[str, Any]] = [
 
 # What a native scanner's run covers, npm audit's or pnpm audit's, pip-audit's or uv audit's.
 OWN_LOCKFILES = {
-    "npm": ["package-lock.json", "yarn.lock", "pnpm-lock.yaml"],
+    "npm": ["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock"],
     "python": ["uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt"],
 }
 
@@ -489,7 +498,7 @@ OWN_LOCKFILES = {
 # The file to point at for each ecosystem's alerts: the first one the project has.
 _HOLDERS = {
     "PyPI": ("uv.lock", "poetry.lock", "Pipfile.lock", "requirements.txt"),
-    "npm": ("package-lock.json", "yarn.lock", "pnpm-lock.yaml"),
+    "npm": ("package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock"),
     "Go": ("go.mod", "go.sum"),
     "crates.io": ("Cargo.lock",),
     "Pub": ("pubspec.lock",),
@@ -508,7 +517,7 @@ def _holder(project: Path, ecosystem: str) -> str:
 def other_lockfiles(project: Path, covered: set[str]) -> list[str]:
     """The project's lockfiles that the native scanners of the ``covered`` ecosystems ("npm",
     "python") do not read: ``composer.lock``, ``Gemfile.lock``, ``go.sum``, ``Cargo.lock``, and
-    ``yarn.lock`` where neither npm nor pnpm runs."""
+    ``yarn.lock`` and ``bun.lock`` where neither npm nor pnpm runs."""
     read = {name for ecosystem in covered for name in OWN_LOCKFILES[ecosystem]}
     return [name for name, _ in _LOCKFILE_PARSERS if name not in read and (project / name).exists()]
 

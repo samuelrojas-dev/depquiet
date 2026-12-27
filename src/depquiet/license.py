@@ -530,7 +530,7 @@ def scan_licenses(
     packages = []
     notes: list[str] = []
     for manager in pm.split("+"):
-        if manager in ("npm", "pnpm"):
+        if manager in ("npm", "pnpm") or (manager == "osv" and (project / "bun.lock").is_file()):
             packages += scan_npm_licenses(project)
         elif manager in ("pip", "uv"):
             packages += scan_pip_licenses(project, offline=offline, notes=notes)

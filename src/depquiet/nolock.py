@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Iterable
+from functools import partial
 from pathlib import Path
 
 # A manifest, the lockfile that is missing, and the command that writes it.
@@ -24,8 +26,12 @@ _NODE = {
     "npm": ("package-lock.json", "npm install --package-lock-only --ignore-scripts"),
     "pnpm": ("pnpm-lock.yaml", "pnpm install --lockfile-only"),
     "yarn": ("yarn.lock", "yarn install"),
-    "bun": ("yarn.lock", "bun install --yarn --ignore-scripts"),
+    "bun": ("bun.lock", "bun install --lockfile-only"),
 }
+_OLD_BUN = (
+    "bun.lockb is the old lockfile of Bun, and it is not text. Write bun.lock with "
+    '"bun install --save-text-lockfile --frozen-lockfile --lockfile-only" and run depquiet again.'
+)
 
 
 def why(project: Path, can_scan: Callable[[Path], bool]) -> str:
@@ -33,9 +39,10 @@ def why(project: Path, can_scan: Callable[[Path], bool]) -> str:
     here = project.resolve()
     manifest = _manifest(here)
     if above := _above(here, can_scan):
-        has = f"{manifest[0]} is here, and its lockfile is" if manifest else "there is a lockfile"
+        if manifest:
+            return _no_lock(*manifest, above)
         up = os.path.relpath(above, Path.cwd())
-        return f'{has} in {above}. Run "depquiet --path {up}".'
+        return f'there is a lockfile in {above}. Run "depquiet --path {up}".'
     if manifest is None:
         return (
             f"no supported manifest or lockfile in {here}: run depquiet in a project directory, "
@@ -44,12 +51,66 @@ def why(project: Path, can_scan: Callable[[Path], bool]) -> str:
     name, lock, command = manifest
     if not lock:
         return f"{name} cannot be read: {command}"
-    if bun := next((b for b in ("bun.lock", "bun.lockb") if (here / b).is_file()), ""):
-        lock, command = _NODE["bun"]
-        return (
-            f'depquiet does not read {bun} yet. Write a {lock} too with "{command}" and run '
-            "depquiet again."
-        )
+    if (here / "bun.lockb").is_file():
+        return _OLD_BUN
+    return _no_lock(name, lock, command)
+
+
+_NODE_LOCKS = (
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "bun.lock",
+)
+_ASKS = {  # what a manifest looks like when it asks for packages
+    "Cargo.toml": re.compile(r"^\[(?:[\w.\"'()=, -]+\.)?(?:dev-|build-)?dependencies[.\]]", re.M),
+    "composer.json": re.compile(r'"[\w.-]+/[\w.-]+"\s*:\s*"[^"]*\d'),
+    "Gemfile": re.compile(r"^\s*gem[ (]", re.M),
+    "pubspec.yaml": re.compile(r"^(?:dev_)?dependencies:\s*\n\s+\w", re.M),
+}
+
+
+def left_out(project: Path) -> str:
+    """The manifests of a project that has other lockfiles, when a scan cannot read theirs.
+
+    Next to the ``requirements.txt`` of a service, a ``package.json`` without a lockfile was left
+    out, and the report said "No vulnerabilities found".
+    """
+    here = project.resolve()
+    found = []
+    if not _has(here, _NODE_LOCKS) and _node_asks(here):
+        if (here / "bun.lockb").is_file():
+            found.append(_OLD_BUN)
+        elif manifest := _manifest(here):
+            found.append(_no_lock(*manifest, _above(here, lambda p: _has(p, _NODE_LOCKS))))
+    for name, lock, command in _WRITES:
+        if name in _ASKS and (here / name).is_file() and not (here / lock).is_file():
+            try:
+                if _ASKS[name].search((here / name).read_text("utf-8", "replace")):
+                    above = _above(here, partial(_has, names=(lock,)))
+                    found.append(_no_lock(name, lock, command, above))
+            except OSError:
+                continue
+    return " ".join(f"Not scanned: {one}" for one in found)
+
+
+def _node_asks(here: Path) -> bool:
+    try:
+        data = json.loads((here / "package.json").read_text(encoding="utf-8-sig"))
+        return any(data.get(p) for p in ("dependencies", "devDependencies", "optionalDependencies"))
+    except (OSError, ValueError, RecursionError, AttributeError):
+        return False
+
+
+def _has(folder: Path, names: Iterable[str]) -> bool:
+    return any((folder / name).is_file() for name in names)
+
+
+def _no_lock(name: str, lock: str, command: str, above: Path | None = None) -> str:
+    if above:
+        up = os.path.relpath(above, Path.cwd())
+        return f'{name} is here, and its lockfile is in {above}. Run "depquiet --path {up}".'
     return (
         f"{name} has no lockfile, and only {lock} says which versions you get. Write it with "
         f'"{command}" and run depquiet again.'

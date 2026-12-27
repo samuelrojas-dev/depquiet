@@ -218,7 +218,20 @@ def detect_package_manager(project: Path) -> str | None:
     return None
 
 
-def scan(
+def scan(project: Path, **options: Any) -> ScanResult:
+    """Run a full triage scan on a project, and say which parts of it no scan could read.
+
+    The options are the ones of ``_scan``.
+    """
+    result = _scan(project, **options)
+    whole = options.get("scanner") is None and options.get("audit_json") is None
+    if whole and result.scanned and (left := nolock.left_out(project)):
+        result.note = f"{result.note} {left}".strip()
+        result.partial = True
+    return result
+
+
+def _scan(
     project: Path,
     *,
     epss_threshold: float | None = None,
@@ -498,7 +511,7 @@ def scan(
     # scanners leave: the crate ``time`` is not the npm package of that name.
     ecosystem: str | frozenset[str] | None = _SCANNER_ECOSYSTEM.get(pm or "")
     if lockfiles is not None:
-        rest = OTHER_ECOSYSTEMS | ({"npm"} if "yarn.lock" in lockfiles else set())
+        rest = OTHER_ECOSYSTEMS | ({"npm"} if {"yarn.lock", "bun.lock"} & set(lockfiles) else set())
         ecosystem = _SCANNER_ECOSYSTEM.get(scanner or "", rest)
     graph = DependencyGraph.from_project(project, ecosystem=ecosystem)
     contexts = _project_contexts(project, graph)

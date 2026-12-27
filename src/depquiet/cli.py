@@ -1290,6 +1290,8 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
     if args.fix_filtered and not (args.check_fixes or args.fix_plan is not None):
         print("Error: --fix-filtered needs --check-fixes or --fix-plan.", file=sys.stderr)
         return 2
+    if args.directory is None and args.fix_plan and Path(args.fix_plan).is_dir():
+        args.directory, args.fix_plan = Path(args.fix_plan), "-"  # --fix-plan ./my-app
     if args.directory is not None:
         if args.path != Path("."):
             print(f"Error: two directories: {args.path} and {args.directory}.", file=sys.stderr)
