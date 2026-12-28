@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.139.0] - 2026-12-28
+
+Somebody has the name already.
+
+### Added
+- **`depquiet names` finds the accounts of GitHub that are newer than their address in your files.** When the owner of an account
+  leaves its name and somebody takes it, the account is there and the address still works, so everything looks fine. depquiet
+  compares the day when the account was made with the history of your project, and also sees when the repository was made again. It
+  works in a project and in a list of plugins (`--catalog`)
+  ([Names](docs/names.md#accounts-of-github-that-are-newer-than-your-files)).
+- With a token in `GITHUB_TOKEN`, `GH_TOKEN` or `DEPQUIET_GITHUB_TOKEN`, the check of a project asks the API of GitHub too, as
+  `--catalog` did. Without one it knows the month from the number of the account.
+- `--catalog` reads a list in JSON whose file has no ending, such as `plugins`.
+
+### Fixed
+- **An account that GitHub hides is not free.** Its page answers 404, and depquiet said that anybody could register the name. That was
+  wrong, and it reached a report of ours. Now it asks for the picture of the account, which a hidden one still has.
+- When the API of GitHub is busy, `depquiet names` asks it again two times before it goes on without it.
+
 ## [0.138.0] - 2026-12-28
 
 Long lists of plugins.

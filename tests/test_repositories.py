@@ -19,6 +19,7 @@ class Hub:
 
     def __init__(self) -> None:
         self.accounts: set[str] = set()
+        self.numbers: dict[str, int] = {}  # of the accounts that are not old
         self.repositories: set[str] = set()
         self.moved: dict[str, str] = {}
         self.down: set[str] = set()
@@ -33,11 +34,15 @@ class Hub:
             owner, repo, kind, _ = name.split("/")
             return self.download(f"{owner}/{repo}", kind)
         self.asked.append(path)
-        if name in self.down or "*" in self.down:
+        account = name.removesuffix(".png")
+        if account in self.down or "*" in self.down:
             raise self.failure
         if name in self.moved:
             return 301, f"https://github.com/{self.moved[name]}"
-        return (200 if name in self.accounts | self.repositories else 404), ""
+        if name.endswith(".png") and account in self.accounts:
+            picture = f"https://avatars.githubusercontent.com/u/{self.numbers.get(account, 7)}?v=4"
+            return 302, picture
+        return (200 if name in self.repositories else 404), ""
 
     def download(self, name: str, kind: str) -> tuple[int, str]:
         if self.files is None:
@@ -241,7 +246,7 @@ def test_where_the_downloads_say_that_it_is(hub: Hub, version: str) -> None:
         assert github.where(name).lower() == hub.moved.get(name, name)
     assert (hub.asked, github.there("Acme", "acme/a")) == ([], True)
     assert not github.there("ada", "ada/tool", "ada/tool-x")
-    assert hub.asked == ["/ada"]
+    assert hub.asked == ["/ada.png"]
 
 
 def test_a_version_called_like_the_repository(hub: Hub) -> None:
@@ -401,38 +406,40 @@ def test_what_the_downloads_are_asked(net: Net) -> None:
 
 def test_many_at_once(hub: Hub, monkeypatch: pytest.MonkeyPatch) -> None:
     asked: list[str] = []
-    data = {
-        "a0": {"name": "acme"},
-        "a1": None,
-        "a2": None,
-        "a3": {"name": "acme/tool"},
-        "a4": None,
-    }
-    errors = [
-        {"type": "FORBIDDEN", "path": ["a2"], "message": "the token cannot see it"},
-        {"type": "NOT_FOUND", "path": ["a4"], "message": "Could not resolve to a Repository"},
+    day = "2026-11-17T09:00:00Z"
+    forbidden = {"type": "FORBIDDEN", "path": ["a2"], "message": "the token cannot see it"}
+    lost = {"type": "NOT_FOUND", "path": ["a1"], "message": "Could not resolve to a Repository"}
+    answers: list[dict[str, object]] = [
+        {
+            "data": {"a0": {"name": "acme", "number": 7, "made": day}, "a1": None, "a2": None},
+            "errors": [forbidden],
+        },
+        {"data": {"a0": {"name": "acme/tool", "made": day}, "a1": None}, "errors": [lost]},
     ]
 
     def api(token: str, query: str) -> dict[str, object]:
         asked.append(f"{token} {query}")
-        return {"data": data, "errors": errors}
+        return answers[len(asked) - 1]
 
     monkeypatch.setattr(repositories, "_api", api)
     github = repositories.GitHub()
-    names = ["acme", "acme-dev", "acme-old", "acme-dev/tool", "acme-dev/gone"]
+    names = ["acme", "acme-dev/tool", "acme-dev", "acme-old", "acme-dev/gone", "acme"]
     github.ask_api("secret", names)
+    since = "... on User { number: databaseId made: createdAt } "
+    since += "... on Organization { number: databaseId made: createdAt }"
     assert asked == [
-        'secret {a0: repositoryOwner(login: "acme") { name: login } '
-        'a1: repositoryOwner(login: "acme-dev") { name: login } '
-        'a2: repositoryOwner(login: "acme-old") { name: login } '
-        'a3: repository(owner: "acme-dev", name: "tool") { name: nameWithOwner } '
-        'a4: repository(owner: "acme-dev", name: "gone") { name: nameWithOwner }}'
+        f'secret {{a0: repositoryOwner(login: "acme") {{ name: login {since} }} '
+        f'a1: repositoryOwner(login: "acme-dev") {{ name: login {since} }} '
+        f'a2: repositoryOwner(login: "acme-old") {{ name: login {since} }}}}',
+        'secret {a0: repository(owner: "acme-dev", name: "tool") '
+        "{ name: nameWithOwner made: createdAt } "
+        'a1: repository(owner: "acme-dev", name: "gone") { name: nameWithOwner made: createdAt }}',
     ]
     assert (github.there("acme"), github.there("acme-dev")) == (True, False)
     assert (github.where("acme-dev/tool"), github.where("acme-dev/gone")) == ("acme/tool", "")
     assert hub.asked == []
     assert github.there("acme-old")  # the API did not say
-    assert hub.asked == ["/acme-old"]
+    assert hub.asked == ["/acme-old.png"]
 
 
 @pytest.mark.parametrize(
@@ -451,7 +458,20 @@ def test_the_api_does_not_know(
     github = repositories.GitHub()
     github.ask_api("secret", ["acme"] * 500)
     assert github.there("acme")
-    assert hub.asked == ["/acme"]
+    assert hub.asked == ["/acme.png"]
+
+
+def test_how_many_in_a_question(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[int] = []
+
+    def api(token: str, query: str) -> dict[str, object]:
+        asked.append(query.count("owner: ") or query.count('login: "'))
+        return {"data": {}}
+
+    monkeypatch.setattr(repositories, "_api", api)
+    names = [f"acme-{i}{repo}" for i in range(250) for repo in ("", "/tool")]
+    repositories.GitHub().ask_api("secret", names)
+    assert asked == [200, 50, 100, 100, 50]  # more repositories take GitHub too long
 
 
 def test_the_question_to_the_api(net: Net) -> None:
@@ -460,9 +480,14 @@ def test_the_question_to_the_api(net: Net) -> None:
     assert repositories._api("secret", "{a}") == {"data": {"a0": None}}
     headers = {"User-Agent": "depquiet", "Authorization": "Bearer secret"}
     assert net.said == [("api.github.com", "POST", "/graphql", b'{"query": "{a}"}', headers)]
-    for answer in (Answer(401, body=b"{}"), Answer(200, body=b"<html>"), OSError("lost")):
-        net.answers[:] = [answer]
+    busy = [Answer(502), OSError("lost"), Answer(504)]
+    refused = Answer(401, body=b'{"message": "Bad credentials"}')
+    for answers in ([refused], [Answer(200, body=b"<html>")], busy):
+        net.answers[:] = answers
         assert repositories._api("secret", "{a}") == {}
+        assert net.answers == []
+    net.answers[:] = [*busy[:2], good]
+    assert repositories._api("secret", "{a}") == {"data": {"a0": None}}
 
 
 # ------------------------------------------------------------------- the report

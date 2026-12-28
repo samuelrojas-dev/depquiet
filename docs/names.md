@@ -50,6 +50,7 @@ until the registry removes it. Sometimes the registry forgets one.
 - [Names that were malware](#names-that-were-malware)
 - [Malware with the next install](#malware-with-the-next-install)
 - [Accounts of GitHub that are not there](#accounts-of-github-that-are-not-there)
+- [Accounts of GitHub that are newer than your files](#accounts-of-github-that-are-newer-than-your-files)
 - [Your packages that are not published yet](#your-packages-that-are-not-published-yet)
 - [The names of your packages without the scope](#the-names-of-your-packages-without-the-scope)
 - [Your list of plugins](#your-list-of-plugins)
@@ -293,22 +294,53 @@ A link that people only read is not one of these.
 An address with a whole commit (40 letters and numbers) is left out: nobody can make another repository that has the same commit.
 A tag or a branch is not enough, because whoever has the repository chooses what they are.
 
-It asks GitHub two things, without an account or a token: where the address leads, and, when that is to somebody else or nowhere,
-whether the account of the address is still there.
+It asks GitHub two things, and needs no token: where the address leads, and, when that is to somebody else or nowhere, whether the
+account of the address is still there.
 
 - **The account is not there.** That is in the report, and the exit code is `1`.
 - **The account is there, and GitHub sends the address to another one.** Most of the time somebody gave the repository to an
-  organization. It can also be that another person took the old name, and nobody can see that from outside. It is named at the
-  end, and does not change the exit code. Write the new address.
+  organization. It is named at the end, and does not change the exit code. Write the new address. When the account is newer than
+  your file, somebody took the name, and that is [another part of the report](#accounts-of-github-that-are-newer-than-your-files).
 - **The account is there, and the repository is not.** Only that account can make it, or it is private. It is named at the end.
 
 Not every one of these can be attacked. GitHub
 [never gives some of the old addresses again](https://docs.github.com/en/account-and-profile/reference/username-reference): those
 with an action of its Marketplace, or with more than 100 clones or 100 uses in GitHub Actions in the week before the account changed
 its name. The name of a deleted account is
-[free after 90 days](https://docs.github.com/en/account-and-profile/reference/personal-account-reference). And an account that
-GitHub hides, for example for spam, looks from outside like one that is not there. In all these cases the address in your file is
-wrong anyway.
+[free after 90 days](https://docs.github.com/en/account-and-profile/reference/personal-account-reference). In all these cases the
+address in your file is wrong anyway.
+
+GitHub hides some accounts, for example for spam. Their page answers 404, as if nobody had the name, but nobody can take it.
+depquiet does not count those: it asks for the picture of the account (`https://github.com/acme.png`), and they still have one.
+
+## Accounts of GitHub that are newer than your files
+
+```
+Your files had these addresses of GitHub before somebody made the account:
+  acme-dev/tool  README.md:14
+      The account acme-dev was made on 17 November 2026. GitHub sends the address to acme/tool until
+      they make a repository called tool.
+  acme-labs/kit  docs/install.md:20
+      The account acme-labs was made on 3 June 2026, and the repository on the same day. It is not
+      what was there before.
+Whoever has one of these accounts decides what is at that address. It can be the same people, who
+keep their old name so that nobody else gets it, and that cannot be seen from outside. Write the new
+address, with a commit after it, or take it out. If you know whose the account is, use --accept.
+```
+
+When somebody has taken the old name already, the account is there and the address works, so a tool that asks whether the account
+exists sees no problem. The date gives it away: **your file had the address before the account was made**.
+
+depquiet finds out when each account was made, and looks in the history of your project whether the file had the address the day
+before. When the repository at that address is older than your file too, it is the one that you knew, and its owner brought it to
+the new account.
+
+- **With a token** in `GITHUB_TOKEN`, `GH_TOKEN` or `DEPQUIET_GITHUB_TOKEN`, the API of GitHub says the day of every account and of
+  every repository. The token needs no permission. If it is not good any more, the report names the accounts without a date.
+- **Without one**, it knows the month, and only for the accounts whose repository is not at the address any more. The address of the
+  picture has the number of the account, and the numbers go up with time: we compared them with the dates of 14,000 accounts.
+
+It needs the whole history of the project. In GitHub Actions, give `actions/checkout` the option `fetch-depth: 0`.
 
 ## Your packages that are not published yet
 
@@ -425,13 +457,15 @@ GITHUB_TOKEN=$(gh auth token) uvx depquiet names --catalog plugins.json
 ```
 
 Without a token it asks the server of the downloads whether each repository is still where the list says, which takes about 3
-minutes for 4,000 accounts, and then looks at the page of each account that is left. GitHub shows only some tens of those pages to a
-connection before it stops answering for a while. Then depquiet says which accounts it could not check, and the exit code is 2.
+minutes for 4,000 accounts, and then asks for the picture of each account that is left. GitHub answers only some tens of those
+questions to a connection before it stops for a while. Then depquiet says which accounts it could not check, and the exit code is 2.
 
 - Run it on your computer or in a private repository first: the log of a public CI tells everybody which accounts are free.
-- An account that is there can belong to another person than before, and nobody can see that from outside. To be safe from that too,
-  keep the [number of each repository](https://docs.github.com/en/rest/repos/repos#get-a-repository) (`id`) in the list, and compare
-  it before you take a new release. A commit is safe as well.
+- Run it in the git repository of the list, with its whole history. Then it also says which accounts somebody made
+  [after you had their address](#accounts-of-github-that-are-newer-than-your-files).
+- A free name can also go to somebody who gives it to an older account, and then no date says it. To be safe from that too, keep the
+  [number of each repository](https://docs.github.com/en/rest/repos/repos#get-a-repository) (`id`) in the list, and compare it
+  before you take a new release. A commit is safe as well.
 
 ## What to do
 
@@ -464,6 +498,8 @@ connection before it stops answering for a while. Then depquiet says which accou
   the 40 letters and numbers. If the account is yours and you changed its name, take the old one again, for example as an
   organization, and make no repository there: the old addresses go on working. If it is in somebody else's project, tell them in
   private.
+- **An account of GitHub is newer than your file.** Write the new address, and a whole commit after it. If the account leads
+  nowhere else, do not install what is there now to see what it is. When you know that the same people have it, use `--accept`.
 - **It was malware.** Correct the name today: npm keeps the old one, so you can do it in public. Then look for the old package where
   people followed your files in those days: `npm ls acme-deploy`, the lockfiles, `~/.npm/_npx`, the logs of the CI. If it was
   installed, take the secrets of that computer as known, and change them.
@@ -489,8 +525,8 @@ depquiet names --catalog plugins.json  # no project: the accounts of a list of r
 
 | Exit code | |
 |:--|:--|
-| `0` | PyPI and npm have every name that you ask for, none of the packages is almost empty, was taken after you or is malware, and every account of GitHub is there |
-| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today, or an address of GitHub whose account is not there |
+| `0` | PyPI and npm have every name that you ask for, none of the packages is almost empty, was taken after you or is malware, and every account of GitHub is there and is older than its address in your files |
+| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today, or an address of GitHub whose account is not there or is newer than your file |
 | `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git, GitHub or OSV.dev did not answer, a file cannot be read, or the project has no requirements |
 
 What it could not check is listed as `NOT CHECKED`.
@@ -516,6 +552,8 @@ What it could not check is listed as `NOT CHECKED`.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
 - For GitHub: an address that is put together with variables, `"acme/tool"` without `github:` in a `package.json`, submodules, the
   modules of Go and Terraform, and GitLab and the others. It only reads your files, not the ones of your dependencies.
+- An account of GitHub that got the name later but is older than your file: somebody can give a free name to an account that they
+  already have. And, without a token, a repository that somebody made again at the same address.
 - Names that only show where the real one goes, such as `my-package`, are not reported when nobody has them. On npm they are, when
   somebody took them after your files or they were malware. On PyPI they are left out.
 - A new package of yours, when no other package of the repository is on that registry, or when it says nothing of where it comes

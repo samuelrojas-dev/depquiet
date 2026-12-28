@@ -21,25 +21,28 @@ class Hub:
         self.failure: Exception = pypi.Unanswered("it answered 503")
         self.asked: list[str] = []  # the pages
         self.files: dict[str, str] = {}  # the downloads: a repository and where it is today
+        self.numbers: dict[str, int] = {}  # of the accounts that are not old
 
     def head(self, path: str, host: str = "github.com") -> tuple[int, str]:
         name = path.strip("/").lower()  # for GitHub, Acme is acme
         if host != "github.com":
             now = self.files.get(name.removesuffix("/legacy.tar.gz/head"))
             return (200, f"attachment; filename={now}-0123456.tar.gz") if now else (404, "")
-        self.asked.append(name)
+        self.asked.append(name := name.removesuffix(".png"))
         if name in self.down or "*" in self.down:
             raise self.failure
         if name in self.moved:
             return 301, f"https://github.com/{self.moved[name]}"
-        return (200 if name in {*self.there, *self.moved.values()} else 404), ""
+        if path.endswith(".png") and name in self.there:
+            return 302, f"https://avatars.githubusercontent.com/u/{self.numbers.get(name, 7)}?v=4"
+        return (200 if name in self.moved.values() else 404), ""
 
 
 @pytest.fixture
 def hub(monkeypatch: pytest.MonkeyPatch) -> Hub:
     fake = Hub()
     monkeypatch.setattr(repositories, "_head", fake.head)
-    for name in catalogs._TOKENS:
+    for name in repositories._TOKENS:
         monkeypatch.delenv(name, raising=False)
     return fake
 
@@ -177,6 +180,19 @@ def test_a_folder(hub: Hub, tmp_path: Path) -> None:
     report = catalogs.read(tmp_path)
     assert report.repositories == 2
     assert [(n.name, n.where) for n in report.nobodys] == [("acme-dev/tool", ("two:2",))]
+
+
+@pytest.mark.parametrize("name", ["plugins", "plugins.json", "plugins.jsonc"])
+def test_a_list_whose_file_has_no_ending(hub: Hub, tmp_path: Path, name: str) -> None:
+    file = tmp_path / name
+    file.write_text('\n[\n  "acme/tool",\n  "acme-dev/tool"\n]\n')
+    assert [n.name for n in catalogs.read(file).nobodys] == ["acme-dev/tool"]
+
+
+def test_a_text_that_begins_like_json(hub: Hub, tmp_path: Path) -> None:
+    file = tmp_path / "list.md"
+    file.write_text('[{"repo": "acme-dev/tool"}]\n\nhttps://github.com/acme/tool\n')
+    assert (catalogs.read(file).repositories, catalogs.read(file).found) == (1, False)
 
 
 def test_what_is_accepted(hub: Hub, tmp_path: Path) -> None:

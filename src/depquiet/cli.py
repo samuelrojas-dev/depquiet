@@ -396,9 +396,10 @@ def names_main(argv: list[str]) -> int:
             "package.json files, the install commands in your files, the messages of your code "
             "that say to install something and the MCP servers of your configurations. Also lists "
             "the packages that your project makes and that are not published yet, whose names "
-            "anybody can take, and the addresses of GitHub whose account is not there. Sends the "
-            "names to PyPI and npm, the ones that they have, and those of the report, to OSV.dev, "
-            "and the addresses to GitHub. Installs nothing and runs nothing."
+            "anybody can take, and the addresses of GitHub whose account is not there, or is newer "
+            "than the file. Sends the names to PyPI and npm, the ones that they have, and those of "
+            "the report, to OSV.dev, and the addresses to GitHub. Installs nothing and runs "
+            "nothing."
         ),
         epilog=(
             "Exit code 1: your project asks for one that is not safe. Exit code 2: there is none "
@@ -431,8 +432,8 @@ def names_main(argv: list[str]) -> int:
         type=Path,
         metavar="PATH",
         help="look at a list of repositories of GitHub, such as the plugins of your program, and "
-        "not at a project: is every account still there? A file, or a folder with files. With a "
-        "token in GITHUB_TOKEN it asks about many at once",
+        "not at a project: is every account still there, and older than its entry? A file, or a "
+        "folder with files. With a token in GITHUB_TOKEN it asks about many at once",
     )
     parser.add_argument(
         "--accept",

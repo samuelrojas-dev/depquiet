@@ -12,6 +12,7 @@ import pytest
 
 from depquiet import catalogs, repositories
 from depquiet.pypi import Unanswered
+from tests.test_taken_names import commit
 
 pytestmark = pytest.mark.live
 
@@ -33,7 +34,7 @@ LIST = f'["ambv/black", "psf/requests", "zeit/next.js", "{NOBODY}/tool"]'
 
 
 def test_a_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in catalogs._TOKENS:
+    for name in repositories._TOKENS:
         monkeypatch.delenv(name, raising=False)
     file = tmp_path / "plugins.json"
     file.write_text(LIST)
@@ -59,3 +60,26 @@ def test_a_list_with_a_token(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     hub.ask_api(os.environ["GITHUB_TOKEN"], ["ambv/black", "psf/requests", "psf/not-a-repository"])
     assert (hub.where("ambv/black"), hub.where("psf/requests")) == ("psf/black", "psf/requests")
     assert hub.where("psf/not-a-repository") == ""
+
+
+@pytest.mark.parametrize("token", ["", os.environ.get("GITHUB_TOKEN", "")], ids=["alone", "token"])
+def test_an_account_that_is_newer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, token: str
+) -> None:
+    """ZEIT is Vercel now, and the account with the old name is of January 2020."""
+    for name in repositories._TOKENS:
+        monkeypatch.delenv(name, raising=False)
+    if token:
+        monkeypatch.setenv("GITHUB_TOKEN", token)
+    names = '["zeit/next.js", "psf/requests", "ambv/black"]'
+    file = commit(tmp_path, "2019-06-01", plugins_json=names) / "plugins.json"
+    report = catalogs.read(file)
+    assert (report.nobodys, report.unknown, report.history) == ([], [], "")
+    [found] = report.later
+    assert (found.name, found.now, found.repository) == ("zeit/next.js", "vercel/next.js", None)
+    assert (str(found.account.day.date()), found.account.exact) == (
+        ("2020-01-30", True) if token else ("2020-01-01", False)
+    )
+    commit(tmp_path, "2021-06-01", plugins_json="[]")
+    commit(tmp_path, "2021-06-02", plugins_json=names)
+    assert catalogs.read(file).found  # it was there before, also if somebody took it out

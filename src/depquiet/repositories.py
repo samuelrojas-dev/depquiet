@@ -14,19 +14,26 @@ the same commit.
 GitHub keeps some of the old addresses from being used again: the ones of an action of its
 Marketplace, or with more than 100 clones in the week before the change. Nobody can see that from
 outside, so the report says it.
+
+When somebody has taken the old name already, its account is there and everything looks fine. What
+gives it away is the date, as with the names of PyPI: the account is newer than the address in the
+files of the project.
 """
 
 from __future__ import annotations
 
 import http.client
 import json
+import os
 import re
 import time
 import urllib.parse
+from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime, timedelta
 from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
@@ -35,6 +42,7 @@ from depquiet.dependabot_check import repository
 from depquiet.filters.reachability import _source_files, is_test_path
 from depquiet.installcommands import _BARE, _IMAGE, _LARGEST, _PAST, _WRITTEN
 from depquiet.pypi import Registry, Unanswered, _connect
+from depquiet.taken import History
 
 _THERE = r"(?P<owner>[A-Za-z\d](?:[A-Za-z\d-]{0,38}))/(?P<repo>[\w.-]+?)(?:\.git)?"
 _END = r"(?=[\s\"'`@#)\]>;,&|\\/?]|$)"
@@ -63,10 +71,41 @@ _SAID = re.compile(_QUICK.pattern.decode())
 _COMMIT = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 _OF_GITHUB = {"actions", "github"}
 _PATIENCE = 90  # seconds that GitHub can make it wait
+_TOKENS = ("DEPQUIET_GITHUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN")
 _FILES = "codeload.github.com"  # the server of its downloads
-_MANY = 200  # names in one question to its API, which gives up after 10 seconds
+_MANY = 200  # accounts in one question to its API, which gives up after 10 seconds
+_FEWER = 100  # repositories
 _TOO_MUCH = "it was asked too much"
 _VERSION = r"(?:v?\d.*-\d+-g)?[\da-f]{7,40}"  # at the end of the name of a download
+_PICTURE = re.compile(r"githubusercontent\.com/u/(\d+)")
+# The numbers of the accounts of GitHub go up with time. Here is one of the first of each month, in
+# thousands: whoever has a larger one made the account in that month or later. Taken in December
+# 2026 from the dates of 8,400 accounts, and right for 5,900 others.
+_SINCE = 2016
+# fmt: off
+_NUMBERS = (
+    16537, 16998, 17614, 18238, 19171, 19719, 20247, 20810, 21686, 22557, 23189, 24291,
+    24878, 25530, 26151, 26855, 28624, 29125, 29933, 30662, 31560, 32470, 33401, 34217,
+    35013, 36153, 36996, 37994, 38952, 39823, 40804, 42151, 42965, 43815, 44702, 45530,
+    46309, 47235, 48117, 49147, 50165, 51269, 52389, 53603, 54758, 56029, 57271, 58378,
+    59420, 60542, 61640, 62988, 64649, 66236, 67684, 69080, 70552, 72179, 73769, 75310,
+    76828, 78332, 79841, 81738, 83492, 85195, 86757, 88278, 89942, 91720, 93503, 95353,
+    96963, 98801, 100729, 102796, 104721, 106647, 108548, 110460, 112646, 114832, 117189, 119562,
+    121738, 124115, 126702, 129584, 132266, 135424, 138327, 141126, 143765, 146609, 149635, 152579,
+    155347, 158453, 161806, 165700, 168622, 171448, 174299, 177182, 180155, 183455, 187061, 190361,
+    193476, 197339, 201325, 205752, 209910, 214500, 218734, 223976, 229752, 235523, 241458, 247085,
+    252415, 258570, 264761, 272699, 280838, 289709, 298663, 311693, 324118, 336407, 351207, 363365,
+)
+# fmt: on
+_BEFORE = datetime(2008, 1, 1, tzinfo=UTC)  # the first accounts
+_OWNERS = ("User", "Organization")
+_LATER = timedelta(days=1)  # who writes about an account on the day that they make it
+_COPIES = 20  # files that have the same address
+# What comes before an address of GitHub in a file, and what makes another address of it.
+_HERE = re.compile(
+    rb"(?:(?<![\w-])github(?:\.com(?:/repos/|[:/])|:)|githubusercontent\.com/|(?:^|[^\w./:@-]))\Z"
+)
+_MORE = re.compile(rb"[\w-]|\.(?!git\b)\w")
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _NEXT = 3  # lines where the commit of a hook, of a clone or of a table can be
 # Where a line that starts with # is a comment, and not a title.
@@ -84,6 +123,19 @@ class TooMany(Unanswered):
     """It was asked too much. It would not answer about anything else either."""
 
 
+@dataclass(frozen=True, order=True)
+class Made:
+    """When somebody made an account or a repository."""
+
+    day: datetime
+    exact: bool = True  # or it was then or later, when only the number of the account is known
+
+
+def token() -> str:
+    """The token of the user for GitHub, "" when there is none."""
+    return next((said for name in _TOKENS if (said := os.environ.get(name))), "")
+
+
 class GitHub(Registry):
     """What GitHub says about each account and each repository.
 
@@ -96,6 +148,7 @@ class GitHub(Registry):
 
     def __init__(self) -> None:
         super().__init__()
+        self._made: dict[str, Made] = {}
         self._over: dict[str, str] = {}  # a server that is not asked any more, and why
         self._failed: dict[str, int] = defaultdict(int)  # times in a row
 
@@ -112,10 +165,29 @@ class GitHub(Registry):
             f"{owner} @",
             lambda: (
                 any(_owner(self._now(name)) == owner.lower() for name in repositories)
-                or self._page(f"/{owner}")[0] != 404
+                or self._picture(owner)
             ),
         )
         return found
+
+    def made(self, name: str) -> Made | None:
+        """When somebody made an account (``acme``) or a repository (``acme/tool``), if known."""
+        return self._made.get(name.lower())
+
+    def dateless(self, owners: Iterable[str]) -> list[str]:
+        """The accounts that are there, when it is not known since when."""
+        there = (o for o in owners if self._known.get(f"{o} @", True) is True)
+        return sorted(o for o in there if not self.made(o))
+
+    def _picture(self, owner: str) -> bool:
+        """Whether an account has a picture. They all have one, and nobody else.
+
+        The page of an account does not say it: for one that GitHub hides, it is a 404 too.
+        """
+        status, place = self._page(f"/{owner}.png")
+        if m := _PICTURE.search(place):
+            self._made[owner.lower()] = _made(int(m[1]))
+        return status != 404
 
     @property
     def tired(self) -> bool:
@@ -128,9 +200,11 @@ class GitHub(Registry):
         It keeps what the API says. The pages are asked about the rest, or about all of them when
         the token is not good.
         """
-        every = list(names)
-        for start in range(0, len(every), _MANY):
-            some = every[start : start + _MANY]
+        every = sorted(dict.fromkeys(names), key=lambda name: "/" in name)
+        accounts = sum("/" not in name for name in every)
+        parts = [every[i : min(i + _MANY, accounts)] for i in range(0, accounts, _MANY)]
+        parts += [every[i : i + _FEWER] for i in range(accounts, len(every), _FEWER)]
+        for some in parts:
             said = _api(token, "{" + " ".join(map(_question, range(len(some)), some)) + "}")
             data, errors = said.get("data"), said.get("errors") or []
             if not isinstance(data, dict) or not all(e.get("path") for e in errors):
@@ -139,10 +213,14 @@ class GitHub(Registry):
             unsure = {e["path"][0] for e in errors if e.get("type") != "NOT_FOUND"}
             for i, name in enumerate(some):
                 if (key := f"a{i}") in data and key not in unsure:
+                    one = data[key] or {}
                     if "/" in name:
-                        self._known[name] = data[key]["name"] if data[key] else ""
+                        self._known[name] = one.get("name", "")
                     else:
-                        self._known[f"{name} @"] = bool(data[key])
+                        self._known[f"{name} @"] = bool(one)
+                    if "made" in one:
+                        day, number = datetime.fromisoformat(one["made"]), one.get("number")
+                        self._made[name.lower()] = _made(number, day) if number else Made(day)
 
     def _server(self, host: str, path: str) -> tuple[int, str]:
         if host in self._over:
@@ -191,26 +269,49 @@ class GitHub(Registry):
         return said.partition("filename=")[2].strip('"').removesuffix(".tar.gz")
 
 
+def _month(number: int) -> datetime:
+    return datetime(_SINCE + number // 12, number % 12 + 1, 1, tzinfo=UTC)
+
+
+def _made(number: int, day: datetime | None = None) -> Made:
+    """When somebody made an account, for its number and for the day that GitHub says.
+
+    The day of a few accounts is years after their number. Those are as old as the number says.
+    """
+    months = bisect_right(_NUMBERS, number // 1000)  # that had begun
+    if day and (months == len(_NUMBERS) or day < _month(months) + timedelta(days=31)):
+        return Made(day)
+    return Made(_month(months - 1) if months else _BEFORE, exact=False)
+
+
 def _question(number: int, name: str) -> str:
     owner, _, repo = name.partition("/")
     if repo:
         about = f"repository(owner: {json.dumps(owner)}, name: {json.dumps(repo)})"
-        return f"a{number}: {about} {{ name: nameWithOwner }}"
-    return f"a{number}: repositoryOwner(login: {json.dumps(owner)}) {{ name: login }}"
+        return f"a{number}: {about} {{ name: nameWithOwner made: createdAt }}"
+    since = " ".join(f"... on {kind} {{ number: databaseId made: createdAt }}" for kind in _OWNERS)
+    return f"a{number}: repositoryOwner(login: {json.dumps(owner)}) {{ name: login {since} }}"
 
 
 def _api(token: str, query: str) -> dict[str, Any]:
-    way = _connect("api.github.com")
+    body = json.dumps({"query": query}).encode()
     headers = {"User-Agent": "depquiet", "Authorization": f"Bearer {token}"}
-    try:
-        way.request("POST", "/graphql", json.dumps({"query": query}).encode(), headers)
-        answer = way.getresponse()
-        said = json.loads(answer.read()) if answer.status == 200 else {}
-        return said if isinstance(said, dict) else {}
-    except (OSError, http.client.HTTPException, ValueError):
-        return {}
-    finally:
-        way.close()
+    for wait in (0, 2, 5):
+        time.sleep(wait)
+        way = _connect("api.github.com")
+        try:
+            way.request("POST", "/graphql", body, headers)
+            answer = way.getresponse()
+            if answer.status < 500:  # or it was busy
+                said = json.loads(answer.read()) if answer.status == 200 else {}
+                return said if isinstance(said, dict) else {}
+        except ValueError:
+            break
+        except (OSError, http.client.HTTPException):
+            continue
+        finally:
+            way.close()
+    return {}
 
 
 def _head(path: str, host: str = "github.com") -> tuple[int, str]:
@@ -270,12 +371,40 @@ class Nobodys:
     now: str | None = ""  # "acme/tool", where GitHub sends it today; None when it did not say
 
 
+@dataclass(frozen=True)
+class Later:
+    """An address that the files had before its account was there: somebody has the name now."""
+
+    name: str  # "acme-dev/tool"
+    where: tuple[str, ...]
+    account: Made
+    now: str | None  # where GitHub sends it today: "acme/tool", itself, "", None as in Nobodys
+    repository: Made | None = None  # the one that is there now, when it is at the same address
+
+    @property
+    def unsure(self) -> bool:
+        """Its repository can be the one of before: GitHub did not say since when it is there."""
+        return not self.repository and (self.now or "").lower() == self.name.lower()
+
+    def to_dict(self) -> dict[str, Any]:
+        made = self.repository.day.date().isoformat() if self.repository else None
+        return {
+            **{"name": self.name, "where": list(self.where), "leads_to": self.now},
+            **{"account_made": self.account.day.date().isoformat(), "exact": self.account.exact},
+            "repository_made": made,
+        }
+
+
 @dataclass
 class Found:
     nobodys: list[Nobodys] = field(default_factory=list)
+    later: list[Later] = field(default_factory=list)
+    undated: list[str] = field(default_factory=list)  # git did not answer about these
     moved: dict[str, str] = field(default_factory=dict)  # both accounts are there: old -> new
     lost: list[str] = field(default_factory=list)  # the account is there, the repository is not
     unknown: list[str] = field(default_factory=list)  # GitHub did not answer
+    dateless: list[str] = field(default_factory=list)  # the accounts, about when it made them
+    token: bool = False
     asked: int = 0
 
 
@@ -332,8 +461,60 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str
     return dict(found)
 
 
-def find(project: Path, exclude: Sequence[str] = (), accepted: Iterable[str] = ()) -> Found:
-    """Ask GitHub about each address, and about the account when it leads somewhere else."""
+def _names(text: bytes, name: str) -> bool:
+    """Whether a text in lower case has an address of GitHub, and not one that only begins so."""
+    address, at = name.lower().encode(), -1
+    while (at := text.find(address, at + 1)) >= 0:
+        if _HERE.search(text, max(0, at - 40), at) and not _MORE.match(text, at + len(address)):
+            return True
+    return False
+
+
+def later(
+    hub: GitHub, key: str, history: History, files: Mapping[str, Sequence[str]]
+) -> Iterator[Later]:
+    """The addresses that a file had before somebody made the account, without their places.
+
+    ``files`` has the files where each address is today. The account of a plugin is older than the
+    plugin's entry in a list. When it is newer, it is not the one that was there: somebody took the
+    name after its owner left it. TimeoutError when git does not answer.
+    """
+    if history.start is None:
+        return
+    with history.old_files() as old:
+
+        def had(name: str, made: Made) -> bool:
+            commit = history.commit(made.day - _LATER)
+            some = files[name][:_COPIES] if commit else ()
+            return any(_names(old.read(commit, file), name) for file in some)
+
+        dated = ((made, name) for name in files if (made := hub.made(_owner(name))))
+        before = {name: made for made, name in sorted(dated) if had(name, made)}
+        if key:
+            hub.ask_api(key, before)
+        hub.many(hub.where, ((name,) for name in before))
+        for name, made in before.items():
+            now, itself = None, None
+            with suppress(Unanswered):
+                now = hub.where(name)
+            if now and now.lower() == name.lower():
+                itself = hub.made(name)
+                if itself and not had(name, itself):
+                    continue  # the one that was there: its owner brought it to this account
+            yield Later(name, (), made, now, itself)
+
+
+def find(
+    project: Path,
+    exclude: Sequence[str] = (),
+    accepted: Iterable[str] = (),
+    history: History | None = None,
+) -> Found:
+    """Ask GitHub about each address, and about the account when it leads somewhere else.
+
+    With a token it asks about every account, so it also sees that somebody took the name of one
+    and made the repository again.
+    """
     own, _, itself = repository(project).lower().partition("/")
     fine = {name.lower() for name in accepted}
     wanted = {
@@ -341,7 +522,11 @@ def find(project: Path, exclude: Sequence[str] = (), accepted: Iterable[str] = (
         for name, places in in_project(project, exclude).items()
         if name.lower() not in fine and _owner(name) not in (own, *_OF_GITHUB)
     }
-    hub, out = GitHub(), Found(asked=len(wanted))
+    accounts = {name.partition("/")[0] for name in wanted}
+    hub, key = GitHub(), token()
+    out = Found(asked=len(wanted), token=bool(key))
+    if key:
+        hub.ask_api(key, [*wanted, *accounts])
     hub.many(hub.where, ((name,) for name in wanted))
     apart: dict[str, str] = {}
     for name in sorted(wanted, key=str.lower):
@@ -349,9 +534,13 @@ def find(project: Path, exclude: Sequence[str] = (), accepted: Iterable[str] = (
             if _owner(now := hub.where(name)) != _owner(name):
                 apart[name] = now
     hub.many(hub.there, ((name.partition("/")[0],) for name in apart))
+
+    def example(name: str, now: str | None) -> bool:
+        """A guide for contributors clones the fork of each one: github.com/ada/this-project."""
+        return now == "" and name.lower().partition("/")[2] == itself
+
     for name, now in apart.items():
-        # A guide for contributors clones the fork of each one: github.com/ada/this-project.
-        if not now and name.lower().partition("/")[2] == itself:
+        if example(name, now):
             continue
         with suppress(Unanswered):
             if not hub.there(name.partition("/")[0]):
@@ -360,7 +549,23 @@ def find(project: Path, exclude: Sequence[str] = (), accepted: Iterable[str] = (
                 out.moved[name] = now
             else:
                 out.lost.append(name)
-    out.unknown = hub.unanswered
+    files = {
+        name: list(dict.fromkeys(place.rpartition(":")[0] for place in places))
+        for name, places in wanted.items()
+    }
+    unsure = []
+    try:
+        for one in later(hub, key, history or History(project), files):
+            if one.unsure:
+                unsure.append(one.name)
+            elif not example(one.name, one.now):
+                out.later.append(replace(one, where=tuple(wanted[one.name])))
+                out.moved.pop(one.name, None)
+                out.lost = [name for name in out.lost if name != one.name]
+    except TimeoutError:
+        out.undated = sorted(files)
+    out.unknown = sorted({*hub.unanswered, *unsure})
+    out.dateless = hub.dateless(accounts)
     return out
 
 

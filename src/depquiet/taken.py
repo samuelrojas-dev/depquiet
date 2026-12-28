@@ -15,10 +15,13 @@ had older releases that were removed. That does not count for a package with alm
 
 from __future__ import annotations
 
+import math
 import re
 import subprocess
 import time
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from bisect import bisect_right
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from functools import cached_property
@@ -36,6 +39,7 @@ _MANIFESTS = ("pyproject.toml", "setup.cfg", "setup.py", "package.json")
 _LISTS = re.compile(r"\.(?:toml|cfg|txt|in|json|jsonc|ya?ml)$")
 _AT = re.compile(r"^(?P<file>.+?)(?::\d+|, cell \d+.*|#.*)?$")
 _ON_GITHUB = re.compile(r"github\.com/([\w.-]+)/")
+_CONTENT = re.compile(rb"[0-9a-f]{40,64} (?P<kind>\w+) (?P<size>\d+)\n")  # git cat-file --batch
 
 
 class Package(Protocol):
@@ -82,6 +86,39 @@ class Found:
     unread: list[str] = field(default_factory=list)  # git did not answer about these
 
 
+class OldFiles:
+    """The files of a project as they were in its commits. One git reads all of them."""
+
+    def __init__(self, git: subprocess.Popen[bytes], until: float) -> None:
+        self._git, self._until = git, until
+        self._last: tuple[tuple[str, str], bytes] = (("", ""), b"")
+
+    def read(self, commit: str, file: str) -> bytes:
+        """A file in lower case, b"" when it was not there. TimeoutError when git is silent."""
+        if self._last[0] != (commit, file):
+            self._last = (commit, file), self._content(f"{commit}:./{file}").lower()
+        return self._last[1]
+
+    def _content(self, name: str) -> bytes:
+        git = self._git
+        if git.stdin is None or git.stdout is None or time.monotonic() > self._until:
+            raise TimeoutError
+        if "\n" in name:
+            return b""
+        try:
+            git.stdin.write(name.encode() + b"\n")
+            git.stdin.flush()
+            said = git.stdout.readline()
+            if m := _CONTENT.fullmatch(said):
+                data = git.stdout.read(int(m["size"]) + 1)[:-1]
+                return data if m["kind"] == b"blob" else b""
+        except OSError as e:
+            raise TimeoutError from e
+        if not said.endswith(b" missing\n"):
+            raise TimeoutError
+        return b""
+
+
 class History:
     """Since when the files of a project have each name."""
 
@@ -96,20 +133,59 @@ class History:
 
     @cached_property
     def short(self) -> bool:
-        """Whether the clone does not have the whole history."""
-        return (self._git("rev-parse", "--is-shallow-repository") or "").strip() == "true"
+        """Whether the clone does not have the whole history, or not the old files."""
+        if (self._git("rev-parse", "--is-shallow-repository") or "").strip() == "true":
+            return True
+        return bool(self._git("config", "--get-regexp", r"^remote\..*\.promisor$"))
+
+    def has(self, place: str) -> bool:
+        """Whether a file, or a folder, is in the repository."""
+        return bool(self._git("ls-files", "--", f":(literal){place}"))
+
+    @cached_property
+    def _line(self) -> list[tuple[float, str]]:
+        """The commits of this branch, the oldest first, and since when it was in each one.
+
+        The clocks of the people who commit are not the same, so the times do not always go up.
+        """
+        said = self._git("log", "--first-parent", "--format=%ct %H", "HEAD")
+        if said is None:
+            raise TimeoutError
+        line, least = [], math.inf
+        for when, commit in map(str.split, said.splitlines()):
+            least = min(least, int(when))
+            line.append((least, commit))
+        return line[::-1]
+
+    def commit(self, when: datetime) -> str:
+        """The commit that this branch was in at a moment, "" before the first one."""
+        after = bisect_right(self._line, (when.timestamp(), "g"))
+        return self._line[after - 1][1] if after else ""
+
+    @contextmanager
+    def old_files(self) -> Iterator[OldFiles]:
+        with subprocess.Popen(
+            ["git", "-C", str(self.path), "cat-file", "--batch"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=_env(),
+        ) as git:
+            yield OldFiles(git, self._deadline())
+
+    def _deadline(self) -> float:
+        self.until = self.until or time.monotonic() + _PATIENCE
+        return self.until
 
     def _git(self, *args: str) -> str | None:
         """What git says, or None when it does not know or takes too long."""
-        self.until = self.until or time.monotonic() + _PATIENCE
         try:
             done = subprocess.run(
                 ["git", "-C", str(self.path), *args],
                 capture_output=True,
-                timeout=max(self.until - time.monotonic(), 0.1),
+                timeout=max(self._deadline() - time.monotonic(), 0.1),
                 check=False,
-                # a clone without its old files would go and get them, one by one
-                env={**git_env(), "GIT_NO_LAZY_FETCH": "1"},
+                env=_env(),
             )
         except (OSError, subprocess.SubprocessError):
             return None
@@ -140,6 +216,11 @@ class History:
         files = dict.fromkeys(m["file"] for place in places if (m := _AT.match(place)))
         days = (self._first_day(file, name, npm) for file in list(files)[:_PLACES])
         return min((day for day in days if day), default=None)
+
+
+def _env() -> dict[str, str]:
+    # a clone without its old files would go and get them, one by one
+    return {**git_env(), "GIT_NO_LAZY_FETCH": "1"}
 
 
 def _is_ours(project: Package, manifests: str) -> bool:
