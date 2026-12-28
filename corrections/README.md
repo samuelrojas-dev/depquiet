@@ -11,23 +11,24 @@ commit and the published releases, and sent to GitHub as a correction to its adv
 release to upgrade to. Corrections GitHub has merged are kept here for the record and are no
 longer reported, since the scanners already alert on them.
 
-## Status (December 23, 2026)
+## Status (December 28, 2026)
 
-186 corrections: 23 merged, 6 closed, 157 open. Three of them add a PyPI package that ships the
+186 corrections: 25 merged, 6 closed, 155 open. Three of them add a PyPI package that ships the
 vulnerable Java code but that the advisory does not name: `pyspark` (GHSA-jwp6-cvj8-fw65, high),
 `apache-flink-libraries` (GHSA-2f54-v4hm-fx73, high) and `h2o` (GHSA-qmcv-hh7c-3m56). browser-use's
 GHSA-4vv7-w5fq-6r65 (high) names npm for a bug in the PyPI package. Four more leave out a package that has
 the vulnerable code: Langflow's GHSA-8qpj-27x8-pwpq (critical) names only `langflow`, and the code is also in
 `lfx` and `langflow-base`; the three youki ones, GHSA-j26p-6wx7-f3pw, GHSA-vf95-55w6-qmrf and
 GHSA-4g74-7cff-xcv8 (high), name only the `youki` program, and the code is in `libcontainer`, the Rust
-library it is built on (Snyk already lists that one). GitHub applied four on December 23:
+library it is built on (Snyk already lists that one). GitHub applied two on December 28, Tinyauth's
+GHSA-3q28-qjrv-qr39 (high) and GHSA-xg2q-62g2-cvcm: until then they also flagged the fixed version. It applied four on December 23:
 joi's GHSA-6w3j-5fw6-r9vr and Black's GHSA-3936-cmfr-pm3m, both approved by a maintainer first,
 Grafana's GHSA-q53q-gxq9-mgrj and MinIO's GHSA-2pxw-r47w-4p8c. It applied three on December 22 (Scrapy's
 GHSA-h7wm-ph43-c39p, Coraza's GHSA-w253-m66g-rx24 and http4k's GHSA-p28p-j94q-pg32, after http4k
 corrected its own advisory). Twelve sent that day name a Go version or path that does not exist: four Grafana
 advisories use the prefix `0.0.0-` where Go uses `1.9.2-0.`, and five (three MinIO, one of them
 exploited according to CISA, OpenShift's apiserver-library-go and devfile's registry-library) give
-a date with no commit, so their ranges match no real version; two Tinyauth ones still flag the
+a date with no commit, so their ranges match no real version; two Tinyauth ones flagged the
 fixed version; and Zitadel's GHSA-mwmh-7px9-4c23 puts a version under a `/v2` path Go rejects. GitHub applied seven on December 21: the five
 Handlebars ones, gix's GHSA-q54r-jf2p-rfr2 and LiquidJS's GHSA-9r5m-9576-7f6x. (One of them,
 #12915, shows as closed: GitHub closed it by mistake and applied the change directly.) The 22 added on December 18 start too late:

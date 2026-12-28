@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-wf42-42fg-fg84",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-17T00:00:00Z",
  "upstream": [
   "GHSA-wf42-42fg-fg84"
@@ -92,9 +92,7 @@
       ]
      }
     ],
-    "database_specific": {
-     "last_known_affected_version_range": "<= 11.1.15"
-    }
+    "last_known_affected_version_range": "<= 11.1.15"
    }
   ],
   "upstream_modified": "2026-03-20T21:21:43Z"

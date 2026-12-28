@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-3q28-qjrv-qr39",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-22T00:00:00Z",
  "upstream": [
   "GHSA-3q28-qjrv-qr39"
@@ -40,8 +40,8 @@
   }
  ],
  "database_specific": {
-  "status": "open",
-  "merged": null,
+  "status": "merged",
+  "merged": "2026-12-28",
   "confirmed_by_maintainer": false,
   "severity": "HIGH",
   "upstream_affected": [
@@ -58,13 +58,15 @@
         "introduced": "0"
        },
        {
-        "fixed": "1.0.1-20260311144920-9eb2d33064b7"
+        "fixed": "1.0.1-0.20260311144920-9eb2d33064b7"
        }
       ]
      }
     ]
    }
   ],
-  "upstream_modified": "2026-03-13T13:35:22Z"
- }
+  "upstream_modified": "2026-12-28T15:48:18Z",
+  "closed": null
+ },
+ "withdrawn": "2026-12-28T00:00:00Z"
 }

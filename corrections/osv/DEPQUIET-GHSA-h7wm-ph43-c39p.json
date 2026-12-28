@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-h7wm-ph43-c39p",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-12T00:00:00Z",
  "upstream": [
   "GHSA-h7wm-ph43-c39p"
@@ -62,14 +62,14 @@
         "introduced": "0.7"
        },
        {
-        "last_affected": "2.15.2"
+        "fixed": "2.20.0"
        }
       ]
      }
     ]
    }
   ],
-  "upstream_modified": "2026-05-20T22:25:25Z",
+  "upstream_modified": "2026-12-22T15:46:05Z",
   "closed": null
  },
  "withdrawn": "2026-12-22T00:00:00Z"

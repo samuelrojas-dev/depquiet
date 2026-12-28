@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-w253-m66g-rx24",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-20T00:00:00Z",
  "upstream": [
   "GHSA-w253-m66g-rx24"
@@ -67,7 +67,7 @@
       "type": "ECOSYSTEM",
       "events": [
        {
-        "introduced": "3.0.4"
+        "introduced": "0"
        },
        {
         "fixed": "3.8.1"
@@ -77,7 +77,7 @@
     ]
    }
   ],
-  "upstream_modified": "2026-10-08T17:51:53Z",
+  "upstream_modified": "2026-12-22T16:06:44Z",
   "closed": null
  },
  "withdrawn": "2026-12-22T00:00:00Z"

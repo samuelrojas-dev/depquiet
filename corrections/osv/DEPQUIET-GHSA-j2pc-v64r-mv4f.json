@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-j2pc-v64r-mv4f",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-17T00:00:00Z",
  "upstream": [
   "GHSA-j2pc-v64r-mv4f"
@@ -89,9 +89,7 @@
       ]
      }
     ],
-    "database_specific": {
-     "last_known_affected_version_range": "<= 4.0.1"
-    }
+    "last_known_affected_version_range": "<= 4.0.1"
    },
    {
     "package": {

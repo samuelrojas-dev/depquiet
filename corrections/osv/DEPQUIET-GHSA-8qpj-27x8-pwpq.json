@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-8qpj-27x8-pwpq",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-23T00:00:00Z",
  "upstream": [
   "GHSA-8qpj-27x8-pwpq"
@@ -111,6 +111,6 @@
     ]
    }
   ],
-  "upstream_modified": "2026-10-15T14:56:15Z"
+  "upstream_modified": "2026-10-06T13:38:28Z"
  }
 }

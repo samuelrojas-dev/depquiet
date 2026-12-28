@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-18",
+ "checked": "2026-12-28",
  "corrections": [
   {
    "id": "GHSA-9r6g-266r-89x4",
@@ -4770,7 +4770,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-05-20T22:25:25Z",
+    "modified": "2026-12-22T15:46:05Z",
     "affected": [
      {
       "package": {
@@ -4785,7 +4785,7 @@
           "introduced": "0.7"
          },
          {
-          "last_affected": "2.15.2"
+          "fixed": "2.20.0"
          }
         ]
        }
@@ -5348,7 +5348,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-03-30T13:53:35Z",
+    "modified": "2026-12-21T16:29:08Z",
     "affected": [
      {
       "package": {
@@ -5363,7 +5363,7 @@
           "introduced": "0"
          },
          {
-          "last_affected": "10.24.0"
+          "fixed": "10.25.1"
          }
         ]
        }
@@ -6544,11 +6544,11 @@
     }
    ],
    "upstream": {
-    "modified": "2026-08-17T21:59:09Z",
+    "modified": "2026-12-18T16:48:04Z",
     "affected": [
      {
       "package": {
-       "ecosystem": "npm",
+       "ecosystem": "PyPI",
        "name": "mlflow"
       },
       "ranges": [
@@ -7581,9 +7581,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 1.2.9"
-      }
+      "last_known_affected_version_range": "<= 1.2.9"
      }
     ]
    }
@@ -7683,9 +7681,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 1.2.9"
-      }
+      "last_known_affected_version_range": "<= 1.2.9"
      }
     ]
    }
@@ -7785,9 +7781,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 1.2.9"
-      }
+      "last_known_affected_version_range": "<= 1.2.9"
      }
     ]
    }
@@ -7887,9 +7881,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 1.2.9"
-      }
+      "last_known_affected_version_range": "<= 1.2.9"
      }
     ]
    }
@@ -7989,9 +7981,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 1.2.9"
-      }
+      "last_known_affected_version_range": "<= 1.2.9"
      }
     ]
    }
@@ -8859,9 +8849,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 1.2.10"
-      }
+      "last_known_affected_version_range": "<= 1.2.10"
      }
     ]
    }
@@ -9638,9 +9626,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 7.1.8"
-      }
+      "last_known_affected_version_range": "<= 7.1.8"
      }
     ]
    }
@@ -9704,9 +9690,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 0.12.4"
-      }
+      "last_known_affected_version_range": "<= 0.12.4"
      }
     ]
    }
@@ -9852,9 +9836,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 11.1.15"
-      }
+      "last_known_affected_version_range": "<= 11.1.15"
      }
     ]
    }
@@ -10443,9 +10425,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 0.53.6"
-      }
+      "last_known_affected_version_range": "<= 0.53.6"
      }
     ]
    }
@@ -10506,9 +10486,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 3.10.1"
-      }
+      "last_known_affected_version_range": "<= 3.10.1"
      }
     ]
    }
@@ -10705,9 +10683,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 0.5.3"
-      }
+      "last_known_affected_version_range": "<= 0.5.3"
      }
     ]
    }
@@ -11035,9 +11011,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 1.17.0"
-      }
+      "last_known_affected_version_range": "<= 1.17.0"
      }
     ]
    }
@@ -11116,7 +11090,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-09-24T14:47:12Z",
+    "modified": "2026-12-22T15:58:57Z",
     "affected": [
      {
       "package": {
@@ -11150,7 +11124,7 @@
           "introduced": "5.0.0.0"
          },
          {
-          "fixed": "5.42.0.0"
+          "last_affected": "5.47.0.0"
          }
         ]
        }
@@ -11166,10 +11140,10 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "4.0.0.0"
+          "introduced": "0"
          },
          {
-          "fixed": "4.51.0.0"
+          "last_affected": "4.48.2.0"
          }
         ]
        }
@@ -11256,9 +11230,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 4.0.1"
-      }
+      "last_known_affected_version_range": "<= 4.0.1"
      },
      {
       "package": {
@@ -11799,7 +11771,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-08-03T20:35:16Z",
+    "modified": "2026-12-23T15:53:53Z",
     "affected": [
      {
       "package": {
@@ -11811,7 +11783,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "24.3.0"
+          "introduced": "24.1.1"
          },
          {
           "fixed": "26.3.1"
@@ -11859,7 +11831,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-03-27T21:52:17Z",
+    "modified": "2026-12-21T16:42:05Z",
     "affected": [
      {
       "package": {
@@ -11871,7 +11843,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "4.0.0"
+          "introduced": "3.0.0"
          },
          {
           "fixed": "4.7.9"
@@ -11879,9 +11851,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 4.7.8"
-      }
+      "last_known_affected_version_range": "<= 4.7.8"
      }
     ]
    }
@@ -11922,7 +11892,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-03-30T20:08:33Z",
+    "modified": "2026-12-21T16:42:14Z",
     "affected": [
      {
       "package": {
@@ -11934,7 +11904,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "4.0.0"
+          "introduced": "3.0.0"
          },
          {
           "fixed": "4.7.9"
@@ -11942,9 +11912,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 4.7.8"
-      }
+      "last_known_affected_version_range": "<= 4.7.8"
      }
     ]
    }
@@ -11985,7 +11953,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-03-27T21:52:02Z",
+    "modified": "2026-12-21T16:42:18Z",
     "affected": [
      {
       "package": {
@@ -11997,7 +11965,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "4.0.0"
+          "introduced": "3.0.0"
          },
          {
           "fixed": "4.7.9"
@@ -12045,7 +12013,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-03-30T20:08:52Z",
+    "modified": "2026-12-21T16:41:08Z",
     "affected": [
      {
       "package": {
@@ -12057,7 +12025,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "4.0.0"
+          "introduced": "0"
          },
          {
           "fixed": "4.7.9"
@@ -12065,9 +12033,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 4.7.8"
-      }
+      "last_known_affected_version_range": "<= 4.7.8"
      }
     ]
    }
@@ -12108,7 +12074,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-10-08T17:52:37Z",
+    "modified": "2026-12-21T16:35:55Z",
     "affected": [
      {
       "package": {
@@ -12120,7 +12086,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "4.0.0"
+          "introduced": "0"
          },
          {
           "fixed": "4.7.10"
@@ -12128,9 +12094,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 4.7.9"
-      }
+      "last_known_affected_version_range": "<= 4.7.9"
      }
     ]
    }
@@ -12311,9 +12275,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 1.6.6"
-      }
+      "last_known_affected_version_range": "<= 1.6.6"
      }
     ]
    }
@@ -12352,7 +12314,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-10-23T20:52:28Z",
+    "modified": "2026-12-21T16:49:06Z",
     "affected": [
      {
       "package": {
@@ -12364,7 +12326,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "0.88.0"
+          "introduced": "0.63.0"
          },
          {
           "fixed": "0.90.0"
@@ -12372,9 +12334,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 0.89.0"
-      }
+      "last_known_affected_version_range": "<= 0.89.0"
      }
     ]
    }
@@ -12956,7 +12916,8 @@
          }
         ]
        }
-      ]
+      ],
+      "last_known_affected_version_range": "<= 4.17.23"
      },
      {
       "package": {
@@ -12975,7 +12936,8 @@
          }
         ]
        }
-      ]
+      ],
+      "last_known_affected_version_range": "<= 4.17.23"
      },
      {
       "package": {
@@ -12994,7 +12956,8 @@
          }
         ]
        }
-      ]
+      ],
+      "last_known_affected_version_range": "<= 4.17.23"
      },
      {
       "package": {
@@ -13093,7 +13056,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-09-08T20:55:58Z",
+    "modified": "2026-12-23T15:43:56Z",
     "affected": [
      {
       "package": {
@@ -13105,7 +13068,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "17.2.0"
+          "introduced": "17.1.1"
          },
          {
           "fixed": "17.13.6"
@@ -13229,7 +13192,8 @@
          }
         ]
        }
-      ]
+      ],
+      "last_known_affected_version_range": "<= 5.2.1"
      }
     ]
    },
@@ -13387,7 +13351,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-10-08T17:51:53Z",
+    "modified": "2026-12-22T16:06:44Z",
     "affected": [
      {
       "package": {
@@ -13399,7 +13363,7 @@
         "type": "ECOSYSTEM",
         "events": [
          {
-          "introduced": "3.0.4"
+          "introduced": "0"
          },
          {
           "fixed": "3.8.1"
@@ -13630,7 +13594,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-05-06T18:37:38Z",
+    "modified": "2026-12-23T16:02:15Z",
     "affected": [
      {
       "package": {
@@ -13645,7 +13609,7 @@
           "introduced": "0"
          },
          {
-          "fixed": "0.0.0-20250521183405-c7a690348df7"
+          "fixed": "1.9.2-0.20250521183405-c7a690348df7"
          }
         ]
        }
@@ -13879,8 +13843,8 @@
    "path": "2026/03/GHSA-3q28-qjrv-qr39/GHSA-3q28-qjrv-qr39.json",
    "found": "2026-12-22",
    "correction": "https://github.com/github/advisory-database/pull/13100",
-   "status": "open",
-   "merged": null,
+   "status": "merged",
+   "merged": "2026-12-28",
    "confirmed_by_maintainer": false,
    "severity": "HIGH",
    "summary": "Tinyauth vulnerable to TOTP/2FA bypass via OIDC authorize endpoint",
@@ -13908,7 +13872,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-03-13T13:35:22Z",
+    "modified": "2026-12-28T15:48:18Z",
     "affected": [
      {
       "package": {
@@ -13923,7 +13887,7 @@
           "introduced": "0"
          },
          {
-          "fixed": "1.0.1-20260311144920-9eb2d33064b7"
+          "fixed": "1.0.1-0.20260311144920-9eb2d33064b7"
          }
         ]
        }
@@ -13937,8 +13901,8 @@
    "path": "2026/03/GHSA-xg2q-62g2-cvcm/GHSA-xg2q-62g2-cvcm.json",
    "found": "2026-12-22",
    "correction": "https://github.com/github/advisory-database/pull/13101",
-   "status": "open",
-   "merged": null,
+   "status": "merged",
+   "merged": "2026-12-28",
    "confirmed_by_maintainer": false,
    "severity": "MODERATE",
    "summary": "Tinyauth's OIDC authorization codes are not bound to client on token exchange",
@@ -13968,7 +13932,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-03-24T21:11:30Z",
+    "modified": "2026-12-28T15:54:41Z",
     "affected": [
      {
       "package": {
@@ -13983,7 +13947,7 @@
           "introduced": "0"
          },
          {
-          "fixed": "1.0.1-20260311144920-9eb2d33064b7"
+          "fixed": "1.0.1-0.20260311144920-9eb2d33064b7"
          }
         ]
        }
@@ -14028,7 +13992,7 @@
     }
    ],
    "upstream": {
-    "modified": "2025-10-22T19:20:02Z",
+    "modified": "2026-12-23T16:05:11Z",
     "affected": [
      {
       "package": {
@@ -14043,7 +14007,7 @@
           "introduced": "0"
          },
          {
-          "fixed": "0.0.0-202303200415"
+          "fixed": "0.0.0-20230320041520-67f4ba154a27"
          }
         ]
        }
@@ -15356,9 +15320,7 @@
         ]
        }
       ],
-      "database_specific": {
-       "last_known_affected_version_range": "<= 0.7.2"
-      }
+      "last_known_affected_version_range": "<= 0.7.2"
      }
     ]
    }
@@ -15618,7 +15580,7 @@
     }
    ],
    "upstream": {
-    "modified": "2026-10-15T14:56:15Z",
+    "modified": "2026-10-06T13:38:28Z",
     "affected": [
      {
       "package": {

@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-vrw8-fxc6-2r93",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-20T00:00:00Z",
  "upstream": [
   "GHSA-vrw8-fxc6-2r93"
@@ -85,7 +85,8 @@
        }
       ]
      }
-    ]
+    ],
+    "last_known_affected_version_range": "<= 5.2.1"
    }
   ],
   "upstream_modified": "2026-10-02T23:17:44Z"

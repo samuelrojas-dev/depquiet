@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-vwcg-c828-9822",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-16T00:00:00Z",
  "upstream": [
   "GHSA-vwcg-c828-9822"
@@ -104,9 +104,7 @@
       ]
      }
     ],
-    "database_specific": {
-     "last_known_affected_version_range": "<= 1.2.9"
-    }
+    "last_known_affected_version_range": "<= 1.2.9"
    }
   ],
   "upstream_modified": "2026-02-10T02:56:42Z"

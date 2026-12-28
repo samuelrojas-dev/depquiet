@@ -1,6 +1,6 @@
 {
  "license": "CC-BY-4.0: depquiet advisory corrections by Samuel Rojas. Includes data from the GitHub Advisory Database (CC-BY-4.0). See corrections/LICENSE.md.",
- "checked": "2026-12-18",
+ "checked": "2026-12-28",
  "corrections": [
   {
    "id": "GHSA-9r6g-266r-89x4",
@@ -4230,7 +4230,7 @@
          "introduced": "0.7"
         },
         {
-         "last_affected": "2.15.2"
+         "fixed": "2.20.0"
         }
        ]
       }
@@ -4718,7 +4718,7 @@
          "introduced": "0"
         },
         {
-         "last_affected": "10.24.0"
+         "fixed": "10.25.1"
         }
        ]
       }
@@ -5783,7 +5783,7 @@
    "upstream_affected": [
     {
      "package": {
-      "ecosystem": "npm",
+      "ecosystem": "PyPI",
       "name": "mlflow"
      },
      "ranges": [
@@ -6691,9 +6691,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 1.2.9"
-     }
+     "last_known_affected_version_range": "<= 1.2.9"
     }
    ]
   },
@@ -6785,9 +6783,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 1.2.9"
-     }
+     "last_known_affected_version_range": "<= 1.2.9"
     }
    ]
   },
@@ -6879,9 +6875,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 1.2.9"
-     }
+     "last_known_affected_version_range": "<= 1.2.9"
     }
    ]
   },
@@ -6973,9 +6967,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 1.2.9"
-     }
+     "last_known_affected_version_range": "<= 1.2.9"
     }
    ]
   },
@@ -7067,9 +7059,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 1.2.9"
-     }
+     "last_known_affected_version_range": "<= 1.2.9"
     }
    ]
   },
@@ -7865,9 +7855,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 1.2.10"
-     }
+     "last_known_affected_version_range": "<= 1.2.10"
     }
    ]
   },
@@ -8580,9 +8568,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 7.1.8"
-     }
+     "last_known_affected_version_range": "<= 7.1.8"
     }
    ]
   },
@@ -8636,9 +8622,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 0.12.4"
-     }
+     "last_known_affected_version_range": "<= 0.12.4"
     }
    ]
   },
@@ -8764,9 +8748,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 11.1.15"
-     }
+     "last_known_affected_version_range": "<= 11.1.15"
     }
    ]
   },
@@ -9295,9 +9277,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 0.53.6"
-     }
+     "last_known_affected_version_range": "<= 0.53.6"
     }
    ]
   },
@@ -9348,9 +9328,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 3.10.1"
-     }
+     "last_known_affected_version_range": "<= 3.10.1"
     }
    ]
   },
@@ -9527,9 +9505,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 0.5.3"
-     }
+     "last_known_affected_version_range": "<= 0.5.3"
     }
    ]
   },
@@ -9783,9 +9759,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 1.17.0"
-     }
+     "last_known_affected_version_range": "<= 1.17.0"
     }
    ]
   },
@@ -9888,7 +9862,7 @@
          "introduced": "5.0.0.0"
         },
         {
-         "fixed": "5.42.0.0"
+         "last_affected": "5.47.0.0"
         }
        ]
       }
@@ -9904,10 +9878,10 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "4.0.0.0"
+         "introduced": "0"
         },
         {
-         "fixed": "4.51.0.0"
+         "last_affected": "4.48.2.0"
         }
        ]
       }
@@ -9984,9 +9958,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 4.0.1"
-     }
+     "last_known_affected_version_range": "<= 4.0.1"
     },
     {
      "package": {
@@ -10460,7 +10432,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "24.3.0"
+         "introduced": "24.1.1"
         },
         {
          "fixed": "26.3.1"
@@ -10510,7 +10482,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "4.0.0"
+         "introduced": "3.0.0"
         },
         {
          "fixed": "4.7.9"
@@ -10518,9 +10490,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 4.7.8"
-     }
+     "last_known_affected_version_range": "<= 4.7.8"
     }
    ]
   },
@@ -10563,7 +10533,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "4.0.0"
+         "introduced": "3.0.0"
         },
         {
          "fixed": "4.7.9"
@@ -10571,9 +10541,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 4.7.8"
-     }
+     "last_known_affected_version_range": "<= 4.7.8"
     }
    ]
   },
@@ -10616,7 +10584,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "4.0.0"
+         "introduced": "3.0.0"
         },
         {
          "fixed": "4.7.9"
@@ -10666,7 +10634,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "4.0.0"
+         "introduced": "0"
         },
         {
          "fixed": "4.7.9"
@@ -10674,9 +10642,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 4.7.8"
-     }
+     "last_known_affected_version_range": "<= 4.7.8"
     }
    ]
   },
@@ -10719,7 +10685,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "4.0.0"
+         "introduced": "0"
         },
         {
          "fixed": "4.7.10"
@@ -10727,9 +10693,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 4.7.9"
-     }
+     "last_known_affected_version_range": "<= 4.7.9"
     }
    ]
   },
@@ -10880,9 +10844,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 1.6.6"
-     }
+     "last_known_affected_version_range": "<= 1.6.6"
     }
    ]
   },
@@ -10925,7 +10887,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "0.88.0"
+         "introduced": "0.63.0"
         },
         {
          "fixed": "0.90.0"
@@ -10933,9 +10895,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 0.89.0"
-     }
+     "last_known_affected_version_range": "<= 0.89.0"
     }
    ]
   },
@@ -11437,7 +11397,8 @@
         }
        ]
       }
-     ]
+     ],
+     "last_known_affected_version_range": "<= 4.17.23"
     },
     {
      "package": {
@@ -11456,7 +11417,8 @@
         }
        ]
       }
-     ]
+     ],
+     "last_known_affected_version_range": "<= 4.17.23"
     },
     {
      "package": {
@@ -11475,7 +11437,8 @@
         }
        ]
       }
-     ]
+     ],
+     "last_known_affected_version_range": "<= 4.17.23"
     },
     {
      "package": {
@@ -11575,7 +11538,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "17.2.0"
+         "introduced": "17.1.1"
         },
         {
          "fixed": "17.13.6"
@@ -11689,7 +11652,8 @@
         }
        ]
       }
-     ]
+     ],
+     "last_known_affected_version_range": "<= 5.2.1"
     }
    ]
   },
@@ -11820,7 +11784,7 @@
        "type": "ECOSYSTEM",
        "events": [
         {
-         "introduced": "3.0.4"
+         "introduced": "0"
         },
         {
          "fixed": "3.8.1"
@@ -12011,7 +11975,7 @@
          "introduced": "0"
         },
         {
-         "fixed": "0.0.0-20250521183405-c7a690348df7"
+         "fixed": "1.9.2-0.20250521183405-c7a690348df7"
         }
        ]
       }
@@ -12209,7 +12173,7 @@
   },
   {
    "id": "GHSA-3q28-qjrv-qr39",
-   "status": "open",
+   "status": "merged",
    "severity": "HIGH",
    "note": "The fixed version lacks the 0. Go puts in this pseudo-version: proxy.golang.org resolves 9eb2d33064b7 to v1.0.1-0.20260311144920-9eb2d33064b7, which sorts before the listed 1.0.1-20260311144920-9eb2d33064b7, so the fixed version itself is still reported as vulnerable.",
    "correction": "https://github.com/github/advisory-database/pull/13100",
@@ -12249,7 +12213,7 @@
          "introduced": "0"
         },
         {
-         "fixed": "1.0.1-20260311144920-9eb2d33064b7"
+         "fixed": "1.0.1-0.20260311144920-9eb2d33064b7"
         }
        ]
       }
@@ -12259,7 +12223,7 @@
   },
   {
    "id": "GHSA-xg2q-62g2-cvcm",
-   "status": "open",
+   "status": "merged",
    "severity": "MODERATE",
    "note": "The fixed version lacks the 0. Go puts in this pseudo-version: proxy.golang.org resolves 9eb2d33064b7 to v1.0.1-0.20260311144920-9eb2d33064b7, which sorts before the listed 1.0.1-20260311144920-9eb2d33064b7, so the fixed version itself is still reported as vulnerable.",
    "correction": "https://github.com/github/advisory-database/pull/13101",
@@ -12299,7 +12263,7 @@
          "introduced": "0"
         },
         {
-         "fixed": "1.0.1-20260311144920-9eb2d33064b7"
+         "fixed": "1.0.1-0.20260311144920-9eb2d33064b7"
         }
        ]
       }
@@ -12349,7 +12313,7 @@
          "introduced": "0"
         },
         {
-         "fixed": "0.0.0-202303200415"
+         "fixed": "0.0.0-20230320041520-67f4ba154a27"
         }
        ]
       }
@@ -13525,9 +13489,7 @@
        ]
       }
      ],
-     "database_specific": {
-      "last_known_affected_version_range": "<= 0.7.2"
-     }
+     "last_known_affected_version_range": "<= 0.7.2"
     }
    ]
   },

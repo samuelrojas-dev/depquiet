@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-xw65-4hp5-5hc7",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-18T00:00:00Z",
  "upstream": [
   "GHSA-xw65-4hp5-5hc7"
@@ -59,7 +59,7 @@
       "type": "ECOSYSTEM",
       "events": [
        {
-        "introduced": "4.0.0"
+        "introduced": "0"
        },
        {
         "fixed": "4.7.10"
@@ -67,12 +67,10 @@
       ]
      }
     ],
-    "database_specific": {
-     "last_known_affected_version_range": "<= 4.7.9"
-    }
+    "last_known_affected_version_range": "<= 4.7.9"
    }
   ],
-  "upstream_modified": "2026-10-08T17:52:37Z",
+  "upstream_modified": "2026-12-21T16:35:55Z",
   "closed": null
  },
  "withdrawn": "2026-12-21T00:00:00Z"

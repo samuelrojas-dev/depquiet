@@ -387,7 +387,7 @@ Runs locally, no account, MIT. All inputs: [Supported inputs](https://github.com
   write-up](https://dev.to/samuelrojasdev/your-vulnerability-scanner-says-clean-sometimes-its-wrong-and-heres-why-2n9c)).
 - **Advisories with a wrong range.** Every scan checks your lockfiles, offline, against the [advisory ranges the study
   found wrong](https://github.com/samuelrojas-dev/depquiet/blob/main/corrections/README.md): 174 corrections sent to
-  GitHub (23 merged so far, 6 withdrawn), 17 confirmed by the package's maintainer, plus 12 of other people's that it
+  GitHub (25 merged so far, 6 withdrawn), 17 confirmed by the package's maintainer, plus 12 of other people's that it
   checked and confirmed. For the ones still open, it names the release to upgrade to while GitHub reviews them. They
   are also published as OSV records. A [study of 12,943 advisory
   entries](https://github.com/samuelrojas-dev/depquiet/tree/main/research/2026-12-fixed-versions) found 12 more whose

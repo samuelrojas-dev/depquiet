@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-q54r-jf2p-rfr2",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-18T00:00:00Z",
  "upstream": [
   "GHSA-q54r-jf2p-rfr2"
@@ -55,7 +55,7 @@
       "type": "ECOSYSTEM",
       "events": [
        {
-        "introduced": "0.88.0"
+        "introduced": "0.63.0"
        },
        {
         "fixed": "0.90.0"
@@ -63,12 +63,10 @@
       ]
      }
     ],
-    "database_specific": {
-     "last_known_affected_version_range": "<= 0.89.0"
-    }
+    "last_known_affected_version_range": "<= 0.89.0"
    }
   ],
-  "upstream_modified": "2026-10-23T20:52:28Z",
+  "upstream_modified": "2026-12-21T16:49:06Z",
   "closed": null
  },
  "withdrawn": "2026-12-21T00:00:00Z"

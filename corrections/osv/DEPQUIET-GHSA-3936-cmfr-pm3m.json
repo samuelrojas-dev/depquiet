@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-3936-cmfr-pm3m",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-18T00:00:00Z",
  "upstream": [
   "GHSA-3936-cmfr-pm3m"
@@ -63,7 +63,7 @@
       "type": "ECOSYSTEM",
       "events": [
        {
-        "introduced": "24.3.0"
+        "introduced": "24.1.1"
        },
        {
         "fixed": "26.3.1"
@@ -73,7 +73,7 @@
     ]
    }
   ],
-  "upstream_modified": "2026-08-03T20:35:16Z",
+  "upstream_modified": "2026-12-23T15:53:53Z",
   "closed": null
  },
  "withdrawn": "2026-12-23T00:00:00Z"

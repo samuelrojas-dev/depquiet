@@ -1,7 +1,7 @@
 {
  "schema_version": "1.7.0",
  "id": "DEPQUIET-GHSA-gqch-g4w5-7qcw",
- "modified": "2026-12-18T00:00:00Z",
+ "modified": "2026-12-28T00:00:00Z",
  "published": "2026-12-16T00:00:00Z",
  "upstream": [
   "GHSA-gqch-g4w5-7qcw"
@@ -51,7 +51,7 @@
   "upstream_affected": [
    {
     "package": {
-     "ecosystem": "npm",
+     "ecosystem": "PyPI",
      "name": "mlflow"
     },
     "ranges": [
@@ -69,7 +69,7 @@
     ]
    }
   ],
-  "upstream_modified": "2026-08-17T21:59:09Z",
+  "upstream_modified": "2026-12-18T16:48:04Z",
   "closed": null
  },
  "withdrawn": "2026-12-18T00:00:00Z"

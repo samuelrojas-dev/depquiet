@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.137.2] - 2026-12-28
+
+### Changed
+- GitHub applied two more corrections to its advisories: Tinyauth's GHSA-3q28-qjrv-qr39 (high) and GHSA-xg2q-62g2-cvcm no longer
+  flag the release that fixes them (github/advisory-database#13100 and #13101). depquiet stops reporting them, because the other
+  scanners have the right range now. That makes 25 merged ([corrections](corrections/README.md)).
+
 ## [0.137.1] - 2026-12-28
 
 ### Fixed
