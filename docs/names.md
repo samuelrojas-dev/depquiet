@@ -293,6 +293,9 @@ A link that people only read is not one of these.
 
 An address with a whole commit (40 letters and numbers) is left out: nobody can make another repository that has the same commit.
 A tag or a branch is not enough, because whoever has the repository chooses what they are.
+The actions of a workflow that is in the [lock file of GitHub
+Actions](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles) are left out too: it has the number of
+each repository and of its owner, and GitHub compares them in every run.
 
 It asks GitHub two things, and needs no token: where the address leads, and, when that is to somebody else or nowhere, whether the
 account of the address is still there.
@@ -500,6 +503,9 @@ questions to a connection before it stops for a while. Then depquiet says which 
   private.
 - **An account of GitHub is newer than your file.** Write the new address, and a whole commit after it. If the account leads
   nowhere else, do not install what is there now to see what it is. When you know that the same people have it, use `--accept`.
+- **An action of your workflows is at an old address.** Write the new one, and then `gh actions-lock` writes the
+  [lock file](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies), so that it does not happen
+  again.
 - **It was malware.** Correct the name today: npm keeps the old one, so you can do it in public. Then look for the old package where
   people followed your files in those days: `npm ls acme-deploy`, the lockfiles, `~/.npm/_npx`, the logs of the CI. If it was
   installed, take the secrets of that computer as known, and change them.

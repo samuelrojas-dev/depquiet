@@ -30,7 +30,7 @@ import time
 import urllib.parse
 from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -39,8 +39,8 @@ from pathlib import Path
 from typing import Any
 
 from depquiet.dependabot_check import repository
-from depquiet.filters.reachability import _source_files, is_test_path
-from depquiet.installcommands import _BARE, _IMAGE, _LARGEST, _PAST, _WRITTEN
+from depquiet.filters.reachability import _source_files
+from depquiet.installcommands import _BARE, _IMAGE, _LARGEST, _WRITTEN, is_left_out
 from depquiet.pypi import Registry, Unanswered, _connect
 from depquiet.taken import History
 
@@ -64,6 +64,11 @@ _AGENT = re.compile(
 )
 _USES = re.compile(rf"^\s*(?:-\s*)?uses:\s*[\"']?{_THERE}(?:/[^@\s\"']*)?(?P<at>@[^\s\"'#]+)")
 _HOOK = re.compile(rf"^\s*(?:-\s*)?repo:\s*[\"']?{_HUB}{_THERE}{_END}")
+_LOCK = Path(".github/workflows/actions.lock")  # gh actions-lock writes it
+_LOCKED = re.compile(
+    r"\s*(?:['\"]?(?P<file>\.github/workflows/[^'\":]+)['\"]?:"
+    r"|-\s*['\"]?(?P<repository>[\w.-]+/[\w.-]+)(?:/[^@'\"]*)?@(?P<ref>[^'\"\s]+))"
+)
 # In a package.json, where the package comes from: that installs nothing.
 _ABOUT = re.compile(r"\"(?:url|repository|homepage|bugs)\"\s*:\s*\"$")
 _QUICK = re.compile(rb"github|uses:|(?:marketplace|skills\S*)\s+add")
@@ -408,8 +413,11 @@ class Found:
     asked: int = 0
 
 
-def used(text: str, path: Path) -> Iterator[tuple[str, int]]:
-    """Each repository that a file takes code from without saying which commit, and its line."""
+def used(text: str, path: Path, locked: Collection[str] = ()) -> Iterator[tuple[str, int]]:
+    """Each repository that a file takes code from without saying which commit, and its line.
+
+    ``locked`` has the actions that the lock file of GitHub Actions has for this workflow.
+    """
     lines = text.splitlines()
     workflow = path.suffix in (".yml", ".yaml")
     kinds = (*_KINDS, _AGENT) + ((_USES,) if workflow else ())
@@ -429,8 +437,31 @@ def used(text: str, path: Path) -> Iterator[tuple[str, int]]:
                 owner, repo = m["owner"], m["repo"].rstrip(".")  # the end of a sentence
                 if _ABOUT.search(line, 0, m.start()):
                     continue
+                if f"{owner}/{repo}{near['at']}".lower() in locked and "/.github/" not in m[0]:
+                    continue
                 if repo and not _COMMIT.search(near["at"]) and not _is_shown(owner, repo):
                     yield f"{owner}/{repo}", number
+
+
+def _locked(project: Path) -> dict[str, set[str]]:
+    """The actions of each workflow that are in the lock file of GitHub Actions, as acme/tool@v1.
+
+    It has the commit of each one, and the numbers of the repository and of its owner, which GitHub
+    compares in every run. It does not protect the calls to a workflow of another repository.
+    """
+    try:
+        text = (project / _LOCK).read_text("utf-8", "replace")
+    except OSError:
+        return {}
+    found: dict[str, set[str]] = defaultdict(set)
+    workflow = ""
+    for line in re.split(r"^dependencies:", text, maxsplit=1, flags=re.M)[0].splitlines():
+        if m := _LOCKED.match(line):
+            if m["file"]:
+                workflow = m["file"]
+            else:
+                found[workflow].add(f"{m['repository']}@{m['ref']}".lower())
+    return found
 
 
 def _is_shown(owner: str, repo: str) -> bool:
@@ -441,12 +472,13 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str
     """owner/repository -> the places that take code from it, without the tests."""
     found: dict[str, list[str]] = defaultdict(list)
     spelled: dict[str, str] = {}
+    locked = _locked(project)
     for path in sorted(_source_files(project, _WRITTEN, also=_IMAGE)):
         rel = path.relative_to(project)
-        if (path.suffix == "" and not _BARE.match(path.name)) or _PAST.match(path.name):
+        if (path.suffix == "" and not _BARE.match(path.name)) or is_left_out(rel):
             continue
         place = rel.as_posix()
-        if is_test_path(rel) or any(fnmatch(place, pattern) for pattern in exclude):
+        if any(fnmatch(place, pattern) for pattern in exclude):
             continue
         try:
             data = path.read_bytes()
@@ -454,7 +486,7 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str
             continue
         if len(data) > _LARGEST or not _QUICK.search(data):
             continue
-        for name, line in used(data.decode("utf-8", "replace"), path):
+        for name, line in used(data.decode("utf-8", "replace"), path, locked.get(place, ())):
             places = found[spelled.setdefault(name.lower(), name)]
             if f"{place}:{line}" not in places:
                 places.append(f"{place}:{line}")

@@ -17,7 +17,7 @@ from typing import Any, ClassVar
 
 import pytest
 
-from depquiet import installcommands, names, pypi, pyrequirements
+from depquiet import installcommands, names, pypi, pyrequirements, repositories
 from depquiet.cli import main
 from depquiet.scanners import ScanError
 
@@ -435,6 +435,35 @@ def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> 
     }
     assert "Your files tell people to install names that PyPI does not have:" in text(tmp_path)
     assert not names.read(tmp_path, exclude=["README.md", "src/*", "*.ipynb"]).found
+
+
+@pytest.mark.parametrize(
+    ("place", "is_read"),
+    [
+        ("CHANGELOG.md", False),
+        ("docs/upgrading.rst", False),
+        (".github/RELEASE_NOTES.md", False),
+        ("changelogs/changelog.yaml", False),
+        (".github/workflows/changelog.yml", True),
+        (".github/workflows/release.yml", True),  # it has the keys to publish
+        ("scripts/release.sh", True),
+        ("app/migrate.py", True),
+        ("docs/new.md", True),
+        ("tests/setup.sh", False),
+        ("build/setup.sh", False),
+        (".github/actions/test/action.yml", True),  # it runs with the keys of the project
+        (".github/actions/build/action.yml", True),
+        (".github/actions/build/dist/index.js", False),
+    ],
+)
+def test_what_is_left_out(index: Index, tmp_path: Path, place: str, is_read: bool) -> None:
+    """The tests, and what is about older versions. A workflow is not one of these."""
+    text = "run: pip install acme-typo && git clone https://github.com/acme-dev/tool\n"
+    (tmp_path / place).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / place).write_text(text)
+    commands = {name for _, c in installcommands.in_project(tmp_path) for name in c.names}
+    assert commands == ({"acme-typo"} if is_read else set())
+    assert set(repositories.in_project(tmp_path)) == ({"acme-dev/tool"} if is_read else set())
 
 
 @pytest.mark.parametrize(

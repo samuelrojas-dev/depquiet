@@ -20,11 +20,20 @@ Somebody has the name already.
 - With a token in `GITHUB_TOKEN`, `GH_TOKEN` or `DEPQUIET_GITHUB_TOKEN`, the check of a project asks the API of GitHub too, as
   `--catalog` did. Without one it knows the month from the number of the account.
 - `--catalog` reads a list in JSON whose file has no ending, such as `plugins`.
+- `depquiet names` leaves out the actions that are in the
+  [lock file of GitHub Actions](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
+  (`.github/workflows/actions.lock`), because GitHub compares the number of the repository in every run.
 
 ### Fixed
 - **An account that GitHub hides is not free.** Its page answers 404, and depquiet said that anybody could register the name. That was
   wrong, and it reached a report of ours. Now it asks for the picture of the account, which a hidden one still has.
+- **`depquiet names` did not read the workflows and the programs called release, changelog, history, migrate or upgrade**, such as
+  `.github/workflows/release.yml`, which has the keys to publish. It took them for documents about old versions. Now it only leaves
+  out the documents. It also reads the actions of the project in folders such as `.github/actions/test` and `.github/actions/build`.
 - When the API of GitHub is busy, `depquiet names` asks it again two times before it goes on without it.
+- **The date of a commit is not always right**, and depquiet took it as it was to say since when your files ask for a name. In some
+  projects an old commit keeps its old date when it comes, years later. Now a date that contradicts the ones around it does not
+  count.
 
 ## [0.138.0] - 2026-12-28
 

@@ -324,6 +324,7 @@ _SKIP_DIRS = {
     ".build",
     ".dart_tool",
 }
+_ACTIONS = {"build", "coverage"}  # .github/actions/build
 
 
 def _source_files(
@@ -337,15 +338,15 @@ def _source_files(
 ) -> list[Path]:
     """Walk project tree and collect source files, skipping vendored dirs.
 
-    ``also`` matches the start of more file names, whatever their extension is.
+    ``also`` matches the start of more file names, whatever their extension is. In .github, a
+    folder called build is an action of the project, and not what a build left.
     """
     files: list[Path] = []
     scope = _SourceScope(project, exclude_roots)
     for root, dirs, filenames in os.walk(project, onerror=onerror):
+        skipped = _SKIP_DIRS - _ACTIONS if ".github" in Path(root).parts else _SKIP_DIRS
         dirs[:] = [
-            d
-            for d in dirs
-            if d not in _SKIP_DIRS and scope.includes(Path(root) / d, on_scope_error)
+            d for d in dirs if d not in skipped and scope.includes(Path(root) / d, on_scope_error)
         ]
         for f in filenames:
             p = Path(root) / f

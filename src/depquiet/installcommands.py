@@ -181,6 +181,8 @@ _WRITTEN = {
 _BARE = re.compile(r"^(?:Dockerfile|Containerfile|Makefile|justfile|README|INSTALL)", re.IGNORECASE)
 _IMAGE = re.compile(r"^(?:Dockerfile|Containerfile|Makefile)\.", re.IGNORECASE)  # Dockerfile.ci
 _PAST = re.compile(r"^(?:change|history|news|releas|what.?s.?new|migrat|upgrad)", re.IGNORECASE)
+_NOTES = re.compile(r"\.(?:mdx?|rst|txt|adoc|ipynb)$|^[^.]+$", re.IGNORECASE)
+_LIST_OF_CHANGES = re.compile(r"^change.*\.(?:ya?ml|json|toml)$", re.IGNORECASE)
 _CODE = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
 _FOR_TESTS = re.compile(r"(?:^|[._-])(?:tests?|specs?|mocks?|fixtures?|e2e)[._-]", re.IGNORECASE)
 _LARGEST = 3_000_000  # bytes of one file
@@ -434,6 +436,18 @@ def _is_python(path: Path) -> bool:
     return path.suffix == ".py"
 
 
+def is_left_out(rel: Path) -> bool:
+    """Whether a file is a test, or a document about other versions, whose commands were for those.
+
+    A program or a workflow called release or upgrade is not one of these. And what is in .github
+    for the tests runs with the keys of the project.
+    """
+    in_github = rel.parts[0] == ".github"
+    if _LIST_OF_CHANGES.match(rel.name) or is_test_path(rel):
+        return not in_github
+    return bool(_PAST.match(rel.name) and _NOTES.search(rel.name))
+
+
 def in_project(project: Path, exclude: Sequence[str] = ()) -> Iterator[tuple[str, Command]]:
     """Every install command of a project and its place, without its tests and its changelog."""
     files = sorted(_source_files(project, _WRITTEN, also=_IMAGE))
@@ -443,7 +457,7 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> Iterator[tuple[str
         rel = path.relative_to(project)
         if path.suffix == "" and not _BARE.match(path.name):
             continue
-        if is_test_path(rel) or _PAST.match(path.name):
+        if is_left_out(rel):
             continue
         if path.suffix in _CODE and _FOR_TESTS.search(path.name):
             continue

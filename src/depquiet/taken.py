@@ -15,7 +15,6 @@ had older releases that were removed. That does not count for a package with alm
 
 from __future__ import annotations
 
-import math
 import re
 import subprocess
 import time
@@ -143,24 +142,36 @@ class History:
         return bool(self._git("ls-files", "--", f":(literal){place}"))
 
     @cached_property
-    def _line(self) -> list[tuple[float, str]]:
-        """The commits of this branch, the oldest first, and since when it was in each one.
-
-        The clocks of the people who commit are not the same, so the times do not always go up.
-        """
+    def _line(self) -> list[tuple[int, str]]:
+        """The time of each commit of this branch, and the commit. The oldest is the first."""
         said = self._git("log", "--first-parent", "--format=%ct %H", "HEAD")
         if said is None:
             raise TimeoutError
-        line, least = [], math.inf
-        for when, commit in map(str.split, said.splitlines()):
-            least = min(least, int(when))
-            line.append((least, commit))
-        return line[::-1]
+        return [(int(when), commit) for when, commit in map(str.split, said.splitlines())][::-1]
+
+    @cached_property
+    def _sure(self) -> list[int]:
+        """The places in the line of the commits whose time can be right.
+
+        The times do not always go up: a clock was wrong, or somebody brought an old commit with
+        its old date.
+        """
+        return _in_order([when for when, _ in self._line])
+
+    @cached_property
+    def _came(self) -> dict[str, int | None]:
+        """When each commit was in this branch for sure, None when no time after it is right."""
+        sure, when, came = set(self._sure), None, {}
+        for place in range(len(self._line) - 1, -1, -1):
+            said, commit = self._line[place]
+            when = said if place in sure else when
+            came[commit] = when
+        return came
 
     def commit(self, when: datetime) -> str:
         """The commit that this branch was in at a moment, "" before the first one."""
-        after = bisect_right(self._line, (when.timestamp(), "g"))
-        return self._line[after - 1][1] if after else ""
+        after = bisect_right(self._sure, when.timestamp(), key=lambda place: self._line[place][0])
+        return self._line[self._sure[after - 1]][1] if after else ""
 
     @contextmanager
     def old_files(self) -> Iterator[OldFiles]:
@@ -205,17 +216,37 @@ class History:
             asks = rf"(^|[^A-Za-z0-9_./-]){spelled}{ends}"
         else:
             asks = rf"({tools})[^A-Za-z](.*[^A-Za-z0-9_./-])?{spelled}{ends}"
-        said = self._git("log", "-i", "-G", asks, "--format=%ct", "--", f":(literal){file}")
+        said = self._git("log", "-i", "-G", asks, "--format=%H %ct", "--", f":(literal){file}")
         if said is None:
             raise TimeoutError
-        times = [int(line) for line in said.split()]
-        return datetime.fromtimestamp(min(times), UTC).date() if times else None
+        times = [self._came.get(h, int(when)) for h, when in map(str.split, said.splitlines())]
+        oldest = min((when for when in times if when), default=0)
+        return datetime.fromtimestamp(oldest, UTC).date() if oldest else None
 
     def asked(self, name: str, places: Sequence[str], npm: bool = False) -> date | None:
         """When one of these places first had the name. TimeoutError when git did not answer."""
         files = dict.fromkeys(m["file"] for place in places if (m := _AT.match(place)))
         days = (self._first_day(file, name, npm) for file in list(files)[:_PLACES])
         return min((day for day in days if day), default=None)
+
+
+def _in_order(times: Sequence[int]) -> list[int]:
+    """The places of the longest row of times that go up, without the ones that are out of it.
+
+    When two rows are as long, the one with the later times: an old date on a commit that came
+    later is more common than a clock that is ahead.
+    """
+    first: list[int] = []  # the time of the best row of each length, from the end, below zero
+    at: list[int] = []  # and its place
+    after = [-1] * len(times)  # the place that goes after each one
+    for place in range(len(times) - 1, -1, -1):
+        length = bisect_right(first, -times[place])
+        after[place] = at[length - 1] if length else -1
+        first[length : length + 1], at[length : length + 1] = [-times[place]], [place]
+    row = at[-1:]
+    while row and after[row[-1]] >= 0:
+        row.append(after[row[-1]])
+    return row
 
 
 def _env() -> dict[str, str]:

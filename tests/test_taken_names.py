@@ -108,6 +108,22 @@ def test_a_name_that_is_fine(index: Index, guide: Path, held: dict[str, Any]) ->
     assert not names.read(guide).taken
 
 
+def test_a_guide_whose_commit_has_an_old_date(index: Index, guide: Path) -> None:
+    """Somebody brought an old commit, and it kept its date. The package was there before."""
+    index.packages.pop("acme-tool")
+    index.add("acme-tool", who="acme-bot", day=BEFORE, page="")
+    index.add("acme-kit", who="acme-bot", day=SINCE, page="")
+    commit(guide, str(TODAY - timedelta(days=10)), docs__a_md="")
+    commit(guide, str(TODAY - timedelta(days=250)), docs__b_md="pip install acme-kit")
+    assert not names.read(guide).taken  # nobody knows when that commit came
+    commit(guide, str(TODAY - timedelta(days=5)), docs__a_md="First")
+    assert not names.read(guide).taken
+    index.packages["acme-kit"]["releases"].clear()
+    index.add("acme-kit", who="acme-bot", day=str(TODAY - timedelta(days=2)), page="")
+    [found] = names.read(guide).taken
+    assert (found.name, found.asked) == ("acme-kit", TODAY - timedelta(days=5))
+
+
 YEARS_AGO, LAST_YEAR = (str(TODAY - timedelta(days=days)) for days in (1200, 500))
 WHEELS = "acme-fonts\nacme-print\nacme-speech\n"
 

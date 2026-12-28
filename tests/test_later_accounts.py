@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 from collections.abc import Callable
@@ -447,16 +448,17 @@ def _raise(*_: object) -> bytes:
 
 
 def test_the_commit_of_a_day(tmp_path: Path) -> None:
-    clocks = ("2024-01-01", "2024-03-01", "2024-03-02", "2024-02-01", "2024-04-01")
-    for day in clocks:  # one of them was wrong
+    """One clock was years ahead, and somebody brought an old commit with its old date."""
+    days = ("2024-01-01", "2024-02-01", "2031-01-01", "2024-03-01", "2019-05-05", "2024-04-01")
+    for day in days:
         commit(tmp_path, day, README_md=day)
     history = taken.History(tmp_path)
     with history.old_files() as old:
         for day, text in (
             ("2024-01-15", b"2024-01-01"),
-            ("2024-02-15", b"2024-02-01"),  # that commit comes after the ones of March
-            ("2024-03-15", b"2024-02-01"),
-            ("2024-05-01", b"2024-04-01"),
+            ("2024-02-15", b"2024-02-01"),
+            ("2024-03-15", b"2024-03-01"),
+            ("2032-01-01", b"2024-04-01"),
         ):
             assert old.read(history.commit(on(day).day), "README.md").strip() == text
         last = history.commit(on("2024-05-01").day)
@@ -465,3 +467,43 @@ def test_the_commit_of_a_day(tmp_path: Path) -> None:
         )
         assert old.read(last, "README.md").strip() == b"2024-04-01"
     assert history.commit(on("2023-12-31").day) == ""
+
+
+def test_the_longest_row_that_goes_up() -> None:
+    for times, row in (
+        ([], []),
+        ([5], [0]),
+        ([1, 2, 2, 3], [0, 1, 2, 3]),
+        ([9, 1, 2, 0, 3], [1, 2, 4]),
+        ([1, 2, 9, 3, 4, 0], [0, 1, 3, 4]),
+        ([1, 5, 3, 6], [0, 1, 3]),
+    ):
+        assert taken._in_order(times) == row
+
+
+def test_an_old_commit_that_came_later(with_token: Hub, tmp_path: Path) -> None:
+    """The people wrote the address when the account was there. The commit has an older date."""
+    with_token.days["acme-dev"] = "2026-06-01"
+    commit(tmp_path, "2024-01-01", README_md="")
+    commit(tmp_path, "2026-09-01", README_md="First")
+    commit(tmp_path, "2025-02-02", README_md=CLONE)
+    commit(tmp_path, "2026-10-01", README_md=f"First\n{CLONE}")
+    assert not names.read(tmp_path).hub.later
+
+
+def test_what_came_in_a_merge(with_token: Hub, tmp_path: Path) -> None:
+    """A branch of somebody is not the project until the day of the merge."""
+
+    def git(*args: str) -> None:
+        who = ["-c", "user.name=Ada", "-c", "user.email=ada@acme.example"]
+        dates = {"GIT_AUTHOR_DATE": "2026-11-20T09:00Z", "GIT_COMMITTER_DATE": "2026-11-20T09:00Z"}
+        subprocess.run(["git", "-C", tmp_path, *who, *args], check=True, env=os.environ | dates)
+
+    commit(tmp_path, "2024-01-01", README_md="First")
+    git("checkout", "-q", "-b", "side")
+    commit(tmp_path, "2026-06-01", README_md=CLONE)
+    git("checkout", "-q", "-")
+    git("merge", "-q", "--no-ff", "-m", "docs", "side")
+    assert not names.read(tmp_path).hub.later
+    with_token.days["acme-dev"] = "2026-11-25"
+    assert names.read(tmp_path).hub.later
