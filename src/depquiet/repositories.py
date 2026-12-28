@@ -60,6 +60,7 @@ _QUICK = re.compile(rb"github|uses:|(?:marketplace|skills\S*)\s+add")
 _SAID = re.compile(_QUICK.pattern.decode())
 _COMMIT = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 _OF_GITHUB = {"actions", "github"}
+_PATIENCE = 90  # seconds that GitHub can make it wait
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _NEXT = 3  # lines where the commit of a hook, of a clone or of a table can be
 # Where a line that starts with # is a comment, and not a title.
@@ -91,22 +92,28 @@ class GitHub(Registry):
 
 def _head(path: str) -> tuple[int, str]:
     """What github.com answers: 200, 404, or that it is somewhere else, and where."""
-    failure = ""
-    for wait in (0, 2, 5):
+    failure, wait = "", 0
+    for after in (2, 5, 30, 60, 0):
         time.sleep(wait)
+        wait = after
         way = _connect("github.com")
         try:
             way.request("HEAD", path, headers={"User-Agent": "depquiet"})
             answer = way.getresponse()
         except (OSError, http.client.HTTPException) as e:
             failure = str(e) or type(e).__name__
+            if after > 5:
+                break
             continue
         finally:
             way.close()
         if answer.status in (200, 301, 302, 307, 308, 404):
             return answer.status, answer.headers.get("Location") or ""
         failure = f"it answered {answer.status}"
-        if answer.status not in (429, 500, 502, 503, 504):
+        if answer.status == 429:  # too many questions: it says for how many seconds to wait
+            said = answer.headers.get("Retry-After") or ""
+            wait = min(int(said), _PATIENCE) if said.isdigit() else max(wait, 30)
+        elif answer.status not in (500, 502, 503, 504) or after > 5:
             break
     raise Unanswered(failure)
 
@@ -130,7 +137,7 @@ class Nobodys:
 
     name: str  # "acme-dev/tool"
     where: tuple[str, ...]
-    now: str = ""  # "acme/tool", where GitHub sends it today
+    now: str | None = ""  # "acme/tool", where GitHub sends it today; None when it did not say
 
 
 @dataclass

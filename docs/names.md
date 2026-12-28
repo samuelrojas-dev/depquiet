@@ -52,6 +52,7 @@ until the registry removes it. Sometimes the registry forgets one.
 - [Accounts of GitHub that are not there](#accounts-of-github-that-are-not-there)
 - [Your packages that are not published yet](#your-packages-that-are-not-published-yet)
 - [The names of your packages without the scope](#the-names-of-your-packages-without-the-scope)
+- [Your list of plugins](#your-list-of-plugins)
 - [What to do](#what-to-do)
 - [Options and exit codes](#options-and-exit-codes)
 - [What it does not see](#what-it-does-not-see)
@@ -388,6 +389,40 @@ Looked at 16 names of 14 packages of @acme. Nothing was installed or run.
 
 If one looks bad, do not install it. Tell npm: its page has a button called **Report malware**.
 
+## Your list of plugins
+
+Does your program install plugins, themes or extensions from a list of repositories of GitHub? Then each address of that list has
+the trust of your program. When the author of a plugin changes the name of the account, the entry goes on working and nobody looks
+at it. Whoever registers the old name and makes a repository called the same is in your list, and gets the people who install that
+plugin, and often the ones who already have it, with the next update.
+
+```bash
+uvx depquiet names --catalog plugins.json
+uvx depquiet names --catalog plugins/      # every file of a folder
+```
+
+```
+plugins.json: the account of 2 of its repositories is not on GitHub:
+  acme-dev/tool  line 120
+      GitHub sends it to acme/tool today.
+  acme-labs/theme  line 304
+      There is no such repository either.
+Whoever registers one of these accounts and makes a repository with that name is in your list, and
+gets the people who install from it. Write the new address, or take the entry out. GitHub keeps some
+old addresses from being used again, and that cannot be seen from outside.
+
+1840 repositories, and asked GitHub about 1102 accounts. Nothing was downloaded or run.
+```
+
+It reads every address of GitHub in the file, in any format, and in JSON also `"repo": "acme/tool"` and a list such as
+`["acme/tool", "acme/other"]`. It asks about each account once, a few at a time, so a list with thousands takes some minutes. When
+GitHub asks it to wait, it waits. The exit codes are the ones [below](#options-and-exit-codes).
+
+- Run it on your computer or in a private repository first: the log of a public CI tells everybody which accounts are free.
+- An account that is there can belong to another person than before, and nobody can see that from outside. To be safe from that too,
+  keep the [number of each repository](https://docs.github.com/en/rest/repos/repos#get-a-repository) (`id`) in the list, and compare
+  it before you take a new release. A commit is safe as well.
+
 ## What to do
 
 - **A dependency asks for it.** Tell its maintainers. Until they fix it, ask for the version that you need
@@ -437,6 +472,7 @@ depquiet names --accept acme-print   # you know whose it is
 depquiet names --accept acme/tool    # the same for a repository of GitHub
 depquiet names --json                # every name, also where the report says "and 5 more"
 depquiet names --scope @acme         # no project: the names of the packages of @acme without the scope
+depquiet names --catalog plugins.json  # no project: the accounts of a list of repositories
 ```
 
 `--exclude` is for the files with install commands. It can be repeated, and `--accept` too.

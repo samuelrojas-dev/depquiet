@@ -187,6 +187,7 @@ depquiet names ../other --exclude 'docs/*'
 depquiet names --accept acme-print   # you know whose it is
 depquiet names --json
 depquiet names --scope @acme         # who has the names of your npm packages without the scope?
+depquiet names --catalog plugins.json  # is every account of your list of plugins on GitHub?
 ```
 
 Exit codes: `0` PyPI and npm have every name, `1` there is one that they do not have, that is almost empty, that somebody took

@@ -229,6 +229,7 @@ class Answer:
 
 def test_what_github_is_asked(monkeypatch: pytest.MonkeyPatch) -> None:
     said: list[object] = []
+    waited: list[float] = []
     answers = [Answer(429), OSError("lost"), Answer(301, "https://github.com/acme/tool")]
 
     class Way:
@@ -245,12 +246,26 @@ def test_what_github_is_asked(monkeypatch: pytest.MonkeyPatch) -> None:
             pass
 
     monkeypatch.setattr(repositories, "_connect", lambda host: Way())
-    monkeypatch.setattr(repositories.time, "sleep", lambda _: None)
+    monkeypatch.setattr(repositories.time, "sleep", waited.append)
     assert HEAD("/acme-dev/tool") == (301, "https://github.com/acme/tool")
     assert said == [("HEAD", "/acme-dev/tool", {"User-Agent": "depquiet"})] * 3
-    answers[:] = [Answer(403)]
-    with pytest.raises(pypi.Unanswered, match="403"):
-        HEAD("/acme/tool")
+    assert waited == [0, 30, 5]  # it was asked too fast, and then the connection was lost
+    slow, never = Answer(429), Answer(429)
+    slow.headers, never.headers = {"Retry-After": "7"}, {"Retry-After": "3600"}
+    for given, waits, failure in (
+        ([slow, Answer(200)], [0, 7], ""),
+        ([Answer(403)], [0], "403"),
+        ([Answer(503)] * 3, [0, 2, 5], "503"),
+        ([OSError("lost")] * 3, [0, 2, 5], "lost"),
+        ([never] * 5, [0, 90, 90, 90, 90], "429"),
+    ):
+        answers[:], waited[:] = given, []
+        if failure:
+            with pytest.raises(pypi.Unanswered, match=failure):
+                HEAD("/acme/tool")
+        else:
+            assert HEAD("/acme/tool") == (200, "")
+        assert (waited, answers) == (waits, [])
 
 
 # ------------------------------------------------------------------- the report

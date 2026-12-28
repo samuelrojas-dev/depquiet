@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.137.0] - 2026-12-27
+
+Lists of plugins.
+
+### Added
+- **`depquiet names --catalog plugins.json` looks for GitHub accounts that are not there in a list of repositories.** Many programs
+  install their plugins, themes or extensions from such a list. When an author changes the name of the account, whoever registers
+  the old one and makes a repository called the same is in the list, with the trust that the program gives it. It reads a file or a
+  folder in any format, and asks about each account once ([Names](docs/names.md#your-list-of-plugins)).
+
+### Changed
+- When GitHub says that it was asked too much, `depquiet names` waits as long as it says, up to 90 seconds each time.
+
 ## [0.136.0] - 2026-12-27
 
 The plugins and the skills of coding agents.

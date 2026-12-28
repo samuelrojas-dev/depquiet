@@ -31,6 +31,7 @@ Go to the folder of your project and run one of these. You do not have to instal
 | Whether there is malware in your lockfile, or was at any time | `uvx depquiet history` |
 | Whether your files ask for a package name or a GitHub account that anybody can take, or for a range that brings malware today | `uvx depquiet names` |
 | Who has the names of your npm packages without the scope | `uvx depquiet names --scope @acme` |
+| Whether your list of plugins has GitHub accounts that anybody can take | `uvx depquiet names --catalog plugins.json` |
 | Which AI models you use that will be switched off | `uvx depquiet models` |
 
 It reads projects of npm, pnpm, Yarn, Bun, uv, Poetry and pip, and lockfiles of Go, Rust, PHP, Ruby, Dart, .NET and Gradle

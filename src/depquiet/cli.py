@@ -382,7 +382,7 @@ def _tell(text: str) -> None:
 
 def names_main(argv: list[str]) -> int:
     """``depquiet names``: 1 for a name that is not safe, 2 when it could not tell, or 0."""
-    from depquiet import names, shortnames
+    from depquiet import catalogs, names, shortnames
     from depquiet.scanners import ScanError
 
     parser = argparse.ArgumentParser(
@@ -427,6 +427,13 @@ def names_main(argv: list[str]) -> int:
         "@scope/tool without the scope, or the name of one of its programs",
     )
     parser.add_argument(
+        "--catalog",
+        type=Path,
+        metavar="PATH",
+        help="look at a list of repositories of GitHub, such as the plugins of your program, and "
+        "not at a project: is every account still there? A file, or a folder with files",
+    )
+    parser.add_argument(
         "--accept",
         action="append",
         default=[],
@@ -439,11 +446,16 @@ def names_main(argv: list[str]) -> int:
     if not args.path.is_dir():
         print(f"depquiet names: {args.path} is not a directory", file=sys.stderr)
         return 2
-    report: names.Report | shortnames.Report
+    report: names.Report | shortnames.Report | catalogs.Report
     try:
+        if args.catalog is not None and args.scope is not None:
+            raise ScanError("--catalog and --scope are two different questions")
         if args.scope is not None:  # "" is a variable of a CI that has nothing in it
             report = shortnames.read(args.scope, accept=args.accept, tell=_tell)
             said = shortnames.lines(report)
+        elif args.catalog is not None:
+            report = catalogs.read(args.catalog, accept=args.accept, tell=_tell)
+            said = catalogs.lines(report)
         else:
             report = names.read(args.path, exclude=args.exclude, accept=args.accept)
             said = names.lines(report)
@@ -980,6 +992,7 @@ other commands:
   depquiet history                  did this project ever depend on malware? reads all of git
   depquiet names                    names you ask PyPI or npm for that nobody has there
   depquiet names --scope @SCOPE     who has the names of your npm packages without the scope
+  depquiet names --catalog PATH     accounts in your list of plugins that are not on GitHub
   depquiet models                   AI models you ask for that are switched off, or soon will be
   depquiet rehearse -- COMMAND      run your program as if those models were off already
   depquiet advisory <ID|FILE>       which published versions an advisory really flags

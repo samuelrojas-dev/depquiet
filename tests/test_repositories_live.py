@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from depquiet import repositories
+from depquiet import catalogs, repositories
 
 pytestmark = pytest.mark.live
 
@@ -25,3 +25,11 @@ def test_where_the_addresses_lead(tmp_path: Path) -> None:
     assert [(n.name, n.now) for n in found.nobodys] == [(f"{NOBODY}/tool", "")]
     assert found.moved == {"ambv/black": "psf/black"}  # Black went from its author to the PSF
     assert found.lost == ["psf/not-a-repository"]
+
+
+def test_a_list(tmp_path: Path) -> None:
+    file = tmp_path / "plugins.json"
+    file.write_text(f'["ambv/black", "psf/requests", "{NOBODY}/tool"]')
+    report = catalogs.read(file)
+    assert (report.repositories, report.accounts, report.unknown) == (3, 3, [])
+    assert [(n.name, n.now) for n in report.nobodys] == [(f"{NOBODY}/tool", "")]
