@@ -239,7 +239,12 @@ class Report:
     @property
     def complete(self) -> bool:
         lost = self.unknown or self.unread or self.undated or self.unlisted or self.hub.unknown
-        return not lost and bool(self.files)
+        return not lost and self.looked
+
+    @property
+    def looked(self) -> bool:
+        """Whether there was something to look at. It may be the wrong folder."""
+        return bool(self.files or self.names or self.npm_names or self.hub.asked)
 
     def to_dict(self) -> dict[str, Any]:
         def missing(m: Missing) -> dict[str, Any]:
@@ -1281,8 +1286,15 @@ def lines(report: Report) -> Iterator[str]:
             yield from _wrap(f"{on} would not give these to anybody: {shown}.", 0)
     asked_npm = f" and npm about {report.npm_names}" if report.npm_names else ""
     if not report.files:
-        yield "No requirements here (pyproject.toml, requirements.txt, setup.cfg, setup.py,"
-        yield "package.json): this is only about the install commands."
+        text = "No requirements here (pyproject.toml, requirements.txt, setup.cfg, setup.py, "
+        text += "package.json)"
+        rest = "install commands" + " and addresses of GitHub" * bool(report.hub.asked)
+        yield from _wrap(
+            f"{text}: this is only about the {rest}."
+            if report.looked
+            else f"{text}, no install commands and no addresses of GitHub. Is it the right folder?",
+            0,
+        )
     elif not report.found and report.complete:
         both = "PyPI and npm have" if asked_npm else "PyPI has"
         yield f"{both} every {'other ' if report.new else ''}name that this project asks for."

@@ -533,7 +533,7 @@ depquiet names --catalog plugins.json  # no project: the accounts of a list of r
 |:--|:--|
 | `0` | PyPI and npm have every name that you ask for, none of the packages is almost empty, was taken after you or is malware, and every account of GitHub is there and is older than its address in your files |
 | `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today, or an address of GitHub whose account is not there or is newer than your file |
-| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git, GitHub or OSV.dev did not answer, a file cannot be read, or the project has no requirements |
+| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git, GitHub or OSV.dev did not answer, a file cannot be read, or there is nothing to look at |
 
 What it could not check is listed as `NOT CHECKED`.
 

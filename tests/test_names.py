@@ -842,11 +842,23 @@ def test_no_answer_at_all(
     assert "PyPI did not answer" in capsys.readouterr().err
 
 
+def test_when_there_was_something_to_look_at() -> None:
+    some = {"files": ["a.txt"], "names": 1, "npm_names": 1, "hub": repositories.Found(asked=1)}
+    assert all(names.Report(**{key: value}).complete for key, value in some.items())
+    assert not names.Report().complete
+
+
 def test_a_folder_without_requirements(
     index: Index, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert main(["names", str(tmp_path)]) == 2
-    assert "No requirements here" in capsys.readouterr().out
+    assert "Is it the right folder?" in capsys.readouterr().out
+    index.add("acme-core")
+    write(tmp_path, README_md="pip install acme-core")
+    assert main(["names", str(tmp_path)]) == 0  # a project in another language
+    said = " ".join(capsys.readouterr().out.split())
+    assert "No requirements here (pyproject.toml" in said
+    assert "this is only about the install commands." in said
 
 
 # ------------------------------------------------------------------- the questions

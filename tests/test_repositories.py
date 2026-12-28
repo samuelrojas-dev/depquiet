@@ -564,6 +564,9 @@ def test_the_exit_code_when_github_does_not_answer(
 ) -> None:
     (tmp_path / "README.md").write_text("git clone https://github.com/acme/tool\n")
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    assert names_main([str(tmp_path)]) == 0
+    said = " ".join(capsys.readouterr().out.split())
+    assert "this is only about the install commands and addresses of GitHub." in said
     hub.down, hub.files = {"*"}, None
     assert names_main([str(tmp_path)]) == 2
     assert "NOT CHECKED, because GitHub did not answer: acme/tool." in capsys.readouterr().out

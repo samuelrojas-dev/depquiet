@@ -30,6 +30,8 @@ Somebody has the name already.
 - **`depquiet names` did not read the workflows and the programs called release, changelog, history, migrate or upgrade**, such as
   `.github/workflows/release.yml`, which has the keys to publish. It took them for documents about old versions. Now it only leaves
   out the documents. It also reads the actions of the project in folders such as `.github/actions/test` and `.github/actions/build`.
+- In a project without Python or JavaScript, `depquiet names` always ended with the code 2. Now it is 0 when its install commands and
+  its addresses of GitHub are fine.
 - When the API of GitHub is busy, `depquiet names` asks it again two times before it goes on without it.
 - **The date of a commit is not always right**, and depquiet took it as it was to say since when your files ask for a name. In some
   projects an old commit keeps its old date when it comes, years later. Now a date that contradicts the ones around it does not
