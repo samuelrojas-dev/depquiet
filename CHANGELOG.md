@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.137.1] - 2026-12-28
+
+### Fixed
+- **`depquiet names` knows that npm refuses `acme-tool` when `@acme/tool` is there.** It said that anybody could take such a name.
+  The maintainers of [commitlint](https://github.com/conventional-changelog/commitlint/pull/5260) tried to publish one and told us
+  what npm answers. A name without its scope (`tool`) is another thing, and is still reported.
+- The report of `--catalog` says "1 account", and not "1 accounts".
+
 ## [0.137.0] - 2026-12-27
 
 Lists of plugins.

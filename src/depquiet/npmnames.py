@@ -134,7 +134,7 @@ class Npm(Registry):
         """Why npm gives this name to nobody, when that can be known from outside."""
         if name.startswith("@"):
             return ""
-        other = self._taken(n for n in hyphens(name) if n != name)
+        other = self._taken(n for n in (*with_scope(name), *hyphens(name)) if n != name)
         return f"{other} is too similar" if other else ""
 
     def scope(self, scope: str) -> bool:
@@ -150,6 +150,19 @@ class Npm(Registry):
 
         found: frozenset[str] | None = self._ask(scope, ask)
         return found
+
+
+def with_scope(name: str) -> Iterator[str]:
+    """The packages with a scope that are written the same: @acme/tool-kit, @acme-tool/kit.
+
+    npm compares names without their signs, and the ones with a scope count too. It refused
+    commitlint-config-conventional because of @commitlint/config-conventional (December 2026).
+    """
+    parts = name.split("-")
+    for i in range(1, len(parts)):
+        scope, rest = "-".join(parts[:i]), "-".join(parts[i:])
+        if scope and rest:
+            yield f"@{scope}/{rest}"
 
 
 def _json(path: str) -> Any:

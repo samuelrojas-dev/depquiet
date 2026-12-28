@@ -489,7 +489,9 @@ What it could not check is listed as `NOT CHECKED`.
 
 - PyPI and npm block some names, and from outside a blocked name looks like one that nobody has. depquiet only knows some
   cases, and says so: the names of Python's own modules, and the ones that are too similar to a package that exists (another
-  hyphen, and on PyPI `l` or `1` instead of `i` too).
+  hyphen, and on PyPI `l` or `1` instead of `i` too). On npm `acme-tool` is also too similar to `@acme/tool`: that is how it
+  [answered commitlint](https://github.com/conventional-changelog/commitlint/pull/5260) in December 2026. npm does not say
+  everything that it compares, so take these as very probable, and not as a promise.
 - A release that only has source code often does not say what it asks for. Those are listed.
 - The settings of your computer, such as `pip.conf` or `UV_INDEX_URL`. If a name comes from an index that only they know, it is
   reported as one that PyPI does not have, which is true.

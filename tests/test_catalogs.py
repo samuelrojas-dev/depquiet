@@ -159,7 +159,9 @@ def test_the_command(hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str
     }
     file.write_text('["acme/a"]')
     assert names_main(["--catalog", str(file)]) == 0
-    assert "every account is on GitHub" in capsys.readouterr().out
+    said = " ".join(capsys.readouterr().out.split())
+    assert "every account is on GitHub" in said
+    assert "1 repository, and asked GitHub about 1 account." in said
     hub.down = {"acme"}
     assert names_main(["--catalog", str(file)]) == 2
     assert "NOT CHECKED" in capsys.readouterr().out

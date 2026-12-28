@@ -142,6 +142,17 @@ def test_a_name_that_npm_would_refuse(registries: Registries, tmp_path: Path) ->
     assert "npm about 1." in shown  # the similar names are not names of the project
 
 
+def test_a_name_that_is_the_one_of_a_package_with_a_scope(
+    registries: Registries, tmp_path: Path
+) -> None:
+    """npm refused commitlint-config-conventional because of @commitlint/config-conventional."""
+    registries.npm.add("@acme/config-base")
+    (tmp_path / "README.md").write_text("npx acme-config-base\nnpx config-base\n")
+    refused = {a.missing.name: a.missing.refused for a in names.read(tmp_path).says}
+    # Only the first one has the same letters: whoever forgets the scope is not protected.
+    assert refused == {"acme-config-base": "@acme/config-base is too similar", "config-base": ""}
+
+
 @pytest.mark.parametrize(
     ("line", "found"),
     [

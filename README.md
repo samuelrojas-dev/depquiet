@@ -66,6 +66,11 @@ that npm took away because they were malware while your guide still says to inst
 new packages: their code is public before the first release, and until then anybody can take the name
 ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md)).
 
+**A real case.** The guide of [commitlint](https://github.com/conventional-changelog/commitlint) told people to install two
+packages that the project does not publish, and somebody else had taken both names on npm in November 2026. I wrote to its
+maintainers in private, and they [corrected the guide](https://github.com/conventional-changelog/commitlint/pull/5250) and
+[added a security policy](https://github.com/conventional-changelog/commitlint/pull/5251) within a day.
+
 ```bash
 uvx depquiet names
 uvx depquiet names --scope @acme  # you publish npm packages: who has their names without the scope?

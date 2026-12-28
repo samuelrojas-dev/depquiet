@@ -93,6 +93,11 @@ def listed(text: str, is_json: bool = False) -> Iterator[tuple[str, int]]:
             yield f"{owner}/{repo}", line
 
 
+def _many(number: int, what: str) -> str:
+    several = what[:-1] + "ies" if what.endswith("y") else what + "s"
+    return f"{number} {what if number == 1 else several}"
+
+
 def _files(path: Path) -> Iterator[tuple[str, Path]]:
     if not path.is_dir():
         yield "", path
@@ -128,7 +133,7 @@ def read(
         raise ScanError(f"{path} has no address of a repository of GitHub")
     owners = {_owner(name): name.partition("/")[0] for name in places}
     report, hub = Report(str(path), len(places), len(owners)), GitHub()
-    tell(f"Asking GitHub about {len(owners)} accounts...")
+    tell(f"Asking GitHub about {_many(len(owners), 'account')}...")
     hub.many(hub.there, ((owner,) for owner in list(owners.values())[:1]))
     if not hub.unanswered:  # when it does not answer about one, it would not about the others
         hub.many(hub.there, ((owner,) for owner in owners.values()))
@@ -177,7 +182,7 @@ def lines(report: Report) -> Iterator[str]:
     if report.unknown:
         yield from _wrap(f"NOT CHECKED, because GitHub did not answer: {_some(report.unknown)}.", 0)
     yield from _wrap(
-        f"{report.repositories} repositories, and asked GitHub about {report.accounts} accounts. "
-        "Nothing was downloaded or run.",
+        f"{_many(report.repositories, 'repository')}, and asked GitHub about "
+        f"{_many(report.accounts, 'account')}. Nothing was downloaded or run.",
         0,
     )
