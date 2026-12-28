@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.134.0] - 2026-12-27
+
+One account that has several of your names.
+
+### Added
+- **`depquiet names` says when one account has three or more of the names that you ask for.** Somebody can read the requirements of a
+  project and take every name that is free on PyPI. In the report they were separate lines, and you had to compare the accounts to
+  see it. Now it says how many there are, whose they are and when they were published (`same_account` in JSON)
+  ([Names](docs/names.md#when-one-account-has-several)).
+
+### Changed
+- **A name with almost nothing inside is compared with your history however old it is.** The report says since when your files ask
+  for the name and when somebody took it. Until now it only did that for the names taken in the last year, so an older one was only
+  listed as almost empty. The names are the same ones as before, and so is the exit code.
+- A name that is in quarantine on PyPI now says what that means: it may be malware.
+
 ## [0.133.0] - 2026-12-27
 
 The message that says "You must install acme_auth".

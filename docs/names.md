@@ -146,8 +146,9 @@ nothing: not even a `setup.py`, which it only reads.
    their newest release, and what every package in a `package-lock.json` or `npm-shrinkwrap.json` asks for and the lockfile does
    not have: npm leaves out the ones that it did not find.
 
-A name can also be **taken without a release**, and then whoever has it can publish one at any time, or be **held back by
-PyPI** (quarantine) because somebody reported it. On npm it can be one that **was removed**, and others can take those. The
+A name can also be **taken without a release**, and then whoever has it can publish one at any time, or be **in quarantine on
+PyPI**: somebody had it, and PyPI stopped the installs because it may be malware. Then look for that package in the computers and
+the CI that did what your files say. On npm it can be one that **was removed**, and others can take those. The
 report says which.
 
 A name with a scope, such as `@acme/tool`, can only be published by whoever has the scope. When somebody has it, the name is
@@ -190,6 +191,9 @@ release, unless the registry and your files say that it is yours: the account, t
 description are the same. A package of an [organization](https://docs.pypi.org/organization-accounts/) of PyPI is not reported
 either, nor a name of npm with a scope, which only its owner can publish.
 
+The last year does not count when there is **almost nothing inside** the package: then it is reported however long ago somebody took
+the name, with the day of both.
+
 It is a question, not an accusation. It can also be a partner who published the package after you wrote about it, somebody who
 did it for the author, or your own package without a link to your repository. If you know whose it is, use `--accept`, and if it
 is yours, give it that link: `project.urls` in `pyproject.toml`. And no report does not mean that a package is yours: look at its
@@ -202,6 +206,21 @@ I tried it on 145 well-known projects, taken at random from the ones whose docum
 name, and it was true: somebody else than its authors had published the package. For npm I tried it on 162 projects taken at random
 from the ones whose files ask for its packages, about 11,800 names in all. It reported one name, and that was true too: a
 security company had taken it, with an empty package, so that nobody else could.
+
+### When one account has several
+
+One name can be a coincidence. If one account has three or more of the names that are almost empty or that somebody took after you,
+the report says it on its own:
+
+```
+3 of these names belong to one account on PyPI, acme-bot: acme-fonts, acme-print, acme-speech. It
+published all of them on 3 June 2024. Look at that account first.
+```
+
+That is what it looks like when somebody reads the requirements of a project and takes every name that is free. One new release of
+each is all it needs to reach the people who install the project. It happens to projects that keep some of their packages on a
+server of their own and install them with `--find-links` or `--extra-index-url`: pip asks PyPI too, and takes the higher version of
+the two. In JSON it is `same_account`.
 
 ## Names that were malware
 
@@ -403,8 +422,8 @@ What it could not check is listed as `NOT CHECKED`.
 - The almost empty packages are only looked for on PyPI. The names that somebody took after you, on npm, are not looked for among
   the packages with a very long history, which have hundreds of releases.
 - PyPI does not say from when to when somebody had a name that it removed. There the report only has the record of the malware.
-- A name that somebody took more than a year ago, one that is in a command of more than one line, or a file that was renamed: git
-  then only knows since when it has its new name.
+- A name that somebody took more than a year ago, if there is something inside the package, one that is in a command of more than
+  one line, or a file that was renamed: git then only knows since when it has its new name.
 
 ## Other tools
 

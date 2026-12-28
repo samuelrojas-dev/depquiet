@@ -10,7 +10,7 @@ what happens when somebody writes a guide and publishes the package a week later
 that are the project's own are left out: the ones that say that they come from its owner on GitHub,
 that share an account with its other packages, or whose author or description are in its files. So
 are the ones that are there for more than a year: those were nearly always the work of a partner, or
-had older releases that were removed.
+had older releases that were removed. That does not count for a package with almost nothing inside.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 import subprocess
 import time
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from functools import cached_property
@@ -73,6 +73,7 @@ class Taken:
     on: str = "PyPI"
     why: str = ""
     records: tuple[str, ...] = ()  # of malware with that name
+    hollow: bool = False  # there is almost nothing inside
 
 
 @dataclass
@@ -157,10 +158,13 @@ def find(
     makes: Iterable[str] = (),
     manifests_of: Iterable[str] = (),
     npm: bool = False,
+    hollow: Collection[str] = (),
 ) -> Found:
     """``asked`` is name -> the places of the project that ask for it, as "docs/a.md:3".
 
-    ``manifests_of`` has the files where the packages of the project say what they are.
+    ``manifests_of`` has the files where the packages of the project say what they are. ``hollow``
+    has the packages with almost nothing inside: time does not make one of those the work of a
+    partner, so they are reported after more than a year too.
     """
     out, made, path, start = Found(), set(makes), history.path, history.start
     if start is None:
@@ -179,7 +183,10 @@ def find(
             continue
         if project.releases >= _NIGHTLY:
             continue
-        if project.first <= max(start + timedelta(days=1), since) or ours & project.accounts:
+        oldest = start + timedelta(days=1)
+        if project.first <= (oldest if name in hollow else max(oldest, since)):
+            continue
+        if ours & project.accounts:
             continue
         owners = {m[1] for page in project.pages for m in _ON_GITHUB.finditer(f"{page}/")}
         if (owner and owner in owners) or _is_ours(project, manifests):
@@ -198,6 +205,7 @@ def find(
                     page=min(project.pages, default=""),
                     makes=name in made,
                     on="npm" if npm else "PyPI",
+                    hollow=name in hollow,
                 )
             )
     return out

@@ -275,7 +275,7 @@ def test_names_that_are_taken_but_cannot_be_installed(index: Index, tmp_path: Pa
     write(tmp_path, requirements="acme-empty\nacme-held\n")
     shown = text(tmp_path)
     assert "Somebody has that name on PyPI, without a release." in shown
-    assert "PyPI holds that name back (quarantine)." in shown
+    assert "PyPI has that name in quarantine, because it may be malware." in shown
 
 
 def test_names_that_pypi_gives_to_nobody(index: Index, tmp_path: Path) -> None:

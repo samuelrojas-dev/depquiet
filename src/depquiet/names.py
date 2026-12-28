@@ -66,6 +66,7 @@ from depquiet.scanners import ScanError
 _TOGETHER = 16  # releases read at the same time
 _FARTHEST = 400  # releases read to find one that can be installed
 _SCOPES = 3  # scopes of a project that are looked for on npm
+_SEVERAL = 3  # names that one account has: more than a coincidence
 _KNOWN = 12  # packages of a project that are read to see whether it publishes on npm
 _MOST = 3000  # packages followed from the project's requirements
 _MINE = "Your project makes it, and it is not published yet."
@@ -107,7 +108,7 @@ class Missing:
     def _state(self) -> str:
         return {
             EMPTY: f"somebody has that name on {self.on}, without a release",
-            QUARANTINED: f"{self.on} holds that name back (quarantine)",
+            QUARANTINED: f"{self.on} has that name in quarantine, because it may be malware",
             npmnames.REMOVED: f"{self.on} had it, it was removed, and anybody can take the name",
         }.get(self.state, f"nobody has that name on {self.on}")
 
@@ -171,6 +172,17 @@ class Pulled:
     why: str = ""
 
 
+@dataclass(frozen=True)
+class Holder:
+    """An account that has several of the names, and none of the packages of the project."""
+
+    account: str
+    on: str
+    names: tuple[str, ...]
+    first: date | None  # the first release of the oldest of them, and of the newest
+    last: date | None
+
+
 @dataclass
 class Report:
     held: list[Held] = field(default_factory=list)
@@ -202,6 +214,23 @@ class Report:
     def found(self) -> bool:
         found = (self.held, self.asks, self.says, self.parts, self.bare, self.taken, self.pulled)
         return any(found) or bool(self.brings)
+
+    @property
+    def holders(self) -> list[Holder]:
+        """Who has at least three of the names that are almost empty or that somebody took."""
+        by: dict[tuple[str, str], dict[str, date | None]] = defaultdict(dict)
+        had_by = [(b.accounts, "PyPI", b.name, b.first) for b in self.bare]
+        had_by += [(t.accounts, t.on, t.name, t.first) for t in self.taken]
+        for accounts, on, name, day in had_by:
+            for account in accounts:
+                by[account, on][name] = day
+        found = []
+        for (account, on), had in by.items():
+            if len(had) >= _SEVERAL:
+                days = sorted(day for day in had.values() if day)
+                first, last = (days[0], days[-1]) if days else (None, None)
+                found.append(Holder(account, on, tuple(sorted(had)), first, last))
+        return sorted(found, key=lambda h: (-len(h.names), h.account, h.on))
 
     @property
     def complete(self) -> bool:
@@ -259,9 +288,17 @@ class Report:
                     **{"name": t.name, "where": list(t.where), "asked_since": day(t.asked)},
                     **{f"on_{t.on.lower()}_since": day(t.first), "accounts": list(t.accounts)},
                     **{"page": t.page, "made_here": t.makes, "why": t.why},
+                    "almost_empty": t.hollow,
                     "malware_records": list(t.records),
                 }
                 for t in self.taken
+            ],
+            "same_account": [
+                {
+                    **{"account": h.account, "on": h.on, "names": list(h.names)},
+                    **{"first_day": day(h.first), "last_day": day(h.last)},
+                }
+                for h in self.holders
             ],
             "removed_as_malware": [
                 {
@@ -709,7 +746,10 @@ def _taken(
     for name, places in said.items():
         asked[name] += places
     there = {n: p for n in asked if n not in accepted and n not in own and (p := pypi.known(n))}
-    found = taken.find(history, asked, there, own.values(), project.packages, project.manifests)
+    found = taken.find(
+        *(history, asked, there, own.values(), project.packages, project.manifests),
+        hollow={b.name for b in report.bare},
+    )
     report.taken, report.undated = found.taken, found.unread
     late = {t.name for t in report.taken}
     report.bare = [b for b in report.bare if b.name not in late]
@@ -992,11 +1032,24 @@ def _taken_lines(late: taken.Taken) -> Iterator[str]:
     text += f"{_day(late.first)}"
     text += f", and it belongs to {_some(late.accounts, 3)}. " if late.accounts else ". "
     text += f"It says that it comes from {late.page}." if late.page else "It has no link to you."
+    if late.hollow:
+        text += " There is almost nothing inside."
     if late.records:
         text += f" There is a record of malware with that name ({_some(late.records, 2)})."
     if late.makes:
         text += " Your project makes a package with that name."
     yield from _wrap(f"{text} {late.why}".rstrip())
+
+
+def _holder_lines(holder: Holder) -> Iterator[str]:
+    text = f"{len(holder.names)} of these names belong to one account on {holder.on}, "
+    text += f"{holder.account}: {_some(holder.names, 5)}."
+    if holder.first and holder.last:
+        if holder.first == holder.last:
+            text += f" It published all of them on {_day(holder.first)}."
+        else:
+            text += f" It published them from {_day(holder.first)} to {_day(holder.last)}."
+    yield from _wrap(f"{text} Look at that account first.", 0)
 
 
 def _pulled_lines(pulled: Pulled) -> Iterator[str]:
@@ -1109,6 +1162,9 @@ def lines(report: Report) -> Iterator[str]:
             f"and write to {on} in private.",
             0,
         )
+        yield ""
+    for holder in report.holders:
+        yield from _holder_lines(holder)
         yield ""
     if report.pulled:
         yield "npm took these packages away, and your files still ask for them:"

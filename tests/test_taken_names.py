@@ -77,9 +77,10 @@ def test_somebody_took_the_name_after_the_guide(
         {
             **{"name": "acme-tool", "where": ["docs/start.md:3"], "asked_since": BEFORE},
             **{"on_pypi_since": SINCE, "accounts": ["acme-bot"], "page": "", "made_here": False},
-            **{"why": "", "malware_records": []},
+            **{"almost_empty": False, "why": "", "malware_records": []},
         }
     ]
+    assert listed["same_account"] == []
     assert (listed["history_is_cut"], listed["history_not_read"]) == (False, [])
     assert main(["names", str(guide), "--accept", "Acme_Tool"]) == 0
 
@@ -105,6 +106,61 @@ def test_a_name_that_is_fine(index: Index, guide: Path, held: dict[str, Any]) ->
     for key in {"author", "author_email", "summary"} & set(held):
         index.packages["acme-tool"]["info"][key] = held[key]
     assert not names.read(guide).taken
+
+
+YEARS_AGO, LAST_YEAR = (str(TODAY - timedelta(days=days)) for days in (1200, 500))
+WHEELS = "acme-fonts\nacme-print\nacme-speech\n"
+
+
+@pytest.fixture
+def wheels(index: Index, tmp_path: Path) -> Path:
+    """Three names that are on a server of Acme, and that acme-bot took on PyPI last year."""
+    index.add("acme-app", page="https://github.com/acme/app", day=YEARS_AGO)
+    index.hold("acme-fonts", day=LAST_YEAR, page="")
+    index.hold("acme-print", day=LAST_YEAR, page="")
+    index.hold("acme-speech", day=str(TODAY - timedelta(days=498)), page="")
+    commit(tmp_path, YEARS_AGO, pyproject=APP)
+    later = str(TODAY - timedelta(days=1100))
+    return commit(tmp_path, later, requirements=WHEELS)
+
+
+def test_one_account_took_several_names_more_than_a_year_ago(
+    wheels: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    report = names.read(wheels)
+    assert not report.bare  # each name is only in one part of the report
+    assert [(t.name, t.hollow) for t in report.taken] == [(n, True) for n in WHEELS.split()]
+    shown = " ".join(text(wheels).split())
+    asked, first = day(str(TODAY - timedelta(days=1100))), day(LAST_YEAR)
+    assert f"since {asked}. Its first release on PyPI is of {first}, and it belongs to" in shown
+    assert "It has no link to you. There is almost nothing inside." in shown
+    last = day(str(TODAY - timedelta(days=498)))
+    assert (
+        "3 of these names belong to one account on PyPI, acme-bot: acme-fonts, acme-print, "
+        f"acme-speech. It published them from {first} to {last}. Look at that account first."
+    ) in shown
+
+    assert main(["names", str(wheels), "--json"]) == 1
+    listed = json.loads(capsys.readouterr().out)
+    assert listed["same_account"] == [
+        {
+            **{"account": "acme-bot", "on": "PyPI", "names": WHEELS.split()},
+            **{"first_day": LAST_YEAR, "last_day": str(TODAY - timedelta(days=498))},
+        }
+    ]
+    assert [one["almost_empty"] for one in listed["taken_by_somebody"]] == [True] * 3
+
+
+def test_two_names_of_one_account_can_be_a_coincidence(index: Index, wheels: Path) -> None:
+    index.hold("acme-speech", who="acme-other", day=LAST_YEAR, page="")
+    report = names.read(wheels)
+    assert (len(report.taken), report.holders) == (3, [])
+
+
+def test_a_package_of_last_year_with_something_inside(index: Index, wheels: Path) -> None:
+    index.hold("acme-speech", code="x = 1\n" * 40, day=LAST_YEAR, page="")
+    report = names.read(wheels)
+    assert [t.name for t in report.taken] == ["acme-fonts", "acme-print"]
 
 
 def test_a_package_that_comes_out_every_night(index: Index, guide: Path) -> None:
