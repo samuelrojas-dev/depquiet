@@ -285,7 +285,9 @@ seen from outside.
 
 It looks at what installs, runs or downloads something: `git+https://github.com/...` in requirements, documents and the messages
 of your code, `git = "https://github.com/..."` in a TOML file, `git clone`, `curl` and `wget`, the actions of your workflows, the
-hooks of pre-commit, and `github:acme/tool` for npm. A link that people only read is not one of them.
+hooks of pre-commit, and `github:acme/tool` for npm. Also the plugins and the skills of coding agents, because an agent does what
+is written in them: `claude plugin marketplace add acme/tool`, `npx skills add acme/tool`, `gemini extensions install https://...`.
+A link that people only read is not one of these.
 
 An address with a whole commit (40 letters and numbers) is left out: nobody can make another repository that has the same commit.
 A tag or a branch is not enough, because whoever has the repository chooses what they are.

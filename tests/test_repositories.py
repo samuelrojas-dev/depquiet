@@ -66,6 +66,11 @@ def found(text: str, name: str = "README.md") -> list[tuple[str, int]]:
         ('    "!pip install git+https://github.com/acme-dev/tool.git\\n",', "a.ipynb"),
         ("git clone --depth 1 https://github.com/acme-dev/tool.git && cd tool", "Dockerfile"),
         ("git clone git@github.com:acme-dev/tool.git", "docs.md"),
+        ("git -c core.symlinks=true clone https://github.com/acme-dev/tool", "docs.md"),
+        ("claude plugin marketplace add https://github.com/acme-dev/tool", "README.md"),
+        ("/plugin marketplace add acme-dev/tool", "README.md"),
+        ("npx skills add acme-dev/tool --all", "README.md"),
+        ("gemini extensions install https://github.com/acme-dev/tool", "README.md"),
         ("Then run git clone https://github.com/acme-dev/tool.", "docs.md"),
         ("curl -fsSL https://raw.githubusercontent.com/acme-dev/tool/main/go.sh | sh", "a.sh"),
         ("RUN wget -q https://github.com/acme-dev/tool/releases/download/v1/tool", "Dockerfile"),
@@ -98,12 +103,18 @@ def test_a_whole_commit_is_safe(text: str, file: str) -> None:
     assert found(text, file) == []
 
 
-def test_the_commit_of_another_requirement_does_not_count() -> None:
-    text = (
-        "one @ git+https://github.com/acme-dev/tool\n"
-        f"two @ git+https://github.com/acme/other@{COMMIT}\n"
-    )
-    assert found(text, "requirements.txt") == [("acme-dev/tool", 1)]
+@pytest.mark.parametrize(
+    ("first", "second", "file"),
+    [
+        ("one @ git+https://github.com/acme-dev/tool", "two @ git+{}", "requirements.txt"),
+        ("git clone https://github.com/acme-dev/tool", "pip install git+{}", "README.md"),
+        ("- repo: https://github.com/acme-dev/tool", "- repo: {}", ".pre-commit-config.yaml"),
+        ("- repo: https://github.com/acme-dev/tool", "- repo: local", ".pre-commit-config.yaml"),
+    ],
+)
+def test_the_commit_of_another_one_does_not_count(first: str, second: str, file: str) -> None:
+    other = second.format(f"https://github.com/acme/other@{COMMIT}")
+    assert found(f"{first}\n{other}\n  rev: {COMMIT}", file) == [("acme-dev/tool", 1)]
 
 
 @pytest.mark.parametrize(
@@ -114,6 +125,8 @@ def test_the_commit_of_another_requirement_does_not_count() -> None:
         ("uses: ./.github/actions/tool", "a.yml"),
         ("uses: docker://acme-dev/tool:3", "a.yml"),
         ("uses: acme-dev/tool@v3", "README.md"),
+        ("claude plugin install tool@acme-dev", "README.md"),
+        ("skills add more/less value to the company", "README.md"),
         ("git clone https://github.com/<you>/tool", "README.md"),
         ("git clone https://github.com/your-username/tool", "README.md"),
         ("git clone https://github.com/$OWNER/tool", "README.md"),

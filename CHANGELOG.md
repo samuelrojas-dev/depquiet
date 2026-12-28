@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.136.0] - 2026-12-27
+
+The plugins and the skills of coding agents.
+
+### Added
+- **`depquiet names` looks at the GitHub addresses of the plugins and skills that your files tell people to install**:
+  `claude plugin marketplace add acme/tool`, `npx skills add acme/tool` and `gemini extensions install https://github.com/...`. A
+  coding agent does what is written there, so it matters who has the account ([Names](docs/names.md#accounts-of-github-that-are-not-there)).
+
+### Fixed
+- `depquiet names` left out an address of `git clone`, or of a hook of pre-commit, when the next lines had the commit of another
+  repository. It took that commit as the one of the first address, and said nothing. This was in 0.135.0.
+- `git -c option clone https://...` is read as a `git clone`.
+
 ## [0.135.0] - 2026-12-27
 
 Addresses of GitHub whose account nobody has.

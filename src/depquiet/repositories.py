@@ -7,8 +7,9 @@ address that was never right, or whose account was deleted, is the same without 
 
 It looks at what installs or runs that code: ``git+https`` in requirements, in documents and in the
 messages of the code, ``git = "https://..."`` in a TOML file, ``git clone``, ``curl`` and ``wget``,
-the actions of a workflow, the hooks of pre-commit, and ``github:`` in npm. An address with a whole
-commit is safe: nobody can make another repository with the same commit.
+the actions of a workflow, the hooks of pre-commit, ``github:`` in npm, and the plugins and skills
+of coding agents. An address with a whole commit is safe: nobody can make another repository with
+the same commit.
 
 GitHub keeps some of the old addresses from being used again: the ones of an action of its
 Marketplace, or with more than 100 clones in the week before the change. Nobody can see that from
@@ -39,17 +40,24 @@ _HUB = r"(?:(?:https?|git|ssh)://(?:[^@/\s]{1,80}@)?github\.com/|git@github\.com
 _TOOL = r"\b(?:curl|wget|iwr|irm|Invoke-WebRequest|ADD)\b[^\n]{0,200}?https?://"
 _KINDS = (
     re.compile(rf"git\+{_HUB}{_THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"),
-    re.compile(rf"\bgit\s+clone\s[^\n|;&]{{0,120}}?{_HUB}{_THERE}{_END}"),
+    re.compile(rf"\bgit\s+(?:-\S+\s+\S+\s+)*clone\s[^\n|;&]{{0,120}}?{_HUB}{_THERE}{_END}"),
     re.compile(rf"{_TOOL}raw\.githubusercontent\.com/{_THERE}(?P<at>/[^\s\"'`]+)"),
     re.compile(rf"{_TOOL}github\.com/{_THERE}/(?:releases|raw|archive)(?P<at>/[^\s\"'`]+)"),
     re.compile(rf"(?<![\w:/.-])github:{_THERE}{_END}(?P<at>[#/][^\s\"'`]+)?"),
 )
 _TABLE = re.compile(rf"\bgit\s*=\s*[\"']{_HUB}{_THERE}{_END}")
+# A coding agent does what is in there: claude plugin marketplace add acme/tool, npx skills add ...
+_AGENT = re.compile(
+    r"\b(?:(?:plugin\s+marketplace|(?:npx|bunx|dlx)\s+(?:-\S+\s+)*skills(?:@\S+)?)\s+add\s+"
+    rf"(?:{_HUB})?"
+    rf"|(?:plugins?|extensions?)\s+(?:install|add)\s+{_HUB}){_THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"
+)
 _USES = re.compile(rf"^\s*(?:-\s*)?uses:\s*[\"']?{_THERE}(?:/[^@\s\"']*)?(?P<at>@[^\s\"'#]+)")
 _HOOK = re.compile(rf"^\s*(?:-\s*)?repo:\s*[\"']?{_HUB}{_THERE}{_END}")
 # In a package.json, where the package comes from: that installs nothing.
 _ABOUT = re.compile(r"\"(?:url|repository|homepage|bugs)\"\s*:\s*\"$")
-_QUICK = re.compile(rb"github|uses:")
+_QUICK = re.compile(rb"github|uses:|(?:marketplace|skills\S*)\s+add")
+_SAID = re.compile(_QUICK.pattern.decode())
 _COMMIT = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 _OF_GITHUB = {"actions", "github"}
 _LONGEST = 2_000  # characters of a line: a longer one is data
@@ -138,11 +146,11 @@ def used(text: str, path: Path) -> Iterator[tuple[str, int]]:
     """Each repository that a file takes code from without saying which commit, and its line."""
     lines = text.splitlines()
     workflow = path.suffix in (".yml", ".yaml")
-    kinds = _KINDS + ((_USES,) if workflow else ())
+    kinds = (*_KINDS, _AGENT) + ((_USES,) if workflow else ())
     kinds += (_HOOK,) if path.name.startswith(".pre-commit-config") else ()
     kinds += (_TABLE,) if path.suffix == ".toml" else ()
     for number, line in enumerate(lines, 1):
-        if len(line) > _LONGEST or ("github" not in line and "uses:" not in line):
+        if len(line) > _LONGEST or not _SAID.search(line):
             continue
         if path.suffix in _COMMENTS and line.lstrip().startswith("#"):
             continue
@@ -150,7 +158,8 @@ def used(text: str, path: Path) -> Iterator[tuple[str, int]]:
             for m in kind.finditer(line):
                 near = m.groupdict("")
                 if "at" not in near:  # a clone goes to its commit afterwards, a hook has it below
-                    near["at"] = "\n".join([line[m.end() :], *lines[number : number + _NEXT]])
+                    after = "\n".join([line[m.end() :], *lines[number : number + _NEXT]])
+                    near["at"] = re.split(r"github|\brepo:", after, maxsplit=1)[0]
                 owner, repo = m["owner"], m["repo"].rstrip(".")  # the end of a sentence
                 if _ABOUT.search(line, 0, m.start()):
                     continue
