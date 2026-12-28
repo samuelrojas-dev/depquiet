@@ -25,11 +25,13 @@ class Hub:
         self.failure: Exception = pypi.Unanswered("it answered 503")
         self.asked: list[str] = []  # the pages
         self.files: list[str] | None = []  # the downloads, None when they cannot be reached
+        self.version = "v1-0-g0123456"
 
     def head(self, path: str, host: str = "github.com") -> tuple[int, str]:
         name = path.strip("/")
         if host != "github.com":
-            return self.download(name.removesuffix("/legacy.tar.gz/HEAD"))
+            owner, repo, kind, _ = name.split("/")
+            return self.download(f"{owner}/{repo}", kind)
         self.asked.append(path)
         if name in self.down or "*" in self.down:
             raise self.failure
@@ -37,14 +39,16 @@ class Hub:
             return 301, f"https://github.com/{self.moved[name]}"
         return (200 if name in self.accounts | self.repositories else 404), ""
 
-    def download(self, name: str) -> tuple[int, str]:
+    def download(self, name: str, kind: str) -> tuple[int, str]:
         if self.files is None:
             raise pypi.Unanswered("it answered 403")
         self.files.append(name)
         now = self.moved.get(name, name)
         if now not in self.repositories:
             return 404, ""
-        return 200, f"attachment; filename={now.replace('/', '-')}-v1-0-g0123456.tar.gz"
+        if kind == "tar.gz":
+            return 200, f"attachment; filename={now.partition('/')[2]}-HEAD.tar.gz"
+        return 200, f"attachment; filename={now.replace('/', '-')}-{self.version}.tar.gz"
 
 
 @pytest.fixture
@@ -220,31 +224,48 @@ def test_a_repository_that_did_not_move_needs_no_page(hub: Hub, tmp_path: Path) 
 
 
 @pytest.mark.parametrize(
-    ("file", "asked"),
-    [
-        ("acme-tool-0123456.tar.gz", False),
-        ("Acme-Tool-v1.2-rc-1-37-g0123456789.tar.gz", False),
-        ("acme-tool-2026.12-0-g0123456.tar.gz", False),
-        ("acme-tool-tool-0123456.tar.gz", True),  # acme-tool/tool, when acme can be free
-        ("acme-tool-tool-v1.2-0-g0123456.tar.gz", True),
-        ("acme-tools-0123456.tar.gz", True),
-        ("ada-acme-tool-0123456.tar.gz", True),
-        ("tool-HEAD.tar.gz", True),
-        ("", True),
-    ],
+    "version", ["0123456", "v1.2-rc-1-37-g0123456789", "2026.12-0-g0123456", "nightly-0-g0123456"]
 )
-def test_the_name_of_a_download(monkeypatch: pytest.MonkeyPatch, file: str, asked: bool) -> None:
+def test_where_the_downloads_say_that_it_is(hub: Hub, version: str) -> None:
+    """Without a page: the name of the account can end like the name of the repository."""
+    hub.version = version
+    hub.repositories |= {"ada-tool/tool", "ada-x/tool-x", "acme/b"}
+    hub.moved |= {
+        "ada/tool": "ada-tool/tool",
+        "ada/tool-x": "ada-x/tool-x",
+        "acme/a": "acme/b",
+        "Acme/Tool": "acme/tool",
+    }
+    github = repositories.GitHub()
+    for name in ("acme/tool", *hub.moved):
+        assert github.where(name).lower() == hub.moved.get(name, name)
+    assert (hub.asked, github.there("Acme", "acme/a")) == ([], True)
+    assert not github.there("ada", "ada/tool", "ada/tool-x")
+    assert hub.asked == ["/ada"]
+
+
+def test_a_version_called_like_the_repository(hub: Hub) -> None:
+    hub.version = "tool-1.2-3-g0123456"  # acme-tool-tool-1.2 is acme/tool, or acme-tool/tool
+    assert repositories.GitHub().where("acme/tool") == "acme/tool"
+    assert "acme-tool/tool" in (hub.files or [])
+    hub.repositories |= {"acme-tool/tool"}  # another project
+    assert repositories.GitHub().where("acme/tool") == "acme/tool"
+    assert repositories.GitHub().where("acme-tool/tool") == "acme-tool/tool"
+    assert hub.asked == []
+
+
+@pytest.mark.parametrize("said", ["", "attachment", "attachment; filename=other.zip"])
+def test_a_download_with_another_name(monkeypatch: pytest.MonkeyPatch, said: str) -> None:
     pages: list[str] = []
 
     def head(path: str, host: str = "github.com") -> tuple[int, str]:
-        if host != "github.com":
-            return 200, f"attachment; filename={file}"
-        pages.append(path)
-        return 200, ""
+        if host == "github.com":
+            pages.append(path)
+        return 200, "" if host == "github.com" else said
 
     monkeypatch.setattr(repositories, "_head", head)
     assert repositories.GitHub().where("acme/tool") == "acme/tool"
-    assert bool(pages) == asked
+    assert pages == ["/acme/tool"]
 
 
 def test_the_downloads_cannot_be_reached(hub: Hub, tmp_path: Path) -> None:

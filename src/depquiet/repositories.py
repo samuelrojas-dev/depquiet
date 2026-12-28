@@ -66,6 +66,7 @@ _PATIENCE = 90  # seconds that GitHub can make it wait
 _FILES = "codeload.github.com"  # the server of its downloads
 _MANY = 200  # names in one question to its API, which gives up after 10 seconds
 _TOO_MUCH = "it was asked too much"
+_VERSION = r"(?:v?\d.*-\d+-g)?[\da-f]{7,40}"  # at the end of the name of a download
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _NEXT = 3  # lines where the commit of a hook, of a clone or of a table can be
 # Where a line that starts with # is a comment, and not a title.
@@ -101,8 +102,7 @@ class GitHub(Registry):
     def where(self, repository: str) -> str:
         """The repository that an address leads to today, "" when it leads nowhere."""
         found: str = self._ask(
-            repository,
-            lambda: repository if self._is_at(repository) else _leads_to(repository, self._page),
+            repository, lambda: self._now(repository) or _leads_to(repository, self._page)
         )
         return found
 
@@ -110,7 +110,10 @@ class GitHub(Registry):
         """Whether there is an account with that name: it is, when one of its repositories is."""
         found: bool = self._ask(
             f"{owner} @",
-            lambda: any(map(self._is_at, repositories)) or self._page(f"/{owner}")[0] != 404,
+            lambda: (
+                any(_owner(self._now(name)) == owner.lower() for name in repositories)
+                or self._page(f"/{owner}")[0] != 404
+            ),
         )
         return found
 
@@ -157,18 +160,35 @@ class GitHub(Registry):
     def _page(self, path: str) -> tuple[int, str]:
         return self._server("github.com", path)
 
-    def _is_at(self, repository: str) -> bool:
-        """Whether a repository is still at that address: its download has the name of the account.
+    def _now(self, repository: str) -> str:
+        """Where a repository is today, for the server of the downloads. "" is no answer.
 
-        False does not say that it is not there: it can be empty, or that server cannot be asked.
-        After the names comes the commit, with or without a version. Something else can be the name
-        of a repository: acme-tool-tool-0123456 is acme-tool/tool, and not acme/tool.
+        A download is called acme-tool-1.2-0-g0123456: the account, the repository, the version and
+        the commit. Another one has only the name of the repository. As the version can have words,
+        acme-tool-tool-1.2 is acme/tool or acme-tool/tool: the one whose download is called that.
         """
         with suppress(Unanswered):
-            _, name = self._server(_FILES, f"/{repository}/legacy.tar.gz/HEAD")
-            names = re.escape(repository.replace("/", "-"))
-            return bool(re.search(rf"={names}-(v?\d.*-\d+-g)?[\da-f]{{7,40}}\.tar", name, re.I))
-        return False
+            whole = self._file(repository, "legacy.tar.gz")
+            if re.fullmatch(rf"{re.escape(repository.replace('/', '-'))}-{_VERSION}", whole, re.I):
+                return repository
+            if name := self._file(repository, "tar.gz").removesuffix("-HEAD") if whole else "":
+                places = [
+                    whole[: m.start()] for m in re.finditer(rf"-(?={re.escape(name)}-)", whole)
+                ]
+                if len(places) > 1:
+                    own = [p for p in places if p.lower() == _owner(repository)]
+                    others = (p for p in places if p not in own)
+                    places = [
+                        p for p in others if self._file(f"{p}/{name}", "legacy.tar.gz") == whole
+                    ] or own
+                if len(places) == 1:
+                    return f"{places[0]}/{name}"
+        return ""
+
+    def _file(self, repository: str, kind: str) -> str:
+        """The name of a download without .tar.gz, "" when there is none."""
+        _, said = self._server(_FILES, f"/{repository}/{kind}/HEAD")
+        return said.partition("filename=")[2].strip('"').removesuffix(".tar.gz")
 
 
 def _question(number: int, name: str) -> str:
