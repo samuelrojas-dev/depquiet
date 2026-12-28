@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.135.0] - 2026-12-27
+
+Addresses of GitHub whose account nobody has.
+
+### Added
+- **`depquiet names` looks at the repositories of GitHub that your files take code from.** When an account changes its name, GitHub
+  sends the old address to the new one, so `pip install git+https://github.com/acme-dev/tool` goes on working and nobody corrects
+  it. But anybody can register the old name, make a repository called `tool` and get everybody who follows that line. The report
+  has the addresses whose account is not there, with the new one when GitHub knows it. It reads `git+https` in requirements,
+  documents and messages of your code, `git =` in TOML files, `git clone`, `curl`, `wget`, the actions of workflows, the hooks of
+  pre-commit and `github:` for npm. An address with a whole commit is safe and is left out
+  ([Names](docs/names.md#accounts-of-github-that-are-not-there)).
+- At the end it names the repositories that GitHub sends to another account, and the ones that are not there although the account
+  is. Those do not change the exit code.
+- `--accept acme/tool` leaves out a repository. In JSON: `github_accounts_not_there`, `github_repositories_moved`,
+  `github_repositories_not_there`, `github_not_checked` and `github_repositories_asked`.
+
+### Changed
+- `depquiet names` also asks `github.com`, without an account. When it does not answer, the addresses are listed as `NOT CHECKED`
+  and the exit code is `2` if there is nothing worse, as with PyPI and npm.
+
 ## [0.134.0] - 2026-12-27
 
 One account that has several of your names.

@@ -65,6 +65,7 @@ request depquiet makes itself:
 | `registry.npmjs.org`, `pypi.org` | a release is reported as malware | the name and version of that release |
 | `github.com`, `raw.githubusercontent.com` | a package comes from GitHub, as a fork or a commit, and an advisory names it: [its code is compared with the fix](docs/not-checked.md) | the address of that repository, its commit, and the paths of the files that the fix changed |
 | `pypi.org` | `--license` | package names and versions |
+| `pypi.org`, `registry.npmjs.org`, `api.osv.dev`, `github.com` | only `depquiet names` | the names that your files ask for, private ones included, and the addresses of GitHub in your install commands, workflows and hooks |
 
 The scanners depquiet starts (pip-audit, npm, uv, Trivy) reach their own registries and
 advisory databases.

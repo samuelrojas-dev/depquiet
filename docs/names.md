@@ -33,6 +33,11 @@ installed something else.
 And there are the names of your own new packages. The code is on GitHub for weeks or months before the first release, and in the
 meantime anybody can take the name.
 
+An address of GitHub has a name in it too. `pip install git+https://github.com/acme-dev/tool` goes on working after `acme-dev`
+changes its name to `acme`, because GitHub sends the old address to the new one. But the old name
+[is free for anybody](https://docs.github.com/articles/changing-your-github-username), and whoever takes it and makes a repository
+called `tool` gets everybody who still uses that address.
+
 Last, a good name can have a bad release. When somebody hijacks a package, `"acme-settings": "^0.2.0"` gets what they published,
 until the registry removes it. Sometimes the registry forgets one.
 
@@ -44,6 +49,7 @@ until the registry removes it. Sometimes the registry forgets one.
 - [Names that somebody took after you](#names-that-somebody-took-after-you)
 - [Names that were malware](#names-that-were-malware)
 - [Malware with the next install](#malware-with-the-next-install)
+- [Accounts of GitHub that are not there](#accounts-of-github-that-are-not-there)
 - [Your packages that are not published yet](#your-packages-that-are-not-published-yet)
 - [The names of your packages without the scope](#the-names-of-your-packages-without-the-scope)
 - [What to do](#what-to-do)
@@ -263,6 +269,44 @@ repositories: none of their ranges got malware, and there was no false alarm.
 When something contradicts the record ([Reports that may be false alarms](malware.md#reports-that-may-be-false-alarms)), the report
 says what, and the exit code does not change.
 
+## Accounts of GitHub that are not there
+
+```
+Your files use addresses of GitHub whose account is not there:
+  acme-dev/tool  README.md:14, src/acme/audio.py:88
+      GitHub sends it to acme/tool today, until somebody registers acme-dev. Write acme/tool, with a
+      commit after it.
+  acme-labs/kit  docs/install.md:20
+      There is no account acme-labs, and no such repository.
+Whoever registers the account and makes a repository with that name puts their code in every place
+that uses the address. GitHub keeps some old addresses from being used again, and that cannot be
+seen from outside.
+```
+
+It looks at what installs, runs or downloads something: `git+https://github.com/...` in requirements, documents and the messages
+of your code, `git = "https://github.com/..."` in a TOML file, `git clone`, `curl` and `wget`, the actions of your workflows, the
+hooks of pre-commit, and `github:acme/tool` for npm. A link that people only read is not one of them.
+
+An address with a whole commit (40 letters and numbers) is left out: nobody can make another repository that has the same commit.
+A tag or a branch is not enough, because whoever has the repository chooses what they are.
+
+It asks GitHub two things, without an account or a token: where the address leads, and, when that is to somebody else or nowhere,
+whether the account of the address is still there.
+
+- **The account is not there.** That is in the report, and the exit code is `1`.
+- **The account is there, and GitHub sends the address to another one.** Most of the time somebody gave the repository to an
+  organization. It can also be that another person took the old name, and nobody can see that from outside. It is named at the
+  end, and does not change the exit code. Write the new address.
+- **The account is there, and the repository is not.** Only that account can make it, or it is private. It is named at the end.
+
+Not every one of these can be attacked. GitHub
+[never gives some of the old addresses again](https://docs.github.com/en/account-and-profile/reference/username-reference): those
+with an action of its Marketplace, or with more than 100 clones or 100 uses in GitHub Actions in the week before the account changed
+its name. The name of a deleted account is
+[free after 90 days](https://docs.github.com/en/account-and-profile/reference/personal-account-reference). And an account that
+GitHub hides, for example for spam, looks from outside like one that is not there. In all these cases the address in your file is
+wrong anyway.
+
 ## Your packages that are not published yet
 
 A new package is in your repository long before its first release, with its name. Whoever reads it can take that name on PyPI or
@@ -369,6 +413,10 @@ If one looks bad, do not install it. Tell npm: its page has a button called **Re
   real one is (`acme-tool @ git+https://...`). Then write to [PyPI's security team](https://pypi.org/security/) in private, with
   the date of your guide and the one of the package.
 
+- **An account of GitHub is not there.** Write the new address, and a whole commit after it: `git+https://github.com/acme/tool@` and
+  the 40 letters and numbers. If the account is yours and you changed its name, take the old one again, for example as an
+  organization, and make no repository there: the old addresses go on working. If it is in somebody else's project, tell them in
+  private.
 - **It was malware.** Correct the name today: npm keeps the old one, so you can do it in public. Then look for the old package where
   people followed your files in those days: `npm ls acme-deploy`, the lockfiles, `~/.npm/_npx`, the logs of the CI. If it was
   installed, take the secrets of that computer as known, and change them.
@@ -384,6 +432,7 @@ open issue tells everybody which name is free.
 depquiet names                       # this project
 depquiet names ../other --exclude 'docs/*'
 depquiet names --accept acme-print   # you know whose it is
+depquiet names --accept acme/tool    # the same for a repository of GitHub
 depquiet names --json                # every name, also where the report says "and 5 more"
 depquiet names --scope @acme         # no project: the names of the packages of @acme without the scope
 ```
@@ -392,9 +441,9 @@ depquiet names --scope @acme         # no project: the names of the packages of 
 
 | Exit code | |
 |:--|:--|
-| `0` | PyPI and npm have every name that you ask for, and none of the packages is almost empty, was taken after you or is malware |
-| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today |
-| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git or OSV.dev did not answer, a file cannot be read, or the project has no requirements |
+| `0` | PyPI and npm have every name that you ask for, none of the packages is almost empty, was taken after you or is malware, and every account of GitHub is there |
+| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today, or an address of GitHub whose account is not there |
+| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git, GitHub or OSV.dev did not answer, a file cannot be read, or the project has no requirements |
 
 What it could not check is listed as `NOT CHECKED`.
 
@@ -415,6 +464,8 @@ What it could not check is listed as `NOT CHECKED`.
 - For the malware of the next install: the versions in pnpm's catalogs, the ranges of a version before its release
   (`^1.0.0-beta.1`), what `npx` runs, and malware that nobody has reported yet.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
+- For GitHub: an address that is put together with variables, `"acme/tool"` without `github:` in a `package.json`, submodules, the
+  modules of Go and Terraform, and GitLab and the others. It only reads your files, not the ones of your dependencies.
 - Names that only show where the real one goes, such as `my-package`, are not reported when nobody has them. On npm they are, when
   somebody took them after your files or they were malware. On PyPI they are left out.
 - A new package of yours, when no other package of the repository is on that registry, or when it says nothing of where it comes
@@ -437,6 +488,10 @@ These look at the names in your own files, some of them for npm too: [confused](
 AI invents. [Depscanner](https://sensepost.com/blog/2025/depscanner-find-orphaned-packages-before-the-bad-guys-do/) does it with the
 repositories of an organization. I found none that also reads what your dependencies ask for, what your own release on PyPI
 sends its users to, or what an MCP configuration starts. If you know one, [tell me](https://github.com/samuelrojas-dev/depquiet/issues) and I will name it here.
+
+For the accounts of GitHub, [ChainJacking](https://github.com/checkmarx/chainjacking) and
+[gobelin](https://github.com/boost-rnd/gobelin) look at the modules of Go. GitHub explains the problem, which is known as
+repo-jacking, [in its blog](https://github.blog/security/supply-chain-security/how-to-stay-safe-from-repo-jacking/).
 
 CloudSEK looked at [every package of npm](https://cloudsek.com/blog/namesake-npm-3852-unclaimed-package-names-supply-chain-risk) and
 found 3,852 such names (December 2026). Dmitry Protsenko counted

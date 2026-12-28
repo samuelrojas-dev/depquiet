@@ -29,7 +29,7 @@ Go to the folder of your project and run one of these. You do not have to instal
 | What to change so that your dependency alerts close | `uvx --with pip-audit depquiet --fix-plan` |
 | Which alerts matter, and which are only of your development tools | `uvx --with pip-audit depquiet` |
 | Whether there is malware in your lockfile, or was at any time | `uvx depquiet history` |
-| Whether your files ask for a package name that anybody can take, or for a range that brings malware today | `uvx depquiet names` |
+| Whether your files ask for a package name or a GitHub account that anybody can take, or for a range that brings malware today | `uvx depquiet names` |
 | Who has the names of your npm packages without the scope | `uvx depquiet names --scope @acme` |
 | Which AI models you use that will be switched off | `uvx depquiet models` |
 
@@ -594,7 +594,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [PHP applications](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md) | Magento, Moodle, Mautic and others, checked by the name their advisories use, which no lockfile holds |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [What could not be checked](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md) | packages from git, a URL, a branch or a fork: how their code is compared with the fix, how often that is right, which are listed as not checked, and what other scanners say |
-| [Names that nobody has](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md) | `depquiet names`: names that your project, your dependencies, your documents or your MCP servers ask PyPI or npm for and anybody could take, or that somebody else took |
+| [Names that nobody has](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md) | `depquiet names`: names that your project, your dependencies, your documents or your MCP servers ask PyPI or npm for and anybody could take, or that somebody else took, and addresses of GitHub whose account is not there |
 | [AI models that are switched off](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/models.md) | `depquiet models`: the models that your code asks for, and the ones that your packages choose when you do not. `depquiet rehearse`: your program on the day they go |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |

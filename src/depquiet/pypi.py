@@ -140,6 +140,8 @@ def _fetch(
 class Registry:
     """What a registry says about each name, asked only once."""
 
+    at_once = _AT_ONCE
+
     def __init__(self) -> None:
         self._known: dict[str, Any] = {}
 
@@ -170,7 +172,7 @@ class Registry:
             with suppress(Unanswered):
                 ask(*question)
 
-        with ThreadPoolExecutor(_AT_ONCE) as pool:
+        with ThreadPoolExecutor(self.at_once) as pool:
             list(pool.map(one, dict.fromkeys(questions)))
 
     @property

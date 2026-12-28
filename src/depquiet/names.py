@@ -26,6 +26,9 @@ runs whatever npm has under that name. The configuration of an MCP server is a c
 are the instructions for a coding agent. ``parts`` has what npm installs by itself with the packages
 of the project when it has it, and goes on without when it does not.
 
+``hub`` has the repositories of GitHub that the project takes code from, when nobody has the
+account.
+
 It asks the registries for names and for what each release declares. It installs nothing and runs
 nothing. A name that they did not answer about is listed as not checked, never as fine.
 """
@@ -43,7 +46,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from depquiet import installcommands, malware, notyet, npmnames, taken
+from depquiet import installcommands, malware, notyet, npmnames, repositories, taken
 from depquiet.brings import Brings, Range, find, npm_allows
 from depquiet.models import strip_control
 from depquiet.pynames import pep503
@@ -206,6 +209,7 @@ class Report:
     silent: list[str] = field(default_factory=list)  # PyPI does not know what they ask for
     files: list[str] = field(default_factory=list)  # where the requirements are
     unread: list[str] = field(default_factory=list)
+    hub: repositories.Found = field(default_factory=repositories.Found)  # what GitHub says
     scopes: list[str] = field(default_factory=list)  # on npm, of the project's packages
     names: int = 0
     npm_names: int = 0
@@ -213,7 +217,7 @@ class Report:
     @property
     def found(self) -> bool:
         found = (self.held, self.asks, self.says, self.parts, self.bare, self.taken, self.pulled)
-        return any(found) or bool(self.brings)
+        return any(found) or bool(self.brings or self.hub.nobodys)
 
     @property
     def holders(self) -> list[Holder]:
@@ -234,7 +238,7 @@ class Report:
 
     @property
     def complete(self) -> bool:
-        lost = self.unknown or self.unread or self.undated or self.unlisted
+        lost = self.unknown or self.unread or self.undated or self.unlisted or self.hub.unknown
         return not lost and bool(self.files)
 
     def to_dict(self) -> dict[str, Any]:
@@ -308,6 +312,14 @@ class Report:
                 }
                 for p in self.pulled
             ],
+            "github_accounts_not_there": [
+                {"name": n.name, "where": list(n.where), "leads_to": n.now}
+                for n in self.hub.nobodys
+            ],
+            "github_repositories_moved": self.hub.moved,
+            "github_repositories_not_there": self.hub.lost,
+            "github_not_checked": self.hub.unknown,
+            "github_repositories_asked": self.hub.asked,
             "not_published_yet": [asked(a) for a in self.new],
             "kept_by_npm": self.kept,
             "from_elsewhere": self.apart,
@@ -672,6 +684,7 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     asks = npmnames.asks(path)
     asked = _AskedNpm(asks, said_npm, shown, {name for npm, name in runs if npm}, set(accept))
     _ask_npm(asked, history, report)
+    report.hub = repositories.find(path, exclude, accept)
     fine = {*accept, *(pep503(name) for name in accept)}
     report.new = [a for a in report.new if a.missing.name not in fine]
     report.short = history.start is not None and history.short
@@ -1125,6 +1138,24 @@ def lines(report: Report) -> Iterator[str]:
                 yield from _wrap(f"{what[0].upper()}{what[1:]}. {why}".rstrip())
             if groups:
                 yield ""
+    if report.hub.nobodys:
+        yield "Your files use addresses of GitHub whose account is not there:"
+        for address in report.hub.nobodys:
+            yield from _wrap(f"{address.name}  {_some(address.where)}", 2)
+            owner = address.name.partition("/")[0]
+            if address.now:
+                text = f"GitHub sends it to {address.now} today, until somebody registers {owner}. "
+                text += f"Write {address.now}, with a commit after it."
+            else:
+                text = f"There is no account {owner}, and no such repository."
+            yield from _wrap(text)
+        yield from _wrap(
+            "Whoever registers the account and makes a repository with that name puts their code "
+            "in every place that uses the address. GitHub keeps some old addresses from being used "
+            "again, and that cannot be seen from outside.",
+            0,
+        )
+        yield ""
     if report.parts:
         yield "npm installs these by itself with your packages, and it does not have them:"
         by: dict[tuple[str, ...], list[str]] = defaultdict(list)
@@ -1224,6 +1255,19 @@ def lines(report: Report) -> Iterator[str]:
             f"{_some(report.owned)}.",
             0,
         )
+    if report.hub.moved:
+        moves = [f"{old} to {new}" for old, new in report.hub.moved.items()]
+        yield from _wrap(
+            "GitHub sends these to another account, until the owner of the old one makes a "
+            f"repository with that name. Write the new address: {_some(moves)}.",
+            0,
+        )
+    if report.hub.lost:
+        yield from _wrap(
+            "Not on GitHub, or private, and only the owner of the account can make them: "
+            f"{_some(report.hub.lost)}.",
+            0,
+        )
     if report.silent:
         yield from _wrap(
             "These only have source code, so PyPI does not know what they ask for: "
@@ -1253,10 +1297,20 @@ def lines(report: Report) -> Iterator[str]:
     if report.unknown:
         who = "PyPI or npm" if asked_npm else "PyPI"
         yield from _wrap(f"NOT CHECKED, because {who} did not answer: {_some(report.unknown)}.", 0)
+    if report.hub.unknown:
+        yield from _wrap(
+            f"NOT CHECKED, because GitHub did not answer: {_some(report.hub.unknown)}.", 0
+        )
     if report.scopes:
         yield from _wrap(
             f"This project has packages of {_some(report.scopes, 3)}. To see who has their names "
             f"without the scope: depquiet names --scope {report.scopes[0]}",
             0,
         )
-    yield f"Asked PyPI about {report.names} names{asked_npm}. Nothing was installed or run."
+    hub = report.hub.asked
+    asked_hub = f", and GitHub about {hub} {'repository' if hub == 1 else 'repositories'}"
+    yield from _wrap(
+        f"Asked PyPI about {report.names} names{asked_npm}{asked_hub if hub else ''}. Nothing was "
+        "installed or run.",
+        0,
+    )
