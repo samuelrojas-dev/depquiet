@@ -339,6 +339,18 @@ def test_a_list_of_plugins(with_token: Hub, tmp_path: Path, folder: bool) -> Non
     assert (listed["account_made"], listed["exact"]) == ("2026-11-17", True)
 
 
+def test_an_entry_that_went_away_and_came_back(with_token: Hub, tmp_path: Path) -> None:
+    """The people of the new repository asked for a place in the list, and got it."""
+    with_token.now["acme-dev/tool"] = "acme-dev/tool"
+    with_token.days["acme-dev/tool"] = "2026-12-10"
+    commit(tmp_path, "2024-01-01", plugins_json='["acme-dev/tool"]')
+    commit(tmp_path, "2026-11-30", plugins_json="[]")
+    commit(tmp_path, "2026-12-11", plugins_json='["acme-dev/tool"]')
+    assert not catalogs.read(tmp_path / "plugins.json").found
+    with_token.days["acme-dev/tool"] = "2026-11-20"
+    assert catalogs.read(tmp_path / "plugins.json").found  # it had the entry then
+
+
 def test_the_entry_of_a_repository_that_was_made_again(with_token: Hub, tmp_path: Path) -> None:
     file = commit(tmp_path, "2024-01-01", plugins_json='["acme-dev/tool"]') / "plugins.json"
     with_token.now["acme-dev/tool"] = "acme-dev/tool"

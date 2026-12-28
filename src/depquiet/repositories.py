@@ -500,7 +500,7 @@ def later(
             if now and now.lower() == name.lower():
                 itself = hub.made(name)
                 if itself and not had(name, itself):
-                    continue  # the one that was there: its owner brought it to this account
+                    continue  # its owner brought it to this account, or the file means this one
             yield Later(name, (), made, now, itself)
 
 

@@ -332,8 +332,8 @@ When somebody has taken the old name already, the account is there and the addre
 exists sees no problem. The date gives it away: **your file had the address before the account was made**.
 
 depquiet finds out when each account was made, and looks in the history of your project whether the file had the address the day
-before. When the repository at that address is older than your file too, it is the one that you knew, and its owner brought it to
-the new account.
+before. When a repository is at that address, it looks at its date in the same way. If the file did not have the address before the
+repository was made, that is the one that it means: its owner brought it to the new account, or somebody wrote the address again.
 
 - **With a token** in `GITHUB_TOKEN`, `GH_TOKEN` or `DEPQUIET_GITHUB_TOKEN`, the API of GitHub says the day of every account and of
   every repository. The token needs no permission. If it is not good any more, the report names the accounts without a date.
