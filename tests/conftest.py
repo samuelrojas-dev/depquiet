@@ -28,7 +28,7 @@ def _no_malware_lookups(monkeypatch):
 def _no_github_lookups(request, monkeypatch):
     """``depquiet names`` in tests must not ask GitHub: there, every repository is fine."""
     if request.node.get_closest_marker("live") is None:
-        monkeypatch.setattr("depquiet.repositories._head", lambda path: (200, ""))
+        monkeypatch.setattr("depquiet.repositories._head", lambda path, host="": (200, ""))
 
 
 @pytest.fixture(autouse=True)

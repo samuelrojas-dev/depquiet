@@ -15,23 +15,36 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 
 class Hub:
-    """What github.com answers: its accounts, its repositories and the old addresses."""
+    """What GitHub answers: its accounts, its repositories and the old addresses."""
 
     def __init__(self) -> None:
         self.accounts: set[str] = set()
         self.repositories: set[str] = set()
         self.moved: dict[str, str] = {}
         self.down: set[str] = set()
-        self.asked: list[str] = []
+        self.failure: Exception = pypi.Unanswered("it answered 503")
+        self.asked: list[str] = []  # the pages
+        self.files: list[str] | None = []  # the downloads, None when they cannot be reached
 
-    def head(self, path: str) -> tuple[int, str]:
-        self.asked.append(path)
+    def head(self, path: str, host: str = "github.com") -> tuple[int, str]:
         name = path.strip("/")
+        if host != "github.com":
+            return self.download(name.removesuffix("/legacy.tar.gz/HEAD"))
+        self.asked.append(path)
         if name in self.down or "*" in self.down:
-            raise pypi.Unanswered("it answered 503")
+            raise self.failure
         if name in self.moved:
             return 301, f"https://github.com/{self.moved[name]}"
         return (200 if name in self.accounts | self.repositories else 404), ""
+
+    def download(self, name: str) -> tuple[int, str]:
+        if self.files is None:
+            raise pypi.Unanswered("it answered 403")
+        self.files.append(name)
+        now = self.moved.get(name, name)
+        if now not in self.repositories:
+            return 404, ""
+        return 200, f"attachment; filename={now.replace('/', '-')}-v1-0-g0123456.tar.gz"
 
 
 @pytest.fixture
@@ -196,13 +209,70 @@ def test_what_is_left_out(hub: Hub, tmp_path: Path) -> None:
     assert repositories.find(tmp_path, accepted=["Acme-Dev/tool"]).nobodys == []
 
 
-def test_github_does_not_answer(hub: Hub, tmp_path: Path) -> None:
-    text = "".join(f"git clone https://github.com/acme/r{i}\n" for i in range(9))
+def test_a_repository_that_did_not_move_needs_no_page(hub: Hub, tmp_path: Path) -> None:
+    """The pages of GitHub stop answering after some tens of questions."""
+    text = "git clone https://github.com/acme/tool\ngit clone https://github.com/ACME/Other\n"
+    hub.repositories.add("ACME/Other")
     (tmp_path / "README.md").write_text(text)
-    hub.down = {"*"}
     report = repositories.find(tmp_path)
-    assert len(report.unknown) == 9
-    assert len(hub.asked) == 1  # it does not go on asking
+    assert (report.nobodys, report.unknown, report.asked) == ([], [], 2)
+    assert (sorted(hub.files or []), hub.asked) == (["ACME/Other", "acme/tool"], [])
+
+
+@pytest.mark.parametrize(
+    ("file", "asked"),
+    [
+        ("acme-tool-0123456.tar.gz", False),
+        ("Acme-Tool-v1.2-rc-1-37-g0123456789.tar.gz", False),
+        ("acme-tool-2026.12-0-g0123456.tar.gz", False),
+        ("acme-tool-tool-0123456.tar.gz", True),  # acme-tool/tool, when acme can be free
+        ("acme-tool-tool-v1.2-0-g0123456.tar.gz", True),
+        ("acme-tools-0123456.tar.gz", True),
+        ("ada-acme-tool-0123456.tar.gz", True),
+        ("tool-HEAD.tar.gz", True),
+        ("", True),
+    ],
+)
+def test_the_name_of_a_download(monkeypatch: pytest.MonkeyPatch, file: str, asked: bool) -> None:
+    pages: list[str] = []
+
+    def head(path: str, host: str = "github.com") -> tuple[int, str]:
+        if host != "github.com":
+            return 200, f"attachment; filename={file}"
+        pages.append(path)
+        return 200, ""
+
+    monkeypatch.setattr(repositories, "_head", head)
+    assert repositories.GitHub().where("acme/tool") == "acme/tool"
+    assert bool(pages) == asked
+
+
+def test_the_downloads_cannot_be_reached(hub: Hub, tmp_path: Path) -> None:
+    text = "git clone https://github.com/acme/tool\ngit clone https://github.com/acme-dev/tool\n"
+    (tmp_path / "README.md").write_text(text)
+    hub.files = None
+    report = repositories.find(tmp_path)
+    assert ([n.name for n in report.nobodys], report.unknown) == (["acme-dev/tool"], [])
+
+
+@pytest.mark.parametrize("failure", [pypi.Unanswered("lost"), repositories.TooMany("429")])
+def test_github_does_not_answer(hub: Hub, tmp_path: Path, failure: Exception) -> None:
+    text = "".join(f"git clone https://github.com/acme/r{i}\n" for i in range(60))
+    (tmp_path / "README.md").write_text(text)
+    hub.down, hub.failure = {"*"}, failure
+    report = repositories.find(tmp_path)
+    assert len(report.unknown) == 60
+    assert len(hub.asked) < 10  # it does not go on asking
+
+
+def test_one_page_that_does_not_answer_is_only_one(hub: Hub, tmp_path: Path) -> None:
+    names = [f"acme/r{i}" for i in range(60)]
+    (tmp_path / "README.md").write_text(
+        "".join(f"git clone https://github.com/{n}\n" for n in names)
+    )
+    hub.down = set(names[::6])
+    report = repositories.find(tmp_path)
+    assert (sorted(report.unknown), len(report.lost)) == (sorted(hub.down), 50)
 
 
 def test_no_answer_about_the_account(hub: Hub, tmp_path: Path) -> None:
@@ -223,32 +293,52 @@ def test_an_address_that_goes_round(hub: Hub) -> None:
 
 
 class Answer:
-    def __init__(self, status: int, place: str = "") -> None:
-        self.status, self.headers = status, {"Location": place} if place else {}
+    def __init__(self, status: int, place: str = "", body: bytes = b"") -> None:
+        self.status, self.headers, self.body = status, {"Location": place} if place else {}, body
+
+    def read(self) -> bytes:
+        return self.body
 
 
-def test_what_github_is_asked(monkeypatch: pytest.MonkeyPatch) -> None:
-    said: list[object] = []
-    waited: list[float] = []
-    answers = [Answer(429), OSError("lost"), Answer(301, "https://github.com/acme/tool")]
+class Net:
+    """The connection: what is asked, how long it waits, and the answers to give."""
 
-    class Way:
-        def request(self, method: str, path: str, headers: dict[str, str]) -> None:
-            said.append((method, path, headers))
+    def __init__(self) -> None:
+        self.said: list[tuple[object, ...]] = []
+        self.waited: list[float] = []
+        self.answers: list[Answer | OSError] = []
 
-        def getresponse(self) -> Answer:
-            answer = answers.pop(0)
-            if isinstance(answer, OSError):
-                raise answer
-            return answer
+    def connect(self, host: str) -> Net:
+        self.host = host
+        return self
 
-        def close(self) -> None:
-            pass
+    def request(self, method: str, path: str, body: bytes = b"", headers: object = None) -> None:
+        self.said.append((self.host, method, path, body, headers))
 
-    monkeypatch.setattr(repositories, "_connect", lambda host: Way())
-    monkeypatch.setattr(repositories.time, "sleep", waited.append)
+    def getresponse(self) -> Answer:
+        answer = self.answers.pop(0)
+        if isinstance(answer, OSError):
+            raise answer
+        return answer
+
+    def close(self) -> None:
+        pass
+
+
+@pytest.fixture
+def net(monkeypatch: pytest.MonkeyPatch) -> Net:
+    fake = Net()
+    monkeypatch.setattr(repositories, "_connect", fake.connect)
+    monkeypatch.setattr(repositories.time, "sleep", fake.waited.append)
+    return fake
+
+
+def test_what_github_is_asked(net: Net) -> None:
+    waited, answers = net.waited, net.answers
+    answers[:] = [Answer(429), OSError("lost"), Answer(301, "https://github.com/acme/tool")]
     assert HEAD("/acme-dev/tool") == (301, "https://github.com/acme/tool")
-    assert said == [("HEAD", "/acme-dev/tool", {"User-Agent": "depquiet"})] * 3
+    asked = ("github.com", "HEAD", "/acme-dev/tool", b"", {"User-Agent": "depquiet"})
+    assert net.said == [asked] * 3
     assert waited == [0, 30, 5]  # it was asked too fast, and then the connection was lost
     slow, never = Answer(429), Answer(429)
     slow.headers, never.headers = {"Retry-After": "7"}, {"Retry-After": "3600"}
@@ -257,15 +347,101 @@ def test_what_github_is_asked(monkeypatch: pytest.MonkeyPatch) -> None:
         ([Answer(403)], [0], "403"),
         ([Answer(503)] * 3, [0, 2, 5], "503"),
         ([OSError("lost")] * 3, [0, 2, 5], "lost"),
-        ([never] * 5, [0, 90, 90, 90, 90], "429"),
+        ([slow] * 5, [0, 7, 7, 7, 7], "429"),
+        ([never], [0], "429"),  # it does not wait for an hour
     ):
         answers[:], waited[:] = given, []
         if failure:
-            with pytest.raises(pypi.Unanswered, match=failure):
+            with pytest.raises(pypi.Unanswered, match=failure) as error:
                 HEAD("/acme/tool")
+            assert isinstance(error.value, repositories.TooMany) == (failure == "429")
         else:
             assert HEAD("/acme/tool") == (200, "")
         assert (waited, answers) == (waits, [])
+
+
+def test_what_the_downloads_are_asked(net: Net) -> None:
+    """Only once, because there is still the page."""
+    files, path = repositories._FILES, "/acme/tool/legacy.tar.gz/HEAD"
+    here = Answer(200)
+    here.headers = {"Content-Disposition": "attachment; filename=acme-tool-0123456.tar.gz"}
+    net.answers[:] = [here]
+    assert HEAD(path, files) == (200, "attachment; filename=acme-tool-0123456.tar.gz")
+    for answer in (Answer(503), Answer(403), OSError("lost"), Answer(429)):
+        net.answers[:], net.waited[:] = [answer], []
+        with pytest.raises(pypi.Unanswered) as error:
+            HEAD(path, files)
+        assert isinstance(error.value, repositories.TooMany) == ("429" in str(error.value))
+        assert (net.waited, net.answers) == ([0], [])
+
+
+# ------------------------------------------------------------------- the API
+
+
+def test_many_at_once(hub: Hub, monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[str] = []
+    data = {
+        "a0": {"name": "acme"},
+        "a1": None,
+        "a2": None,
+        "a3": {"name": "acme/tool"},
+        "a4": None,
+    }
+    errors = [
+        {"type": "FORBIDDEN", "path": ["a2"], "message": "the token cannot see it"},
+        {"type": "NOT_FOUND", "path": ["a4"], "message": "Could not resolve to a Repository"},
+    ]
+
+    def api(token: str, query: str) -> dict[str, object]:
+        asked.append(f"{token} {query}")
+        return {"data": data, "errors": errors}
+
+    monkeypatch.setattr(repositories, "_api", api)
+    github = repositories.GitHub()
+    names = ["acme", "acme-dev", "acme-old", "acme-dev/tool", "acme-dev/gone"]
+    github.ask_api("secret", names)
+    assert asked == [
+        'secret {a0: repositoryOwner(login: "acme") { name: login } '
+        'a1: repositoryOwner(login: "acme-dev") { name: login } '
+        'a2: repositoryOwner(login: "acme-old") { name: login } '
+        'a3: repository(owner: "acme-dev", name: "tool") { name: nameWithOwner } '
+        'a4: repository(owner: "acme-dev", name: "gone") { name: nameWithOwner }}'
+    ]
+    assert (github.there("acme"), github.there("acme-dev")) == (True, False)
+    assert (github.where("acme-dev/tool"), github.where("acme-dev/gone")) == ("acme/tool", "")
+    assert hub.asked == []
+    assert github.there("acme-old")  # the API did not say
+    assert hub.asked == ["/acme-old"]
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        {},
+        {"message": "Bad credentials"},
+        {"data": None, "errors": [{"message": "Something went wrong"}]},
+        {"data": {"a0": None}, "errors": [{"message": "Something went wrong"}]},
+    ],
+)
+def test_the_api_does_not_know(
+    hub: Hub, monkeypatch: pytest.MonkeyPatch, said: dict[str, object]
+) -> None:
+    monkeypatch.setattr(repositories, "_api", lambda token, query: said)
+    github = repositories.GitHub()
+    github.ask_api("secret", ["acme"] * 500)
+    assert github.there("acme")
+    assert hub.asked == ["/acme"]
+
+
+def test_the_question_to_the_api(net: Net) -> None:
+    good = Answer(200, body=b'{"data": {"a0": null}}')
+    net.answers[:] = [good]
+    assert repositories._api("secret", "{a}") == {"data": {"a0": None}}
+    headers = {"User-Agent": "depquiet", "Authorization": "Bearer secret"}
+    assert net.said == [("api.github.com", "POST", "/graphql", b'{"query": "{a}"}', headers)]
+    for answer in (Answer(401, body=b"{}"), Answer(200, body=b"<html>"), OSError("lost")):
+        net.answers[:] = [answer]
+        assert repositories._api("secret", "{a}") == {}
 
 
 # ------------------------------------------------------------------- the report
@@ -303,6 +479,6 @@ def test_the_exit_code_when_github_does_not_answer(
 ) -> None:
     (tmp_path / "README.md").write_text("git clone https://github.com/acme/tool\n")
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    hub.down = {"*"}
+    hub.down, hub.files = {"*"}, None
     assert names_main([str(tmp_path)]) == 2
     assert "NOT CHECKED, because GitHub did not answer: acme/tool." in capsys.readouterr().out

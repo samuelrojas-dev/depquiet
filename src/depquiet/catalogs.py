@@ -13,6 +13,7 @@ repository, and only looks where an address leads when its account is not there.
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
@@ -27,6 +28,8 @@ from depquiet.repositories import _END, _HUB, _THERE, GitHub, Nobodys, _is_shown
 from depquiet.scanners import ScanError
 
 _LARGEST = 50_000_000  # bytes of one file
+_STEP = 500  # accounts, to say how it goes
+_TOKENS = ("DEPQUIET_GITHUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN")
 _ADDRESS = re.compile(
     rf"(?:{_HUB}|\braw\.githubusercontent\.com/|(?<![\w.])github\.com/){_THERE}{_END}"
 )
@@ -48,6 +51,7 @@ class Report:
     accounts: int = 0
     nobodys: list[Nobodys] = field(default_factory=list)
     unknown: list[str] = field(default_factory=list)  # accounts that GitHub did not answer about
+    asked_too_much: bool = False  # and it said that it was because of that
 
     @property
     def found(self) -> bool:
@@ -131,21 +135,28 @@ def read(
         raise ScanError(f"{path} cannot be read: {e.strerror or e}") from e
     if not places:
         raise ScanError(f"{path} has no address of a repository of GitHub")
-    owners = {_owner(name): name.partition("/")[0] for name in places}
+    of: dict[str, list[str]] = defaultdict(list)  # the repositories of each account
+    for name in places:
+        of[_owner(name)].append(name)
+    owners = {account: names[0].partition("/")[0] for account, names in of.items()}
     report, hub = Report(str(path), len(places), len(owners)), GitHub()
-    tell(f"Asking GitHub about {_many(len(owners), 'account')}...")
-    hub.many(hub.there, ((owner,) for owner in list(owners.values())[:1]))
-    if not hub.unanswered:  # when it does not answer about one, it would not about the others
-        hub.many(hub.there, ((owner,) for owner in owners.values()))
-    else:
-        report.unknown = sorted(owners.values(), key=str.lower)
-        return report
+    token = next((said for name in _TOKENS if (said := os.environ.get(name))), "")
+    tell(f"Asking GitHub about {_many(len(owners), 'account')}{', with your token' * bool(token)}")
+    if token:
+        hub.ask_api(token, owners.values())
+    questions = [(owner, *of[account][:3]) for account, owner in owners.items()]
+    for start in range(0, len(questions), _STEP):
+        if start:
+            tell(f"{start} of {len(questions)}")
+        hub.many(hub.there, questions[start : start + _STEP])
     gone = set()
-    for owner, name in owners.items():
+    for account, owner in owners.items():
         with suppress(Unanswered):
-            if not hub.there(name):
-                gone.add(owner)
+            if not hub.there(owner):
+                gone.add(account)
     lost = sorted((name for name in places if _owner(name) in gone), key=str.lower)
+    if token:
+        hub.ask_api(token, lost)
     hub.many(hub.where, ((name,) for name in lost))
     for name in lost:
         now = None
@@ -153,6 +164,7 @@ def read(
             now = hub.where(name)
         report.nobodys.append(Nobodys(name, tuple(places[name]), now))
     report.unknown = [name for name in hub.unanswered if "/" not in name]
+    report.asked_too_much = hub.tired
     return report
 
 
@@ -181,6 +193,12 @@ def lines(report: Report) -> Iterator[str]:
         yield f"{report.path}: every account is on GitHub."
     if report.unknown:
         yield from _wrap(f"NOT CHECKED, because GitHub did not answer: {_some(report.unknown)}.", 0)
+    if report.asked_too_much:
+        yield from _wrap(
+            "GitHub answers only some questions of each connection. With a token of yours in "
+            "GITHUB_TOKEN (gh auth token shows one) it answers about 200 accounts at a time.",
+            0,
+        )
     yield from _wrap(
         f"{_many(report.repositories, 'repository')}, and asked GitHub about "
         f"{_many(report.accounts, 'account')}. Nothing was downloaded or run.",

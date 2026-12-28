@@ -431,7 +431,8 @@ def names_main(argv: list[str]) -> int:
         type=Path,
         metavar="PATH",
         help="look at a list of repositories of GitHub, such as the plugins of your program, and "
-        "not at a project: is every account still there? A file, or a folder with files",
+        "not at a project: is every account still there? A file, or a folder with files. With a "
+        "token in GITHUB_TOKEN it asks about many at once",
     )
     parser.add_argument(
         "--accept",

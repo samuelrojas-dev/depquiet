@@ -44,3 +44,5 @@ jobs:
         run: python -m pytest tests/test_forkread_live.py -m live -rs --durations=0
       - name: Ask GitHub where known addresses lead
         run: python -m pytest tests/test_repositories_live.py -m live -rs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

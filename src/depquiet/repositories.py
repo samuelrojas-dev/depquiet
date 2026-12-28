@@ -19,15 +19,17 @@ outside, so the report says it.
 from __future__ import annotations
 
 import http.client
+import json
 import re
 import time
 import urllib.parse
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field
 from fnmatch import fnmatch
 from pathlib import Path
+from typing import Any
 
 from depquiet.dependabot_check import repository
 from depquiet.filters.reachability import _source_files, is_test_path
@@ -61,6 +63,9 @@ _SAID = re.compile(_QUICK.pattern.decode())
 _COMMIT = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 _OF_GITHUB = {"actions", "github"}
 _PATIENCE = 90  # seconds that GitHub can make it wait
+_FILES = "codeload.github.com"  # the server of its downloads
+_MANY = 200  # names in one question to its API, which gives up after 10 seconds
+_TOO_MUCH = "it was asked too much"
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _NEXT = 3  # lines where the commit of a hook, of a clone or of a table can be
 # Where a line that starts with # is a comment, and not a title.
@@ -74,29 +79,131 @@ _SHOWN = re.compile(
 )
 
 
-class GitHub(Registry):
-    """What GitHub says about each account and each repository."""
+class TooMany(Unanswered):
+    """It was asked too much. It would not answer about anything else either."""
 
-    at_once = 4  # it stops answering when it is asked too fast
+
+class GitHub(Registry):
+    """What GitHub says about each account and each repository.
+
+    Its pages stop answering a connection that asks about some tens of them. So it asks first the
+    server of its downloads, which names the account that a repository is in today, and looks only
+    at the pages of what is not where it was. With a token, its API answers about many at once.
+    """
+
+    at_once = 4
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._over: dict[str, str] = {}  # a server that is not asked any more, and why
+        self._failed: dict[str, int] = defaultdict(int)  # times in a row
 
     def where(self, repository: str) -> str:
         """The repository that an address leads to today, "" when it leads nowhere."""
-        found: str = self._ask(repository, lambda: _leads_to(repository))
+        found: str = self._ask(
+            repository,
+            lambda: repository if self._is_at(repository) else _leads_to(repository, self._page),
+        )
         return found
 
-    def there(self, owner: str) -> bool:
-        """Whether there is an account with that name."""
-        found: bool = self._ask(f"{owner} @", lambda: _head(f"/{owner}")[0] != 404)
+    def there(self, owner: str, *repositories: str) -> bool:
+        """Whether there is an account with that name: it is, when one of its repositories is."""
+        found: bool = self._ask(
+            f"{owner} @",
+            lambda: any(map(self._is_at, repositories)) or self._page(f"/{owner}")[0] != 404,
+        )
         return found
 
+    @property
+    def tired(self) -> bool:
+        """Whether it stopped answering because it was asked too much."""
+        return _TOO_MUCH in self._over.values()
 
-def _head(path: str) -> tuple[int, str]:
-    """What github.com answers: 200, 404, or that it is somewhere else, and where."""
+    def ask_api(self, token: str, names: Iterable[str]) -> None:
+        """Ask about many accounts (``acme``) or repositories (``acme/tool``) in few questions.
+
+        It keeps what the API says. The pages are asked about the rest, or about all of them when
+        the token is not good.
+        """
+        every = list(names)
+        for start in range(0, len(every), _MANY):
+            some = every[start : start + _MANY]
+            said = _api(token, "{" + " ".join(map(_question, range(len(some)), some)) + "}")
+            data, errors = said.get("data"), said.get("errors") or []
+            if not isinstance(data, dict) or not all(e.get("path") for e in errors):
+                return
+            # Not found is an answer. That the token cannot see it, for example, is not.
+            unsure = {e["path"][0] for e in errors if e.get("type") != "NOT_FOUND"}
+            for i, name in enumerate(some):
+                if (key := f"a{i}") in data and key not in unsure:
+                    if "/" in name:
+                        self._known[name] = data[key]["name"] if data[key] else ""
+                    else:
+                        self._known[f"{name} @"] = bool(data[key])
+
+    def _server(self, host: str, path: str) -> tuple[int, str]:
+        if host in self._over:
+            raise Unanswered(self._over[host])
+        try:
+            answer = _head(path, host)
+        except Unanswered as e:
+            self._failed[host] += 1
+            if isinstance(e, TooMany) or self._failed[host] >= self.at_once:
+                self._over[host] = _TOO_MUCH if isinstance(e, TooMany) else str(e)
+            raise
+        self._failed[host] = 0
+        return answer
+
+    def _page(self, path: str) -> tuple[int, str]:
+        return self._server("github.com", path)
+
+    def _is_at(self, repository: str) -> bool:
+        """Whether a repository is still at that address: its download has the name of the account.
+
+        False does not say that it is not there: it can be empty, or that server cannot be asked.
+        After the names comes the commit, with or without a version. Something else can be the name
+        of a repository: acme-tool-tool-0123456 is acme-tool/tool, and not acme/tool.
+        """
+        with suppress(Unanswered):
+            _, name = self._server(_FILES, f"/{repository}/legacy.tar.gz/HEAD")
+            names = re.escape(repository.replace("/", "-"))
+            return bool(re.search(rf"={names}-(v?\d.*-\d+-g)?[\da-f]{{7,40}}\.tar", name, re.I))
+        return False
+
+
+def _question(number: int, name: str) -> str:
+    owner, _, repo = name.partition("/")
+    if repo:
+        about = f"repository(owner: {json.dumps(owner)}, name: {json.dumps(repo)})"
+        return f"a{number}: {about} {{ name: nameWithOwner }}"
+    return f"a{number}: repositoryOwner(login: {json.dumps(owner)}) {{ name: login }}"
+
+
+def _api(token: str, query: str) -> dict[str, Any]:
+    way = _connect("api.github.com")
+    headers = {"User-Agent": "depquiet", "Authorization": f"Bearer {token}"}
+    try:
+        way.request("POST", "/graphql", json.dumps({"query": query}).encode(), headers)
+        answer = way.getresponse()
+        said = json.loads(answer.read()) if answer.status == 200 else {}
+        return said if isinstance(said, dict) else {}
+    except (OSError, http.client.HTTPException, ValueError):
+        return {}
+    finally:
+        way.close()
+
+
+def _head(path: str, host: str = "github.com") -> tuple[int, str]:
+    """What github.com answers: 200, 404, or that it is somewhere else, and where.
+
+    The server of the downloads says the name of the file, and is asked only once: when it does
+    not answer, there is still the page.
+    """
     failure, wait = "", 0
-    for after in (2, 5, 30, 60, 0):
+    for after in (2, 5, 30, 60, 0) if host != _FILES else (0,):
         time.sleep(wait)
         wait = after
-        way = _connect("github.com")
+        way = _connect(host)
         try:
             way.request("HEAD", path, headers={"User-Agent": "depquiet"})
             answer = way.getresponse()
@@ -108,20 +215,23 @@ def _head(path: str) -> tuple[int, str]:
         finally:
             way.close()
         if answer.status in (200, 301, 302, 307, 308, 404):
-            return answer.status, answer.headers.get("Location") or ""
+            told = answer.headers.get("Location" if host != _FILES else "Content-Disposition")
+            return answer.status, told or ""
         failure = f"it answered {answer.status}"
         if answer.status == 429:  # too many questions: it says for how many seconds to wait
             said = answer.headers.get("Retry-After") or ""
-            wait = min(int(said), _PATIENCE) if said.isdigit() else max(wait, 30)
+            wait = int(said) if said.isdigit() else max(wait, 30)
+            if wait > _PATIENCE or not after:
+                raise TooMany(failure)
         elif answer.status not in (500, 502, 503, 504) or after > 5:
             break
     raise Unanswered(failure)
 
 
-def _leads_to(repository: str) -> str:
+def _leads_to(repository: str, page: Callable[[str], tuple[int, str]]) -> str:
     now = repository
     for _ in range(4):
-        status, place = _head(f"/{now}")
+        status, place = page(f"/{now}")
         if status in (200, 404):
             return now if status == 200 else ""
         parts = urllib.parse.urlsplit(place)
@@ -212,11 +322,6 @@ def find(project: Path, exclude: Sequence[str] = (), accepted: Iterable[str] = (
         if name.lower() not in fine and _owner(name) not in (own, *_OF_GITHUB)
     }
     hub, out = GitHub(), Found(asked=len(wanted))
-    # When it does not answer about the first one, the others would only wait for nothing.
-    hub.many(hub.where, ((name,) for name in list(wanted)[:1]))
-    if hub.unanswered:
-        out.unknown = sorted(wanted, key=str.lower)
-        return out
     hub.many(hub.where, ((name,) for name in wanted))
     apart: dict[str, str] = {}
     for name in sorted(wanted, key=str.lower):

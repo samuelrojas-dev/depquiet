@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.138.0] - 2026-12-28
+
+Long lists of plugins.
+
+### Added
+- **`depquiet names --catalog` asks the API of GitHub about 200 accounts at a time when there is a token** in `GITHUB_TOKEN`,
+  `GH_TOKEN` or `DEPQUIET_GITHUB_TOKEN`. The token needs no permission, and is sent only to `api.github.com`
+  ([Names](docs/names.md#your-list-of-plugins)).
+
+### Changed
+- `depquiet names` asks the server of GitHub's downloads first whether a repository is still where your files say, and looks only at
+  the pages of the ones that are not. For most projects that is no page at all.
+
+### Fixed
+- **A long list without a token did not end.** GitHub stops showing pages to a connection after some tens of them, and 0.137 waited
+  up to six minutes for each account that was left. Now it stops asking, and says which ones it could not check and what to do.
+  Our guide said that thousands of accounts take some minutes: that was only true in a CI, where we had tried it.
+
 ## [0.137.2] - 2026-12-28
 
 ### Changed

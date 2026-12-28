@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -17,13 +18,18 @@ class Hub:
         self.there = {"acme", "ada"}
         self.moved = {"acme-dev/tool": "acme/tool"}
         self.down: set[str] = set()
-        self.asked: list[str] = []
+        self.failure: Exception = pypi.Unanswered("it answered 503")
+        self.asked: list[str] = []  # the pages
+        self.files: dict[str, str] = {}  # the downloads: a repository and where it is today
 
-    def head(self, path: str) -> tuple[int, str]:
+    def head(self, path: str, host: str = "github.com") -> tuple[int, str]:
         name = path.strip("/").lower()  # for GitHub, Acme is acme
+        if host != "github.com":
+            now = self.files.get(name.removesuffix("/legacy.tar.gz/head"))
+            return (200, f"attachment; filename={now}-0123456.tar.gz") if now else (404, "")
         self.asked.append(name)
-        if name in self.down:
-            raise pypi.Unanswered("it answered 503")
+        if name in self.down or "*" in self.down:
+            raise self.failure
         if name in self.moved:
             return 301, f"https://github.com/{self.moved[name]}"
         return (200 if name in {*self.there, *self.moved.values()} else 404), ""
@@ -33,6 +39,8 @@ class Hub:
 def hub(monkeypatch: pytest.MonkeyPatch) -> Hub:
     fake = Hub()
     monkeypatch.setattr(repositories, "_head", fake.head)
+    for name in catalogs._TOKENS:
+        monkeypatch.delenv(name, raising=False)
     return fake
 
 
@@ -101,6 +109,67 @@ def test_it_asks_about_accounts(hub: Hub, tmp_path: Path) -> None:
     ]
 
 
+def test_an_account_with_a_repository_in_its_place(hub: Hub, tmp_path: Path) -> None:
+    """No page is asked about it: they stop answering after some tens of questions."""
+    file = tmp_path / "plugins.json"
+    file.write_text('["ada/gone", "ada/old", "Ada/Tool", "acme-dev/tool", "acme/a-b"]')
+    hub.files = {
+        "ada/old": "acme-old",
+        "ada/tool": "ada-tool",
+        "acme-dev/tool": "acme-tool",
+        "acme/a-b": "acme-a-b",
+    }
+    report = catalogs.read(file)
+    assert [n.name for n in report.nobodys] == ["acme-dev/tool"]
+    assert sorted(hub.asked) == ["acme-dev", "acme-dev/tool", "acme/tool"]
+    # Three of its repositories went away: then the page says it.
+    file.write_text('["ada/a", "ada/b", "ada/c", "ada/tool"]')
+    hub.asked = []
+    assert not catalogs.read(file).found
+    assert hub.asked == ["ada"]
+
+
+def test_a_big_list(
+    hub: Hub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """With a token, few questions to the API. Without it, it does not wait for each account."""
+    file = tmp_path / "plugins.json"
+    names = [*(f"acme-{i}/tool" for i in range(1200)), "acme-dev/tool"]
+    file.write_text(json.dumps(names, indent=1))
+    told: list[str] = []
+    hub.down, hub.failure = {"*"}, repositories.TooMany("it answered 429")
+    report = catalogs.read(file, tell=told.append)
+    assert (len(report.unknown), len(hub.asked) < 10) == (1201, True)
+    assert told == ["Asking GitHub about 1201 accounts", "500 of 1201", "1000 of 1201"]
+    said = " ".join(" ".join(catalogs.lines(report)).split())
+    assert "NOT CHECKED" in said
+    assert "GitHub answers only some questions of each connection. With a token of yours" in said
+
+    asked: list[str] = []
+
+    def api(token: str, query: str) -> dict[str, object]:
+        asked.append(token)
+        alias = re.compile(r'(a\d+): \w+\((?:login|owner): "([\w-]+)"(, name)?')
+        return {
+            "data": {
+                a: None if (owner == "acme-dev") != bool(repo) else {"name": "acme/tool"}
+                for a, owner, repo in alias.findall(query)
+            }
+        }
+
+    monkeypatch.setattr(repositories, "_api", api)
+    monkeypatch.setenv("GITHUB_TOKEN", "secret")
+    hub.asked, told[:] = [], []
+    report = catalogs.read(file, tell=told.append)
+    assert report.nobodys == [
+        repositories.Nobodys("acme-dev/tool", ("line 1202",), "acme/tool"),
+    ]
+    assert (report.unknown, report.asked_too_much, hub.asked) == ([], False, [])
+    assert asked == ["secret"] * 8  # 200 accounts in each one, and then where the lost one is
+    assert told[0] == "Asking GitHub about 1201 accounts, with your token"
+    assert "secret" not in json.dumps(report.to_dict()) + " ".join(catalogs.lines(report))
+
+
 def test_a_folder(hub: Hub, tmp_path: Path) -> None:
     for place, name in (("a/one.toml", "acme/a"), ("two", "acme-dev/tool"), (".git/x", "ada-x/y")):
         (tmp_path / place).parent.mkdir(exist_ok=True)
@@ -123,10 +192,7 @@ def test_github_does_not_answer(hub: Hub, tmp_path: Path) -> None:
     hub.down = {"ada"}
     report = catalogs.read(file)
     assert (report.unknown, report.complete, len(report.nobodys)) == (["ada"], False, 1)
-    hub.down, hub.asked = {"acme"}, []
-    report = catalogs.read(file)  # nothing about the first one: it does not go on
-    assert (report.unknown, report.found) == (["acme", "acme-gone", "ada"], False)
-    assert hub.asked == ["acme"]
+    assert not report.asked_too_much
 
 
 def test_no_answer_about_where_it_leads(hub: Hub, tmp_path: Path) -> None:

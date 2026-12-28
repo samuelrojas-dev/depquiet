@@ -415,8 +415,18 @@ old addresses from being used again, and that cannot be seen from outside.
 ```
 
 It reads every address of GitHub in the file, in any format, and in JSON also `"repo": "acme/tool"` and a list such as
-`["acme/tool", "acme/other"]`. It asks about each account once, a few at a time, so a list with thousands takes some minutes. When
-GitHub asks it to wait, it waits. The exit codes are the ones [below](#options-and-exit-codes).
+`["acme/tool", "acme/other"]`. The exit codes are the ones [below](#options-and-exit-codes).
+
+Give it a token of yours when the list is long. With one it asks the API of GitHub about 200 accounts at a time, and the token needs
+no permission. It is sent only to `api.github.com`.
+
+```bash
+GITHUB_TOKEN=$(gh auth token) uvx depquiet names --catalog plugins.json
+```
+
+Without a token it asks the server of the downloads whether each repository is still where the list says, which takes about 3
+minutes for 4,000 accounts, and then looks at the page of each account that is left. GitHub shows only some tens of those pages to a
+connection before it stops answering for a while. Then depquiet says which accounts it could not check, and the exit code is 2.
 
 - Run it on your computer or in a private repository first: the log of a public CI tells everybody which accounts are free.
 - An account that is there can belong to another person than before, and nobody can see that from outside. To be safe from that too,
