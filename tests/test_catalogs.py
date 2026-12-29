@@ -250,7 +250,7 @@ def test_the_command(hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str
     assert "NOT CHECKED" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("more", [["--scope", "@acme"], []])
+@pytest.mark.parametrize("more", [["--scope", "@acme"], ["--installed"], []])
 def test_what_cannot_be_asked(
     hub: Hub, tmp_path: Path, more: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:

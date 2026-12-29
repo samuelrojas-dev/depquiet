@@ -13,6 +13,7 @@ from depquiet.cli import names_main
 
 HEAD = repositories._head  # the real one, before tests/conftest.py takes its place
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+HASH = "0123456789abcdef" * 4
 
 
 class Hub:
@@ -181,8 +182,11 @@ def test_what_takes_code_from_a_page(line: str, file: str) -> None:
         (f"GIT_REPOSITORY https://github.com/acme-dev/tool\n GIT_TAG {COMMIT}", "a.cmake"),
         (f"  - github.com/acme-dev/tool/config?ref={COMMIT}", "kustomization.yaml"),
         (f"cargo install --git https://github.com/acme-dev/tool --rev {COMMIT}", "README.md"),
+        (f"curl -LO https://github.com/acme-dev/tool/releases/download/1/a\n\n{HASH}", "a.sh"),
+        (f"ADD --checksum=sha256:{HASH} https://github.com/acme-dev/tool/archive/1.zip /a",
+         "Dockerfile"),
     ],
-)
+)  # fmt: skip
 def test_a_whole_commit_is_safe(text: str, file: str) -> None:
     assert found(text, file) == []
 

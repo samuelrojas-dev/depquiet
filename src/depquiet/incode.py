@@ -9,7 +9,8 @@ settings, and the one that it asks for its own updates.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from itertools import islice
 from pathlib import Path
 
 from depquiet.installcommands import _list
@@ -41,6 +42,9 @@ _FIRST = re.compile(
 _SKILLS = re.compile(r"(?<![\w./-])skills(?![\w./-])")  # the program, and not a name with it
 _ONE = re.compile(rf"{THERE}(?:[@#].*)?")  # acme/tool, and nothing before it
 _COMMIT = re.compile(r"(?<![\da-f])(?:[\da-f]{40}|[\da-f]{64})(?![\da-f])|\bsha(?:256|384|512)-")
+SHA256 = re.compile(r"(?<![\da-f])[\da-f]{64}(?![\da-f])|\bsha256-", re.IGNORECASE)
+_ACTION = re.compile(r"\s*(?:-\s*)?uses:")
+_MOST = 1_000  # commands in one file: with more, it is data
 _NEXT = 3  # lines after a clone where its commit can be
 _NEAR = 6  # lines around a download where its hash can be
 _DOWNLOAD = re.compile(
@@ -74,6 +78,20 @@ _COPIED = re.compile(
     rf"|[\"'`]{THERE.replace('owner', 'owner3').replace('repo', 'repo3')}"
     r"(?P<rest3>(?:/[^\s\"'`#]*)?#(?:\$\{|main\b|master\b)[^\"'`]*)[\"'`]"
 )
+_WORD = r"[\"'`](?P<owner2>[A-Za-z\d][A-Za-z\d-]{0,38})[\"'`]"
+_NEWEST = re.compile(
+    # An address or a part: selfupdate.UpdateSelf(v, "acme/tool"), buildUpdateChecker("https://...
+    r"(?:\bselfupdate\.\w+\([^()\n]{0,80}|\bParseSlug\(\s*|\bbuildUpdateChecker\(\s*"
+    r"|\bGit[Hh]ub(?:Source|UpdateManager)\(\s*|\bupdateElectronApp\([^()]{0,80}?\brepo:\s*)"
+    rf"[\"'`]{HUB.replace('(?:', '(?:', 1)}?{THERE}/?[\"'`]"
+    rf"|\bget_repo\(\s*[\"']{THERE.replace('owner', 'owner3').replace('repo', 'repo3')}[\"']\s*\)"
+    r"\s*\.\s*get_(?:latest_)?releases?\("
+    # Two words: .repo_owner("acme").repo_name("tool"), getLatestRelease({ owner: "acme", ...
+    r"|(?:\.repo_owner\(\s*|\bNewRepositorySlug\(\s*|\bsetGitHubUserAndRepo\(\s*"
+    r"|\b(?:[gG]etLatestRelease|[lL]istReleases|[gG]etReleaseByTag|download(?:Tar|Zip)ballArchive)"
+    rf"\((?:\s*\{{\s*owner:\s*|\s*[\w.()]+\s*,\s*)){_WORD}\s*(?:\)\s*\.repo_name\(|,(?:\s*repo:)?)\s*"
+    r"[\"'`](?P<repo2>[\w.-]+)[\"'`]"
+)
 _UPDATES = re.compile(r"\bprovider[\"']?\s*:\s*[\"']?github\b[\"']?")  # of electron-builder
 _OWNER = re.compile(rf"\bowner{_TEXT}(?P<owner>[A-Za-z\d][A-Za-z\d-]{{0,38}})(?=[\s\"',}}]|$)")
 _REPO = re.compile(rf"\brepo{_TEXT}(?P<repo>[\w.-]+)")
@@ -96,9 +114,15 @@ def _line(text: str, at: int) -> int:
     return text.count("\n", 0, at) + 1
 
 
+def has_hash(lines: Sequence[str], number: int, kind: re.Pattern[str] = _COMMIT) -> bool:
+    """Whether there is a sha256 or a commit near a download, and not the one of an action."""
+    near = lines[max(number - 1 - _NEAR, 0) : number + _NEAR]
+    return any(kind.search(line) and not _ACTION.match(line) for line in near)
+
+
 def lists(text: str) -> Iterator[tuple[str, int]]:
     """Each command that is written as a list, as in a terminal, with the line of its address."""
-    for m in _FIRST.finditer(text):
+    for m in islice(_FIRST.finditer(text), _MOST):
         words = _list(text, m.start())
         address = next((w for w in words[1:] if "/" in w and not w.startswith("-")), "")
         if not address:
@@ -132,8 +156,7 @@ def downloads(text: str, path: Path) -> Iterator[tuple[str, str, int]]:
                 continue
             if server.startswith("api") and not _FROM_API.match(rest):
                 continue
-            near = lines[max(number - 1 - _NEAR, 0) : number + _NEAR]
-            if any(_COMMIT.search(x) for x in near):
+            if has_hash(lines, number):
                 continue
             yield m["owner"] or m["owner2"], m["repo"] or m["repo2"], number
 
@@ -146,6 +169,13 @@ def templates(text: str) -> Iterator[tuple[str, str, int]]:
         n = next(n for n in ("", "2", "3") if m[f"owner{n}"])
         if not _COMMIT.search(m[f"rest{n}"] or ""):
             yield m[f"owner{n}"], m[f"repo{n}"], _line(text, m.start(f"owner{n}"))
+
+
+def updates(text: str) -> Iterator[tuple[str, str, int]]:
+    """The owner, the repository and the line of where a program looks for its newest release."""
+    for m in _NEWEST.finditer(text):
+        n = next(n for n in ("", "2", "3") if m[f"owner{n}"])
+        yield m[f"owner{n}"], m[f"repo{n}"], _line(text, m.start(f"owner{n}"))
 
 
 def settings(text: str, path: Path) -> Iterator[tuple[str, str, int]]:

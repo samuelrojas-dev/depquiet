@@ -118,6 +118,15 @@ def test_what_is_not_a_download(text: str, file: str) -> None:
     assert found(text, file) == []
 
 
+def test_the_commit_of_an_action_is_not_the_one_of_a_download() -> None:
+    text = f"""- uses: actions/checkout@{COMMIT}
+- env:
+    URL: https://github.com/acme-dev/tool/archive/main.zip
+"""
+    assert found(text, "a.yml") == [("acme-dev/tool", 3)]
+    assert found(text.replace("- uses: actions/checkout@", "commit: "), "a.yml") == []
+
+
 def test_the_hash_of_another_download_is_far() -> None:
     lines = "\n" * 7
     text = f'"https://github.com/acme-dev/tool/archive/v1.zip"{lines}sha256 "{HASH}"'

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.142.0] - 2026-12-29
+
+Addresses that a program puts together, and the code of your packages.
+
+### Added
+- **`depquiet names` puts the variables of an address in their place.** Many programs write `REPO="acme-dev/tool"` in one line and
+  `https://github.com/$REPO/releases/...` in another one. It knows how shell, Python, JavaScript, TypeScript, Go, Rust, Ruby, PHP,
+  Java, Swift, PowerShell, Dockerfiles, Makefiles and workflows do it, and says the line that sets the variable, which is the one to
+  correct. A constant can be in another file of the project ([Names](docs/names.md#in-the-code-of-a-program)).
+- **`depquiet names --installed` reads the code of the packages that are installed**, in `node_modules` and in the virtual
+  environment, and says which ones take something from an account of GitHub that is not there
+  ([The code of your packages](docs/names.md#the-code-of-your-packages)).
+- Where a program looks for its own updates: the `self_update` of Rust, the `selfupdate` of Go, `updateElectronApp`, `GithubSource`
+  of Velopack, the Plugin Update Checker of WordPress, and the questions about releases with Octokit, `go-github` and PyGithub.
+
+### Fixed
+- A download with `curl`, `wget` or `ADD` is safe when its sha256 is near, such as `ADD --checksum=sha256:...`. The commit of an
+  action is not the one of a download in the next line.
+
 ## [0.141.1] - 2026-12-29
 
 ### Changed

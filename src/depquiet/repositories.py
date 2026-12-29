@@ -42,7 +42,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
-from depquiet import incode
+from depquiet import incode, variables
 from depquiet.dependabot_check import repository
 from depquiet.filters.reachability import _source_files
 from depquiet.incode import HUB, THERE
@@ -52,11 +52,14 @@ from depquiet.taken import History
 
 _END = r"(?=[\s\"'`@#)\]>;,&|\\/?]|$)"
 _TOOL = r"\b(?:curl|wget|iwr|irm|Invoke-WebRequest|ADD|kubectl)\b[^\n]{0,200}?https?://"
+_FILE = (  # a file, whose hash can be in one of the next lines
+    re.compile(rf"{_TOOL}raw\.githubusercontent\.com/{THERE}(?P<at>/[^\s\"'`]+)"),
+    re.compile(rf"{_TOOL}github\.com/{THERE}/(?:releases|raw|archive)(?P<at>/[^\s\"'`]+)"),
+)
 _KINDS = (
     re.compile(rf"git\+{HUB}{THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"),
     re.compile(rf"\bgit\s+(?:-\S+\s+\S+\s+)*clone\s[^\n|;&\[\]]{{0,120}}?{HUB}{THERE}{_END}"),
-    re.compile(rf"{_TOOL}raw\.githubusercontent\.com/{THERE}(?P<at>/[^\s\"'`]+)"),
-    re.compile(rf"{_TOOL}github\.com/{THERE}/(?:releases|raw|archive)(?P<at>/[^\s\"'`]+)"),
+    *_FILE,
     re.compile(rf"(?<![\w:/.(-])github:{THERE}{_END}(?P<at>[#/][^\s\"'`]+)?"),
     re.compile(
         rf"\b(?:cargo\s+install\s[^\n|;&]{{0,80}}?--git[ =]|asdf\s+plugin[\s-]add\s+\S+\s+)[\"']?"
@@ -127,7 +130,7 @@ _LOCKED = re.compile(
 _ABOUT = re.compile(r"\"(?:url|repository|homepage|bugs)\"\s*:\s*\"$")
 _QUICK = re.compile(
     rb"github|uses:|(?:marketplace|skills\S*)[\"']?[\s,]+[\"']?add|brew\s|gh\s+(?:ext|repo)"
-    rb"|degit|tiged|giget|gitpick|gh:"
+    rb"|degit|tiged|giget|gitpick|gh:|updateElectronApp|setGitHubUser"
 )
 _SAID = re.compile(_QUICK.pattern.decode())
 _COMMIT = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
@@ -171,6 +174,7 @@ _HERE = re.compile(
 )
 _MORE = re.compile(rb"[\w-]|\.(?!git\b)\w")
 _LONGEST = 2_000  # characters of a line: a longer one is data
+_AROUND = 6  # lines around an address with a variable, where its commit or its hash can be
 _NEXT = 3  # lines where the commit of a hook, of a clone or of a table can be
 # Where a line that starts with # is a comment, and not a title.
 _COMMENTS = {".yml", ".yaml", ".sh", ".bash", ".zsh", ".toml", ".cfg", ".txt", ".in", ".py", ""}
@@ -185,7 +189,8 @@ _NOT_ACCOUNTS = {
 _SHOWN = re.compile(
     r"your.*|my-?(?:org|user|name|account|company|team|github).*|.*user-?name|(?:git)?-?user"
     r"|org(?:ani[sz]ation)?|owner|example.*|foo|bar|baz|some(?:one|body)|contributor|you|me|name"
-    r"|account|contoso|fabrikam|attacker|evil.*|octocat|path|repo|project|company|namespace|login|git-?name|fork|xxx+"
+    r"|account|contoso|fabrikam|attacker|evil.*|octocat|path|repo|project|company|namespace"
+    r"|login|git-?name|fork|xxx+"
     r"|(?:dein|tu|seu|ditt?|votre|ton|tuo|twoja|vase)-.*",
     re.IGNORECASE,
 )
@@ -501,14 +506,34 @@ class Found:
     asked: int = 0
 
 
-def used(text: str, path: Path, locked: Collection[str] = ()) -> Iterator[tuple[str, int]]:
+def used(
+    text: str,
+    path: Path,
+    locked: Collection[str] = (),
+    others: variables.Known | None = None,
+) -> Iterator[tuple[str, variables.Place]]:
     """Each repository that a file takes code from without saying which commit, and its line.
 
-    ``locked`` has the actions that the lock file of GitHub Actions has for this workflow.
+    ``locked`` has the actions that the lock file of GitHub Actions has for this workflow, and
+    ``others`` the constants of the other files.
     """
-    for name, number in dict.fromkeys((*_in_lines(text, path, locked), *_in_code(text, path))):
+    said: dict[tuple[str, variables.Place], None] = dict.fromkeys(
+        (*_in_lines(text, path, locked), *_in_code(text, path))
+    )
+    names = {name.lower() for name, _ in said}
+    lines = text.splitlines()
+    for number, line, where in variables.filled(text, path, others):
+        start = max(number - 1 - _AROUND, 0)
+        near = "\n".join([*lines[start : number - 1], line, *lines[number : number + _AROUND]])
+        for name, line_of in (*_in_lines(near, path, locked), *_in_code(near, path)):
+            if line_of == number - start and name.lower() not in names:
+                owner = name.partition("/")[0]
+                # The line to correct is the one that sets the variable.
+                set_at = (n for value, n in where.items() if owner in re.split(r"[/:]", value))
+                said[name, next(set_at, 0) or number] = None
+    for name, place in said:
         if not _is_shown(*name.split("/")) and len(name) > len("o/r"):
-            yield name, number
+            yield name, place
 
 
 def _in_lines(text: str, path: Path, locked: Collection[str]) -> Iterator[tuple[str, int]]:
@@ -537,6 +562,8 @@ def _in_lines(text: str, path: Path, locked: Collection[str]) -> Iterator[tuple[
                     continue
                 if f"{owner}/{repo}{near['at']}".lower() in locked and "/.github/" not in m[0]:
                     continue
+                if kind in _FILE and incode.has_hash(lines, number, incode.SHA256):
+                    continue
                 if repo and not _COMMIT.search(near["at"]):
                     yield f"{owner}/{repo}", number
         for m in _TAP.finditer(line):
@@ -558,6 +585,7 @@ def _in_code(text: str, path: Path) -> Iterator[tuple[str, int]]:
     for owner, repo, number in (
         *incode.downloads(text, path),
         *incode.templates(text),
+        *incode.updates(text),
         *incode.settings(text, path),
     ):
         yield f"{owner}/{repo}", number
@@ -589,31 +617,57 @@ def _is_shown(owner: str, repo: str = "") -> bool:
     return bool(owner.lower() in _NOT_ACCOUNTS or _SHOWN.fullmatch(owner) or _SHOWN.fullmatch(repo))
 
 
+def _files(project: Path, exclude: Sequence[str]) -> Iterator[tuple[str, Path]]:
+    """The files of a project that can take code from somewhere, without the tests."""
+    for path in sorted(_source_files(project, _WRITTEN | _MORE_FILES, also=_IMAGE)):
+        rel = path.relative_to(project)
+        if (path.suffix == "" and not _BARE.match(path.name)) or is_left_out(rel):
+            continue
+        place = rel.as_posix()
+        if not incode.is_test(rel) and not any(fnmatch(place, one) for one in exclude):
+            yield place, path
+
+
+def _text(path: Path, has: re.Pattern[bytes]) -> str:
+    """The text of a file that has some words, without its tests."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return ""
+    if len(data) > _LARGEST or not has.search(data):
+        return ""
+    return incode.without_tests(data.decode("utf-8", "replace"), path)
+
+
 def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str]]:
     """owner/repository -> the places that take code from it, without the tests."""
     found: dict[str, list[str]] = defaultdict(list)
     spelled: dict[str, str] = {}
     locked = _locked(project)
-    for path in sorted(_source_files(project, _WRITTEN | _MORE_FILES, also=_IMAGE)):
-        rel = path.relative_to(project)
-        if (path.suffix == "" and not _BARE.match(path.name)) or is_left_out(rel):
-            continue
-        if incode.is_test(rel):
-            continue
-        place = rel.as_posix()
-        if any(fnmatch(place, pattern) for pattern in exclude):
-            continue
-        try:
-            data = path.read_bytes()
-        except OSError:
-            continue
-        if len(data) > _LARGEST or not _QUICK.search(data):
-            continue
-        text = incode.without_tests(data.decode("utf-8", "replace"), path)
-        for name, line in used(text, path, locked.get(place, ())):
+    files = list(_files(project, exclude))
+
+    def look(place: str, path: Path, text: str, others: variables.Known | None = None) -> None:
+        for name, line in used(text, path, locked.get(place, ()), others):
             places = found[spelled.setdefault(name.lower(), name)]
-            if f"{place}:{line}" not in places:
-                places.append(f"{place}:{line}")
+            where = f"{place}:{line}" if isinstance(line, int) else line
+            if where not in places:
+                places.append(where)
+
+    apart: dict[str, set[str]] = {}  # the files with constants that they do not set
+    for place, path in files:
+        if text := _text(path, _QUICK):
+            look(place, path, text)
+            if names := variables.constants(text, path):
+                apart[place] = names
+    if apart:
+        names = set().union(*apart.values())
+        has = re.compile(rf"\b(?:{'|'.join(sorted(names))})\b".encode())
+        others = variables.shared(
+            names, ((place, text, path) for place, path in files if (text := _text(path, has)))
+        )
+        for place, path in files:
+            if apart.get(place, set()) & others.keys():
+                look(place, path, _text(path, _QUICK), others)
     return dict(found)
 
 
