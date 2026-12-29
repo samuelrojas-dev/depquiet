@@ -290,8 +290,9 @@ of your code, `git = "https://github.com/..."` in a TOML file, `git clone`, `cur
 hooks of pre-commit, and `github:acme/tool` for npm. Also the plugins and the skills of coding agents, because an agent does what
 is written in them: `claude plugin marketplace add acme/tool`, `npx skills add acme/tool`, `gemini extensions install https://...`.
 And `go install github.com/acme/tool@latest`, `cargo install --git`, `brew tap`, `gh extension install`, `asdf plugin add`,
-`helm plugin install`, the `source` of a module of Terraform, the `GIT_REPOSITORY` of CMake and the resources of Kustomize. A link
-that people only read is not one of these.
+`helm plugin install`, the `source` of a module of Terraform, the `GIT_REPOSITORY` of CMake and the resources of Kustomize. A
+template that `degit`, `giget`, `cookiecutter` or `copier` copies, and `gh repo clone`. A link that people only read is not one of
+these. [In a program](#in-the-code-of-a-program) it looks at some more.
 
 An address with a whole commit (40 letters and numbers) is left out: nobody can make another repository that has the same commit.
 A tag or a branch is not enough, because whoever has the repository chooses what they are.
@@ -307,6 +308,40 @@ account of the address is still there.
   organization. It is named at the end, and does not change the exit code. Write the new address. When the account is newer than
   your file, somebody took the name, and that is [another part of the report](#accounts-of-github-that-are-newer-than-your-files).
 - **The account is there, and the repository is not.** Only that account can make it, or it is private. It is named at the end.
+
+### In the code of a program
+
+```
+  acme-dev/tool  src/setup.ts:24
+      GitHub sends it to acme/tool today, until somebody registers acme-dev. Write acme/tool, with a
+      commit after it.
+```
+
+A guide says `claude plugin marketplace add acme-dev/tool`. A program that does it for its users has the same command as a
+list, often with one word in each line:
+
+```ts
+await run("claude", [
+  "plugin",
+  "marketplace",
+  "add",
+  "acme-dev/tool",
+]);
+```
+
+A search for the command does not find that. When the company changes its name, it is easy to correct the guides and forget this line, and it stays in
+every version that people already have. depquiet reads these in Python, JavaScript, TypeScript, Go, Rust, Ruby, PHP, C#, Java,
+Kotlin, Swift, Dart, Lua and shell, and in JSON, YAML and TOML files:
+
+- **Commands that are lists**: `git clone`, the plugins and the skills of coding agents, `gh extension install`, `gh repo clone`,
+  `brew tap`, `cargo install --git` and `degit`.
+- **What it downloads**: a file of a release, the code of a repository (`/archive/`, `codeload.github.com`), a file from
+  `raw.githubusercontent.com`, and the question of which release is the last one (`api.github.com/repos/.../releases`). It is left
+  out when a sha256 or a whole commit is within 6 lines, because another file would not be the same. Pictures, texts, licenses, the
+  schemas of JSON files and what is in a comment are left out too.
+- **Templates**: `degit("acme-dev/templates/next#main")`, also when a part of the path is a variable, and `gh:acme-dev/templates`.
+- **Settings**: the plugins of a project (`extraKnownMarketplaces` in `.claude/settings.json`, and the list of a marketplace),
+  unless they say which commit; and where an application of electron-builder looks for its own updates (`provider: github`).
 
 ### Pages
 
@@ -577,9 +612,9 @@ What it could not check is listed as `NOT CHECKED`.
 - For the malware of the next install: the versions in pnpm's catalogs, the ranges of a version before its release
   (`^1.0.0-beta.1`), what `npx` runs, and malware that nobody has reported yet.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
-- For GitHub: an address that is put together with variables, `"acme/tool"` without `github:` in a `package.json`, submodules, the
-  modules in a `go.mod`, a page with a domain of its own, and GitLab and the others. It only reads your files, not the ones of your
-  dependencies.
+- For GitHub: an address whose account or repository is in a variable, `"acme/tool"` without `github:` in a `package.json`,
+  submodules, the modules in a `go.mod`, a page with a domain of its own, and GitLab and the others. A command in a list when its
+  first words are in another file. It only reads your files, not the ones of your dependencies, and not a folder such as `dist`.
 - An account of GitHub that got the name later but is older than your file: somebody can give a free name to an account that they
   already have. And, without a token, a repository that somebody made again at the same address.
 - Names that only show where the real one goes, such as `my-package`, are not reported when nobody has them. On npm they are, when
@@ -601,13 +636,23 @@ needs nothing installed.
 These look at the names in your own files, some of them for npm too: [confused](https://github.com/visma-prodsec/confused),
 [DustiLock](https://github.com/Checkmarx/dustilock), [Confusion Hunter](https://pypi.org/project/confusion-hunter/) and
 [ghostpkg](https://pypi.org/project/ghostpkg/), which also reads the commands in your `README.md` and is made for the names that an
-AI invents. [Depscanner](https://sensepost.com/blog/2025/depscanner-find-orphaned-packages-before-the-bad-guys-do/) does it with the
+AI invents. For npm, [snync](https://github.com/snyk-labs/snync) looks at the direct dependencies of your `package.json`, and
+compares the day that each one entered the file with the day that the package was made; and
+[slopcheck](https://www.npmjs.com/package/slopcheck) reads the commands in your documents and settings.
+[Depscanner](https://sensepost.com/blog/2025/depscanner-find-orphaned-packages-before-the-bad-guys-do/) does it with the
 repositories of an organization. I found none that also reads what your dependencies ask for, what your own release on PyPI
 sends its users to, or what an MCP configuration starts. If you know one, [tell me](https://github.com/samuelrojas-dev/depquiet/issues) and I will name it here.
 
 For the accounts of GitHub, [ChainJacking](https://github.com/checkmarx/chainjacking) and
-[gobelin](https://github.com/boost-rnd/gobelin) look at the modules of Go. GitHub explains the problem, which is known as
+[gobelin](https://github.com/boost-rnd/gobelin) look at the modules of Go. For the actions of your workflows,
+[octoscan](https://github.com/synacktiv/octoscan) and
+[github-actions-scanner](https://github.com/snyk-labs/github-actions-scanner) say when the account is not there. They look at much
+more in a workflow than depquiet, which looks at the rest of the files too. GitHub explains the problem, which is known as
 repo-jacking, [in its blog](https://github.blog/security/supply-chain-security/how-to-stay-safe-from-repo-jacking/).
+
+For the skills of coding agents, Bloom Security looked at about 1.5 million of them in December 2026 and calls the problem *skill
+rotsquatting*: [its data is public](https://github.com/bloom-security/project-dibs), with the packages, the accounts of GitHub and
+the domains. It is a list of what they found, and depquiet looks at your own files today.
 
 CloudSEK looked at [every package of npm](https://cloudsek.com/blog/namesake-npm-3852-unclaimed-package-names-supply-chain-risk) and
 found 3,852 such names (December 2026). Dmitry Protsenko counted

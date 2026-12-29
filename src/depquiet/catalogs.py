@@ -22,12 +22,11 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
+from depquiet.incode import HUB, THERE
 from depquiet.names import SAME_PEOPLE, _dateless_lines, _later_lines, _some, _wrap
 from depquiet.pypi import Unanswered
 from depquiet.repositories import (
     _END,
-    _HUB,
-    _THERE,
     GitHub,
     Later,
     Nobodys,
@@ -42,10 +41,10 @@ from depquiet.taken import History
 _LARGEST = 50_000_000  # bytes of one file
 _STEP = 500  # accounts, to say how it goes
 _ADDRESS = re.compile(
-    rf"(?:{_HUB}|\braw\.githubusercontent\.com/|(?<![\w.])github\.com/){_THERE}{_END}"
+    rf"(?:{HUB}|\braw\.githubusercontent\.com/|(?<![\w.])github\.com/){THERE}{_END}"
 )
-_NAMED = re.compile(rf"\"(?:repo|repository|github)\"\s*:\s*\"{_THERE}\"")  # "repo": "acme/tool"
-_ALONE = re.compile(rf"\"{_THERE}\"")  # in a list that only has texts
+_NAMED = re.compile(rf"\"(?:repo|repository|github)\"\s*:\s*\"{THERE}\"")  # "repo": "acme/tool"
+_ALONE = re.compile(rf"\"{THERE}\"")  # in a list that only has texts
 _SILENT = "git did not answer"
 _NO_HISTORY = "git does not have it"
 _CUT = "this clone does not have the whole history"
