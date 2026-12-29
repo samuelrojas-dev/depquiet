@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -88,6 +89,7 @@ def found(text: str, name: str = "README.md") -> list[tuple[str, int]]:
         ('    "!pip install git+https://github.com/acme-dev/tool.git\\n",', "a.ipynb"),
         ("git clone --depth 1 https://github.com/acme-dev/tool.git && cd tool", "Dockerfile"),
         ("git clone git@github.com:acme-dev/tool.git", "docs.md"),
+        ("git clone https://github.com/acme-dev/tool.wiki.git", "docs.md"),
         ("git -c core.symlinks=true clone https://github.com/acme-dev/tool", "docs.md"),
         ("claude plugin marketplace add https://github.com/acme-dev/tool", "README.md"),
         ("/plugin marketplace add acme-dev/tool", "README.md"),
@@ -519,14 +521,77 @@ def test_the_question_to_the_api(net: Net) -> None:
     assert repositories._api("secret", "{a}") == {"data": {"a0": None}}
     headers = {"User-Agent": "depquiet", "Authorization": "Bearer secret"}
     assert net.said == [("api.github.com", "POST", "/graphql", b'{"query": "{a}"}', headers)]
-    busy = [Answer(502), OSError("lost"), Answer(504)]
     refused = Answer(401, body=b'{"message": "Bad credentials"}')
-    for answers in ([refused], [Answer(200, body=b"<html>")], busy):
+    lost = [OSError("lost")] * 3
+    for answers in ([refused], [Answer(200, body=b"<html>")], lost):
         net.answers[:] = answers
-        assert repositories._api("secret", "{a}") == {}
+        assert repositories._api("secret", "{a}") is None
         assert net.answers == []
-    net.answers[:] = [*busy[:2], good]
+    net.answers[:] = [OSError("lost"), Answer(502), Answer(504)]
+    assert repositories._api("secret", "{a}") == {}  # it may answer about less
+    net.answers[:] = [Answer(502), OSError("lost"), good]
     assert repositories._api("secret", "{a}") == {"data": {"a0": None}}
+
+
+def test_the_api_is_asked_too_much(net: Net) -> None:
+    much, said = Answer(403, body=b"You have exceeded a secondary rate limit"), {"data": {}}
+    net.answers[:] = [much, Answer(200, body=b'{"data": {}}')]
+    assert (repositories._api("secret", "{a}"), net.waited) == (said, [0, 60])
+    much.headers, net.waited[:] = {"Retry-After": "7"}, []
+    net.answers[:] = [much, Answer(200, body=b'{"data": {}}')]
+    assert (repositories._api("secret", "{a}"), net.waited) == (said, [0, 7])
+    for headers in ({"Retry-After": "3600"}, {"X-RateLimit-Remaining": "0"}):
+        much.headers, net.waited[:] = headers, []
+        net.answers[:] = [much]
+        assert (repositories._api("secret", "{a}"), net.waited) == (None, [0])
+
+
+def test_a_question_that_is_too_long(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The others are asked too, and that one again in two halves."""
+    asked: list[int] = []
+
+    def api(token: str, query: str) -> dict[str, object]:
+        names = re.findall(r'(a\d+): \w+\(login: "([\w-]+)"', query)
+        asked.append(len(names))
+        slow = any(name == "acme-3" for _, name in names) and len(names) > 50
+        return {} if slow else {"data": {a: {"name": name} for a, name in names}}
+
+    monkeypatch.setattr(repositories, "_api", api)
+    github = repositories.GitHub()
+    github.ask_api("secret", [f"acme-{i}" for i in range(400)])
+    assert asked == [200, 100, 50, 50, 100, 200]
+    assert len(github._known) == 400
+
+
+def test_an_account_that_it_never_answers_about(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One in each question. Only the few that are next to it go without an answer."""
+
+    def api(token: str, query: str) -> dict[str, object]:
+        names = re.findall(r'(a\d+): \w+\(login: "([\w-]+)"', query)
+        slow = any(name in ("acme-1003", "acme-1203", "acme-1403") for _, name in names)
+        return {} if slow else {"data": {a: {"name": name} for a, name in names}}
+
+    monkeypatch.setattr(repositories, "_api", api)
+    github = repositories.GitHub()
+    github.ask_api("secret", [f"acme-{i}" for i in range(1000, 1600)])
+    assert len(github._known) == 600 - 3 * 25
+
+
+@pytest.mark.parametrize(
+    ("said", "times"), [({}, 5), (None, 1), ({"errors": [{"type": "RATE_LIMITED"}]}, 1)]
+)
+def test_the_api_that_never_answers(
+    monkeypatch: pytest.MonkeyPatch, said: dict[str, object] | None, times: int
+) -> None:
+    asked: list[str] = []
+
+    def api(token: str, query: str) -> dict[str, object] | None:
+        asked.append(query)
+        return said
+
+    monkeypatch.setattr(repositories, "_api", api)
+    repositories.GitHub().ask_api("secret", [f"acme-{i}" for i in range(9000)])
+    assert len(asked) == times
 
 
 # ------------------------------------------------------------------- the report

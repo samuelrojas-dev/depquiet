@@ -61,6 +61,7 @@ def hub(monkeypatch: pytest.MonkeyPatch) -> Hub:
         ("repository = https://github.com/acme-dev/tool.git\n", False),
         ("[submodule]\n\turl = git@github.com:acme-dev/tool.git\n", False),
         ("| [Tool](https://github.com/acme-dev/tool) | https://github.com/sponsors/ada |", False),
+        ("[Tool](https://github.com/acme-dev/tool), [news](https://github.com/c/tools)", False),
         ("github.com/acme-dev/tool", False),
     ],
 )

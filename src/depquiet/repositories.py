@@ -80,6 +80,8 @@ _TOKENS = ("DEPQUIET_GITHUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN")
 _FILES = "codeload.github.com"  # the server of its downloads
 _MANY = 200  # accounts in one question to its API, which gives up after 10 seconds
 _FEWER = 100  # repositories
+_FEW = 25  # and the least, when it does not answer about more
+_FAILURES = 4  # questions without an answer, one after the other, before it goes on without it
 _TOO_MUCH = "it was asked too much"
 _VERSION = r"(?:v?\d.*-\d+-g)?[\da-f]{7,40}"  # at the end of the name of a download
 _PICTURE = re.compile(r"githubusercontent\.com/u/(\d+)")
@@ -209,11 +211,20 @@ class GitHub(Registry):
         accounts = sum("/" not in name for name in every)
         parts = [every[i : min(i + _MANY, accounts)] for i in range(0, accounts, _MANY)]
         parts += [every[i : i + _FEWER] for i in range(accounts, len(every), _FEWER)]
-        for some in parts:
+        lost = 0
+        while parts:
+            some = parts.pop(0)
             said = _api(token, "{" + " ".join(map(_question, range(len(some)), some)) + "}")
-            data, errors = said.get("data"), said.get("errors") or []
+            data, errors = (said or {}).get("data"), (said or {}).get("errors") or []
             if not isinstance(data, dict) or not all(e.get("path") for e in errors):
-                return
+                lost += 1
+                over = any(e.get("type") == "RATE_LIMITED" for e in errors)  # for this hour
+                if said is None or over or lost > _FAILURES:
+                    return
+                if (half := len(some) // 2) >= _FEW:  # it may be too long for GitHub
+                    parts[:0] = [some[:half], some[half:]]
+                continue
+            lost = 0
             # Not found is an answer. That the token cannot see it, for example, is not.
             unsure = {e["path"][0] for e in errors if e.get("type") != "NOT_FOUND"}
             for i, name in enumerate(some):
@@ -298,25 +309,37 @@ def _question(number: int, name: str) -> str:
     return f"a{number}: repositoryOwner(login: {json.dumps(owner)}) {{ name: login {since} }}"
 
 
-def _api(token: str, query: str) -> dict[str, Any]:
+def _api(token: str, query: str) -> dict[str, Any] | None:
+    """What the API says, {} when it could not answer that, None when it will not answer more."""
     body = json.dumps({"query": query}).encode()
     headers = {"User-Agent": "depquiet", "Authorization": f"Bearer {token}"}
-    for wait in (0, 2, 5):
+    wait, busy = 0, False
+    for after in (2, 5, 0):
         time.sleep(wait)
+        wait = after
         way = _connect("api.github.com")
         try:
             way.request("POST", "/graphql", body, headers)
             answer = way.getresponse()
-            if answer.status < 500:  # or it was busy
-                said = json.loads(answer.read()) if answer.status == 200 else {}
-                return said if isinstance(said, dict) else {}
-        except ValueError:
-            break
+            said = answer.read()
         except (OSError, http.client.HTTPException):
             continue
         finally:
             way.close()
-    return {}
+        if busy := answer.status >= 500:
+            continue
+        if answer.status in (403, 429) and b"rate limit" in said.lower():
+            told = answer.headers.get("Retry-After") or ""
+            wait = int(told) if told.isdigit() else 60
+            if wait > _PATIENCE or answer.headers.get("X-RateLimit-Remaining") == "0":
+                return None  # it is for the rest of the hour
+            continue
+        try:
+            found = json.loads(said) if answer.status == 200 else None
+        except ValueError:
+            return None
+        return found if isinstance(found, dict) else None
+    return {} if busy else None
 
 
 def _head(path: str, host: str = "github.com") -> tuple[int, str]:
@@ -434,7 +457,8 @@ def used(text: str, path: Path, locked: Collection[str] = ()) -> Iterator[tuple[
                 if "at" not in near:  # a clone goes to its commit afterwards, a hook has it below
                     after = "\n".join([line[m.end() :], *lines[number : number + _NEXT]])
                     near["at"] = re.split(r"github|\brepo:", after, maxsplit=1)[0]
-                owner, repo = m["owner"], m["repo"].rstrip(".")  # the end of a sentence
+                # The end of a sentence, and the wiki of a repository.
+                owner, repo = m["owner"], m["repo"].rstrip(".").removesuffix(".wiki")
                 if _ABOUT.search(line, 0, m.start()):
                     continue
                 if f"{owner}/{repo}{near['at']}".lower() in locked and "/.github/" not in m[0]:

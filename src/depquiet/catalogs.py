@@ -51,7 +51,7 @@ _NO_HISTORY = "git does not have it"
 _CUT = "this clone does not have the whole history"
 # The first word of the addresses of GitHub itself: github.com/sponsors/ada.
 _NOT_ACCOUNTS = {
-    *("about", "apps", "collections", "customer-stories", "enterprise", "events", "explore"),
+    *("about", "apps", "c", "collections", "customer-stories", "enterprise", "events", "explore"),
     *("features", "issues", "login", "marketplace", "notifications", "orgs", "pulls", "search"),
     *("security", "settings", "site", "sponsors", "stars", "topics", "trending"),
     *("user-attachments", "users"),

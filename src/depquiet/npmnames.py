@@ -132,6 +132,8 @@ class Npm(Registry):
 
     def refuses(self, name: str) -> str:
         """Why npm gives this name to nobody, when that can be known from outside."""
+        if name != name.lower() and self.state(name) == NOBODY:  # only old packages have one
+            return "it has a capital letter"
         if name.startswith("@"):
             return ""
         other = self._taken(n for n in (*with_scope(name), *hyphens(name)) if n != name)

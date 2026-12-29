@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.139.1] - 2026-12-28
+
+### Fixed
+- **When the API of GitHub did not answer one question about a long list, `depquiet names` did not ask the rest.** It went on with
+  the pages of GitHub, which stop answering after some tens, so in one of our lists most of the repositories stayed without a
+  check. The report said so. Now it asks again about half as many, goes on with the others, and waits when GitHub says that it was
+  asked too much. Without a token nothing changes.
+- npm takes no new name with a capital letter, so nobody can register `AcmeTool`. The report says that now.
+- The tests in `.github`, such as `.github/scripts/test_docs.py`, are left out again. 0.139.0 read them. The actions in folders such
+  as `.github/actions/test` are still read.
+- The wiki of a repository (`git clone https://github.com/acme/tool.wiki.git`) is not a repository that is missing, and
+  `github.com/c/...` is not an account.
+- Two more sentences about a command are not taken for one ("pnpm install unexpectedly modified ...").
+
 ## [0.139.0] - 2026-12-28
 
 Somebody has the name already.

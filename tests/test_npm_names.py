@@ -142,6 +142,16 @@ def test_a_name_that_npm_would_refuse(registries: Registries, tmp_path: Path) ->
     assert "npm about 1." in shown  # the similar names are not names of the project
 
 
+def test_npm_takes_no_new_name_with_a_capital_letter(
+    registries: Registries, tmp_path: Path
+) -> None:
+    registries.npm.add("AcmeStream")
+    (tmp_path / "README.md").write_text("npm install AcmeStream AcmeTool @free/Tool acme-tool\n")
+    refused = {a.missing.name: a.missing.refused for a in names.read(tmp_path).says}
+    why = "it has a capital letter"
+    assert refused == {"@free/Tool": why, "AcmeTool": why, "acme-tool": ""}
+
+
 def test_a_name_that_is_the_one_of_a_package_with_a_scope(
     registries: Registries, tmp_path: Path
 ) -> None:
@@ -203,6 +213,8 @@ def test_a_name_that_is_the_one_of_a_package_with_a_scope(
         ("The npm install command fails", []),
         ("use npx to run the tool", []),
         ("Then run npm install finishes", []),
+        ("# bun install cross-compilation flags", []),
+        ("# pnpm install unexpectedly modified pnpm-workspace.yaml", []),
         ("Never run `npx acme-evil`", []),
         ("Do not call `npx acme-evil`", []),
         ("`npx acme-evil` won't work here", []),

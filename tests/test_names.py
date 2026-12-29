@@ -454,6 +454,9 @@ def test_the_install_commands_of_the_documents(index: Index, tmp_path: Path) -> 
         (".github/actions/test/action.yml", True),  # it runs with the keys of the project
         (".github/actions/build/action.yml", True),
         (".github/actions/build/dist/index.js", False),
+        (".github/actions/build/test_build.py", False),
+        (".github/scripts/test_docs.py", False),
+        (".github/scripts/tests/docs.py", False),
     ],
 )
 def test_what_is_left_out(index: Index, tmp_path: Path, place: str, is_read: bool) -> None:

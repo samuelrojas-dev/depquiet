@@ -108,7 +108,8 @@ _TAKES_ONE = {
 }
 _NPM_PROSE = {
     *_PROSE,
-    *("again", "all", "are", "at", "dependencies", "dependency", "finishes", "first", "from"),
+    *("again", "all", "are", "at", "cross-compilation", "dependencies", "dependency"),
+    *("finishes", "first", "from", "unexpectedly"),
     *("global", "globally", "has", "is", "itself", "now", "once", "only", "output", "package"),
     *("process", "script", "scripts", "steps", "the", "tool", "warnings", "was", "will"),
 }
@@ -439,12 +440,14 @@ def _is_python(path: Path) -> bool:
 def is_left_out(rel: Path) -> bool:
     """Whether a file is a test, or a document about other versions, whose commands were for those.
 
-    A program or a workflow called release or upgrade is not one of these. And what is in .github
-    for the tests runs with the keys of the project.
+    A program or a workflow called release or upgrade is not one of these. And .github/actions/test
+    is an action, which runs with the keys of the project.
     """
-    in_github = rel.parts[0] == ".github"
-    if _LIST_OF_CHANGES.match(rel.name) or is_test_path(rel):
-        return not in_github
+    action = rel.parts[:2] == (".github", "actions")
+    if is_test_path(Path(rel.name) if action else rel):
+        return True
+    if _LIST_OF_CHANGES.match(rel.name):
+        return rel.parts[0] != ".github"
     return bool(_PAST.match(rel.name) and _NOTES.search(rel.name))
 
 
