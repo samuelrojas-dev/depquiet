@@ -105,10 +105,66 @@ def found(text: str, name: str = "README.md") -> list[tuple[str, int]]:
         ('tool = { git = "https://github.com/acme-dev/tool", branch = "main" }', "pyproject.toml"),
         ('"tool": "github:acme-dev/tool#v2",', "package.json"),
         ('"args": ["--from", "git+https://github.com/acme-dev/tool", "tool"]', ".mcp.json"),
+        ("cargo install --locked --git https://github.com/acme-dev/tool", "README.md"),
+        ("asdf plugin add tool https://github.com/acme-dev/tool.git", "README.md"),
+        ("asdf plugin-add tool https://github.com/acme-dev/tool", "a.sh"),
+        ("helm plugin install https://github.com/acme-dev/tool --version 1.2", "README.md"),
+        ("gh extension install acme-dev/tool", "README.md"),
+        ("gh ext install https://github.com/acme-dev/tool", "README.md"),
+        ("go install github.com/acme-dev/tool/cmd/tool@latest", "README.md"),
+        ("RUN go get -u github.com/acme-dev/tool", "Dockerfile"),
+        ("go run github.com/acme-dev/tool@main ./...", "Makefile"),
+        ("kubectl apply -f https://raw.githubusercontent.com/acme-dev/tool/main/a.yaml", "a.md"),
+        ('  source = "github.com/acme-dev/tool"', "main.tf"),
+        ('  source = "git::https://github.com/acme-dev/tool.git//modules/a?ref=v1"', "main.tf"),
+        ('  source = "git@github.com:acme-dev/tool.git"', "terragrunt.hcl"),
+        ('  source  = "git::ssh://git@github.com/acme-dev/tool?ref=main"', "README.md"),
+        ("    GIT_REPOSITORY https://github.com/acme-dev/tool.git", "CMakeLists.txt"),
+        ("  GIT_REPOSITORY https://github.com/acme-dev/tool\n  GIT_TAG v1.2)", "deps.cmake"),
+        ("  - github.com/acme-dev/tool/config/default?ref=v1.2", "kustomization.yaml"),
+        ("- https://github.com/acme-dev/tool//deploy?ref=main", "kustomization.yaml"),
     ],
 )
 def test_what_takes_code_from_an_address(line: str, file: str) -> None:
     assert found(f"\n{line}\n", file) == [("acme-dev/tool", 2)]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "brew tap acme-dev/tools",
+        "brew tap acme-dev/homebrew-tools && brew install tool",
+        "Run `brew tap acme-dev/tools` first",
+        "brew install acme-dev/tools/tool",
+        "brew install --cask acme-dev/tools/tool@2",
+    ],
+)
+def test_the_repository_of_a_tap(line: str) -> None:
+    assert found(line) == [("acme-dev/homebrew-tools", 1)]
+
+
+@pytest.mark.parametrize(
+    ("line", "file"),
+    [
+        ("helm repo add acme https://acme-dev.github.io/charts", "README.md"),
+        ("helm repo add --force-update acme https://acme-dev.github.io/charts/", "a.sh"),
+        ("helm install tool tool --repo https://acme-dev.github.io/charts -n tool", "README.md"),
+        ("helm upgrade -i tool tool --repo=https://acme-dev.github.io/charts", "Makefile"),
+        ("    repository: https://acme-dev.github.io/charts", "Chart.yaml"),
+        ("    repoURL: 'https://acme-dev.github.io/charts'", "app.yaml"),
+        ('  repository = "https://acme-dev.github.io/charts"', "main.tf"),
+        ("curl -fsSL https://acme-dev.github.io/charts/install.sh | sh", "README.md"),
+        ("ADD https://acme-dev.github.io/charts/key.gpg /etc/apt/", "Dockerfile"),
+        ("kubectl apply -f https://acme-dev.github.io/charts/all.yaml", "README.md"),
+        ('echo "deb [signed-by=/k.gpg] https://acme-dev.github.io/charts stable main"', "a.sh"),
+        ("baseurl=https://acme-dev.github.io/charts/rpm", "acme.txt"),
+        ("pip install acme -f https://acme-dev.github.io/charts/wheels.html", "README.md"),
+        ("--extra-index-url https://acme-dev.github.io/charts/simple", "requirements.txt"),
+        ('<script defer src="https://acme-dev.github.io/charts/a.js"></script>', "index.html"),
+    ],
+)
+def test_what_takes_code_from_a_page(line: str, file: str) -> None:
+    assert found(f"\n{line}\n", file) == [("acme-dev.github.io/charts", 2)]
 
 
 @pytest.mark.parametrize(
@@ -121,6 +177,10 @@ def test_what_takes_code_from_an_address(line: str, file: str) -> None:
         (f"- repo: https://github.com/acme-dev/tool\n  rev: {COMMIT}", ".pre-commit-config.yaml"),
         (f'tool = {{ git = "https://github.com/acme-dev/tool", rev = "{COMMIT}" }}', "a.toml"),
         (f'"resolved": "git+ssh://git@github.com/acme-dev/tool.git#{COMMIT}"', "a.json"),
+        (f'  source = "github.com/acme-dev/tool?ref={COMMIT}"', "main.tf"),
+        (f"GIT_REPOSITORY https://github.com/acme-dev/tool\n GIT_TAG {COMMIT}", "a.cmake"),
+        (f"  - github.com/acme-dev/tool/config?ref={COMMIT}", "kustomization.yaml"),
+        (f"cargo install --git https://github.com/acme-dev/tool --rev {COMMIT}", "README.md"),
     ],
 )
 def test_a_whole_commit_is_safe(text: str, file: str) -> None:
@@ -156,6 +216,18 @@ def test_the_commit_of_another_one_does_not_count(first: str, second: str, file:
         ("git clone https://github.com/$OWNER/tool", "README.md"),
         ("pip install git+https://github.com/user/repo", "README.md"),
         ("pip install git+https://gitlab.com/acme-dev/tool", "README.md"),
+        ("go install github.com/acme-dev/tool@v1.2.3", "README.md"),  # Go knows what that one is
+        ("go get github.com/acme-dev/tool and try it", "README.md"),
+        ("brew install acme-dev", "README.md"),
+        ("brew tap acme-dev/tools https://acme.example/tools.git", "README.md"),
+        ('  source = "acme-dev/tool/aws"', "main.tf"),
+        ('  source = "https://github.com/acme-dev/tool"', "a.yml"),
+        ("  - github.com/acme-dev/tool", "a.yaml"),
+        ("See the guide of helm in https://acme-dev.github.io/charts", "README.md"),
+        ("[docs](https://acme-dev.github.io/charts)", "README.md"),
+        ("site_url: https://acme-dev.github.io/charts", "mkdocs.yml"),
+        ("helm repo add acme https://your-org.github.io/charts", "README.md"),
+        ("helm repo add acme https://acme-dev.example.github.io/charts", "README.md"),
         ("  - repo: https://github.com/acme-dev/tool", "mkdocs.yml"),
         ('tool = { git = "https://github.com/acme-dev/tool" }', "README.md"),
         ('"repository": "github:acme-dev/tool",', "package.json"),
@@ -175,6 +247,22 @@ def test_an_account_that_changed_its_name(hub: Hub, tmp_path: Path) -> None:
     report = repositories.find(tmp_path)
     assert report.nobodys == [repositories.Nobodys("acme-dev/tool", ("README.md:1",), "acme/tool")]
     assert (report.moved, report.lost, report.unknown) == ({}, [], [])
+
+
+def test_the_page_of_an_account(hub: Hub, tmp_path: Path) -> None:
+    """Only the account is asked: GitHub has no redirect for a page, and nobody else can make it."""
+    text = "\n".join(f"helm repo add a https://{o}.github.io/a" for o in ("acme", "Acme-Dev"))
+    (tmp_path / "README.md").write_text(f"{text}\ncurl https://acme-dev.github.io | sh\n")
+    report = repositories.find(tmp_path)
+    assert report.nobodys == [
+        repositories.Nobodys("acme-dev.github.io", ("README.md:3",), ""),
+        repositories.Nobodys("Acme-Dev.github.io/a", ("README.md:2",), ""),
+    ]
+    assert (report.moved, report.lost, report.unknown, report.asked) == ({}, [], [], 3)
+    assert (hub.files, sorted(set(hub.asked))) == (
+        [],
+        ["/Acme-Dev.png", "/acme-dev.png", "/acme.png"],
+    )
 
 
 def test_an_address_that_leads_nowhere(hub: Hub, tmp_path: Path) -> None:
