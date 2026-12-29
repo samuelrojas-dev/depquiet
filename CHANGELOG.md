@@ -27,7 +27,7 @@ Pages of GitHub that nobody has.
 
 ### Fixed
 - `github.com/apps/...` and `github.com/new/...` are not accounts, a link after the words "git clone" is not a clone, and
-  `[a file](github:acme/tool/a.scala)` in a document of Paradox installs nothing. We saw these when we read the guides of 4,873 of
+  `[a file](github:acme/tool/a.scala)` in a document of Paradox installs nothing. We saw these when we read the guides of more than 4,800 of
   the best known projects.
 
 ## [0.139.1] - 2026-12-28
