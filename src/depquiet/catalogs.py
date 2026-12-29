@@ -41,7 +41,7 @@ from depquiet.taken import History
 _LARGEST = 50_000_000  # bytes of one file
 _STEP = 500  # accounts, to say how it goes
 _ADDRESS = re.compile(
-    rf"(?:{HUB}|\braw\.githubusercontent\.com/|(?<![\w.])github\.com/){THERE}{_END}"
+    rf"(?:{HUB}|\braw\.githubusercontent\.com/(?:wiki/)?|(?<![\w.])github\.com/){THERE}{_END}"
 )
 _NAMED = re.compile(rf"\"(?:repo|repository|github)\"\s*:\s*\"{THERE}\"")  # "repo": "acme/tool"
 _ALONE = re.compile(rf"\"{THERE}\"")  # in a list that only has texts
