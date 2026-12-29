@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.141.1] - 2026-12-29
+
+### Changed
+- For an address that is not there, the report also says to write the sha256 of the file. A commit is not enough advice for a
+  program that downloads a file of a release.
+
+### Fixed
+- `owner: repoOwner` in a program is a variable, and not an account. In the settings of electron-builder, a name without quotes is
+  only read in YAML.
+
 ## [0.141.0] - 2026-12-28
 
 What a program takes from GitHub, in its own code.
