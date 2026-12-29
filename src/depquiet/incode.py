@@ -16,7 +16,7 @@ from pathlib import Path
 from depquiet.installcommands import _list
 
 THERE = r"(?P<owner>[A-Za-z\d](?:[A-Za-z\d-]{0,38}))/(?P<repo>[\w.-]+?)(?:\.git)?"
-HUB = r"(?:(?:https?|git|ssh)://(?:[^@/\s]{1,80}@)?github\.com/|git@github\.com:)"
+HUB = r"(?:(?:https?|git|ssh)://(?:[^@/\s]{1,80}@)?(?:www\.)?github\.com/|git@github\.com:)"
 # Languages whose install commands are not read, but whose programs can take something from GitHub.
 PROGRAMS = {".go", ".rs", ".rb", ".php", ".cs", ".java", ".kt", ".swift", ".lua", ".dart"}
 _TEST = re.compile(r"(?:^|_)tests?\.(?:rs|dart|lua|php)$|(?:[a-z\d]Tests?|^Tests?)\.[a-z]+$")

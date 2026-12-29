@@ -197,7 +197,12 @@ For every name in your requirements, your `package.json` files and your install 
 year)**, it asks git since when your files have it. The name is reported when they had it more than a day before its first
 release, unless the registry and your files say that it is yours: the account, the owner of the repository, the author or the
 description are the same. A package of an [organization](https://docs.pypi.org/organization-accounts/) of PyPI is not reported
-either, nor a name of npm with a scope, which only its owner can publish.
+either.
+
+Only the owner of a scope of npm can publish `@acme/tool`, but a scope that nobody has is free too. If your guide or your skill
+tells people to run `npx @acme/tool` before you publish it, somebody can make the scope first. So a name with a scope in a command
+is reported when everything in that scope is newer than your files, and it has 5 other packages at most: a scope with an older
+package, or with many, was already of somebody.
 
 The last year does not count when there is **almost nothing inside** the package: then it is reported however long ago somebody took
 the name, with the day of both.
@@ -524,6 +529,33 @@ old addresses from being used again, and that cannot be seen from outside.
 1840 repositories, and asked GitHub about 1102 accounts. Nothing was downloaded or run.
 ```
 
+### Write the new addresses
+
+```bash
+uvx depquiet names --catalog plugins.json --fix
+```
+
+```
+Wrote the new address of 1 repository in plugins.json. Look at the change with git diff.
+Left for you:
+  acme-labs/theme  line 304
+      It leads nowhere. Take it out, or look for where its author has the code now.
+Look also at:
+  acme-dev.github.io  line 126
+      This page is of the old account, and GitHub does not send it to the new one.
+```
+
+It writes where GitHub sends each old address today, in every place of the list that has it, and changes nothing else. GitHub only
+does that when the owner of a repository gave it a new name or moved it, so its owner chose the new address. It takes nothing
+out: what leads nowhere is for you. When the list already had the new address in another entry, it says that too, because then one
+of the two is enough. Look at the change before you publish it, and do both things soon: in a public repository, the change tells
+everybody which names were free.
+
+`depquiet names --fix`, without `--catalog`, does the same in the files of a project: it writes the new address in the lines that the
+report names.
+
+### What it reads
+
 It reads every address of GitHub in the file, in any format, and in JSON also `"repo": "acme/tool"` and a list such as
 `["acme/tool", "acme/other"]`. The exit codes are the ones [below](#options-and-exit-codes).
 
@@ -595,8 +627,8 @@ documents, types, tests, lines that are only a comment, and in each `package.jso
   real one is (`acme-tool @ git+https://...`). Then write to [PyPI's security team](https://pypi.org/security/) in private, with
   the date of your guide and the one of the package.
 
-- **An account of GitHub is not there.** Write the new address, and a whole commit after it: `git+https://github.com/acme/tool@` and
-  the 40 letters and numbers. For a file that a program downloads, write its sha256 next to the address and compare it before you
+- **An account of GitHub is not there.** Write the new address, or let `depquiet names --fix` write it, and put a whole commit
+  after it: `git+https://github.com/acme/tool@` and the 40 letters and numbers. For a file that a program downloads, write its sha256 next to the address and compare it before you
   use the file. If the account is yours and you changed its name, take the old one again, for example as an
   organization, and make no repository there: the old addresses go on working. If it is in somebody else's project, tell them in
   private.
@@ -625,7 +657,10 @@ depquiet names --json                # every name, also where the report says "a
 depquiet names --scope @acme         # no project: the names of the packages of @acme without the scope
 depquiet names --catalog plugins.json  # no project: the accounts of a list of repositories
 depquiet names --installed           # not your files: the code of the packages that are installed
+depquiet names --fix                 # write the new addresses of GitHub in your files, or with --catalog in the list
 ```
+
+`--fix` only writes addresses of GitHub that have a new one. The exit code is then about what is left.
 
 `--exclude` is for the files with install commands. It can be repeated, and `--accept` too.
 
@@ -668,6 +703,8 @@ What it could not check is listed as `NOT CHECKED`.
   somebody took them after your files or they were malware. On PyPI they are left out.
 - A new package of yours, when no other package of the repository is on that registry, or when it says nothing of where it comes
   from. The ones that only have a `setup.py` or a `setup.cfg` are only seen when another one of yours asks for them.
+- `--fix` does not write an address that is in parts, such as `owner: acme-dev` and `repo: tool` in two lines, nor in a file that is
+  a link to another one or that is not in UTF-8. It says so.
 - The almost empty packages are only looked for on PyPI. The names that somebody took after you, on npm, are not looked for among
   the packages with a very long history, which have hundreds of releases.
 - PyPI does not say from when to when somebody had a name that it removed. There the report only has the record of the malware.

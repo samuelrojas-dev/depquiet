@@ -112,6 +112,68 @@ def test_a_name_that_is_fine(registries: Registries, guide: Path, says: dict[str
     assert not names.read(guide).taken
 
 
+TOOL = "First:\n\n    npx -y @acme-dev/tool review\n"
+
+
+def test_somebody_made_the_scope_after_the_guide(registries: Registries, tmp_path: Path) -> None:
+    """A project that tells agents to run its own program, before it publishes it."""
+    commit(tmp_path, LONG_AGO, tool__package_json='{"name": "@acme-dev/tool"}')
+    commit(tmp_path, BEFORE, SKILL_md=TOOL)
+    publish(registries, "@acme-dev/tool", SINCE)
+    registries.packages = {"acme-dev": ["@acme-dev/tool"]}
+    [found] = names.read(tmp_path).taken
+    assert (found.name, found.makes, found.where) == ("@acme-dev/tool", True, ("SKILL.md:3",))
+    assert f"since {day(BEFORE)}. Its first release on npm is of {day(SINCE)}" in text(tmp_path)
+    assert main(["names", str(tmp_path), "--accept", "@acme-dev/tool"]) == 0
+
+
+@pytest.mark.parametrize(
+    ("others", "taken"),
+    [
+        ({}, True),
+        ({"other": SINCE}, True),
+        ({"other": LONG_AGO}, False),  # somebody had the scope already
+        ({f"other-{n}": SINCE for n in range(6)}, False),  # it is not for one name
+    ],
+)
+def test_who_had_the_scope(
+    registries: Registries, tmp_path: Path, others: dict[str, str], taken: bool
+) -> None:
+    commit(tmp_path, BEFORE, SKILL_md=TOOL)
+    publish(registries, "@acme-dev/tool", SINCE)
+    for name, when in others.items():
+        publish(registries, f"@acme-dev/{name}", when)
+    registries.packages = {"acme-dev": ["@acme-dev/tool", *(f"@acme-dev/{n}" for n in others)]}
+    assert bool(names.read(tmp_path).taken) is taken
+
+
+def test_npm_does_not_say_whose_the_scope_is(
+    registries: Registries, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commit(tmp_path, BEFORE, SKILL_md=TOOL)
+    publish(registries, "@acme-dev/tool", SINCE)
+
+    def fetch(url: str, accept: str = "", method: str = "GET", most: int = 0) -> bytes | None:
+        if "/-/org/" in url:
+            raise pypi.Unanswered("it answered 503")
+        return registries.fetch(url, accept, method, most)
+
+    monkeypatch.setattr(npmnames, "_fetch", fetch)
+    report = names.read(tmp_path)
+    assert (report.taken, report.complete) == ([], False)
+
+
+def test_a_dependency_with_a_scope_is_not_asked_about(
+    registries: Registries, tmp_path: Path
+) -> None:
+    """Whoever installs the project got it from npm that day, so somebody had it."""
+    package = json.dumps({"name": "acme-app", "dependencies": {"@acme-dev/tool": "^1"}})
+    commit(tmp_path, BEFORE, package_json=package)
+    publish(registries, "@acme-dev/tool", SINCE)
+    registries.packages = {"acme-dev": ["@acme-dev/tool"]}
+    assert not names.read(tmp_path).taken
+
+
 def test_only_what_is_new_is_asked_about(registries: Registries, guide: Path) -> None:
     publish(registries, "acme-tool", "2020-01-02")
     assert not names.read(guide).taken

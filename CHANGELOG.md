@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.144.0] - 2026-12-29
+
+### Added
+- **`depquiet names --fix` writes the new addresses.** When the account of a repository is not on GitHub any more, or somebody made
+  it again, GitHub often still sends the old address to the new one. `--fix` writes that new address in the files of your project,
+  or with `--catalog plugins.json` in your list, in every place that has the old one, and changes nothing else. It says what is left
+  for you: the ones that lead nowhere, the entries that are now twice in the list, and the pages of the old accounts.
+- **A scope of npm that somebody made after you.** When a guide or a skill says `npx @acme/tool` and nobody had `@acme`, somebody
+  can make that scope. `depquiet names` now reports it when everything in the scope is newer than your files, also when it is the
+  name of a package that your own project makes and has not published.
+
+### Fixed
+- `https://www.github.com/acme/tool` is an address of GitHub too.
+
 ## [0.143.0] - 2026-12-29
 
 ### Added

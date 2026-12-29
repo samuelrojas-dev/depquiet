@@ -90,6 +90,7 @@ def found(text: str, name: str = "README.md") -> list[tuple[str, int]]:
         ('    "!pip install git+https://github.com/acme-dev/tool.git\\n",', "a.ipynb"),
         ("git clone --depth 1 https://github.com/acme-dev/tool.git && cd tool", "Dockerfile"),
         ("git clone git@github.com:acme-dev/tool.git", "docs.md"),
+        ("git clone https://www.github.com/acme-dev/tool", "docs.md"),
         ("git clone https://github.com/acme-dev/tool.wiki.git", "docs.md"),
         ("git -c core.symlinks=true clone https://github.com/acme-dev/tool", "docs.md"),
         ("claude plugin marketplace add https://github.com/acme-dev/tool", "README.md"),
