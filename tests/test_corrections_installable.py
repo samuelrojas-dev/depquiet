@@ -51,12 +51,59 @@ def test_a_correction_whose_releases_packagist_never_listed_adds_none(monkeypatc
             "package": "nukeviet/nukeviet",
             "ecosystem": "Packagist",
             "versions": [],
+            "fewer": 0,
         }
     ]
     # Had Packagist listed 4.5.01, the correction would add it.
     rows = installable.audit([record], _packagist(["4.4.01", "4.5.01", "4.6.00"]))
     assert rows[0]["versions"] == ["4.5.01"]
-    assert "**none**" in installable.report([dict(rows[0], versions=[])])
+    assert "| none |" in installable.report([dict(rows[0], versions=[])])
+
+
+def _row(package: dict, *events: dict) -> dict:
+    return {"package": package, "ranges": [{"type": "ECOSYSTEM", "events": list(events)}]}
+
+
+def _status(monkeypatch, tmp_path, record: dict, answers) -> tuple[list, int]:
+    (tmp_path / "corrections.json").write_text(json.dumps({"corrections": [record]}))
+    monkeypatch.setattr(installable, "HERE", tmp_path)
+    shipped = {**record, "upstream_affected": record["upstream"]["affected"]}
+    monkeypatch.setattr(installable.corr, "load", lambda: (shipped,))
+    rows = installable.audit([record], answers, lambda _: [])
+    with monkeypatch.context() as m:
+        m.setattr(installable, "audit", lambda _: rows)
+        m.setattr(installable.sys, "argv", ["installable.py"])
+        return rows, installable.main()
+
+
+def test_a_correction_can_take_versions_away(monkeypatch, tmp_path):
+    """GitHub said fixed in 4.5.128, a version that this package never had."""
+    package = {"ecosystem": "PyPI", "name": "acme-agents"}
+    record = {
+        **NUKEVIET,
+        "affected": [_row(package, {"introduced": "0"}, {"fixed": "1.6.164"})],
+        "upstream": {"affected": [_row(package, {"introduced": "0"}, {"fixed": "4.5.128"})]},
+    }
+    releases = {v: [{"yanked": False}] for v in ("1.6.163", "1.6.164", "1.7.0")}
+    pypi = json.dumps({"releases": releases}).encode()
+    [row], status = _status(monkeypatch, tmp_path, record, lambda _: pypi)
+    assert (row["versions"], row["fewer"], status) == ([], 2, 0)
+    assert "| none, and it takes 2 away |" in installable.report([row])
+    record["affected"] = record["upstream"]["affected"]  # the same range changes nothing
+    [row], status = _status(monkeypatch, tmp_path, record, lambda _: pypi)
+    assert (row["versions"], row["fewer"], status) == ([], 0, 1)
+
+
+def test_the_go_proxy_lists_no_commits(monkeypatch, tmp_path):
+    package = {"ecosystem": "Go", "name": "github.com/acme/tool"}
+    to_day = _row(package, {"introduced": "0"}, {"fixed": "0.0.0-20230621"})
+    commit = _row(package, {"introduced": "0"}, {"fixed": "0.0.0-20230621110634-a99412818848"})
+    record = {**NUKEVIET, "affected": [commit], "upstream": {"affected": [to_day]}}
+    [row], status = _status(monkeypatch, tmp_path, record, lambda _: b"")
+    assert (row["versions"], status) == (None, 0)
+    record["affected"] = [to_day]
+    [row], status = _status(monkeypatch, tmp_path, record, lambda _: b"")
+    assert (row["versions"], status) == ([], 1)
 
 
 def test_an_unreadable_registry_is_unknown_not_fine():
@@ -67,7 +114,10 @@ def test_an_unreadable_registry_is_unknown_not_fine():
 
 def test_registry_readers():
     pypi = {"releases": {"1.0": [{"yanked": False}], "1.1": [{"yanked": True}], "1.2": []}}
-    assert installable.published("PyPI", "x", lambda u: json.dumps(pypi).encode()) == {"1.0"}
+    assert installable.published("PyPI", "x", lambda u: json.dumps(pypi).encode()) == {
+        "1.0",
+        "1.1",  # pip installs it for whoever has exactly that one
+    }
     go = b"v1.2.0\nv1.3.0\n"
     seen = []
     assert installable.published("Go", "github.com/Foo/bar", lambda u: seen.append(u) or go) == {

@@ -6,10 +6,12 @@ none of nukeviet's 4.5 tags, so a correction that added them covered nothing any
 counts, for every open correction, the published versions it reports that GitHub's range
 leaves out, using the same check ``depquiet scan`` runs.
 
-A correction that adds no published version is a mistake to withdraw; one whose registry
-could not be read is listed as unknown, not as fine.
+A correction that changes nothing for any published version is a mistake to withdraw. One can
+also take versions away, when GitHub's range has too many. One whose registry could not be read
+is listed as unknown, not as fine, and so is a range between two commits of a Go module, because
+the proxy lists no commits.
 
-Usage: python corrections/installable.py [--out report.md]   (exit 1 if any adds none)
+Usage: python corrections/installable.py [--out report.md]   (exit 1 if any changes none)
 """
 
 from __future__ import annotations
@@ -69,12 +71,8 @@ def published(
         data = js(f"https://pypi.org/pypi/{urllib.parse.quote(name)}/json")
         if data is None:
             return None
-        # A release whose every file is yanked cannot be installed by a resolver.
-        return {
-            v
-            for v, files in data.get("releases", {}).items()
-            if files and not all(f.get("yanked") for f in files)
-        }
+        # A yanked release counts: pip installs it when a lockfile asks for exactly that one.
+        return {v for v, files in data.get("releases", {}).items() if files}
     if ecosystem == "npm":
         data = js(f"https://registry.npmjs.org/{name.replace('/', '%2F')}")
         return None if data is None else set(data.get("versions", {}))
@@ -127,6 +125,12 @@ def repo_tags(record: dict, tags_of: Callable[[str], list[str]] = _ls_remote) ->
     return [t for r in sorted(repos) for t in tags_of(f"https://github.com/{r}")]
 
 
+def commits(entries: list[dict]) -> bool:
+    """Whether a range is between two commits of a Go module (0.0.0-20230621110634-a99412818848)."""
+    events = [e for a in entries for r in a.get("ranges", []) for e in r.get("events", [])]
+    return any(re.search(r"\d{14}-[\da-f]{12}$", str(v)) for e in events for v in e.values())
+
+
 def audit(
     records: Iterable[dict],
     fetch: Callable[[str], bytes | None] = _fetch,
@@ -161,9 +165,21 @@ def audit(
             mine = sorted(
                 {c.version for c in hits if c.id == record["id"]}, key=lambda v: corr.vkey(v) or ()
             )
-            rows.append(
-                {"id": record["id"], "package": name, "ecosystem": ecosystem, "versions": mine}
-            )
+            row = {"id": record["id"], "package": name, "ecosystem": ecosystem, "versions": mine}
+            if not mine:
+                ours, theirs = (
+                    [a for a in entries if a["package"]["name"] == name]
+                    for entries in (
+                        record["affected"],
+                        (record.get("upstream") or {}).get("affected") or [],
+                    )
+                )
+                row["fewer"] = sum(
+                    corr.github_covers(theirs, v) and not corr.covered(ours, v) for v in versions
+                )
+                if ecosystem == "Go" and commits(ours):
+                    row["versions"] = None
+            rows.append(row)
     return rows
 
 
@@ -175,9 +191,11 @@ def report(rows: list[dict]) -> str:
     ]
     for r in rows:
         if r["versions"] is None:
-            cell = "unknown: the registry could not be read"
+            cell = "unknown: the registry could not be read, or it lists no commits"
+        elif r.get("fewer"):
+            cell = f"none, and it takes {r['fewer']} away"
         elif not r["versions"]:
-            cell = "**none**: withdraw it"
+            cell = "none"
         else:
             v = r["versions"]
             cell = f"{len(v)}: {v[0]}" + (f" to {v[-1]}" if len(v) > 1 else "")
@@ -192,13 +210,13 @@ def main() -> int:
     if "--out" in sys.argv:
         Path(sys.argv[sys.argv.index("--out") + 1]).write_text(text)
     print(text)
-    # A correction fails only if every package it names adds nothing.
+    # A correction fails only if it changes nothing for every package it names.
     by_id: dict[str, list] = {}
     for r in rows:
-        by_id.setdefault(r["id"], []).append(r["versions"])
-    empty = [i for i, vs in by_id.items() if all(v == [] for v in vs)]
+        by_id.setdefault(r["id"], []).append(r["versions"] == [] and not r.get("fewer"))
+    empty = [i for i, nothing in by_id.items() if all(nothing)]
     for i in empty:
-        print(f"{i}: adds no published release", file=sys.stderr)
+        print(f"{i}: changes no published release, withdraw it", file=sys.stderr)
     return 1 if empty else 0
 
 

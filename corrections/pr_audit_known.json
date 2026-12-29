@@ -1,7 +1,13 @@
 {
+ "10799": "someone else's pull request; it keeps the npm package and adds the PyPI one, which the record has",
+ "10802": "someone else's pull request; it keeps the npm package and adds the PyPI one, which the record has",
+ "10803": "someone else's pull request; it keeps the npm package and adds the PyPI one, which the record has",
  "12697": "someone else's pull request; it keeps the backend.ai rows and adds the backend.ai-manager ones the record carries",
  "12866": "the form left the old 2.9.0 row next to the new one",
  "12933": "the pull request writes the 2026/02 copy of the file; the database keeps it under 2026/03",
+ "13140": "the advisory keeps its Maven packages; the record has only the PyPI package that the pull request adds",
+ "13141": "the advisory keeps its Maven packages; the record has only the PyPI package that the pull request adds",
+ "13142": "the advisory keeps its Maven packages; the record has only the PyPI package that the pull request adds",
  "13231": "it also adds libcgroups, sent by mistake: the fix commit changes that crate, but it does not have the bug",
  "13232": "it also adds libcgroups, sent by mistake: the fix commit changes that crate, but it does not have the bug"
 }
