@@ -1375,7 +1375,7 @@ def lines(report: Report) -> Iterator[str]:
             0,
         )
     hub = report.hub.asked
-    asked_hub = f", and GitHub about {hub} {'repository' if hub == 1 else 'repositories'}"
+    asked_hub = f", and GitHub about {hub} {'address' if hub == 1 else 'addresses'}"
     yield from _wrap(
         f"Asked PyPI about {report.names} names{asked_npm}{asked_hub if hub else ''}. Nothing was "
         "installed or run.",

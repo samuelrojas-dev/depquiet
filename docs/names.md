@@ -281,15 +281,17 @@ Your files use addresses of GitHub whose account is not there:
   acme-labs/kit  docs/install.md:20
       There is no account acme-labs, and no such repository.
 Whoever registers the account and makes a repository with that name puts their code in every place
-that uses the address. GitHub keeps some old addresses from being used again, and that cannot be
-seen from outside.
+that uses the address. GitHub keeps some old addresses of repositories from being used again, and
+that cannot be seen from outside.
 ```
 
 It looks at what installs, runs or downloads something: `git+https://github.com/...` in requirements, documents and the messages
 of your code, `git = "https://github.com/..."` in a TOML file, `git clone`, `curl` and `wget`, the actions of your workflows, the
 hooks of pre-commit, and `github:acme/tool` for npm. Also the plugins and the skills of coding agents, because an agent does what
 is written in them: `claude plugin marketplace add acme/tool`, `npx skills add acme/tool`, `gemini extensions install https://...`.
-A link that people only read is not one of these.
+And `go install github.com/acme/tool@latest`, `cargo install --git`, `brew tap`, `gh extension install`, `asdf plugin add`,
+`helm plugin install`, the `source` of a module of Terraform, the `GIT_REPOSITORY` of CMake and the resources of Kustomize. A link
+that people only read is not one of these.
 
 An address with a whole commit (40 letters and numbers) is left out: nobody can make another repository that has the same commit.
 A tag or a branch is not enough, because whoever has the repository chooses what they are.
@@ -305,6 +307,25 @@ account of the address is still there.
   organization. It is named at the end, and does not change the exit code. Write the new address. When the account is newer than
   your file, somebody took the name, and that is [another part of the report](#accounts-of-github-that-are-newer-than-your-files).
 - **The account is there, and the repository is not.** Only that account can make it, or it is private. It is named at the end.
+
+### Pages
+
+```
+  acme-dev.github.io/charts  README.md:31, deploy/Chart.yaml:9
+      There is no account acme-dev, so nothing is there today. GitHub does not send the pages of an
+      old account to the new one.
+```
+
+Charts of Helm, scripts and packages for Linux are often at an address such as `https://acme-dev.github.io/charts`. When its owner
+changes the name of the account, GitHub sends the old address of a repository to the new one, but
+[not the one of a page](https://github.blog/news-insights/product-news/repository-redirects-are-here/): it stops working. Whoever
+registers `acme-dev` can put something there again, and it reaches everybody who still has the address.
+
+depquiet looks at what takes something from a page: `helm repo add` and `--repo`, the `repository` of a `Chart.yaml` or of
+Terraform, the `repoURL` of Argo CD, `curl` and `wget`, `kubectl apply -f`, a repository of apt or yum, `--extra-index-url` and
+`--find-links` of pip, and `<script src>` in a page of yours. It asks GitHub if the account is there, and never opens the page.
+
+### What GitHub protects
 
 Not every one of these can be attacked. GitHub
 [never gives some of the old addresses again](https://docs.github.com/en/account-and-profile/reference/username-reference): those
@@ -557,7 +578,8 @@ What it could not check is listed as `NOT CHECKED`.
   (`^1.0.0-beta.1`), what `npx` runs, and malware that nobody has reported yet.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
 - For GitHub: an address that is put together with variables, `"acme/tool"` without `github:` in a `package.json`, submodules, the
-  modules of Go and Terraform, and GitLab and the others. It only reads your files, not the ones of your dependencies.
+  modules in a `go.mod`, a page with a domain of its own, and GitLab and the others. It only reads your files, not the ones of your
+  dependencies.
 - An account of GitHub that got the name later but is older than your file: somebody can give a free name to an account that they
   already have. And, without a token, a repository that somebody made again at the same address.
 - Names that only show where the real one goes, such as `my-package`, are not reported when nobody has them. On npm they are, when

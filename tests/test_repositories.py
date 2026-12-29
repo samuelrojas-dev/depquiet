@@ -219,10 +219,16 @@ def test_the_commit_of_another_one_does_not_count(first: str, second: str, file:
         ("go install github.com/acme-dev/tool@v1.2.3", "README.md"),  # Go knows what that one is
         ("go get github.com/acme-dev/tool and try it", "README.md"),
         ("brew install acme-dev", "README.md"),
+        ("go get github.com/new/dependency", "README.md"),
+        ("Fix the git clone tests by [@acme](https://github.com/acme-dev/tool)", "README.md"),
+        ("Stop the git clone tests of https://github.com/apps/acme-bot", "README.md"),
+        ("See [the example](github:acme-dev/tool/a.scala)", "README.md"),
+        ("git clone https://github.com/tu-usuario/tool", "README.md"),
         ("brew tap acme-dev/tools https://acme.example/tools.git", "README.md"),
         ('  source = "acme-dev/tool/aws"', "main.tf"),
         ('  source = "https://github.com/acme-dev/tool"', "a.yml"),
         ("  - github.com/acme-dev/tool", "a.yaml"),
+        ("  - https://github.com/acme-dev/tool/issues/12", "a.yaml"),
         ("See the guide of helm in https://acme-dev.github.io/charts", "README.md"),
         ("[docs](https://acme-dev.github.io/charts)", "README.md"),
         ("site_url: https://acme-dev.github.io/charts", "mkdocs.yml"),
@@ -247,6 +253,22 @@ def test_an_account_that_changed_its_name(hub: Hub, tmp_path: Path) -> None:
     report = repositories.find(tmp_path)
     assert report.nobodys == [repositories.Nobodys("acme-dev/tool", ("README.md:1",), "acme/tool")]
     assert (report.moved, report.lost, report.unknown) == ({}, [], [])
+
+
+@pytest.mark.parametrize(
+    ("file", "line"),
+    [
+        ("main.tf", 'source = "github.com/acme-dev/tool"'),
+        ("live/terragrunt.hcl", 'source = "github.com/acme-dev/tool"'),
+        ("cmake/deps.cmake", "GIT_REPOSITORY https://github.com/acme-dev/tool"),
+        ("web/index.html", '<script src="https://acme-dev.github.io/tool/a.js"></script>'),
+    ],
+)
+def test_the_files_without_commands(tmp_path: Path, file: str, line: str) -> None:
+    (tmp_path / file).parent.mkdir(exist_ok=True)
+    (tmp_path / file).write_text(line)
+    [(name, places)] = repositories.in_project(tmp_path).items()
+    assert (name.endswith("/tool"), places) == (True, [f"{file}:1"])
 
 
 def test_the_page_of_an_account(hub: Hub, tmp_path: Path) -> None:
@@ -685,6 +707,21 @@ def test_the_api_that_never_answers(
 # ------------------------------------------------------------------- the report
 
 
+def test_the_report_of_a_page(hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    line = "helm repo add acme https://acme-dev.github.io/charts\n"
+    (tmp_path / "README.md").write_text(line)
+    assert names_main([str(tmp_path)]) == 1
+    said = " ".join(capsys.readouterr().out.split())
+    for part in (
+        "whose account is not there: acme-dev.github.io/charts README.md:1 There is no account "
+        "acme-dev, so nothing is there today. GitHub does not send the pages of an old account to "
+        "the new one. Whoever registers the account",
+        "GitHub about 1 address.",
+    ):
+        assert part in said
+    assert names_main([str(tmp_path), "--accept", "acme-dev.github.io/charts"]) != 1
+
+
 def test_the_report(hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     text = "".join(
         f"git clone https://github.com/{name}\n"
@@ -700,7 +737,7 @@ def test_the_report(hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str]
         "There is no account acme-gone, and no such repository.",
         "Write the new address: acme-old/other to acme/other.",
         "only the owner of the account can make them: acme/gone.",
-        "and GitHub about 4 repositories. Nothing was installed or run.",
+        "and GitHub about 4 addresses. Nothing was installed or run.",
     ):
         assert part in said
     found = names.read(tmp_path).to_dict()

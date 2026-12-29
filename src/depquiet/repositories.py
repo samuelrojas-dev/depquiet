@@ -53,10 +53,10 @@ _HUB = r"(?:(?:https?|git|ssh)://(?:[^@/\s]{1,80}@)?github\.com/|git@github\.com
 _TOOL = r"\b(?:curl|wget|iwr|irm|Invoke-WebRequest|ADD|kubectl)\b[^\n]{0,200}?https?://"
 _KINDS = (
     re.compile(rf"git\+{_HUB}{_THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"),
-    re.compile(rf"\bgit\s+(?:-\S+\s+\S+\s+)*clone\s[^\n|;&]{{0,120}}?{_HUB}{_THERE}{_END}"),
+    re.compile(rf"\bgit\s+(?:-\S+\s+\S+\s+)*clone\s[^\n|;&\[\]]{{0,120}}?{_HUB}{_THERE}{_END}"),
     re.compile(rf"{_TOOL}raw\.githubusercontent\.com/{_THERE}(?P<at>/[^\s\"'`]+)"),
     re.compile(rf"{_TOOL}github\.com/{_THERE}/(?:releases|raw|archive)(?P<at>/[^\s\"'`]+)"),
-    re.compile(rf"(?<![\w:/.-])github:{_THERE}{_END}(?P<at>[#/][^\s\"'`]+)?"),
+    re.compile(rf"(?<![\w:/.(-])github:{_THERE}{_END}(?P<at>[#/][^\s\"'`]+)?"),
     re.compile(
         rf"\b(?:cargo\s+install\s[^\n|;&]{{0,80}}?--git[ =]|asdf\s+plugin[\s-]add\s+\S+\s+)[\"']?"
         rf"{_HUB}{_THERE}{_END}(?P<at>[^\n|;&]{{0,80}})"
@@ -162,11 +162,19 @@ _LONGEST = 2_000  # characters of a line: a longer one is data
 _NEXT = 3  # lines where the commit of a hook, of a clone or of a table can be
 # Where a line that starts with # is a comment, and not a title.
 _COMMENTS = {".yml", ".yaml", ".sh", ".bash", ".zsh", ".toml", ".cfg", ".txt", ".in", ".py", ""}
+# The first word of the addresses of GitHub itself: github.com/sponsors/ada.
+_NOT_ACCOUNTS = {
+    *("about", "apps", "c", "collections", "customer-stories", "enterprise", "events", "explore"),
+    *("features", "issues", "login", "marketplace", "new", "notifications", "orgs", "pulls"),
+    *("search", "security", "settings", "site", "sponsors", "stars", "topics", "trending"),
+    *("user-attachments", "users"),
+}
 # Accounts that only show where the real one goes: your-org, <user>, username.
 _SHOWN = re.compile(
     r"your.*|my-?(?:org|user|name|account|company|team|github).*|.*user-?name|(?:git)?-?user"
     r"|org(?:ani[sz]ation)?|owner|example.*|foo|bar|baz|some(?:one|body)|contributor|you|me|name"
-    r"|account|octocat|path|repo|project|company|namespace|login|git-?name|fork|xxx+",
+    r"|account|octocat|path|repo|project|company|namespace|login|git-?name|fork|xxx+"
+    r"|(?:dein|tu|seu|ditt?|votre|ton|tuo|twoja|vase)-.*",
     re.IGNORECASE,
 )
 
@@ -547,7 +555,7 @@ def _locked(project: Path) -> dict[str, set[str]]:
 
 
 def _is_shown(owner: str, repo: str) -> bool:
-    return bool(_SHOWN.fullmatch(owner) or _SHOWN.fullmatch(repo))
+    return bool(owner.lower() in _NOT_ACCOUNTS or _SHOWN.fullmatch(owner) or _SHOWN.fullmatch(repo))
 
 
 def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str]]:

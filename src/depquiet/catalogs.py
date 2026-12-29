@@ -49,13 +49,6 @@ _ALONE = re.compile(rf"\"{_THERE}\"")  # in a list that only has texts
 _SILENT = "git did not answer"
 _NO_HISTORY = "git does not have it"
 _CUT = "this clone does not have the whole history"
-# The first word of the addresses of GitHub itself: github.com/sponsors/ada.
-_NOT_ACCOUNTS = {
-    *("about", "apps", "c", "collections", "customer-stories", "enterprise", "events", "explore"),
-    *("features", "issues", "login", "marketplace", "notifications", "orgs", "pulls", "search"),
-    *("security", "settings", "site", "sponsors", "stars", "topics", "trending"),
-    *("user-attachments", "users"),
-}
 
 
 @dataclass
@@ -120,7 +113,7 @@ def listed(text: str, is_json: bool = False) -> Iterator[tuple[str, int]]:
     for m in sorted(found, key=lambda m: m.start("owner")):
         line, at = line + text.count("\n", at, m.start("owner")), m.start("owner")
         owner, repo = m["owner"], m["repo"].rstrip(".")
-        if repo and owner.lower() not in _NOT_ACCOUNTS and not _is_shown(owner, repo):
+        if repo and not _is_shown(owner, repo):
             yield f"{owner}/{repo}", line
 
 

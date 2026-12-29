@@ -32,8 +32,10 @@ class Hub:
         self.numbers = {"acme-dev": LATELY, "acme": 7, "ada": 7}
         self.days: dict[str, str] = {}  # what the API says of the accounts and the repositories
         self.secret: set[str] = set()  # what the API does not say with this token
+        self.asked: list[str] = []
 
     def head(self, path: str, host: str = "github.com") -> tuple[int, str]:
+        self.asked.append(path)
         name = path.strip("/").lower()  # for GitHub, Acme is acme
         if host != "github.com":
             now = self.now.get("/".join(name.split("/")[:2]))
@@ -144,6 +146,41 @@ def test_somebody_took_the_name(
         }
     ]
     assert names_main([str(tmp_path), "--accept", "acme-dev/tool"]) != 1
+
+
+@pytest.mark.parametrize("token", ["", "secret"])
+def test_somebody_took_the_name_of_a_page(
+    hub: Hub,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    token: str,
+) -> None:
+    monkeypatch.setenv("GITHUB_TOKEN", token)
+    hub.days["acme-dev"] = "2026-11-08"
+    line = "helm repo add acme https://acme-dev.github.io/charts\n"
+    commit(tmp_path, "2024-01-01", README_md="See https://Acme-Dev.github.io/docs")
+    commit(tmp_path, "2026-11-09", README_md=line)
+    report = names.read(tmp_path).hub
+    [found] = report.later
+    assert (found.name, found.now, found.repository) == ("acme-dev.github.io/charts", "", None)
+    assert (report.nobodys, report.lost, report.unknown) == ([], [], [])
+    assert "github.io" not in str(hub.asked)  # the page is not a repository
+    assert names_main([str(tmp_path)]) == 1
+    said = " ".join(capsys.readouterr().out.split())
+    when = "on 8 November 2026" if token else "in November 2026 or later"
+    all_of_them = "They decide what is in all the pages of acme-dev.github.io."
+    assert f"The account acme-dev was made {when}. {all_of_them}" in said
+
+
+@pytest.mark.parametrize(
+    "before", ["", "https://github.com/acme-dev/charts", "https://x-acme-dev.github.io/charts"]
+)
+def test_the_page_came_after_the_account(hub: Hub, tmp_path: Path, before: str) -> None:
+    commit(tmp_path, "2024-01-01", README_md=before)
+    commit(tmp_path, "2026-11-09", README_md="curl https://acme-dev.github.io/a.sh | sh")
+    report = names.read(tmp_path).hub
+    assert (report.later, report.nobodys, report.lost) == ([], [], [])
 
 
 @pytest.mark.parametrize(
