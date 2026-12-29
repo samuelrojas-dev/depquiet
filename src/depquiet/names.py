@@ -1072,7 +1072,10 @@ def _later_lines(one: repositories.Later, shown: int = 6) -> Iterator[str]:
     owner, _, repo = one.name.partition("/")
     day = one.account.day
     when = f"on {_day(day)}" if one.account.exact else f"in {day:%B %Y} or later"
-    text = f"The account {owner} was made {when}"
+    text = f"The account {owner.partition('.')[0]} was made {when}"
+    if repositories.is_page(one.name):
+        yield from _wrap(f"{text}. They decide what is in all the pages of {owner}.")
+        return
     if one.repository and one.repository.day.date() == day.date():
         text += ", and the repository on the same day. It is not what was there before."
     elif one.repository:
@@ -1185,7 +1188,10 @@ def lines(report: Report) -> Iterator[str]:
         for address in report.hub.nobodys:
             yield from _wrap(f"{address.name}  {_some(address.where)}", 2)
             owner = address.name.partition("/")[0]
-            if address.now:
+            if repositories.is_page(address.name):
+                text = f"There is no account {owner.partition('.')[0]}, so nothing is there today. "
+                text += "GitHub does not send the pages of an old account to the new one."
+            elif address.now:
                 text = f"GitHub sends it to {address.now} today, until somebody registers {owner}. "
                 text += f"Write {address.now}, with a commit after it."
             else:
@@ -1193,8 +1199,8 @@ def lines(report: Report) -> Iterator[str]:
             yield from _wrap(text)
         yield from _wrap(
             "Whoever registers the account and makes a repository with that name puts their code "
-            "in every place that uses the address. GitHub keeps some old addresses from being used "
-            "again, and that cannot be seen from outside.",
+            "in every place that uses the address. GitHub keeps some old addresses of repositories "
+            "from being used again, and that cannot be seen from outside.",
             0,
         )
         yield ""
@@ -1369,7 +1375,7 @@ def lines(report: Report) -> Iterator[str]:
             0,
         )
     hub = report.hub.asked
-    asked_hub = f", and GitHub about {hub} {'repository' if hub == 1 else 'repositories'}"
+    asked_hub = f", and GitHub about {hub} {'address' if hub == 1 else 'addresses'}"
     yield from _wrap(
         f"Asked PyPI about {report.names} names{asked_npm}{asked_hub if hub else ''}. Nothing was "
         "installed or run.",

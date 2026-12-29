@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.140.0] - 2026-12-28
+
+Pages of GitHub that nobody has.
+
+### Added
+- **`depquiet names` looks at what your files take from a page of GitHub**, such as `helm repo add acme
+  https://acme-dev.github.io/charts`. When somebody changes the name of an account, GitHub sends the old address of a repository to
+  the new one, but not the one of a page. It is gone until somebody registers the old name and puts something there. depquiet says
+  when the account is not there, and when it is newer than the address in your files. It reads the charts of Helm, Argo CD, `curl`
+  and `wget`, `kubectl apply`, the repositories of apt and yum, the indexes of pip, and `<script src>`
+  ([Names](docs/names.md#pages)).
+- It also reads more ways to take code from a repository: `go install ...@latest`, `cargo install --git`, `brew tap`,
+  `gh extension install`, `asdf plugin add`, `kubectl apply` with a raw address, the modules of Terraform, CMake's
+  `GIT_REPOSITORY` and the resources of Kustomize.
+
+### Changed
+- The end of the report says how many addresses of GitHub it asked about, and not how many repositories, because a page is not one.
+
+### Fixed
+- `github.com/apps/...` and `github.com/new/...` are not accounts, a link after the words "git clone" is not a clone, and
+  `[a file](github:acme/tool/a.scala)` in a document of Paradox installs nothing. We saw these when we read the guides of more than 4,800 of
+  the best known projects.
+
 ## [0.139.1] - 2026-12-28
 
 ### Fixed

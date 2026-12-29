@@ -7,9 +7,12 @@ address that was never right, or whose account was deleted, is the same without 
 
 It looks at what installs or runs that code: ``git+https`` in requirements, in documents and in the
 messages of the code, ``git = "https://..."`` in a TOML file, ``git clone``, ``curl`` and ``wget``,
-the actions of a workflow, the hooks of pre-commit, ``github:`` in npm, and the plugins and skills
-of coding agents. An address with a whole commit is safe: nobody can make another repository with
-the same commit.
+the actions of a workflow, the hooks of pre-commit, ``github:`` in npm, the plugins and skills of
+coding agents, ``go install``, ``brew tap``, and the modules of Terraform, CMake and Kustomize. An
+address with a whole commit is safe: nobody can make another repository with the same commit.
+
+And the pages, ``https://acme-dev.github.io/charts``: GitHub sends nobody from the page of the old
+name to the new one, so it is gone until somebody registers the name and puts something there.
 
 GitHub keeps some of the old addresses from being used again: the ones of an action of its
 Marketplace, or with more than 100 clones in the week before the change. Nobody can see that from
@@ -47,14 +50,56 @@ from depquiet.taken import History
 _THERE = r"(?P<owner>[A-Za-z\d](?:[A-Za-z\d-]{0,38}))/(?P<repo>[\w.-]+?)(?:\.git)?"
 _END = r"(?=[\s\"'`@#)\]>;,&|\\/?]|$)"
 _HUB = r"(?:(?:https?|git|ssh)://(?:[^@/\s]{1,80}@)?github\.com/|git@github\.com:)"
-_TOOL = r"\b(?:curl|wget|iwr|irm|Invoke-WebRequest|ADD)\b[^\n]{0,200}?https?://"
+_TOOL = r"\b(?:curl|wget|iwr|irm|Invoke-WebRequest|ADD|kubectl)\b[^\n]{0,200}?https?://"
 _KINDS = (
     re.compile(rf"git\+{_HUB}{_THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"),
-    re.compile(rf"\bgit\s+(?:-\S+\s+\S+\s+)*clone\s[^\n|;&]{{0,120}}?{_HUB}{_THERE}{_END}"),
+    re.compile(rf"\bgit\s+(?:-\S+\s+\S+\s+)*clone\s[^\n|;&\[\]]{{0,120}}?{_HUB}{_THERE}{_END}"),
     re.compile(rf"{_TOOL}raw\.githubusercontent\.com/{_THERE}(?P<at>/[^\s\"'`]+)"),
     re.compile(rf"{_TOOL}github\.com/{_THERE}/(?:releases|raw|archive)(?P<at>/[^\s\"'`]+)"),
-    re.compile(rf"(?<![\w:/.-])github:{_THERE}{_END}(?P<at>[#/][^\s\"'`]+)?"),
+    re.compile(rf"(?<![\w:/.(-])github:{_THERE}{_END}(?P<at>[#/][^\s\"'`]+)?"),
+    re.compile(
+        rf"\b(?:cargo\s+install\s[^\n|;&]{{0,80}}?--git[ =]|asdf\s+plugin[\s-]add\s+\S+\s+)[\"']?"
+        rf"{_HUB}{_THERE}{_END}(?P<at>[^\n|;&]{{0,80}})"
+    ),
+    re.compile(rf"\bgh\s+ext(?:ension)?s?\s+install\s+(?:{_HUB})?{_THERE}{_END}(?P<at>)"),
+    # The checksum database of Go has the releases of everybody, so only the newest can change.
+    re.compile(
+        rf"\bgo\s+(?:install|get|run)\s+(?:-\S+\s+)*github\.com/{_THERE}(?:/[^\s@\"'`]*)?"
+        r"(?P<at>@(?:latest|upgrade|main|master|HEAD)\b|(?=[\"'`)]|\s*(?:$|[&|;#]))|(?=\s+\./))"
+    ),
 )
+_TAP = re.compile(  # acme/tools is github.com/acme/homebrew-tools
+    r"\bbrew\s+(?:tap\s+(?P<owner>[A-Za-z\d][A-Za-z\d-]{0,38})/(?:homebrew-)?(?P<repo>[\w.-]+)"
+    r"(?=[\s\"'`&;|)]*(?:$|[&;|\"'`)]|#))"
+    r"|install\s+(?:-\S+\s+)*(?P<owner2>[A-Za-z\d][A-Za-z\d-]{0,38})/(?:homebrew-)?(?P<repo2>[\w.-]+)"
+    r"/[\w.@+-]+)"
+)
+_MODULE = re.compile(  # of Terraform
+    rf"^\s*source\s*=\s*\"(?:git::)?(?:https?://|(?:ssh://)?git@)?github\.com[/:]{_THERE}"
+    r"(?=[/?\"])(?P<at>[^\"]*)\""
+)
+_FETCHED = re.compile(rf"\bGIT_REPOSITORY\s+[\"']?{_HUB}{_THERE}{_END}")  # by CMake
+_RESOURCE = re.compile(  # of Kustomize
+    rf"^\s*-\s+[\"']?(?:git::)?(?:https?://)?github\.com/{_THERE}/"
+    r"(?P<at>[^\s\"'?]*\?(?:ref|version)=[^\s\"']+)"
+)
+_PAGE = r"https?://(?P<owner>[A-Za-z\d][A-Za-z\d-]{0,38})\.github\.io(?:/(?P<repo>[\w.-]*))?"
+_PAGES = (
+    re.compile(rf"{_TOOL.removesuffix('https?://')}{_PAGE}"),
+    re.compile(
+        r"\bhelm\s+(?:repo\s+add\s+(?:-\S+\s+)*\S+|[a-z][^\n|;&]{0,200}?\s--repo)[\s=]+[\"']?"
+        + _PAGE
+    ),
+    re.compile(r"\bdeb(?:-src)?\s+(?:\[[^\]\n]*\]\s+)?" + _PAGE),
+    re.compile(
+        r"(?:^|\s)(?:--(?:extra-)?index-url|--find-links|-f|--add-repo|--repository)[\s=]+[\"']?"
+        + _PAGE
+    ),
+    re.compile(r"\b(?:repository|repoURL|repo_?url|baseurl)[\"']?\s*[:=]\s*[\"']?" + _PAGE, re.I),
+    re.compile(r"<script\b[^>\n]{0,200}?\bsrc\s*=\s*[\"']" + _PAGE, re.I),
+)
+_IO = ".github.io"
+_MORE_FILES = {".tf", ".tofu", ".hcl", ".cmake", ".html"}  # that have addresses, and no commands
 _TABLE = re.compile(rf"\bgit\s*=\s*[\"']{_HUB}{_THERE}{_END}")
 # A coding agent does what is in there: claude plugin marketplace add acme/tool, npx skills add ...
 _AGENT = re.compile(
@@ -71,7 +116,7 @@ _LOCKED = re.compile(
 )
 # In a package.json, where the package comes from: that installs nothing.
 _ABOUT = re.compile(r"\"(?:url|repository|homepage|bugs)\"\s*:\s*\"$")
-_QUICK = re.compile(rb"github|uses:|(?:marketplace|skills\S*)\s+add")
+_QUICK = re.compile(rb"github|uses:|(?:marketplace|skills\S*)\s+add|brew\s|gh\s+ext")
 _SAID = re.compile(_QUICK.pattern.decode())
 _COMMIT = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 _OF_GITHUB = {"actions", "github"}
@@ -117,11 +162,19 @@ _LONGEST = 2_000  # characters of a line: a longer one is data
 _NEXT = 3  # lines where the commit of a hook, of a clone or of a table can be
 # Where a line that starts with # is a comment, and not a title.
 _COMMENTS = {".yml", ".yaml", ".sh", ".bash", ".zsh", ".toml", ".cfg", ".txt", ".in", ".py", ""}
+# The first word of the addresses of GitHub itself: github.com/sponsors/ada.
+_NOT_ACCOUNTS = {
+    *("about", "apps", "c", "collections", "customer-stories", "enterprise", "events", "explore"),
+    *("features", "issues", "login", "marketplace", "new", "notifications", "orgs", "pulls"),
+    *("search", "security", "settings", "site", "sponsors", "stars", "topics", "trending"),
+    *("user-attachments", "users"),
+}
 # Accounts that only show where the real one goes: your-org, <user>, username.
 _SHOWN = re.compile(
     r"your.*|my-?(?:org|user|name|account|company|team|github).*|.*user-?name|(?:git)?-?user"
     r"|org(?:ani[sz]ation)?|owner|example.*|foo|bar|baz|some(?:one|body)|contributor|you|me|name"
-    r"|account|octocat|path|repo|project|company|namespace|login|git-?name|fork|xxx+",
+    r"|account|octocat|path|repo|project|company|namespace|login|git-?name|fork|xxx+"
+    r"|(?:dein|tu|seu|ditt?|votre|ton|tuo|twoja|vase)-.*",
     re.IGNORECASE,
 )
 
@@ -446,6 +499,9 @@ def used(text: str, path: Path, locked: Collection[str] = ()) -> Iterator[tuple[
     kinds = (*_KINDS, _AGENT) + ((_USES,) if workflow else ())
     kinds += (_HOOK,) if path.name.startswith(".pre-commit-config") else ()
     kinds += (_TABLE,) if path.suffix == ".toml" else ()
+    kinds += (_MODULE,) if path.suffix in (".tf", ".tofu", ".hcl", ".md") else ()
+    kinds += (_FETCHED,) if path.suffix == ".cmake" or path.name == "CMakeLists.txt" else ()
+    kinds += (_RESOURCE,) if workflow else ()
     for number, line in enumerate(lines, 1):
         if len(line) > _LONGEST or not _SAID.search(line):
             continue
@@ -465,6 +521,16 @@ def used(text: str, path: Path, locked: Collection[str] = ()) -> Iterator[tuple[
                     continue
                 if repo and not _COMMIT.search(near["at"]) and not _is_shown(owner, repo):
                     yield f"{owner}/{repo}", number
+        for m in _TAP.finditer(line):
+            owner, repo = m["owner"] or m["owner2"], m["repo"] or m["repo2"]
+            if not _is_shown(owner, repo):
+                yield f"{owner}/homebrew-{repo}", number
+        pages = {}
+        for m in (m for kind in _PAGES for m in kind.finditer(line)):
+            owner, first = m["owner"], (m["repo"] or "").rstrip(".")
+            if not _is_shown(owner, first):
+                pages[f"{owner}{_IO}/{first}".rstrip("/")] = number
+        yield from pages.items()
 
 
 def _locked(project: Path) -> dict[str, set[str]]:
@@ -489,7 +555,7 @@ def _locked(project: Path) -> dict[str, set[str]]:
 
 
 def _is_shown(owner: str, repo: str) -> bool:
-    return bool(_SHOWN.fullmatch(owner) or _SHOWN.fullmatch(repo))
+    return bool(owner.lower() in _NOT_ACCOUNTS or _SHOWN.fullmatch(owner) or _SHOWN.fullmatch(repo))
 
 
 def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str]]:
@@ -497,7 +563,7 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str
     found: dict[str, list[str]] = defaultdict(list)
     spelled: dict[str, str] = {}
     locked = _locked(project)
-    for path in sorted(_source_files(project, _WRITTEN, also=_IMAGE)):
+    for path in sorted(_source_files(project, _WRITTEN | _MORE_FILES, also=_IMAGE)):
         rel = path.relative_to(project)
         if (path.suffix == "" and not _BARE.match(path.name)) or is_left_out(rel):
             continue
@@ -519,6 +585,8 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str
 
 def _names(text: bytes, name: str) -> bool:
     """Whether a text in lower case has an address of GitHub, and not one that only begins so."""
+    if is_page(name):  # all the pages of an account are of whoever has it
+        return f"//{_owner(name)}{_IO}".encode() in text
     address, at = name.lower().encode(), -1
     while (at := text.find(address, at + 1)) >= 0:
         if _HERE.search(text, max(0, at - 40), at) and not _MORE.match(text, at + len(address)):
@@ -546,11 +614,15 @@ def later(
 
         dated = ((made, name) for name in files if (made := hub.made(_owner(name))))
         before = {name: made for made, name in sorted(dated) if had(name, made)}
+        repositories = [name for name in before if not is_page(name)]
         if key:
-            hub.ask_api(key, before)
-        hub.many(hub.where, ((name,) for name in before))
+            hub.ask_api(key, repositories)
+        hub.many(hub.where, ((name,) for name in repositories))
         for name, made in before.items():
             now, itself = None, None
+            if is_page(name):
+                yield Later(name, (), made, "")
+                continue
             with suppress(Unanswered):
                 now = hub.where(name)
             if now and now.lower() == name.lower():
@@ -578,32 +650,35 @@ def find(
         for name, places in in_project(project, exclude).items()
         if name.lower() not in fine and _owner(name) not in (own, *_OF_GITHUB)
     }
-    accounts = {name.partition("/")[0] for name in wanted}
+    accounts = {_account(name) for name in wanted}
     hub, key = GitHub(), token()
     out = Found(asked=len(wanted), token=bool(key))
+    asked = [name for name in wanted if not is_page(name)]
     if key:
-        hub.ask_api(key, [*wanted, *accounts])
-    hub.many(hub.where, ((name,) for name in wanted))
+        hub.ask_api(key, [*asked, *accounts])
+    hub.many(hub.where, ((name,) for name in asked))
     apart: dict[str, str] = {}
     for name in sorted(wanted, key=str.lower):
         with suppress(Unanswered):
-            if _owner(now := hub.where(name)) != _owner(name):
+            if is_page(name):
+                apart[name] = ""
+            elif _owner(now := hub.where(name)) != _owner(name):
                 apart[name] = now
-    hub.many(hub.there, ((name.partition("/")[0],) for name in apart))
+    hub.many(hub.there, ((_account(name),) for name in apart))
 
     def example(name: str, now: str | None) -> bool:
         """A guide for contributors clones the fork of each one: github.com/ada/this-project."""
-        return now == "" and name.lower().partition("/")[2] == itself
+        return now == "" and name.lower().partition("/")[2] == itself and not is_page(name)
 
     for name, now in apart.items():
         if example(name, now):
             continue
         with suppress(Unanswered):
-            if not hub.there(name.partition("/")[0]):
+            if not hub.there(_account(name)):
                 out.nobodys.append(Nobodys(name, tuple(wanted[name]), now))
             elif now:
                 out.moved[name] = now
-            else:
+            elif not is_page(name):
                 out.lost.append(name)
     files = {
         name: list(dict.fromkeys(place.rpartition(":")[0] for place in places))
@@ -625,5 +700,15 @@ def find(
     return out
 
 
+def is_page(name: str) -> bool:
+    """Whether it is acme.github.io/charts, and not acme/charts."""
+    return name.partition("/")[0].lower().endswith(_IO)
+
+
+def _account(name: str) -> str:
+    first = name.partition("/")[0]
+    return first[: -len(_IO)] if is_page(name) else first
+
+
 def _owner(name: str) -> str:
-    return name.lower().partition("/")[0]
+    return _account(name).lower()
