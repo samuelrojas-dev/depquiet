@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.145.0] - 2026-12-29
+
+### Added
+- **`depquiet names` finds the domains that nobody has.** `curl https://get.acme-old.dev | sh`, `pip install -f https://...`, a
+  repository of Helm, Maven or Debian, a `<script>`, or the address where your program looks for its updates: when nobody renewed the
+  domain, whoever registers it decides what everybody installs or runs. It asks the registry of each domain, and says which ones
+  nobody has, and which ones expired and their owner can still get back.
+- **The addresses that your program asks.** A typo in one of them (`url || "https://acmee-api.com"`) sends the key of your user to a
+  domain that anybody can register.
+- **Domains that somebody registered after your files had them**, among the ones that you take code from. Everything works, and only
+  the date gives it away.
+
 ## [0.144.0] - 2026-12-29
 
 ### Added

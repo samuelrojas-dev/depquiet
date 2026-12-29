@@ -38,6 +38,9 @@ changes its name to `acme`, because GitHub sends the old address to the new one.
 [is free for anybody](https://docs.github.com/articles/changing-your-github-username), and whoever takes it and makes a repository
 called `tool` gets everybody who still uses that address.
 
+And a domain is a name that somebody pays for every year. A program changes its domain, or the company closes, and nobody renews
+the old one. `curl https://get.acme-old.dev | sh` fails for some months, until somebody registers the domain for a few dollars.
+
 Last, a good name can have a bad release. When somebody hijacks a package, `"acme-settings": "^0.2.0"` gets what they published,
 until the registry removes it. Sometimes the registry forgets one.
 
@@ -51,6 +54,7 @@ until the registry removes it. Sometimes the registry forgets one.
 - [Malware with the next install](#malware-with-the-next-install)
 - [Accounts of GitHub that are not there](#accounts-of-github-that-are-not-there)
 - [Accounts of GitHub that are newer than your files](#accounts-of-github-that-are-newer-than-your-files)
+- [Domains that nobody has](#domains-that-nobody-has)
 - [Your packages that are not published yet](#your-packages-that-are-not-published-yet)
 - [The names of your packages without the scope](#the-names-of-your-packages-without-the-scope)
 - [Your list of plugins](#your-list-of-plugins)
@@ -120,6 +124,7 @@ npm keeps these names and has an empty package there, so today the command does 
 and look for the old package in the computers and the CI that may have run it.
 ```
 
+It asks DNS and the registries of domains about [the domains that you take code from](#domains-that-nobody-has).
 It sends the names to PyPI and npm and reads what they say about each one, and the file of the Python packages that are very
 small. It asks [OSV.dev](https://osv.dev) whether the names of the report have a record of malware. It installs nothing and runs
 nothing: not even a `setup.py`, which it only reads.
@@ -425,6 +430,65 @@ repository was made, that is the one that it means: its owner brought it to the 
 
 It needs the whole history of the project. In GitHub Actions, give `actions/checkout` the option `fetch-depth: 0`.
 
+## Domains that nobody has
+
+```
+Your files take code from domains that nobody has:
+  acme-old.dev  scripts/deploy.sh:4, README.md:41
+      The registry of .dev says that nobody has it.
+  acme-data.ai  Dockerfile:34
+      It expired on 5 June 2026, and nobody renewed it. Its owner can still get it back for some days.
+      Then anybody can register it.
+Whoever registers one of these domains decides what everybody who uses the address installs or runs.
+If it was yours, register it again today. If it was of somebody else, take the address out, and tell
+them in private before you talk about it.
+
+Your program asks domains that nobody has:
+  acmee-api.com  src/send.js:35
+      The registry of .com says that nobody has it.
+Whoever registers one of these domains gets what your program sends there, such as the key of its
+user, and answers in its place. Look whether the address is right.
+```
+
+A tool that looks for broken links tells you that a link is broken. This looks at the ones that matter, and at whether somebody else
+can have them.
+
+**What takes code.** `curl` and `wget` when what they bring is run or written to a file, `ADD` in a Dockerfile, a download of a
+program (`.exe`, `.deb`, `.whl`, `.sh`...), `--index-url`, `--extra-index-url` and `-f` of pip, the sources of uv and Poetry, the
+registry of npm and Yarn, the repositories of Debian, Helm, Maven and Gradle, a `<script>` of a page, and the address where a program
+looks for its updates. One with a sha256 next to it, or with `integrity`, is left out: a file that changed does not pass. `curl ... |
+sh` never is, because nobody compares it.
+
+**What your program asks.** The other addresses that are a text of their own in the code: `url || "https://acmee-api.com"`. One typo
+there, and the key of your user goes to a domain that anybody can register. The links to read, such as a home page, the names of a
+schema and the comments are left out.
+
+How it knows whether somebody has a domain:
+
+1. For the addresses that your program asks, it first asks DNS, as any program does. When DNS knows the host, that is all. The
+   domains that you take code from go on to the next step anyway.
+2. It asks the registry of the domain with [RDAP](https://www.icann.org/rdap), the public service of the registries. "Not found" means
+   that nobody has it. `redemption period` and `pending delete` mean that it expired: for some weeks its owner, and nobody else, can
+   get it back.
+
+It opens no page of these domains, and never tries to register one.
+
+**A domain that somebody registered after you.** If somebody has taken it already, everything works and nothing looks wrong. The date
+gives it away, as with the names of PyPI: your file took code from there before the domain was registered.
+
+```
+Your files took code from these domains before somebody registered them:
+  acme-cdn.com  web/index.html:26
+      Somebody registered acme-cdn.com on 3 June 2025, after your files had it.
+It can be the same people, who let it go and took it back, and that cannot be seen from outside. If
+you know whose it is, use --accept. If not, take the address out.
+```
+
+It needs the history of the project, and only looks at the domains that you take code from.
+
+Some registries of countries have no public service that depquiet can ask (`.cn`, `.it`, `.jp`, `.ru`...). When DNS does not know such
+a domain either, the report names it at the end, for you to look. That does not change the exit code.
+
 ## Your packages that are not published yet
 
 A new package is in your repository long before its first release, with its name. Whoever reads it can take that name on PyPI or
@@ -634,6 +698,11 @@ documents, types, tests, lines that are only a comment, and in each `package.jso
   private.
 - **An account of GitHub is newer than your file.** Write the new address, and a whole commit after it. If the account leads
   nowhere else, do not install what is there now to see what it is. When you know that the same people have it, use `--accept`.
+- **Nobody has a domain that you use.** If it was yours, register it again, today, and keep it: old versions of your program and old
+  guides will ask for it for years. You do not have to put anything there. If it was of somebody else, take the address out, and
+  write to them in private. Do not say in an open issue that the domain is free.
+- **A domain expired and is not free yet.** Its owner can get it back at the company where it was registered. If that is you, do it
+  now: after some weeks it is for whoever comes first, and some companies only wait for that.
 - **An action of your workflows is at an old address.** Write the new one, and then `gh actions-lock` writes the
   [lock file](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies), so that it does not happen
   again.
@@ -653,6 +722,7 @@ depquiet names                       # this project
 depquiet names ../other --exclude 'docs/*'
 depquiet names --accept acme-print   # you know whose it is
 depquiet names --accept acme/tool    # the same for a repository of GitHub
+depquiet names --accept acme.dev     # and for a domain
 depquiet names --json                # every name, also where the report says "and 5 more"
 depquiet names --scope @acme         # no project: the names of the packages of @acme without the scope
 depquiet names --catalog plugins.json  # no project: the accounts of a list of repositories
@@ -666,9 +736,9 @@ depquiet names --fix                 # write the new addresses of GitHub in your
 
 | Exit code | |
 |:--|:--|
-| `0` | PyPI and npm have every name that you ask for, none of the packages is almost empty, was taken after you or is malware, and every account of GitHub is there and is older than its address in your files |
-| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today, or an address of GitHub whose account is not there or is newer than your file |
-| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git, GitHub or OSV.dev did not answer, a file cannot be read, or there is nothing to look at |
+| `0` | PyPI and npm have every name that you ask for, none of the packages is almost empty, was taken after you or is malware, every account of GitHub is there and is older than its address in your files, and somebody has every domain that you take code from or ask |
+| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today, an address of GitHub whose account is not there or is newer than your file, or a domain that nobody has, that expired, or that was registered after your file had it |
+| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git, GitHub, OSV.dev, DNS or the registry of a domain did not answer, a file cannot be read, or there is nothing to look at |
 
 What it could not check is listed as `NOT CHECKED`.
 
@@ -695,6 +765,10 @@ What it could not check is listed as `NOT CHECKED`.
   `"acme/tool"` without `github:` in a `package.json`, submodules, the modules in a `go.mod`, a page with
   a domain of its own, and GitLab and the others. A command in a list when its first words are in another file. And not a folder
   such as `dist`.
+- For domains: a host that is gone when its domain is not (`old.acme.dev`), whether somebody else has it now, and the storage of a cloud
+  (`acme.s3.amazonaws.com`). An address in parts, or with a variable in the host. What the code of your installed packages asks. A
+  domain that the registry keeps for itself looks like one that nobody has. And a comment, also the one at the top of a script
+  that says how to run it.
 - For the code of your packages: the ones that are not installed in the project, the ones of Yarn's Plug'n'Play, which are in zip
   files, compiled programs, and whether somebody took the name of an account after the release of a package.
 - An account of GitHub that got the name later but is older than your file: somebody can give a free name to an account that they

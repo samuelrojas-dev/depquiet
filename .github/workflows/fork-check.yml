@@ -1,7 +1,8 @@
 # Weekly, and when that code changes: take real releases from GitHub without their number, ask
 # depquiet which advisories their code lacks the fix of, and compare with what OSV.dev says of the
 # number (tests/test_forkread_live.py). And ask GitHub where known addresses lead, for `depquiet
-# names` (tests/test_repositories_live.py). Reads GitHub and OSV.dev; installs and runs none of it.
+# names` (tests/test_repositories_live.py), and DNS and the registries about domains that are there and
+# that are not (tests/test_domains_live.py). Reads GitHub and OSV.dev; installs and runs none of it.
 name: fork check
 
 on:
@@ -14,8 +15,10 @@ on:
       - src/depquiet/forkcheck.py
       - src/depquiet/forkread.py
       - src/depquiet/catalogs.py
+      - src/depquiet/domains.py
       - src/depquiet/repositories.py
       - tests/test_forkread_live.py
+      - tests/test_domains_live.py
       - tests/test_repositories_live.py
       - .github/workflows/fork-check.yml
 
@@ -46,3 +49,5 @@ jobs:
         run: python -m pytest tests/test_repositories_live.py -m live -rs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Ask the registries about domains that are there and that are not
+        run: python -m pytest tests/test_domains_live.py -m live -rs
