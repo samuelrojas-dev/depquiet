@@ -27,7 +27,7 @@ are the instructions for a coding agent. ``parts`` has what npm installs by itse
 of the project when it has it, and goes on without when it does not.
 
 ``hub`` has the repositories of GitHub that the project takes code from, when nobody has the
-account.
+account, and ``web`` the domains, when nobody has registered them.
 
 It asks the registries for names and for what each release declares. It installs nothing and runs
 nothing. A name that they did not answer about is listed as not checked, never as fine.
@@ -46,7 +46,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from depquiet import installcommands, malware, notyet, npmnames, repositories, taken
+from depquiet import domains, installcommands, malware, notyet, npmnames, repositories, taken
 from depquiet.brings import Brings, Range, find, npm_allows
 from depquiet.models import strip_control
 from depquiet.pynames import pep503
@@ -211,6 +211,7 @@ class Report:
     files: list[str] = field(default_factory=list)  # where the requirements are
     unread: list[str] = field(default_factory=list)
     hub: repositories.Found = field(default_factory=repositories.Found)  # what GitHub says
+    web: domains.Found = field(default_factory=domains.Found)  # what the registries of domains say
     scopes: list[str] = field(default_factory=list)  # on npm, of the project's packages
     names: int = 0
     npm_names: int = 0
@@ -218,7 +219,8 @@ class Report:
     @property
     def found(self) -> bool:
         found = (self.held, self.asks, self.says, self.parts, self.bare, self.taken, self.pulled)
-        return any(found) or bool(self.brings or self.hub.nobodys or self.hub.later)
+        addresses = (self.hub.nobodys, self.hub.later, self.web.nobodys, self.web.later)
+        return any(found) or any(addresses) or bool(self.brings)
 
     @property
     def holders(self) -> list[Holder]:
@@ -239,13 +241,14 @@ class Report:
 
     @property
     def complete(self) -> bool:
-        lost = self.unknown or self.unread or self.undated or self.unlisted or self.hub.unknown
-        return not lost and self.looked
+        lost = (self.unknown, self.unread, self.undated, self.unlisted)
+        return not any((*lost, self.hub.unknown, self.web.unknown)) and self.looked
 
     @property
     def looked(self) -> bool:
         """Whether there was something to look at. It may be the wrong folder."""
-        return bool(self.files or self.names or self.npm_names or self.hub.asked)
+        asked = self.names or self.npm_names or self.hub.asked or self.web.asked
+        return bool(self.files or asked)
 
     def to_dict(self) -> dict[str, Any]:
         def missing(m: Missing) -> dict[str, Any]:
@@ -328,6 +331,11 @@ class Report:
             "github_not_checked": self.hub.unknown,
             "github_dates_not_known": len(self.hub.dateless),
             "github_repositories_asked": self.hub.asked,
+            "domains_not_there": [one.to_dict() for one in self.web.nobodys],
+            "domains_registered_later": [one.to_dict() for one in self.web.later],
+            "domains_not_checked": self.web.unknown,
+            "domains_whose_registry_does_not_say": self.web.doubt,
+            "domains_asked": self.web.asked,
             "not_published_yet": [asked(a) for a in self.new],
             "kept_by_npm": self.kept,
             "from_elsewhere": self.apart,
@@ -693,7 +701,8 @@ def read(path: Path, *, exclude: Sequence[str] = (), accept: Sequence[str] = ())
     asked = _AskedNpm(asks, said_npm, shown, {name for npm, name in runs if npm}, set(accept))
     _ask_npm(asked, history, report)
     report.hub = repositories.find(path, exclude, accept, history)
-    report.undated += report.hub.undated
+    report.web = domains.find(path, exclude, accept, history)
+    report.undated += report.hub.undated + report.web.undated
     fine = {*accept, *(pep503(name) for name in accept)}
     report.new = [a for a in report.new if a.missing.name not in fine]
     report.short = history.start is not None and history.short
@@ -1237,6 +1246,29 @@ def lines(report: Report) -> Iterator[str]:
             0,
         )
         yield ""
+    for title, runs, last in (
+        ("Your files take code from domains that nobody has:", True, domains.TAKES),
+        ("Your program asks domains that nobody has:", False, domains.TALKS),
+    ):
+        if not (free := [d for d in report.web.nobodys if d.runs is runs]):
+            continue
+        yield title
+        for domain in free:
+            yield from _wrap(f"{domain.name}  {_some(domain.where)}", 2)
+            yield from _wrap(domains.what(domain))
+        yield from _wrap(last, 0)
+        yield ""
+    if report.web.later:
+        yield "Your files took code from these domains before somebody registered them:"
+        for since in report.web.later:
+            yield from _wrap(f"{since.name}  {_some(since.where)}", 2)
+            yield from _wrap(domains.later(since))
+        yield from _wrap(
+            "It can be the same people, who let it go and took it back, and that cannot be seen "
+            "from outside. If you know whose it is, use --accept. If not, take the address out.",
+            0,
+        )
+        yield ""
     if report.parts:
         yield "npm installs these by itself with your packages, and it does not have them:"
         by: dict[tuple[str, ...], list[str]] = defaultdict(list)
@@ -1318,6 +1350,7 @@ def lines(report: Report) -> Iterator[str]:
         text = "No requirements here (pyproject.toml, requirements.txt, setup.cfg, setup.py, "
         text += "package.json)"
         rest = "install commands" + " and addresses of GitHub" * bool(report.hub.asked)
+        rest += " and domains" * bool(report.web.asked)
         yield from _wrap(
             f"{text}: this is only about the {rest}."
             if report.looked
@@ -1389,6 +1422,18 @@ def lines(report: Report) -> Iterator[str]:
         yield from _wrap(
             f"NOT CHECKED, because GitHub did not answer: {_some(report.hub.unknown)}.", 0
         )
+    if report.web.unknown:
+        yield from _wrap(
+            "NOT CHECKED, because DNS or their registries did not answer, whether somebody has "
+            f"these domains: {_some(report.web.unknown)}.",
+            0,
+        )
+    if report.web.doubt:
+        yield from _wrap(
+            "DNS does not know these domains, and their registries have no public service to ask. "
+            f"Look whether somebody has them: {_some(report.web.doubt)}.",
+            0,
+        )
     if report.hub.dateless and report.hub.token:
         yield from _dateless_lines(report.hub.dateless, "your files")
     if report.scopes:
@@ -1399,8 +1444,10 @@ def lines(report: Report) -> Iterator[str]:
         )
     hub = report.hub.asked
     asked_hub = f", and GitHub about {hub} {'address' if hub == 1 else 'addresses'}"
+    web = report.web.asked
+    asked_web = f", and DNS and the registries about {web} domain{'s' * (web > 1)}" * bool(web)
     yield from _wrap(
-        f"Asked PyPI about {report.names} names{asked_npm}{asked_hub if hub else ''}. Nothing was "
-        "installed or run.",
+        f"Asked PyPI about {report.names} names{asked_npm}{asked_hub if hub else ''}{asked_web}. "
+        "Nothing was installed or run.",
         0,
     )

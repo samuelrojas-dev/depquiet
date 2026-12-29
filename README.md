@@ -29,7 +29,7 @@ Go to the folder of your project and run one of these. You do not have to instal
 | What to change so that your dependency alerts close | `uvx --with pip-audit depquiet --fix-plan` |
 | Which alerts matter, and which are only of your development tools | `uvx --with pip-audit depquiet` |
 | Whether there is malware in your lockfile, or was at any time | `uvx depquiet history` |
-| Whether your files ask for a package name or a GitHub account that anybody can take or that somebody took after you, or for a range that brings malware today | `uvx depquiet names` |
+| Whether your files ask for a package name, a GitHub account or a domain that anybody can take or that somebody took after you, or for a range that brings malware today | `uvx depquiet names` |
 | Who has the names of your npm packages without the scope | `uvx depquiet names --scope @acme` |
 | Whether your list of plugins has GitHub accounts that anybody can take, or that somebody took | `uvx depquiet names --catalog plugins.json` |
 | How to write the new address of the repositories that moved, in your files or in your list | `uvx depquiet names --fix` |
@@ -65,7 +65,8 @@ whatever has the name that day. depquiet reads your requirements, what your depe
 files, the instructions for your coding agents and the MCP servers of your configurations. It also finds the names that somebody
 else has already (with an almost empty package, or with one that came to PyPI or npm after your files asked for it), and the ones
 that npm took away because they were malware while your guide still says to install them, with the days when it did. And your own
-new packages: their code is public before the first release, and until then anybody can take the name
+new packages: their code is public before the first release, and until then anybody can take the name. It does the same with the
+domains: the ones that you take code from, or that your program asks, and that nobody renewed or that have a typo
 ([how](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md)).
 
 **A real case.** The guide of [commitlint](https://github.com/conventional-changelog/commitlint) told people to install two
@@ -603,7 +604,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [PHP applications](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/applications.md) | Magento, Moodle, Mautic and others, checked by the name their advisories use, which no lockfile holds |
 | [Wrong packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/wrong-packages.md) | Alerts filtered because the advisory is about another product |
 | [What could not be checked](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md) | packages from git, a URL, a branch or a fork: how their code is compared with the fix, how often that is right, which are listed as not checked, and what other scanners say |
-| [Names that nobody has](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md) | `depquiet names`: names that your project, your dependencies, your documents or your MCP servers ask PyPI or npm for and anybody could take, or that somebody else took, and addresses of GitHub whose account is not there |
+| [Names that nobody has](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md) | `depquiet names`: names that your project, your dependencies, your documents or your MCP servers ask PyPI or npm for and anybody could take, or that somebody else took, addresses of GitHub whose account is not there, and domains that nobody has registered |
 | [AI models that are switched off](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/models.md) | `depquiet models`: the models that your code asks for, and the ones that your packages choose when you do not. `depquiet rehearse`: your program on the day they go |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |

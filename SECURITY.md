@@ -53,8 +53,9 @@ produced and start no scanner.
 
 ## What depquiet sends over the network
 
-Only package names, versions and advisory or CVE ids, and the public or private address of a
-package that your project takes from GitHub. Never source code. `--offline` turns off every
+Only package names, versions and advisory or CVE ids, the public or private address of a
+package that your project takes from GitHub, and, for `depquiet names`, the domains that your
+files use. Never source code. `--offline` turns off every
 request depquiet makes itself:
 
 | Endpoint | When | What is sent |
@@ -66,6 +67,7 @@ request depquiet makes itself:
 | `github.com`, `raw.githubusercontent.com` | a package comes from GitHub, as a fork or a commit, and an advisory names it: [its code is compared with the fix](docs/not-checked.md) | the address of that repository, its commit, and the paths of the files that the fix changed |
 | `pypi.org` | `--license` | package names and versions |
 | `pypi.org`, `registry.npmjs.org`, `api.osv.dev`, `github.com`, `codeload.github.com` | only `depquiet names` | the names that your files ask for, private ones included, and the addresses of GitHub in your install commands, workflows and hooks, or in the list of `--catalog` |
+| DNS, `data.iana.org` and the registry of each domain (RDAP) | only `depquiet names` | the hosts and the domains of the addresses that your install commands, your settings and your code use, except the best known ones; it opens no page of them |
 | `api.github.com` | only `--fix-evidence`, `--range-check`, `--dependabot-check`, `depquiet org` and, with a token, `depquiet names` | the repositories, commits, advisories and accounts that it asks about; your token, when there is one in `GITHUB_TOKEN`, `GH_TOKEN` or `DEPQUIET_GITHUB_TOKEN` |
 
 The scanners depquiet starts (pip-audit, npm, uv, Trivy) reach their own registries and

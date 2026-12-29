@@ -32,6 +32,14 @@ def _no_github_lookups(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_domain_lookups(request, monkeypatch):
+    """``depquiet names`` in tests must not ask about domains: there, somebody has every one."""
+    if request.node.get_closest_marker("live") is None:
+        monkeypatch.setattr("depquiet.domains._lookup", lambda host: True)
+        monkeypatch.setattr("depquiet.domains._fetch", lambda *a: b'{"services": []}')
+
+
+@pytest.fixture(autouse=True)
 def _no_pip_audit_lookups(request, monkeypatch):
     """Fix plans in tests must not look up the advisories of candidate releases.
 

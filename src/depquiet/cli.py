@@ -396,15 +396,17 @@ def names_main(argv: list[str]) -> int:
             "package.json files, the install commands in your files, the messages of your code "
             "that say to install something and the MCP servers of your configurations. Also lists "
             "the packages that your project makes and that are not published yet, whose names "
-            "anybody can take, and the addresses of GitHub whose account is not there, or is newer "
-            "than the file. Sends the names to PyPI and npm, the ones that they have, and those of "
-            "the report, to OSV.dev, and the addresses to GitHub. Installs nothing and runs "
-            "nothing."
+            "anybody can take, the addresses of GitHub whose account is not there, or is newer "
+            "than the file, and the domains that your files take code from, or that your program "
+            "asks, and that nobody has registered. Sends the names to PyPI and npm, the ones that "
+            "they have, and those of the report, to OSV.dev, the addresses to GitHub, and the "
+            "domains to DNS and to their registries. Installs nothing and runs nothing."
         ),
         epilog=(
             "Exit code 1: your project asks for one that is not safe. Exit code 2: there is none "
-            "among the names that it could check, and PyPI, npm, GitHub, OSV.dev or git did "
-            "not answer about some, a file could not be read, or the project has no requirements."
+            "among the names that it could check, and PyPI, npm, GitHub, OSV.dev, DNS, the "
+            "registry of a domain or git did not answer about some, a file could not be read, or "
+            "the project has no requirements."
         ),
     )
     parser.add_argument(
@@ -447,8 +449,8 @@ def names_main(argv: list[str]) -> int:
         action="append",
         default=[],
         metavar="NAME",
-        help="a package, or owner/repository of GitHub, that is fine, because you know whose it "
-        "is (can be repeated)",
+        help="a package, an owner/repository of GitHub or a domain that is fine, because you know "
+        "whose it is (can be repeated)",
     )
     parser.add_argument(
         "--fix",
