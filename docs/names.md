@@ -277,7 +277,7 @@ says what, and the exit code does not change.
 Your files use addresses of GitHub whose account is not there:
   acme-dev/tool  README.md:14, src/acme/audio.py:88
       GitHub sends it to acme/tool today, until somebody registers acme-dev. Write acme/tool, with a
-      commit after it.
+      commit after it, or the sha256 of the file.
   acme-labs/kit  docs/install.md:20
       There is no account acme-labs, and no such repository.
 Whoever registers the account and makes a repository with that name puts their code in every place
@@ -314,7 +314,7 @@ account of the address is still there.
 ```
   acme-dev/tool  src/setup.ts:24
       GitHub sends it to acme/tool today, until somebody registers acme-dev. Write acme/tool, with a
-      commit after it.
+      commit after it, or the sha256 of the file.
 ```
 
 A guide says `claude plugin marketplace add acme-dev/tool`. A program that does it for its users has the same command as a
@@ -329,9 +329,9 @@ await run("claude", [
 ]);
 ```
 
-A search for the command does not find that. When the company changes its name, it is easy to correct the guides and forget this line, and it stays in
-every version that people already have. depquiet reads these in Python, JavaScript, TypeScript, Go, Rust, Ruby, PHP, C#, Java,
-Kotlin, Swift, Dart, Lua and shell, and in JSON, YAML and TOML files:
+A search for the command does not find that. When the company changes its name, it is easy to correct the guides and forget this
+line, and it stays in every version that people already have. depquiet reads these in Python, JavaScript, TypeScript, Go, Rust,
+Ruby, PHP, C#, Java, Kotlin, Swift, Dart, Lua and shell, and in JSON, YAML and TOML files:
 
 - **Commands that are lists**: `git clone`, the plugins and the skills of coding agents, `gh extension install`, `gh repo clone`,
   `brew tap`, `cargo install --git` and `degit`.
@@ -384,7 +384,8 @@ Your files had these addresses of GitHub before somebody made the account:
       what was there before.
 Whoever has one of these accounts decides what is at that address. It can be the same people, who
 keep their old name so that nobody else gets it, and that cannot be seen from outside. Write the new
-address, with a commit after it, or take it out. If you know whose the account is, use --accept.
+address, with a commit after it or the sha256 of the file, or take it out. If you know whose the
+account is, use --accept.
 ```
 
 When somebody has taken the old name already, the account is there and the address works, so a tool that asks whether the account
@@ -554,7 +555,8 @@ questions to a connection before it stops for a while. Then depquiet says which 
   the date of your guide and the one of the package.
 
 - **An account of GitHub is not there.** Write the new address, and a whole commit after it: `git+https://github.com/acme/tool@` and
-  the 40 letters and numbers. If the account is yours and you changed its name, take the old one again, for example as an
+  the 40 letters and numbers. For a file that a program downloads, write its sha256 next to the address and compare it before you
+  use the file. If the account is yours and you changed its name, take the old one again, for example as an
   organization, and make no repository there: the old addresses go on working. If it is in somebody else's project, tell them in
   private.
 - **An account of GitHub is newer than your file.** Write the new address, and a whole commit after it. If the account leads

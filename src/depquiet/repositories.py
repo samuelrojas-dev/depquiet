@@ -558,7 +558,7 @@ def _in_code(text: str, path: Path) -> Iterator[tuple[str, int]]:
     for owner, repo, number in (
         *incode.downloads(text, path),
         *incode.templates(text),
-        *incode.settings(text),
+        *incode.settings(text, path),
     ):
         yield f"{owner}/{repo}", number
 

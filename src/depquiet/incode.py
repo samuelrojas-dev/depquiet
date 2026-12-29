@@ -56,7 +56,7 @@ _SEEN = re.compile(
     re.IGNORECASE,
 )
 _REMARK = re.compile(r"\s*(?://|/?\*|#|--|<!--)")
-_TEXT = r"[\"']?\s*:\s*[\"']?"
+_TEXT = r"[\"']?\s*:\s*(?P<quote>[\"']?)"
 _SOURCE = re.compile(
     rf"[\"']source[\"']\s*:\s*[\"']github[\"']\s*,\s*[\"']repo[\"']\s*:\s*[\"']{THERE}[\"']"
     r"(?P<rest>[^}]*)"
@@ -148,7 +148,7 @@ def templates(text: str) -> Iterator[tuple[str, str, int]]:
             yield m[f"owner{n}"], m[f"repo{n}"], _line(text, m.start(f"owner{n}"))
 
 
-def settings(text: str) -> Iterator[tuple[str, str, int]]:
+def settings(text: str, path: Path) -> Iterator[tuple[str, str, int]]:
     """The owner, the repository and the line of each plugin, and of the updates of a program."""
     for m in (*_SOURCE.finditer(text), *_CLONED.finditer(text)):
         if not _COMMIT.search(m["rest"]):
@@ -158,5 +158,8 @@ def settings(text: str) -> Iterator[tuple[str, str, int]]:
         ends = [end for x in ("}", "\n\n") if (end := text.find(x, m.end())) > 0]
         some = text[start : min(ends, default=len(text))]
         owner, repo = _OWNER.search(some), _REPO.search(some)
-        if owner and repo:
+        if not owner or not repo:
+            continue
+        # In YAML a text needs no quotes. In a program a word without them is a variable.
+        if path.suffix in (".yml", ".yaml") or (owner["quote"] and repo["quote"]):
             yield owner["owner"], repo["repo"], _line(text, start + owner.start())

@@ -1193,7 +1193,7 @@ def lines(report: Report) -> Iterator[str]:
                 text += "GitHub does not send the pages of an old account to the new one."
             elif address.now:
                 text = f"GitHub sends it to {address.now} today, until somebody registers {owner}. "
-                text += f"Write {address.now}, with a commit after it."
+                text += f"Write {address.now}, with a commit after it, or the sha256 of the file."
             else:
                 text = f"There is no account {owner}, and no such repository."
             yield from _wrap(text)
@@ -1209,8 +1209,8 @@ def lines(report: Report) -> Iterator[str]:
         for newer in report.hub.later:
             yield from _later_lines(newer)
         yield from _wrap(
-            f"{SAME_PEOPLE} Write the new address, with a commit after it, or take it out. If you "
-            "know whose the account is, use --accept.",
+            f"{SAME_PEOPLE} Write the new address, with a commit after it or the sha256 of the "
+            "file, or take it out. If you know whose the account is, use --accept.",
             0,
         )
         yield ""

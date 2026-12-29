@@ -276,6 +276,13 @@ mod tests {
     assert len(repositories.in_project(tmp_path)) == 2
 
 
+def test_a_word_without_quotes_is_a_variable_in_a_program() -> None:
+    text = "publish: { provider: 'github', owner: acmeOwner, repo: %s }"
+    assert found(text % "acmeRepo", "a.js") == []
+    assert found(text % "'tool'", "a.js") == []
+    assert found(text.replace("acmeOwner", "'acme-dev'") % "acmeRepo", "a.js") == []
+
+
 @pytest.mark.parametrize("name", ["main.go", "src/lib.rs", "a.rb", "a.php", "App.swift", "A.java"])
 def test_the_programs_that_are_read(tmp_path: Path, name: str) -> None:
     (tmp_path / name).parent.mkdir(exist_ok=True)
