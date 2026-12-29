@@ -75,7 +75,7 @@ _GETS = re.compile(r"\b(?:git\s+clone|curl|wget)\b[^\n]*\$")
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _MOST = 400  # values of one variable: the list of what a program installs
 _TOGETHER = 3  # lines between the account and the repository of one thing
-_LINES = 1_000  # of one file, with the values of their variables
+_LINES = 5_000  # of one file, with the values of their variables
 _WORDS = {"github", "secrets", "steps", "needs", "runner"}  # of GitHub Actions, and not of the file
 
 # A constant that can be in another file.

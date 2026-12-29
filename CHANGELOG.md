@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - A sha256 in capital letters, as in the manifests of winget, is a sha256 too. And one that is near `curl ... | sh` is of another
-  file: nothing compares what goes directly to a shell.
+  file: nothing compares what goes directly to a shell. Neither are the `AAAA...` and `0000...` that Nix writes where it does not
+  know the hash yet.
+- In a workflow with hundreds of projects in a list, and many steps that use it, some of the projects were not read.
 - `raw.githubusercontent.com/wiki/acme/tool/...` is the wiki of `acme/tool`, and `["tap", "image/vnd.acme.tap"]` is not a tap of
   Homebrew.
 - In a list of programs with an account and a repository apart, each account goes with its own repository, also when they are in

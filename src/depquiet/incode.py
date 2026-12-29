@@ -42,10 +42,13 @@ _FIRST = re.compile(
 _SKILLS = re.compile(r"(?<![\w./-])skills(?![\w./-])")  # the program, and not a name with it
 _ONE = re.compile(rf"{THERE}(?:[@#].*)?")  # acme/tool, and nothing before it
 _COMMIT = re.compile(
-    r"(?<![\da-f])(?:[\da-f]{40}|[\da-f]{64})(?![\da-f])|(?<![\dA-F])[\dA-F]{64}(?![\dA-F])"
-    r"|\bsha(?:256|384|512)-"
+    r"(?<![\da-f])(?!0{40})(?:[\da-f]{40}|[\da-f]{64})(?![\da-f])"
+    r"|(?<![\dA-F])(?!0{40})[\dA-F]{64}(?![\dA-F])"
+    r"|\bsha(?:256|384|512)-(?!A{40})"  # Nix writes AAAA... where the hash is not known yet
 )
-SHA256 = re.compile(r"(?<![\da-f])[\da-f]{64}(?![\da-f])|\bsha256-", re.IGNORECASE)
+SHA256 = re.compile(
+    r"(?<![\da-f])(?!0{64})[\da-f]{64}(?![\da-f])|\bsha256-(?!A{40})", re.IGNORECASE
+)
 _PIPED = re.compile(r"\|\s*(?:sudo\s+(?:-\S+\s+)*)?(?:env\s+)?(?:\w+=\S+\s+)*(?:ba|z|da|k)?sh\b")
 _ACTION = re.compile(r"\s*(?:-\s*)?uses:")
 _MOST = 1_000  # commands in one file: with more, it is data

@@ -139,6 +139,28 @@ def test_what_goes_to_a_shell_is_not_compared(to: str) -> None:
     assert found(f"{text}ACME_SHA256={HASH}", "a.sh") == []
 
 
+@pytest.mark.parametrize(
+    ("place", "real"),
+    [
+        (f"sha256-{'A' * 43}=", f"sha256-{'AbC1' * 10}abc="),
+        ("0" * 64, HASH),
+        ("0" * 40, HASH),
+    ],
+)
+def test_a_place_for_the_hash_is_not_a_hash(place: str, real: str) -> None:
+    """Nix writes AAAA... or 0000... where it does not know the hash yet."""
+    for file, text in (
+        ("a.sh", '"https://github.com/acme-dev/tool/archive/v1.zip"\nHASH="{}"'),
+        (
+            "Dockerfile",
+            "ADD https://github.com/acme-dev/tool/releases/download/v1/a.zip /\nENV A={}",
+        ),
+        ("README.md", "curl -LO https://github.com/acme-dev/tool/archive/v1.zip\n\n{}"),
+    ):
+        assert found(text.format(place), file) == [("acme-dev/tool", 1)]
+        assert found(text.format(real), file) == []
+
+
 def test_the_hash_of_another_download_is_far() -> None:
     lines = "\n" * 7
     text = f'"https://github.com/acme-dev/tool/archive/v1.zip"{lines}sha256 "{HASH}"'

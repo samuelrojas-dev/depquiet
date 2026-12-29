@@ -152,6 +152,15 @@ get(`https://github.com/${{tool.owner}}/${{tool.repo}}/{LATEST}`)
     assert found(text, "a.js") == [("acme-dev/one", 2), ("acme-labs/two", 6)]
 
 
+def test_a_long_list_that_many_steps_use_is_read_whole() -> None:
+    """A workflow that tries 300 projects, each one with its own steps."""
+    projects = "".join(f"  - git_url: https://github.com/acme-{n}/tool\n" for n in range(300))
+    steps = "".join(f"- run: echo ${{{{ matrix.git_url }}}} github.com a{n}\n" for n in range(6))
+    last = "- run: git clone ${{ matrix.git_url }}\n"
+    said = found(f"matrix:\n{projects}steps:\n{steps}{last}", ".github/workflows/a.yml")
+    assert len({name for name, _ in said}) == 300
+
+
 def test_the_version_can_have_many_values() -> None:
     text = """REPO=acme-dev/tool
 V=1.0
