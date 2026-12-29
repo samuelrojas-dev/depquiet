@@ -19,6 +19,7 @@ from collections import defaultdict
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -146,7 +147,7 @@ def _pages(path: Path, accounts: Collection[str]) -> Iterator[newaddress.Left]:
     of: dict[str, list[str]] = defaultdict(list)
     for place, file in _files(path):
         with suppress(OSError):
-            for number, line in enumerate(file.read_text("utf-8", "replace").splitlines(), 1):
+            for number, line in enumerate(file.read_text("utf-8", "replace").split("\n"), 1):
                 for m in _PAGE.finditer(line):
                     if m["owner"].lower() in accounts:
                         of[m["owner"] + ".github.io"].append(
@@ -156,11 +157,44 @@ def _pages(path: Path, accounts: Collection[str]) -> Iterator[newaddress.Left]:
         yield newaddress.Left(name, tuple(dict.fromkeys(where)), newaddress.PAGE)
 
 
+def _twice(
+    path: Path, new: Mapping[str, str], places: Mapping[str, Sequence[str]]
+) -> Iterator[newaddress.Left]:
+    """The new addresses that the list had already, in another entry.
+
+    An entry often has two addresses of the same repository, and somebody corrected only one.
+    """
+    texts = {place: file for place, file in _files(path)}
+
+    @cache
+    def lines(place: str) -> list[str] | None:
+        """None for a list that only has texts: each one is an entry."""
+        text = texts[place].read_text("utf-8", "replace")
+        return None if _only_texts(text) else text.split("\n")
+
+    def same_entry(one: str, other: str) -> bool:
+        (this, _, a), (that, _, b) = (re.split("(:| )(?=\\d+$)", w) for w in (one, other))
+        if this != that or (text := lines(this if this in texts else "")) is None:
+            return False
+        first, last = sorted((int(a), int(b)))
+        return not any("}" in line for line in text[first - 1 : last - 1])
+
+    for name, now in sorted(new.items()):
+        before = places[name.lower()]
+        there = [
+            w for w in places.get(now.lower(), ()) if not any(same_entry(w, b) for b in before)
+        ]
+        if there:
+            why = f"The list had {now} already, in {_some(there, 3)}. One of the two is enough."
+            yield newaddress.Left(name, tuple(before), why)
+
+
 def fix(report: Report) -> newaddress.Written:
     """Write where GitHub sends each address whose account is not there, or is newer."""
     path = Path(report.path)
     found: list[Nobodys | Later] = [*report.nobodys, *report.later]
-    written = newaddress.in_list(_files(path), found, _changes, report.places)
+    written = newaddress.in_list(_files(path), found, _changes)
+    written.also += _twice(path, written.new, report.places)
     written.also += _pages(path, {_owner(one.name) for one in found})
     report.nobodys = [one for one in report.nobodys if one.name not in written.done]
     report.later = [one for one in report.later if one.name not in written.done]

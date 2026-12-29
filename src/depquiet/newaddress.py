@@ -163,12 +163,8 @@ def in_list(
     files: Iterable[tuple[str, Path]],
     found: Iterable[Nobodys | Later],
     change: Callable[[Path], Change],
-    known: dict[str, list[str]],
 ) -> Written:
-    """Write the new addresses in every place of a list.
-
-    ``known`` has the places of all the addresses of the list, by their name in small letters.
-    """
+    """Write the new addresses in every place of a list."""
     found = list(found)
     new, left = moves(found)
     out = Written(left=left)
@@ -184,10 +180,6 @@ def in_list(
             for name in new:
                 closed[name] += [w for w in where[name] if not place or w.startswith(f"{place}:")]
     _still(out, new, closed, _NOT_WRITTEN)
-    for name, now in sorted(out.new.items()):
-        if there := known.get(now.lower()):
-            why = f"The list had {now} already, in {_some(there, 3)}. One of the two is enough."
-            out.also.append(Left(name, where[name], why))
     return out
 
 

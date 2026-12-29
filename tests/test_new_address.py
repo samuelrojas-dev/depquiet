@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from depquiet import newaddress
+from depquiet import catalogs, newaddress
 from depquiet.cli import names_main
 from depquiet.repositories import Later, Made, Nobodys
 from tests.test_repositories import Hub, hub
@@ -218,6 +218,21 @@ def test_a_list(hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     assert json.loads(capsys.readouterr().out)["fix"] == {
         **{"written": {}, "files": [], "left": [], "look_also": []}
     }
+
+
+@pytest.mark.parametrize("between", ["", "  },\n  {\n"])
+def test_two_addresses_of_one_entry(hub: Hub, tmp_path: Path, between: str) -> None:
+    """Somebody corrected only one of them. When they are in two entries, one is enough."""
+    text = '[\n  {\n    "page": "https://github.com/acme/tool",\n'
+    text += between + '    "files": ["https://github.com/acme-dev/tool"]\n  }\n]\n'
+    for name in ("a.json", "b.json"):
+        (tmp_path / name).write_text(text)
+    for path in (tmp_path / "a.json", tmp_path):
+        report = catalogs.read(path)
+        written = catalogs.fix(report)
+        assert (list(written.new), written.left) == (["acme-dev/tool"], [])
+        assert bool(written.also) is bool(between)
+        (tmp_path / "a.json").write_text(text)
 
 
 def test_a_list_where_nothing_is_left(hub: Hub, tmp_path: Path) -> None:
