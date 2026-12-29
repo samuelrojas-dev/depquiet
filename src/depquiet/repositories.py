@@ -8,7 +8,8 @@ address that was never right, or whose account was deleted, is the same without 
 It looks at what installs or runs that code: ``git+https`` in requirements, in documents and in the
 messages of the code, ``git = "https://..."`` in a TOML file, ``git clone``, ``curl`` and ``wget``,
 the actions of a workflow, the hooks of pre-commit, ``github:`` in npm, the plugins and skills of
-coding agents, ``go install``, ``brew tap``, and the modules of Terraform, CMake and Kustomize. An
+coding agents, ``go install``, ``brew tap``, and the modules of Terraform, CMake and Kustomize. In
+a program, also the commands that are lists, the downloads and the updates (depquiet.incode). An
 address with a whole commit is safe: nobody can make another repository with the same commit.
 
 And the pages, ``https://acme-dev.github.io/charts``: GitHub sends nobody from the page of the old
@@ -41,30 +42,38 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
+from depquiet import incode
 from depquiet.dependabot_check import repository
 from depquiet.filters.reachability import _source_files
+from depquiet.incode import HUB, THERE
 from depquiet.installcommands import _BARE, _IMAGE, _LARGEST, _WRITTEN, is_left_out
 from depquiet.pypi import Registry, Unanswered, _connect
 from depquiet.taken import History
 
-_THERE = r"(?P<owner>[A-Za-z\d](?:[A-Za-z\d-]{0,38}))/(?P<repo>[\w.-]+?)(?:\.git)?"
 _END = r"(?=[\s\"'`@#)\]>;,&|\\/?]|$)"
-_HUB = r"(?:(?:https?|git|ssh)://(?:[^@/\s]{1,80}@)?github\.com/|git@github\.com:)"
 _TOOL = r"\b(?:curl|wget|iwr|irm|Invoke-WebRequest|ADD|kubectl)\b[^\n]{0,200}?https?://"
 _KINDS = (
-    re.compile(rf"git\+{_HUB}{_THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"),
-    re.compile(rf"\bgit\s+(?:-\S+\s+\S+\s+)*clone\s[^\n|;&\[\]]{{0,120}}?{_HUB}{_THERE}{_END}"),
-    re.compile(rf"{_TOOL}raw\.githubusercontent\.com/{_THERE}(?P<at>/[^\s\"'`]+)"),
-    re.compile(rf"{_TOOL}github\.com/{_THERE}/(?:releases|raw|archive)(?P<at>/[^\s\"'`]+)"),
-    re.compile(rf"(?<![\w:/.(-])github:{_THERE}{_END}(?P<at>[#/][^\s\"'`]+)?"),
+    re.compile(rf"git\+{HUB}{THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"),
+    re.compile(rf"\bgit\s+(?:-\S+\s+\S+\s+)*clone\s[^\n|;&\[\]]{{0,120}}?{HUB}{THERE}{_END}"),
+    re.compile(rf"{_TOOL}raw\.githubusercontent\.com/{THERE}(?P<at>/[^\s\"'`]+)"),
+    re.compile(rf"{_TOOL}github\.com/{THERE}/(?:releases|raw|archive)(?P<at>/[^\s\"'`]+)"),
+    re.compile(rf"(?<![\w:/.(-])github:{THERE}{_END}(?P<at>[#/][^\s\"'`]+)?"),
     re.compile(
         rf"\b(?:cargo\s+install\s[^\n|;&]{{0,80}}?--git[ =]|asdf\s+plugin[\s-]add\s+\S+\s+)[\"']?"
-        rf"{_HUB}{_THERE}{_END}(?P<at>[^\n|;&]{{0,80}})"
+        rf"{HUB}{THERE}{_END}(?P<at>[^\n|;&]{{0,80}})"
     ),
-    re.compile(rf"\bgh\s+ext(?:ension)?s?\s+install\s+(?:{_HUB})?{_THERE}{_END}(?P<at>)"),
+    re.compile(
+        rf"\bgh\s+(?:ext(?:ension)?s?\s+install|repo\s+clone)\s+(?:{HUB})?{THERE}{_END}(?P<at>)"
+    ),
+    re.compile(  # copies a template, and most of them install or run something afterwards
+        r"\b(?:(?:degit|tiged|gitpick)(?:@\S+)?\s+(?:-\S+\s+)*(?:gh:|github:)?"
+        r"|(?:giget(?:@\S+)?(?:\s+copy)?|cookiecutter|copier\s+copy)\s+(?:-\S+\s+)*(?:gh:|github:)"
+        rf"|(?:degit|tiged|gitpick|cookiecutter|copier\s+copy)(?:@\S+)?\s+(?:-\S+\s+)*{HUB})"
+        rf"{THERE}(?=[\s\"'`#/)]|$)(?P<at>#[^\s\"'`]+)?"
+    ),
     # The checksum database of Go has the releases of everybody, so only the newest can change.
     re.compile(
-        rf"\bgo\s+(?:install|get|run)\s+(?:-\S+\s+)*github\.com/{_THERE}(?:/[^\s@\"'`]*)?"
+        rf"\bgo\s+(?:install|get|run)\s+(?:-\S+\s+)*github\.com/{THERE}(?:/[^\s@\"'`]*)?"
         r"(?P<at>@(?:latest|upgrade|main|master|HEAD)\b|(?=[\"'`)]|\s*(?:$|[&|;#]))|(?=\s+\./))"
     ),
 )
@@ -75,12 +84,12 @@ _TAP = re.compile(  # acme/tools is github.com/acme/homebrew-tools
     r"/[\w.@+-]+)"
 )
 _MODULE = re.compile(  # of Terraform
-    rf"^\s*source\s*=\s*\"(?:git::)?(?:https?://|(?:ssh://)?git@)?github\.com[/:]{_THERE}"
+    rf"^\s*source\s*=\s*\"(?:git::)?(?:https?://|(?:ssh://)?git@)?github\.com[/:]{THERE}"
     r"(?=[/?\"])(?P<at>[^\"]*)\""
 )
-_FETCHED = re.compile(rf"\bGIT_REPOSITORY\s+[\"']?{_HUB}{_THERE}{_END}")  # by CMake
+_FETCHED = re.compile(rf"\bGIT_REPOSITORY\s+[\"']?{HUB}{THERE}{_END}")  # by CMake
 _RESOURCE = re.compile(  # of Kustomize
-    rf"^\s*-\s+[\"']?(?:git::)?(?:https?://)?github\.com/{_THERE}/"
+    rf"^\s*-\s+[\"']?(?:git::)?(?:https?://)?github\.com/{THERE}/"
     r"(?P<at>[^\s\"'?]*\?(?:ref|version)=[^\s\"']+)"
 )
 _PAGE = r"https?://(?P<owner>[A-Za-z\d][A-Za-z\d-]{0,38})\.github\.io(?:/(?P<repo>[\w.-]*))?"
@@ -99,16 +108,16 @@ _PAGES = (
     re.compile(r"<script\b[^>\n]{0,200}?\bsrc\s*=\s*[\"']" + _PAGE, re.I),
 )
 _IO = ".github.io"
-_MORE_FILES = {".tf", ".tofu", ".hcl", ".cmake", ".html"}  # that have addresses, and no commands
-_TABLE = re.compile(rf"\bgit\s*=\s*[\"']{_HUB}{_THERE}{_END}")
+_MORE_FILES = {".tf", ".tofu", ".hcl", ".cmake", ".html", *incode.PROGRAMS}  # without commands
+_TABLE = re.compile(rf"\bgit\s*=\s*[\"']{HUB}{THERE}{_END}")
 # A coding agent does what is in there: claude plugin marketplace add acme/tool, npx skills add ...
 _AGENT = re.compile(
     r"\b(?:(?:plugin\s+marketplace|(?:npx|bunx|dlx)\s+(?:-\S+\s+)*skills(?:@\S+)?)\s+add\s+"
-    rf"(?:{_HUB})?"
-    rf"|(?:plugins?|extensions?)\s+(?:install|add)\s+{_HUB}){_THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"
+    rf"(?:{HUB})?"
+    rf"|(?:plugins?|extensions?)\s+(?:install|add)\s+{HUB}){THERE}{_END}(?P<at>[@#][^\s\"'`)]+)?"
 )
-_USES = re.compile(rf"^\s*(?:-\s*)?uses:\s*[\"']?{_THERE}(?:/[^@\s\"']*)?(?P<at>@[^\s\"'#]+)")
-_HOOK = re.compile(rf"^\s*(?:-\s*)?repo:\s*[\"']?{_HUB}{_THERE}{_END}")
+_USES = re.compile(rf"^\s*(?:-\s*)?uses:\s*[\"']?{THERE}(?:/[^@\s\"']*)?(?P<at>@[^\s\"'#]+)")
+_HOOK = re.compile(rf"^\s*(?:-\s*)?repo:\s*[\"']?{HUB}{THERE}{_END}")
 _LOCK = Path(".github/workflows/actions.lock")  # gh actions-lock writes it
 _LOCKED = re.compile(
     r"\s*(?:['\"]?(?P<file>\.github/workflows/[^'\":]+)['\"]?:"
@@ -116,7 +125,10 @@ _LOCKED = re.compile(
 )
 # In a package.json, where the package comes from: that installs nothing.
 _ABOUT = re.compile(r"\"(?:url|repository|homepage|bugs)\"\s*:\s*\"$")
-_QUICK = re.compile(rb"github|uses:|(?:marketplace|skills\S*)\s+add|brew\s|gh\s+ext")
+_QUICK = re.compile(
+    rb"github|uses:|(?:marketplace|skills\S*)[\"']?[\s,]+[\"']?add|brew\s|gh\s+(?:ext|repo)"
+    rb"|degit|tiged|giget|gitpick|gh:"
+)
 _SAID = re.compile(_QUICK.pattern.decode())
 _COMMIT = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 _OF_GITHUB = {"actions", "github"}
@@ -173,7 +185,7 @@ _NOT_ACCOUNTS = {
 _SHOWN = re.compile(
     r"your.*|my-?(?:org|user|name|account|company|team|github).*|.*user-?name|(?:git)?-?user"
     r"|org(?:ani[sz]ation)?|owner|example.*|foo|bar|baz|some(?:one|body)|contributor|you|me|name"
-    r"|account|octocat|path|repo|project|company|namespace|login|git-?name|fork|xxx+"
+    r"|account|contoso|fabrikam|attacker|evil.*|octocat|path|repo|project|company|namespace|login|git-?name|fork|xxx+"
     r"|(?:dein|tu|seu|ditt?|votre|ton|tuo|twoja|vase)-.*",
     re.IGNORECASE,
 )
@@ -494,6 +506,12 @@ def used(text: str, path: Path, locked: Collection[str] = ()) -> Iterator[tuple[
 
     ``locked`` has the actions that the lock file of GitHub Actions has for this workflow.
     """
+    for name, number in dict.fromkeys((*_in_lines(text, path, locked), *_in_code(text, path))):
+        if not _is_shown(*name.split("/")) and len(name) > len("o/r"):
+            yield name, number
+
+
+def _in_lines(text: str, path: Path, locked: Collection[str]) -> Iterator[tuple[str, int]]:
     lines = text.splitlines()
     workflow = path.suffix in (".yml", ".yaml")
     kinds = (*_KINDS, _AGENT) + ((_USES,) if workflow else ())
@@ -519,18 +537,30 @@ def used(text: str, path: Path, locked: Collection[str] = ()) -> Iterator[tuple[
                     continue
                 if f"{owner}/{repo}{near['at']}".lower() in locked and "/.github/" not in m[0]:
                     continue
-                if repo and not _COMMIT.search(near["at"]) and not _is_shown(owner, repo):
+                if repo and not _COMMIT.search(near["at"]):
                     yield f"{owner}/{repo}", number
         for m in _TAP.finditer(line):
             owner, repo = m["owner"] or m["owner2"], m["repo"] or m["repo2"]
-            if not _is_shown(owner, repo):
-                yield f"{owner}/homebrew-{repo}", number
-        pages = {}
+            yield f"{owner}/homebrew-{repo}", number
         for m in (m for kind in _PAGES for m in kind.finditer(line)):
-            owner, first = m["owner"], (m["repo"] or "").rstrip(".")
-            if not _is_shown(owner, first):
-                pages[f"{owner}{_IO}/{first}".rstrip("/")] = number
-        yield from pages.items()
+            yield f"{m['owner']}{_IO}/{(m['repo'] or '').rstrip('.')}".rstrip("/"), number
+
+
+def _in_code(text: str, path: Path) -> Iterator[tuple[str, int]]:
+    """The ones that are not a command in one line."""
+    for said, number in incode.lists(text):
+        for m in (m for kind in (*_KINDS, _AGENT) for m in kind.finditer(said)):
+            repo = m["repo"].rstrip(".")
+            if repo and not _COMMIT.search(said, m.end("repo")):
+                yield f"{m['owner']}/{repo}", number
+        for m in _TAP.finditer(said):
+            yield f"{m['owner'] or m['owner2']}/homebrew-{m['repo'] or m['repo2']}", number
+    for owner, repo, number in (
+        *incode.downloads(text, path),
+        *incode.templates(text),
+        *incode.settings(text),
+    ):
+        yield f"{owner}/{repo}", number
 
 
 def _locked(project: Path) -> dict[str, set[str]]:
@@ -554,7 +584,8 @@ def _locked(project: Path) -> dict[str, set[str]]:
     return found
 
 
-def _is_shown(owner: str, repo: str) -> bool:
+def _is_shown(owner: str, repo: str = "") -> bool:
+    owner = _account(owner)
     return bool(owner.lower() in _NOT_ACCOUNTS or _SHOWN.fullmatch(owner) or _SHOWN.fullmatch(repo))
 
 
@@ -567,6 +598,8 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str
         rel = path.relative_to(project)
         if (path.suffix == "" and not _BARE.match(path.name)) or is_left_out(rel):
             continue
+        if incode.is_test(rel):
+            continue
         place = rel.as_posix()
         if any(fnmatch(place, pattern) for pattern in exclude):
             continue
@@ -576,7 +609,8 @@ def in_project(project: Path, exclude: Sequence[str] = ()) -> dict[str, list[str
             continue
         if len(data) > _LARGEST or not _QUICK.search(data):
             continue
-        for name, line in used(data.decode("utf-8", "replace"), path, locked.get(place, ())):
+        text = incode.without_tests(data.decode("utf-8", "replace"), path)
+        for name, line in used(text, path, locked.get(place, ())):
             places = found[spelled.setdefault(name.lower(), name)]
             if f"{place}:{line}" not in places:
                 places.append(f"{place}:{line}")

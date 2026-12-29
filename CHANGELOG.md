@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.141.0] - 2026-12-28
+
+What a program takes from GitHub, in its own code.
+
+### Added
+- **`depquiet names` reads the commands that a program runs for its users**, such as `["plugin", "marketplace", "add",
+  "acme-dev/tool"]`, with all the words in one line or one in each line. When a company changes its name, people correct the guides
+  and forget these lines ([Names](docs/names.md#in-the-code-of-a-program)).
+- Also what a program downloads from GitHub (releases, code, `raw.githubusercontent.com`, and which release is the last one), the
+  templates that it copies with `degit` or `giget`, the plugins in the settings of a project, and where an application of
+  electron-builder looks for its updates.
+- It reads Go, Rust, Ruby, PHP, C#, Java, Kotlin, Swift, Dart and Lua files for this, and in guides also `degit`, `giget`,
+  `cookiecutter`, `copier` and `gh repo clone`.
+- The guide names more tools that see a part of this: snync, slopcheck, octoscan, github-actions-scanner and the study of Bloom
+  Security.
+
+### Fixed
+- Placeholders of Microsoft's documents (`contoso`, `fabrikam`), `attacker/...` and `o/r` are not accounts to ask about.
+
 ## [0.140.0] - 2026-12-28
 
 Pages of GitHub that nobody has.
