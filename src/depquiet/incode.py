@@ -41,15 +41,20 @@ _FIRST = re.compile(
 )
 _SKILLS = re.compile(r"(?<![\w./-])skills(?![\w./-])")  # the program, and not a name with it
 _ONE = re.compile(rf"{THERE}(?:[@#].*)?")  # acme/tool, and nothing before it
-_COMMIT = re.compile(r"(?<![\da-f])(?:[\da-f]{40}|[\da-f]{64})(?![\da-f])|\bsha(?:256|384|512)-")
+_COMMIT = re.compile(
+    r"(?<![\da-f])(?:[\da-f]{40}|[\da-f]{64})(?![\da-f])|(?<![\dA-F])[\dA-F]{64}(?![\dA-F])"
+    r"|\bsha(?:256|384|512)-"
+)
 SHA256 = re.compile(r"(?<![\da-f])[\da-f]{64}(?![\da-f])|\bsha256-", re.IGNORECASE)
+_PIPED = re.compile(r"\|\s*(?:sudo\s+(?:-\S+\s+)*)?(?:env\s+)?(?:\w+=\S+\s+)*(?:ba|z|da|k)?sh\b")
 _ACTION = re.compile(r"\s*(?:-\s*)?uses:")
 _MOST = 1_000  # commands in one file: with more, it is data
 _NEXT = 3  # lines after a clone where its commit can be
 _NEAR = 6  # lines around a download where its hash can be
 _DOWNLOAD = re.compile(
     rf"https?://(?:github\.com/{THERE}/(?:releases/(?:latest/)?download|archive|zipball|tarball)/"
-    r"|(?P<server>codeload\.github\.com|raw\.githubusercontent\.com|api\.github\.com/repos)/"
+    r"|(?P<server>codeload\.github\.com|raw\.githubusercontent\.com(?:/wiki)?"
+    r"|api\.github\.com/repos)/"
     rf"{THERE.replace('owner', 'owner2').replace('repo', 'repo2')}/)(?P<rest>[^\s\"'`<>)]*)"
 )
 _FROM_API = re.compile(r"releases|tarball|zipball|contents")
@@ -116,6 +121,8 @@ def _line(text: str, at: int) -> int:
 
 def has_hash(lines: Sequence[str], number: int, kind: re.Pattern[str] = _COMMIT) -> bool:
     """Whether there is a sha256 or a commit near a download, and not the one of an action."""
+    if _PIPED.search(lines[number - 1]):  # nobody can look at it before it runs
+        return False
     near = lines[max(number - 1 - _NEAR, 0) : number + _NEAR]
     return any(kind.search(line) and not _ACTION.match(line) for line in near)
 
@@ -125,7 +132,7 @@ def lists(text: str) -> Iterator[tuple[str, int]]:
     for m in islice(_FIRST.finditer(text), _MOST):
         words = _list(text, m.start())
         address = next((w for w in words[1:] if "/" in w and not w.startswith("-")), "")
-        if not address:
+        if not address or (m["word"] == "tap" and "brew" not in text):  # "tap", "image/vnd.tap"
             continue
         at = max(text.find(address, m.end()), m.start())  # it can have a backslash
         number = _line(text, at)
@@ -156,7 +163,7 @@ def downloads(text: str, path: Path) -> Iterator[tuple[str, str, int]]:
                 continue
             if server.startswith("api") and not _FROM_API.match(rest):
                 continue
-            if has_hash(lines, number):
+            if _COMMIT.search(rest) or has_hash(lines, number):
                 continue
             yield m["owner"] or m["owner2"], m["repo"] or m["repo2"], number
 

@@ -53,7 +53,7 @@ from depquiet.taken import History
 _END = r"(?=[\s\"'`@#)\]>;,&|\\/?]|$)"
 _TOOL = r"\b(?:curl|wget|iwr|irm|Invoke-WebRequest|ADD|kubectl)\b[^\n]{0,200}?https?://"
 _FILE = (  # a file, whose hash can be in one of the next lines
-    re.compile(rf"{_TOOL}raw\.githubusercontent\.com/{THERE}(?P<at>/[^\s\"'`]+)"),
+    re.compile(rf"{_TOOL}raw\.githubusercontent\.com/(?:wiki/)?{THERE}(?P<at>/[^\s\"'`]+)"),
     re.compile(rf"{_TOOL}github\.com/{THERE}/(?:releases|raw|archive)(?P<at>/[^\s\"'`]+)"),
 )
 _KINDS = (

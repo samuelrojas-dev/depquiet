@@ -337,8 +337,9 @@ Ruby, PHP, C#, Java, Kotlin, Swift, Dart, Lua and shell, and in JSON, YAML and T
   `brew tap`, `cargo install --git` and `degit`.
 - **What it downloads**: a file of a release, the code of a repository (`/archive/`, `codeload.github.com`), a file from
   `raw.githubusercontent.com`, and the question of which release is the last one (`api.github.com/repos/.../releases`). It is left
-  out when a sha256 or a whole commit is within 6 lines, because another file would not be the same. Pictures, texts, licenses, the
-  schemas of JSON files and what is in a comment are left out too.
+  out when a sha256 or a whole commit is within 6 lines, because another file would not be the same. What goes directly to a shell
+  (`curl ... | sh`) is not: nothing compares it. Pictures, texts, licenses, the schemas of JSON files and what is in a comment are
+  left out too.
 - **Templates**: `degit("acme-dev/templates/next#main")`, also when a part of the path is a variable, and `gh:acme-dev/templates`.
 - **Settings**: the plugins of a project (`extraKnownMarketplaces` in `.claude/settings.json`, and the list of a marketplace),
   unless they say which commit.
@@ -356,7 +357,8 @@ curl -fsSL "https://github.com/${REPO}/releases/latest/download/tool.tar.gz" | t
 depquiet puts the variables in their place, and says the line that sets them, because that is the one to correct. It knows the way
 that each of these languages does it: `${REPO}`, `{REPO}`, `#{REPO}`, `\(repo)`, `"..." + REPO`, `Sprintf("...%s", repo)`,
 `"...{}".format(repo)`, `${{ env.REPO }}` and others; what a variable is when nobody says another thing, as in the example; and a
-list of programs, such as `[{"repo": "acme-dev/one"}, {"repo": "acme-labs/two"}]`. A constant (`ACME_REPO`) can be in another file
+list of programs, such as `[{"repo": "acme-dev/one"}, {"repo": "acme-labs/two"}]`. When the address is in a function, it looks at
+what the same file calls the function with: `install acme-dev/tool`, `download("acme-dev", "tool")`. A constant (`ACME_REPO`) can be in another file
 of the project, if they all say the same. Nothing is run, so what a program computes stays unknown.
 
 ### Pages
@@ -654,8 +656,8 @@ What it could not check is listed as `NOT CHECKED`.
 - For the malware of the next install: the versions in pnpm's catalogs, the ranges of a version before its release
   (`^1.0.0-beta.1`), what `npx` runs, and malware that nobody has reported yet.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
-- For GitHub: an address with a variable that the program computes, reads from a file or gets from another function
-  (`download("acme/tool")`), `"acme/tool"` without `github:` in a `package.json`, submodules, the modules in a `go.mod`, a page with
+- For GitHub: an address with a variable that the program computes or reads from a file, a function that another file calls,
+  `"acme/tool"` without `github:` in a `package.json`, submodules, the modules in a `go.mod`, a page with
   a domain of its own, and GitLab and the others. A command in a list when its first words are in another file. And not a folder
   such as `dist`.
 - For the code of your packages: the ones that are not installed in the project, the ones of Yarn's Plug'n'Play, which are in zip

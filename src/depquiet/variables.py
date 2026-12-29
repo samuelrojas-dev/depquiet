@@ -13,6 +13,8 @@ from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from itertools import islice
 from pathlib import Path
 
+from depquiet.arguments import Functions
+
 _SERVERS = (
     r"(?:github\.com|api\.github\.com/repos|raw\.githubusercontent\.com|codeload\.github\.com)"
 )
@@ -68,8 +70,11 @@ _APART = re.compile(
     rf"{_SERVERS}[/:](?:[\w.-]+/)?(?:[$#{{%\\]|[\"'`]\s*[+.~])"
     rf"|[=:>]\s*[\"'`]?https?://{_SERVERS}\b"
 )
+# With a variable that has the whole address, which can be a parameter: git clone "$1"
+_GETS = re.compile(r"\b(?:git\s+clone|curl|wget)\b[^\n]*\$")
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _MOST = 400  # values of one variable: the list of what a program installs
+_TOGETHER = 3  # lines between the account and the repository of one thing
 _LINES = 1_000  # of one file, with the values of their variables
 _WORDS = {"github", "secrets", "steps", "needs", "runner"}  # of GitHub Actions, and not of the file
 
@@ -87,6 +92,7 @@ _WHOLE_CALL = 300  # characters
 
 Place = int | str  # a line of the same file, or the file and the line of another one
 Known = Mapping[str, Sequence[tuple[str, Place]]]  # name -> its values, and where each one is
+Used = Sequence[tuple[re.Match[str], Sequence[tuple[str, Place]]]]  # each use in a line
 
 
 def known(text: str, path: Path) -> tuple[Known, Known]:
@@ -173,15 +179,23 @@ def filled(
     ``others`` has the constants of the rest of the project.
     """
     calls = list(islice(_CALL.finditer(text), _LINES))
-    if not calls and not _APART.search(text):
+    if not calls and not _APART.search(text) and not _GETS.search(text):
         return
     variables, keys = known(text, path)
     variables = {**(others or {}), **variables}
-    yield from _calls(text, calls, variables)
-    yield from islice(_lines(text, variables, keys), _LINES)
+
+    def value(name: str) -> str:
+        said = variables.get(name, ())
+        return said[0][0] if len(said) == 1 else ""
+
+    functions = Functions(text, path, value)
+    yield from islice(_calls(text, calls, variables, functions), _LINES)
+    yield from islice(_lines(text, variables, keys, functions), _LINES)
 
 
-def _lines(text: str, variables: Known, keys: Known) -> Iterator[tuple[int, str, dict[str, Place]]]:
+def _lines(
+    text: str, variables: Known, keys: Known, functions: Functions
+) -> Iterator[tuple[int, str, dict[str, Place]]]:
     whole = {
         name
         for one in (variables, keys)
@@ -192,39 +206,44 @@ def _lines(text: str, variables: Known, keys: Known) -> Iterator[tuple[int, str,
     lines = text.splitlines()
     seen = set()
     for number, line in enumerate(lines, 1):
-        if len(line) > _LONGEST or not (_ADDRESS.search(line) or has_whole.search(line)):
+        if len(line) > _LONGEST:
+            continue
+        if not (_ADDRESS.search(line) or has_whole.search(line) or _GETS.search(line)):
             continue
         if _HOLE.search(line):
             line = _formats(" ".join(lines[number - 1 : number + 3]))
-        if line not in seen:  # the same line gets the same values
+        used = [(m, _values(m, variables, keys)) for m in _USED.finditer(line)]
+        given = {m.start(): functions.values(_name(m), number) for m, _ in used if _is_plain(m)}
+        used = [(m, given.get(m.start()) or values) for m, values in used]
+        if line not in seen or any(given.values()):  # the same line gets the same values
             seen.add(line)
-            yield from ((number, *one) for one in _each(line, variables, keys))
+            yield from ((number, *one) for one in _each(line, used))
 
 
 def _calls(
-    text: str, calls: Iterable[re.Match[str]], variables: Known
+    text: str, calls: Iterable[re.Match[str]], variables: Known, functions: Functions
 ) -> Iterator[tuple[int, str, dict[str, Place]]]:
     """Each call with the texts of its variables: ["git", "clone", REPO]."""
     for call in calls:
-        where: dict[str, Place] = {}
-
-        def write(m: re.Match[str], where: dict[str, Place] = where) -> str:
-            values = variables.get(m[2], ())
-            if len(values) != 1:
-                return m[0]
-            value, at = values[0]
-            where[value] = at
-            return f'{m[1]}"{value}"'
-
+        number = text.count("\n", 0, call.start()) + 1
         said = text[call.start() : call.end() + _WHOLE_CALL]
-        line = _ALONE.sub(write, said)
-        if where:
-            yield text.count("\n", 0, call.start()) + 1, " ".join(line.split()), where
+        used = []
+        for m in _ALONE.finditer(said):
+            values = functions.values(m[2], number) or variables.get(m[2], ())
+            # Of a variable with two values, it can be any of them.
+            if len(values) == 1 or (values and values is not variables.get(m[2])):
+                used.append((m, [(f'{m[1]}"{value}"', at) for value, at in values]))
+        for line, where in _each(said, used) if used else ():
+            yield number, " ".join(line.split()), {v.strip()[1:-1]: at for v, at in where.items()}
 
 
-def _each(line: str, variables: Known, keys: Known) -> Iterator[tuple[str, dict[str, Place]]]:
+def _is_plain(m: re.Match[str]) -> bool:
+    """Whether it is {repo}, and not {config.repo}: only the first one can be a parameter."""
+    return not any(m[x] for x in ("of", "of2", "of3", "of4", "of5", "else"))
+
+
+def _each(line: str, used: Used) -> Iterator[tuple[str, dict[str, Place]]]:
     """The line with each value of its variables, when it is known what the address is."""
-    used = [(m, _values(m, variables, keys)) for m in _USED.finditer(line)]
     many = [(m, v) for m, v in used if len(v) > 1 and _is_address(line, m)]
     if not any(v for _, v in used):
         return
@@ -237,14 +256,14 @@ def _each(line: str, variables: Known, keys: Known) -> Iterator[tuple[str, dict[
     for value, at in first[1]:
         chosen = {**one, first[0].start(): (value, at)}
         for m, values in rest:
-            near = [v for v in values if _together(at, v[1])]
-            if near:
-                chosen[m.start()] = near[0]
+            if near := [v for v in values if _between(at, v[1]) <= _TOGETHER]:
+                chosen[m.start()] = min(near, key=lambda v: _between(at, v[1]))
         yield _write(line, used, chosen)
 
 
-def _together(one: Place, other: Place) -> bool:
-    return isinstance(one, int) and isinstance(other, int) and abs(other - one) <= 3
+def _between(one: Place, other: Place) -> int:
+    """The lines between two places of a file."""
+    return abs(other - one) if isinstance(one, int) and isinstance(other, int) else _LINES
 
 
 def _is_address(line: str, m: re.Match[str]) -> bool:
@@ -255,9 +274,7 @@ def _is_address(line: str, m: re.Match[str]) -> bool:
 
 
 def _write(
-    line: str,
-    used: Sequence[tuple[re.Match[str], Sequence[tuple[str, Place]]]],
-    chosen: Mapping[int, tuple[str, Place]],
+    line: str, used: Used, chosen: Mapping[int, tuple[str, Place]]
 ) -> tuple[str, dict[str, Place]]:
     out, end = "", 0
     where: dict[str, Place] = {}

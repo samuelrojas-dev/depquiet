@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.143.0] - 2026-12-29
+
+### Added
+- **`depquiet names` looks at what a function is called with.** Many install scripts have a function that downloads
+  `https://github.com/$1/releases/...`, and call it with `acme-dev/tool`. It reads the calls of the same file, in shell, Python,
+  JavaScript, TypeScript, Go, Rust, Java, C#, PHP, Kotlin and Swift, and says the line of the call.
+
+### Fixed
+- A sha256 in capital letters, as in the manifests of winget, is a sha256 too. And one that is near `curl ... | sh` is of another
+  file: nothing compares what goes directly to a shell.
+- `raw.githubusercontent.com/wiki/acme/tool/...` is the wiki of `acme/tool`, and `["tap", "image/vnd.acme.tap"]` is not a tap of
+  Homebrew.
+- In a list of programs with an account and a repository apart, each account goes with its own repository, also when they are in
+  lines that follow.
+
 ## [0.142.0] - 2026-12-29
 
 Addresses that a program puts together, and the code of your packages.
