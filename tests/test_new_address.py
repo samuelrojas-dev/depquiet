@@ -220,16 +220,26 @@ def test_a_list(hub: Hub, tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     }
 
 
+def test_two_files_of_a_list(hub: Hub, tmp_path: Path) -> None:
+    for name, owner in (("a.txt", "acme-dev"), ("b.txt", "acme")):
+        (tmp_path / name).write_text(f"https://github.com/{owner}/tool\n")
+    [twice] = catalogs.fix(catalogs.read(tmp_path)).also
+    assert (twice.name, twice.where) == ("acme-dev/tool", ("a.txt:1",))
+    assert twice.why == "The list had acme/tool already, in b.txt:1. One of the two is enough."
+
+
 @pytest.mark.parametrize("between", ["", "  },\n  {\n"])
-def test_two_addresses_of_one_entry(hub: Hub, tmp_path: Path, between: str) -> None:
+@pytest.mark.parametrize("owners", [("acme", "acme-dev"), ("acme-dev", "acme")])
+def test_two_addresses_of_one_entry(
+    hub: Hub, tmp_path: Path, between: str, owners: tuple[str, str]
+) -> None:
     """Somebody corrected only one of them. When they are in two entries, one is enough."""
-    text = '[\n  {\n    "page": "https://github.com/acme/tool",\n'
-    text += between + '    "files": ["https://github.com/acme-dev/tool"]\n  }\n]\n'
+    text = f'[\n  {{\n    "page": "https://github.com/{owners[0]}/tool",\n'
+    text += between + f'    "files": ["https://github.com/{owners[1]}/tool"]\n  }}\n]\n'
     for name in ("a.json", "b.json"):
         (tmp_path / name).write_text(text)
     for path in (tmp_path / "a.json", tmp_path):
-        report = catalogs.read(path)
-        written = catalogs.fix(report)
+        written = catalogs.fix(catalogs.read(path))
         assert (list(written.new), written.left) == (["acme-dev/tool"], [])
         assert bool(written.also) is bool(between)
         (tmp_path / "a.json").write_text(text)
