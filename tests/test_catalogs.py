@@ -54,6 +54,8 @@ def hub(monkeypatch: pytest.MonkeyPatch) -> Hub:
         ('{"url": "https://github.com/acme-dev/tool.git", "name": "x"}', True),
         ('{"UrlDownload": "https://github.com/acme-dev/tool/releases/download/v1/a.zip"}', True),
         ('{"manifest": "https://raw.githubusercontent.com/acme-dev/tool/main/a.json"}', True),
+        ("https://www.github.com/acme-dev/tool", False),
+        ("www.github.com/acme-dev/tool", False),
         ('{"picture": "https://raw.githubusercontent.com/wiki/acme-dev/tool/a.png"}', True),
         ('{"id": "tool", "repo": "acme-dev/tool", "branch": "a/b"}', True),
         ('[\n  "acme-dev/tool",\n  "https://example.com/a/b"\n]', True),

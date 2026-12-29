@@ -189,6 +189,7 @@ depquiet names --json
 depquiet names --scope @acme         # who has the names of your npm packages without the scope?
 depquiet names --catalog plugins.json  # is every account of your list of plugins on GitHub?
 depquiet names --installed           # and every account that the code of your packages uses?
+depquiet names --catalog plugins.json --fix  # write the new address of the ones that moved
 ```
 
 Exit codes: `0` PyPI and npm have every name, `1` there is one that they do not have, that is almost empty, that somebody took

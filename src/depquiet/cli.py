@@ -382,7 +382,7 @@ def _tell(text: str) -> None:
 
 def names_main(argv: list[str]) -> int:
     """``depquiet names``: 1 for a name that is not safe, 2 when it could not tell, or 0."""
-    from depquiet import catalogs, installed, names, shortnames
+    from depquiet import catalogs, installed, names, newaddress, shortnames
     from depquiet.scanners import ScanError
 
     parser = argparse.ArgumentParser(
@@ -450,6 +450,13 @@ def names_main(argv: list[str]) -> int:
         help="a package, or owner/repository of GitHub, that is fine, because you know whose it "
         "is (can be repeated)",
     )
+    parser.add_argument(
+        "--fix",
+        action="store_true",
+        help="write the new address of each repository whose old account is not there, or is newer "
+        "than the file: the one where GitHub sends the old address today. In the files of the "
+        "project, or with --catalog in the list",
+    )
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     args = parser.parse_args(argv)
     if not args.path.is_dir():
@@ -460,6 +467,8 @@ def names_main(argv: list[str]) -> int:
         asked = [args.scope is not None, args.catalog is not None, args.installed]
         if sum(asked) > 1:
             raise ScanError("--scope, --catalog and --installed are different questions")
+        if args.fix and (args.scope is not None or args.installed):
+            raise ScanError("--fix writes in the files of the project, or in the list of --catalog")
         if args.scope is not None:  # "" is a variable of a CI that has nothing in it
             report = shortnames.read(args.scope, accept=args.accept, tell=_tell)
             said = shortnames.lines(report)
@@ -475,11 +484,25 @@ def names_main(argv: list[str]) -> int:
     except ScanError as exc:
         print(f"depquiet names: {exc}", file=sys.stderr)
         return 2
+    text, data = list(said), report.to_dict()
+    if args.fix and isinstance(report, catalogs.Report | names.Report):
+        if isinstance(report, catalogs.Report):
+            written = catalogs.fix(report)
+        else:
+            written = newaddress.in_project(args.path, (*report.hub.nobodys, *report.hub.later))
+            report.hub.nobodys = [n for n in report.hub.nobodys if n.name not in written.done]
+            report.hub.later = [n for n in report.hub.later if n.name not in written.done]
+        data["fix"] = written.to_dict()
+        text += ["", *newaddress.lines(written)]
+    elif isinstance(report, catalogs.Report):
+        text += newaddress.offer((*report.nobodys, *report.later), " --catalog PATH")
+    elif isinstance(report, names.Report):
+        text += newaddress.offer((*report.hub.nobodys, *report.hub.later))
     if args.json:
-        json.dump(report.to_dict(), sys.stdout, indent=2)
+        json.dump(data, sys.stdout, indent=2)
         print()
     else:
-        print("\n".join(said))
+        print("\n".join(text))
     if report.found:
         return 1
     return 0 if report.complete else 2
@@ -1007,6 +1030,7 @@ other commands:
   depquiet names --scope @SCOPE     who has the names of your npm packages without the scope
   depquiet names --catalog PATH     accounts in your list of plugins that are not on GitHub
   depquiet names --installed        accounts that the code of your packages uses and are not there
+  depquiet names --fix              write where GitHub sends the addresses of the accounts not there
   depquiet models                   AI models you ask for that are switched off, or soon will be
   depquiet rehearse -- COMMAND      run your program as if those models were off already
   depquiet advisory <ID|FILE>       which published versions an advisory really flags

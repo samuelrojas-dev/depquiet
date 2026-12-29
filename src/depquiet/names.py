@@ -69,6 +69,7 @@ from depquiet.scanners import ScanError
 _TOGETHER = 16  # releases read at the same time
 _FARTHEST = 400  # releases read to find one that can be installed
 _SCOPES = 3  # scopes of a project that are looked for on npm
+_SCOPE_OF_ONE = 5  # other packages in a scope that somebody could have made for one name
 _SEVERAL = 3  # names that one account has: more than a coincidence
 _KNOWN = 12  # packages of a project that are read to see whether it publishes on npm
 _MOST = 3000  # packages followed from the project's requirements
@@ -811,6 +812,7 @@ def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
     npm.many(npm.state, ((part,) for part in asks.parts))
     held: dict[str, Pulled] = {}
     there: dict[str, list[str]] = {}
+    scoped: dict[str, list[str]] = {}
     for name in sorted({*asks.wanted, *said}):
         state = npm.state(name)
         places = [*asks.wanted.get(name, ()), *said.get(name, ())]
@@ -824,6 +826,8 @@ def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
                 held[name] = Pulled(name, tuple(places), (), None, None, why=right)
         elif state == THERE and not name.startswith("@") and name not in accepted:
             there[name] = places
+        elif state == THERE and name in said and name not in accepted:
+            scoped[name] = places
         elif state in (NOBODY, npmnames.REMOVED):
             missing = Missing(name, state, npm.refuses(name), on="npm")
             if name in asks.wanted:
@@ -849,7 +853,9 @@ def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
             there[name] = examples[name]
     _new_on_npm(npm, history.path, asks, report)
     _pulled(npm, held, accepted, history, report)
-    for late in _taken_npm(npm, there, asks, history, report):
+    for late in _taken_npm(npm, there | scoped, asks, history, report):
+        if late.name in scoped and not _new_scope(npm, late):
+            continue
         package = programs.get(late.name, late.name)
         right = _right(late.name, package, late.name in runs, npm=True)
         report.taken.append(replace(late, why=right if package != late.name else ""))
@@ -859,6 +865,23 @@ def _ask_npm(asked: _AskedNpm, history: taken.History, report: Report) -> None:
     report.apart_npm = sorted(asks.apart)
     report.unknown += npm.unanswered
     report.npm_names = npm.names
+
+
+def _new_scope(npm: npmnames.Npm, late: taken.Taken) -> bool:
+    """Whether somebody made the scope of a package after the project had its name.
+
+    A company writes about @acme/tool some days before it publishes it, and nobody else can do it
+    in its scope. When it had a package before that day, the scope was already of somebody.
+    """
+    try:
+        others = (npm.packages(late.name.partition("/")[0]) or frozenset()) - {late.name}
+    except Unanswered:
+        return False
+    if len(others) > _SCOPE_OF_ONE:
+        return False
+    npm.many(npm.package, ((name,) for name in others))
+    stories = [npm.package(name) for name in others]
+    return all(s and s.earliest and s.earliest > late.asked for s in stories)
 
 
 def _new_on_npm(npm: npmnames.Npm, path: Path, asks: npmnames.Asks, report: Report) -> None:
