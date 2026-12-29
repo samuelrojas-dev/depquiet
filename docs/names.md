@@ -341,7 +341,23 @@ Ruby, PHP, C#, Java, Kotlin, Swift, Dart, Lua and shell, and in JSON, YAML and T
   schemas of JSON files and what is in a comment are left out too.
 - **Templates**: `degit("acme-dev/templates/next#main")`, also when a part of the path is a variable, and `gh:acme-dev/templates`.
 - **Settings**: the plugins of a project (`extraKnownMarketplaces` in `.claude/settings.json`, and the list of a marketplace),
-  unless they say which commit; and where an application of electron-builder looks for its own updates (`provider: github`).
+  unless they say which commit.
+- **Where it looks for its own updates**: `provider: github` of electron-builder, `updateElectronApp`, the `self_update` of Rust,
+  the `selfupdate` of Go, `GithubSource` of Velopack and Squirrel, the Plugin Update Checker of WordPress, and the questions about
+  releases with Octokit, `go-github` and PyGithub. The people who have an old version of the program ask that address for ever.
+
+Many programs do not write the address in one piece:
+
+```sh
+REPO="${REPO:-acme-dev/tool}"
+curl -fsSL "https://github.com/${REPO}/releases/latest/download/tool.tar.gz" | tar xz
+```
+
+depquiet puts the variables in their place, and says the line that sets them, because that is the one to correct. It knows the way
+that each of these languages does it: `${REPO}`, `{REPO}`, `#{REPO}`, `\(repo)`, `"..." + REPO`, `Sprintf("...%s", repo)`,
+`"...{}".format(repo)`, `${{ env.REPO }}` and others; what a variable is when nobody says another thing, as in the example; and a
+list of programs, such as `[{"repo": "acme-dev/one"}, {"repo": "acme-labs/two"}]`. A constant (`ACME_REPO`) can be in another file
+of the project, if they all say the same. Nothing is run, so what a program computes stays unknown.
 
 ### Pages
 
@@ -527,6 +543,29 @@ questions to a connection before it stops for a while. Then depquiet says which 
   [number of each repository](https://docs.github.com/en/rest/repos/repos#get-a-repository) (`id`) in the list, and compare it
   before you take a new release. A commit is safe as well.
 
+## The code of your packages
+
+```bash
+uvx depquiet names --installed
+```
+
+```
+The code of your packages has addresses of GitHub whose account is not there:
+  acme-dev/tool  acme-loader 2.1.0: lib/install.js:24
+      GitHub sends it to acme/tool today, until somebody registers acme-dev.
+This does not say whether your project runs those lines: look at them. ...
+Read the code of 649 packages (649 of npm): 4 addresses of GitHub, and asked it about 4 accounts.
+```
+
+Some packages download a program when they are installed, or the first time that you use them. When their authors change the name
+of their account, the releases that you have go on with the old address. This looks at the packages that are installed in the
+project, and not at your files: every `node_modules`, also the ones of pnpm, and the virtual environment (`.venv`, `venv` or
+`env`). You can also give it one folder: `depquiet names --installed path/to/site-packages`.
+
+It reads the same as [in the code of a program](#in-the-code-of-a-program), as texts: nothing is installed or run. It leaves out
+documents, types, tests, lines that are only a comment, and in each `package.json` what only its authors use, such as
+`devDependencies`. It cannot tell whether your project ever gets to that line, so look at it before you write to anybody.
+
 ## What to do
 
 - **A dependency asks for it.** Tell its maintainers. Until they fix it, ask for the version that you need
@@ -583,6 +622,7 @@ depquiet names --accept acme/tool    # the same for a repository of GitHub
 depquiet names --json                # every name, also where the report says "and 5 more"
 depquiet names --scope @acme         # no project: the names of the packages of @acme without the scope
 depquiet names --catalog plugins.json  # no project: the accounts of a list of repositories
+depquiet names --installed           # not your files: the code of the packages that are installed
 ```
 
 `--exclude` is for the files with install commands. It can be repeated, and `--accept` too.
@@ -614,9 +654,12 @@ What it could not check is listed as `NOT CHECKED`.
 - For the malware of the next install: the versions in pnpm's catalogs, the ranges of a version before its release
   (`^1.0.0-beta.1`), what `npx` runs, and malware that nobody has reported yet.
 - The lockfiles of pnpm, Yarn and Bun. With those, it only looks at the optional parts of the packages in your `package.json`.
-- For GitHub: an address whose account or repository is in a variable, `"acme/tool"` without `github:` in a `package.json`,
-  submodules, the modules in a `go.mod`, a page with a domain of its own, and GitLab and the others. A command in a list when its
-  first words are in another file. It only reads your files, not the ones of your dependencies, and not a folder such as `dist`.
+- For GitHub: an address with a variable that the program computes, reads from a file or gets from another function
+  (`download("acme/tool")`), `"acme/tool"` without `github:` in a `package.json`, submodules, the modules in a `go.mod`, a page with
+  a domain of its own, and GitLab and the others. A command in a list when its first words are in another file. And not a folder
+  such as `dist`.
+- For the code of your packages: the ones that are not installed in the project, the ones of Yarn's Plug'n'Play, which are in zip
+  files, compiled programs, and whether somebody took the name of an account after the release of a package.
 - An account of GitHub that got the name later but is older than your file: somebody can give a free name to an account that they
   already have. And, without a token, a repository that somebody made again at the same address.
 - Names that only show where the real one goes, such as `my-package`, are not reported when nobody has them. On npm they are, when

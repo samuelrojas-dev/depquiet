@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import re
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -117,7 +117,7 @@ def listed(text: str, is_json: bool = False) -> Iterator[tuple[str, int]]:
 
 
 def _many(number: int, what: str) -> str:
-    several = what[:-1] + "ies" if what.endswith("y") else what + "s"
+    several = what[:-1] + "ies" if what.endswith("y") else what + "es"[what[-1] != "s" :]
     return f"{number} {what if number == 1 else several}"
 
 
@@ -129,6 +129,40 @@ def _files(path: Path) -> Iterator[tuple[str, Path]]:
         rel = file.relative_to(path)
         if file.is_file() and not any(part.startswith(".git") for part in rel.parts):
             yield rel.as_posix(), file
+
+
+def ask(
+    hub: GitHub, key: str, places: Mapping[str, Sequence[str]], tell: Callable[[str], None]
+) -> tuple[dict[str, str], list[Nobodys]]:
+    """Every account, by its name in small letters, and the repositories of the ones not there."""
+    of: dict[str, list[str]] = defaultdict(list)  # the repositories of each account
+    for name in places:
+        of[_owner(name)].append(name)
+    owners = {account: names[0].partition("/")[0] for account, names in of.items()}
+    tell(f"Asking GitHub about {_many(len(owners), 'account')}{', with your token' * bool(key)}")
+    if key:
+        hub.ask_api(key, owners.values())
+    questions = [(owner, *of[account][:3]) for account, owner in owners.items()]
+    for start in range(0, len(questions), _STEP):
+        if start:
+            tell(f"{start} of {len(questions)}")
+        hub.many(hub.there, questions[start : start + _STEP])
+    gone = set()
+    for account, owner in owners.items():
+        with suppress(Unanswered):
+            if not hub.there(owner):
+                gone.add(account)
+    lost = sorted((name for name in places if _owner(name) in gone), key=str.lower)
+    if key:
+        hub.ask_api(key, lost)
+    hub.many(hub.where, ((name,) for name in lost))
+    out = []
+    for name in lost:
+        now = None
+        with suppress(Unanswered):
+            now = hub.where(name)
+        out.append(Nobodys(name, tuple(places[name]), now))
+    return owners, out
 
 
 def read(
@@ -157,34 +191,10 @@ def read(
         raise ScanError(f"{path} cannot be read: {e.strerror or e}") from e
     if not places:
         raise ScanError(f"{path} has no address of a repository of GitHub")
-    of: dict[str, list[str]] = defaultdict(list)  # the repositories of each account
-    for name in places:
-        of[_owner(name)].append(name)
-    owners = {account: names[0].partition("/")[0] for account, names in of.items()}
     hub, key = GitHub(), token()
-    report = Report(str(path), len(places), len(owners), token=bool(key))
-    tell(f"Asking GitHub about {_many(len(owners), 'account')}{', with your token' * bool(key)}")
-    if key:
-        hub.ask_api(key, owners.values())
-    questions = [(owner, *of[account][:3]) for account, owner in owners.items()]
-    for start in range(0, len(questions), _STEP):
-        if start:
-            tell(f"{start} of {len(questions)}")
-        hub.many(hub.there, questions[start : start + _STEP])
-    gone = set()
-    for account, owner in owners.items():
-        with suppress(Unanswered):
-            if not hub.there(owner):
-                gone.add(account)
-    lost = sorted((name for name in places if _owner(name) in gone), key=str.lower)
-    if key:
-        hub.ask_api(key, lost)
-    hub.many(hub.where, ((name,) for name in lost))
-    for name in lost:
-        now = None
-        with suppress(Unanswered):
-            now = hub.where(name)
-        report.nobodys.append(Nobodys(name, tuple(places[name]), now))
+    report = Report(str(path), len(places), token=bool(key))
+    owners, report.nobodys = ask(hub, key, places, tell)
+    report.accounts = len(owners)
     folder, place = (path, ".") if path.is_dir() else (path.parent, path.name)
     history = History(folder)
     if history.start is None or not history.has(place):

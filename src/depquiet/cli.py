@@ -382,7 +382,7 @@ def _tell(text: str) -> None:
 
 def names_main(argv: list[str]) -> int:
     """``depquiet names``: 1 for a name that is not safe, 2 when it could not tell, or 0."""
-    from depquiet import catalogs, names, shortnames
+    from depquiet import catalogs, installed, names, shortnames
     from depquiet.scanners import ScanError
 
     parser = argparse.ArgumentParser(
@@ -436,6 +436,13 @@ def names_main(argv: list[str]) -> int:
         "folder with files. With a token in GITHUB_TOKEN it asks about many at once",
     )
     parser.add_argument(
+        "--installed",
+        action="store_true",
+        help="look at the code of the packages that are installed in the project (node_modules "
+        "and .venv), and not at its files: is every account of GitHub that they take something "
+        "from still there",
+    )
+    parser.add_argument(
         "--accept",
         action="append",
         default=[],
@@ -448,16 +455,20 @@ def names_main(argv: list[str]) -> int:
     if not args.path.is_dir():
         print(f"depquiet names: {args.path} is not a directory", file=sys.stderr)
         return 2
-    report: names.Report | shortnames.Report | catalogs.Report
+    report: names.Report | shortnames.Report | catalogs.Report | installed.Report
     try:
-        if args.catalog is not None and args.scope is not None:
-            raise ScanError("--catalog and --scope are two different questions")
+        asked = [args.scope is not None, args.catalog is not None, args.installed]
+        if sum(asked) > 1:
+            raise ScanError("--scope, --catalog and --installed are different questions")
         if args.scope is not None:  # "" is a variable of a CI that has nothing in it
             report = shortnames.read(args.scope, accept=args.accept, tell=_tell)
             said = shortnames.lines(report)
         elif args.catalog is not None:
             report = catalogs.read(args.catalog, accept=args.accept, tell=_tell)
             said = catalogs.lines(report)
+        elif args.installed:
+            report = installed.read(args.path, accept=args.accept, tell=_tell)
+            said = installed.lines(report)
         else:
             report = names.read(args.path, exclude=args.exclude, accept=args.accept)
             said = names.lines(report)
@@ -995,6 +1006,7 @@ other commands:
   depquiet names                    names you ask PyPI or npm for that nobody has there
   depquiet names --scope @SCOPE     who has the names of your npm packages without the scope
   depquiet names --catalog PATH     accounts in your list of plugins that are not on GitHub
+  depquiet names --installed        accounts that the code of your packages uses and are not there
   depquiet models                   AI models you ask for that are switched off, or soon will be
   depquiet rehearse -- COMMAND      run your program as if those models were off already
   depquiet advisory <ID|FILE>       which published versions an advisory really flags
