@@ -301,6 +301,11 @@ class Vulnerability:
     by_code: bool = False
     # The project's file that holds this version ("composer.lock"), for an alert from OSV.dev.
     manifest: str = ""
+    # For an alert from OSV.dev, the registry of the package ("RubyGems") and every id of the
+    # advisory. One advisory can name the same word in two registries: langsmith is in PyPI and
+    # in npm, with other releases.
+    ecosystem: str = ""
+    advisory_ids: list[str] = field(default_factory=list)
     components: list[ComponentEvidence] = field(default_factory=list)
     component_notes: list[str] = field(default_factory=list)
     component_resolution_complete: bool = False
@@ -341,6 +346,11 @@ class Vulnerability:
     def severity_label(self) -> str:
         """The severity to show: ``unknown`` when the scanner reported none."""
         return self.severity.value if self.severity_known else "unknown"
+
+    @property
+    def registry(self) -> str:
+        """The registry of the package as OSV.dev writes it, or "" when the scanner says none."""
+        return self.ecosystem or _REGISTRIES.get(self.package_manager, "")
 
     @property
     def cve_id(self) -> str:
@@ -489,6 +499,16 @@ class TriageResult:
         if not self.reasons:
             return "no automatic filter matched; product impact unverified"
         return ", ".join(r.value.replace("_", " ") for r in self.reasons)
+
+
+def same_registry(package: dict[str, Any] | None, ecosystem: str) -> bool:
+    """Whether the ``package`` of an OSV record can be the one in ``ecosystem``: an advisory names
+    PyPI's langsmith and npm's (``Packagist:https://...`` is Packagist)."""
+    theirs = str((package or {}).get("ecosystem") or "").split(":")[0]
+    return not theirs or not ecosystem or theirs == ecosystem.split(":")[0]
+
+
+_REGISTRIES = {"npm": "npm", "pnpm": "npm", "pip": "PyPI", "uv": "PyPI", "poetry": "PyPI"}
 
 
 def package_key(name: str, ecosystem: str) -> tuple[str, str]:
