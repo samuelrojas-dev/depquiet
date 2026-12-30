@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.147.1] - 2026-12-29
+
+### Added
+- **`depquiet services` knows two more: GitHub Models and Azure AD Graph.** GitHub retired GitHub Models on 30 July 2026,
+  and its address still answers `200 OK` to everything. So GitHub's own action against spam, `github/ai-moderator`, which asks there,
+  says "No spam or AI-generated content detected ✅" to any text, with a green check. If a workflow of yours uses it, depquiet says so.
+
+### Changed
+- A file where a call is sure does not come again in the list of the lines that it cannot tell.
+
 ## [0.147.0] - 2026-12-29
 
 ### Added

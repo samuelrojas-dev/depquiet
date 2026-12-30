@@ -46,6 +46,11 @@ code, because a key or the address of a webhook can be on it: only the place.
   the comments of many newspapers, writes "could not determine comment toxicity" in its log and goes on
   with the comment
   ([its code](https://github.com/coralproject/talk/blob/main/server/src/core/server/services/comments/pipeline/phases/toxic.ts)).
+- **An address that answers is not a service that works.** GitHub [retired GitHub
+  Models](https://github.blog/changelog/2026-07-30-github-models-is-now-retired/) on 30 July 2026, and its address says
+  `200 OK` to everything. GitHub's own [ai-moderator](https://github.com/github/ai-moderator), which looks for spam in issues,
+  asks there. I gave it an obvious one on 29 December: "No spam or AI-generated content detected ✅", and the check was green. The
+  repository is archived, and its page does not say that it stopped working.
 - Move to the service that its maker recommends, if there is one (`Instead:`), or to another.
 - If the call is in a package, look for a newer release, or for a setting that chooses another service.
 
@@ -91,7 +96,7 @@ first answer), `2` there is no such project or environment. The other two answer
 ## Where the dates come from
 
 From the page where each maker announced it, which the report and `--list` show. Makers move these days:
-Google said for a long time that Firebase Dynamic Links would go on 25 August 2025, and now it says 11 January 2027. So a program looks at every page once a week, and says which
+Google said for a long time that Firebase Dynamic Links would go on 25 August 2025, and now it says 11 January 2027. In December 2026 it took away the day of Google Fit, which is not in the list for that. So a program looks at every page once a week, and says which
 ones do not have the day of the list any more ([it](../corrections/services.py)). Hugging Face gave no day for
 its old address, that I know: the one in the list is the first report that I found, and nothing answers there now.
 

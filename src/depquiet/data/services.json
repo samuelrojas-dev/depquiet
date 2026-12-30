@@ -19,6 +19,24 @@
    ]
   },
   {
+   "name": "GitHub Models",
+   "maker": "GitHub",
+   "off": "2026-07-30",
+   "source": "https://github.blog/changelog/2026-07-30-github-models-is-now-retired/",
+   "says": "GitHub Models is now retired",
+   "use": "Microsoft Foundry or GitHub Copilot",
+   "address": "models\\.github\\.ai|models\\.inference\\.ai\\.azure\\.com",
+   "code": "\\buses:\\s*[\\\"']?github/ai-moderator@",
+   "maybe": "^\\s*models:\\s*read\\b",
+   "note": "its address still answers 200 OK to everything, without an answer of a model. So github/ai-moderator says that it detected no spam, whatever it gets",
+   "has": [
+    "models.github.ai",
+    "models.inference.ai.azure.com",
+    "github/ai-moderator@",
+    "models:"
+   ]
+  },
+  {
    "name": "Content API for Shopping",
    "maker": "Google",
    "off": "2026-08-18",
@@ -129,6 +147,18 @@
    "has": [
     "api.bing.microsoft.com",
     "api.cognitive.microsoft.com/bing/"
+   ]
+  },
+  {
+   "name": "Azure AD Graph",
+   "maker": "Microsoft",
+   "off": "2025-08-31",
+   "source": "https://learn.microsoft.com/en-us/graph/migrate-azure-ad-graph-overview",
+   "says": "August 31, 2025",
+   "use": "Microsoft Graph",
+   "address": "graph\\.windows\\.net",
+   "has": [
+    "graph.windows.net"
    ]
   },
   {
