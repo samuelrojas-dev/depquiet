@@ -283,7 +283,7 @@ def test_the_mirror_that_does_not_answer(tmp_path, world, capsys):
 
 
 def test_the_registry_that_does_not_answer(tmp_path, world, monkeypatch):
-    _go_mod(tmp_path, "quimbo.dev/print v1.2.0", "quimbo.cn/print v1.2.0")
+    _go_mod(tmp_path, "quimbo.dev/print v1.2.0", "quimbo.cn/print v1.2.0", "zorbly.jp/x v1.0.0")
     fetch = world.fetch
 
     def down(url, accept=""):
