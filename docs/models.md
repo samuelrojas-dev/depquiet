@@ -61,9 +61,9 @@ release of the package may choose another one too.
 ## The three answers
 
 1. **Your code asks.** The model is in one of your files, in a place that chooses it: `model="gpt-4o"`,
-   `OPENAI_MODEL=gpt-4o`, `model: gpt-4o`, `openai("gpt-4o")`. Any language, and settings files. A list
-   of prices or `if model == "gpt-4o"` is not a choice, so it is left out, and so are your tests,
-   comments and lockfiles.
+   `OPENAI_MODEL=gpt-4o`, `model: gpt-4o`, `openai("gpt-4o")`, or the model of each provider,
+   `{"openai": "gpt-4o"}`. Any language, and settings files. Your tests, comments and lockfiles are left
+   out.
 2. **Your code leaves the choice to a package.** Your Python calls a class or a function of an
    installed package and says nothing about the model, and its default is one that goes away. It
    follows constants from one module to another, parent classes, `if model is None` and the objects
@@ -72,6 +72,10 @@ release of the package may choose another one too.
 3. **A package has one as a default.** Nothing in your code says that it is used, so this is only a
    reminder, and it does not change the exit code. First come the modules that your imports load. The
    rest, such as the providers that you do not use of a package that has many, is behind `--all`.
+
+The other lines of your files that name a model that goes away, such as a list of prices or
+`if model == "gpt-4o"`, are listed at the end: it cannot tell whether your code asks for that model
+there, so look at them. They do not change the exit code.
 
 ## Options and exit codes
 
@@ -85,7 +89,7 @@ depquiet models --all                 # every place
 depquiet models --json
 ```
 
-Exit codes: `0` nothing, or only the reminders of the third kind; `1` your code asks for one, by its
+Exit codes: `0` nothing, or only the reminders of the third kind and lines that it cannot tell; `1` your code asks for one, by its
 name or by leaving the choice to a package; `2` there is no such project or environment, or it found
 none and **some packages that the project needs are not installed where it can read them**.
 

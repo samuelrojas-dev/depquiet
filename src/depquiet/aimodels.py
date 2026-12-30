@@ -74,6 +74,9 @@ _COUNTS = re.compile(r" (?:tik|token|encod|count|pric|cost|usage)")
 # To write down what a program did, or what a server can be asked, is not to ask.
 _WATCHES = re.compile(r"instrumentation|telemetry|tracing", re.IGNORECASE)
 _TYPES = re.compile(r"(?:Request|Response|Params|Event)$")
+_PROVIDER = re.compile(
+    r"(?:openai(?:[-_]compatible)?|anthropic|claude|google|gemini)", re.IGNORECASE
+)
 _READS = {"getenv", "get", "pop", "setdefault"}
 _RECORDS = re.compile(r"kwargs|respon|request|attrib|payload|event|span|args|body", re.IGNORECASE)
 _OPTIONS = {"add_argument", "add_option", "option", "Option", "argument", "Argument"}
@@ -91,6 +94,7 @@ _CODE = {
     *(".yaml", ".yml", ".toml", ".json", ".ini", ".cfg", ".sh", ".tf"),
 }
 _ENV = {"", ".local", ".example", ".sample", ".template", ".development", ".production"}
+_SETTINGS = {".yaml", ".yml", ".toml", ".ini", ".cfg"}
 _LOCKS = re.compile(r"(?:^|[.\-_])lock(?:[.\-_]|$)|^npm-shrinkwrap\.json$", re.IGNORECASE)
 _COMMENT = re.compile(r"^\s*(?:#|//|\* |/\*|<!--).*|\s(?:#|//)\s.*")
 _LARGEST = 3_000_000  # bytes of one file
@@ -148,22 +152,25 @@ def find(value: object) -> Model | None:
 
 
 @cache
-def _patterns() -> tuple[re.Pattern[bytes], re.Pattern[str]]:
-    """A quoted name, and a name that is being chosen."""
+def _patterns() -> tuple[re.Pattern[str], re.Pattern[str], re.Pattern[str]]:
+    """A quoted name, one without quotes in a settings file, and a name that is being chosen."""
     names = "|".join(re.escape(name) for name in sorted(known(), key=len, reverse=True))
     maker = "(?:(?:" + "|".join(sorted(_DIRECT)) + ")(?::/?|/))?"
-    quoted = re.compile(f"[\"']{maker}(?:{names})[\"']".encode())
+    quoted = re.compile(rf"[\"'`]{maker}(?P<name>{names})[\"'`]")
+    bare = re.compile(rf"(?<![\w.\-/:@]){maker}(?P<name>{names})(?![\w.\-/:@])")
     # model="gpt-4o", "model": "gpt-4o", model: gpt-4o, OPENAI_MODEL=gpt-4o, getenv("MODEL",
-    # "gpt-4o"), openai("gpt-4o"), but not model == "gpt-4o" nor model.startswith("gpt-4o")
+    # "gpt-4o"), openai("gpt-4o"), but not model == "gpt-4o" nor model.startswith("gpt-4o").
+    # And {"openai": "gpt-4o"}: the model of each provider, for when nobody says another.
     chosen = re.compile(
         r"(?:\w*(?:model|llm|engine)[\w.\-]*[\\\"'\]]*\s*"
         r"(?::[ ]*[\w.\[\], |]{1,40}=(?!=)|:=?|=(?![=~])|=>|,|\?\?|\|\|)"
         r"|\w*(?:model|llm|engine)[\w\-]*\("
-        r"|\b(?:openai|anthropic|google|gemini)(?:\.\w+)*\()"
+        r"|\b(?:openai|anthropic|google|gemini)(?:\.\w+)*\("
+        rf"|(?<![\w.\-/])[\"'`]?{_PROVIDER.pattern}[\"'`]?\s*(?::(?=[\s\"'`])|=>))"
         rf"\s*[\\\"'`]*{maker}(?P<name>{names})(?![\w.\-/:@])",
         re.IGNORECASE,
     )
-    return quoted, chosen
+    return quoted, bare, chosen
 
 
 @cache
@@ -341,6 +348,9 @@ class _Reader:
                     model := self._model(v)
                 ):
                     self._add(v, Choice(model, 0, "other", owner or key))
+                elif _PROVIDER.fullmatch(key) and (model := self._model(v)):
+                    # {"openai": "gpt-4o"}: the model of each provider, when nobody says another
+                    self._add(v, Choice(model, 0, "other", owner or key))
         elif isinstance(n, ast.Return):  # def get_default_model(): return "gpt-4o"
             name = owner.rpartition(".")[2]
             if (
@@ -407,11 +417,12 @@ class Package:
         claimed.update(dist.site / r for r in self.records)
         self.choices: list[Choice] = []
         self.callables: dict[str, list[Choice]] = defaultdict(list)  # by the name to call
-        quoted, _ = _patterns()
+        quoted = _patterns()[0]
         texts = {
-            record: data.decode("utf-8", "replace")
+            record: text
             for record, data in self._sources()
-            if any(stem in data for stem in _stems()) and quoted.search(data)
+            if any(stem in data for stem in _stems())
+            and quoted.search(text := data.decode("utf-8", "replace"))
         }
         if texts:
             self._read(texts)
@@ -597,6 +608,7 @@ class Report:
     calls: list[Call] = field(default_factory=list)
     falls_back: list[Fallback] = field(default_factory=list)
     mentions: int = 0  # lines that name a model and do not choose it
+    named: list[Ask] = field(default_factory=list)  # the ones about a model that goes away
     packages: int = 0
     environment: list[str] = field(default_factory=list)
     own_environment: bool = True  # False: the packages of the Python that runs depquiet
@@ -638,6 +650,7 @@ class Report:
                 for f in self.falls_back
             ],
             "mentions": self.mentions,
+            "named": [{"where": a.where, **model(a.model)} for a in self.named],
             "packages_read": self.packages,
             "environment": self.environment,
             "own_environment": self.own_environment,
@@ -662,13 +675,15 @@ def _own_files(project: Path, exclude: Sequence[str]) -> Iterator[tuple[Path, st
             yield rel, data.decode("utf-8", "replace")
 
 
-def _asks(rel: Path, text: str, until: date) -> tuple[list[Ask], int]:
-    """Where a file of the project chooses a model, and how many other lines name one."""
-    quoted, chosen = _patterns()
+def _asks(rel: Path, text: str, until: date) -> tuple[list[Ask], list[Ask]]:
+    """Where a file of the project chooses a model, and the other lines that name one."""
+    quoted, bare, chosen = _patterns()
     if not any(stem.lstrip(b"\"'/:").decode() in text for stem in _stems()):
-        return [], 0
+        return [], []
     hidden = _doc_lines(text) if rel.suffix == ".py" else set()
-    asks, mentions = [], 0
+    named = bare if rel.suffix in _SETTINGS or rel.name.startswith(".env") else quoted
+    asks: list[Ask] = []
+    others: list[Ask] = []
     for number, line in enumerate(text.splitlines(), 1):
         if number in hidden or len(line) > 2000:
             continue
@@ -678,9 +693,10 @@ def _asks(rel: Path, text: str, until: date) -> tuple[list[Ask], int]:
         for model in models:
             if model.day <= until:
                 asks.append(Ask(f"{rel.as_posix()}:{number}", model))
-        if not models and quoted.search(line.encode()):
-            mentions += 1
-    return asks, mentions
+        if not models:
+            found = dict.fromkeys(m["name"] for m in named.finditer(line))
+            others += [Ask(f"{rel.as_posix()}:{number}", known()[name]) for name in found]
+    return asks, others
 
 
 def _doc_lines(text: str) -> set[int]:
@@ -919,9 +935,10 @@ def read(
     report = Report(today, today + timedelta(days=within))
     trees: dict[str, ast.Module] = {}
     for rel, text in _own_files(project, exclude):
-        asks, mentions = _asks(rel, text, report.until)
+        asks, others = _asks(rel, text, report.until)
         report.asks += asks
-        report.mentions += mentions
+        report.mentions += len({a.where for a in others})
+        report.named += [a for a in others if a.model.day <= report.until]
         if rel.suffix == ".py" and (tree := _parsed(text)):
             trees[rel.as_posix()] = tree
     sites, report.own_environment = _sites(project, environment)
@@ -1000,9 +1017,33 @@ def lines(report: Report, *, everything: bool = False) -> Iterator[str]:
             yield f"  {f.package} {f.version}  {model.name}, {model.when(today)}"
             yield f"      {c.path}:{c.line}{more}{aside}"
         yield ""
+    day = f"{report.until.day} {report.until:%B %Y}"
     if not report.asks and not report.calls and not now:
-        no = "Your files name no model" if report.not_installed else "No model"
-        yield f"{no} that goes away before {report.until.day} {report.until:%B %Y}."
+        if report.named:
+            yield f"I found no place that chooses a model that goes away before {day}."
+        else:
+            no = "Your files name no model" if report.not_installed else "No model"
+            yield f"{no} that goes away before {day}."
+        yield ""
+    if report.named:
+        count = len({a.where for a in report.named})
+        rest_of = "other " if report.asks else ""
+        yield (
+            f"{count} {rest_of}line{'s name' if count > 1 else ' names'} one that goes away, and I "
+            "cannot tell whether your code asks for it:"
+        )
+        by_name: dict[Model, list[str]] = defaultdict(list)
+        for a in report.named:
+            by_name[a.model].append(a.where)
+        told_of = sorted(by_name.items(), key=lambda x: x[0].order(today))
+        for model, wheres in told_of[:shown]:
+            listed = wheres[: max(shown // 2, 1)]
+            if len(wheres) > len(listed):
+                listed.append(f"{len(wheres) - len(listed)} more (--all)")
+            yield from textwrap.wrap(f"{model.name}: {', '.join(listed)}", 100, **_INDENT)
+        if len(told_of) > shown:
+            more_models = len(told_of) - shown
+            yield f"      and {more_models} more model{'s' * (more_models > 1)} (--all)"
         yield ""
     rest = sorted({f.package for f in report.falls_back if not f.loaded}, key=str.lower)
     if rest and not everything:

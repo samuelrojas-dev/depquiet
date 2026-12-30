@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.146.1] - 2026-12-29
+
+### Fixed
+- **`depquiet models` finds the model of each provider.** A program with `{"openai": "gpt-4o", "anthropic": ...}`, used when nobody
+  chooses a model, was not seen, and the report said "Your files name no model that goes away". OpenAI switches `gpt-4o` off on 14
+  January 2027.
+- **It does not say that your files name none when they do.** The lines that name a model that goes away, and that it cannot tell
+  whether your code uses, are now listed with their place, also in `--json` (`named`). They do not change the exit code.
+- In settings files (YAML, TOML, INI, `.env`) a name without quotes counts too.
+
 ## [0.146.0] - 2026-12-29
 
 ### Added
