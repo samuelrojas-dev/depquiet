@@ -492,6 +492,9 @@ That day says nothing, so depquiet says nothing about it.
 Some registries of countries have no public service that depquiet can ask (`.cn`, `.it`, `.jp`, `.ru`...). When DNS does not know such
 a domain either, the report names it at the end, for you to look. That does not change the exit code.
 
+Others only tell about a part of what they have: the one of `.uk` answers "not found" about its universities. So "not found" is
+not enough: depquiet asks DNS too, and says that nobody has a domain only when DNS does not know it either.
+
 ### The domains of Go modules
 
 The name of a Go module is an address. For `go.acme-old.dev/print`, Go asks `go.acme-old.dev` where the code is. When nobody renews

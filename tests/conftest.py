@@ -36,6 +36,7 @@ def _no_domain_lookups(request, monkeypatch):
     """``depquiet names`` in tests must not ask about domains: there, somebody has every one."""
     if request.node.get_closest_marker("live") is None:
         monkeypatch.setattr("depquiet.domains._lookup", lambda host: True)
+        monkeypatch.setattr("depquiet.domains._absent", lambda name: False)
         monkeypatch.setattr("depquiet.domains._fetch", lambda *a: b'{"services": []}')
         monkeypatch.setattr("depquiet.gomodules._fetch", lambda *a: None)
         monkeypatch.setattr("depquiet.gomodules._settings", dict)

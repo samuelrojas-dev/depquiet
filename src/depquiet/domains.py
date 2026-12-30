@@ -62,6 +62,7 @@ _NOT_THERE = {
     *(getattr(socket, name) for name in ("EAI_NONAME", "EAI_NODATA") if hasattr(socket, name)),
     *(11001, 11004),  # of Windows
 }
+_UNKNOWN = {getattr(socket, "EAI_NONAME", 11001), 11001}  # and not only without an address
 _LATER = timedelta(days=1)
 # Registries that changed their system, and wrote the day of the change as the one of the domains
 # that they had already. That day says nothing about a domain.
@@ -150,6 +151,9 @@ _SETTINGS = {".npmrc", ".yarnrc"}
 _HASH = {".html", ".htm", ".md", ".mdx", ".rst", ".js", ".ts", ".css"}  # there, # is no comment
 # In some countries a name has three words: acme.co.uk.
 _SECOND = re.compile(r"(?:co|com|net|org|gov|gob|gouv|edu|ac|sch|go|ne|or|nom|id|web|mil)", re.I)
+# There only a university, a school or a government gets a name, and it is not the registry of the
+# country that keeps the list: the one of .uk answers "not found" about cam.ac.uk.
+_CLOSED = re.compile(r"(?:ac|edu|gov|gob|gouv|go|govt|mil|sch|nhs|police)\.[a-z]{2}", re.I)
 # Nobody has to look at these.
 _KNOWN = {
     *("amazonaws.com", "anaconda.com", "anaconda.org", "apache.org", "apple.com", "astral.sh"),
@@ -289,6 +293,11 @@ class Registries(Registry):
         found: bool = self._ask(f"{host} A", lambda: _lookup(host))
         return found
 
+    def absent(self, name: str) -> bool:
+        """Whether DNS says that there is no such domain."""
+        found: bool = self._ask(f"{name} NS", lambda: _absent(name))
+        return found
+
     def services(self) -> dict[str, str]:
         found: dict[str, str] = self._ask("* services", _services)
         return found
@@ -315,9 +324,15 @@ def _services() -> dict[str, str]:
 def _domain(name: str, services: dict[str, str]) -> Domain | None:
     if (end := name.rpartition(".")[2]) not in services:
         return None
-    data = _fetch(f"{services[end]}domain/{name}", "application/rdap+json")
+    closed = _CLOSED.fullmatch(name.partition(".")[2])
+    try:
+        data = _fetch(f"{services[end]}domain/{name}", "application/rdap+json")
+    except Unanswered:
+        if closed:
+            return None
+        raise
     if data is None:
-        return Domain(free=True)
+        return None if closed else Domain(free=True)
     said = json.loads(data)
     states = {str(state).lower().replace(" ", "") for state in said.get("status") or ()}
     days = {}
@@ -346,6 +361,21 @@ def _lookup(host: str) -> bool:
     except (OSError, UnicodeError) as e:
         raise Unanswered(str(e)) from e
     return True
+
+
+def _absent(name: str) -> bool:
+    """Whether DNS says that there is no such domain, and not only that it has no address."""
+    try:
+        socket.getaddrinfo(name, 443, type=socket.SOCK_STREAM)
+    except socket.gaierror as e:
+        if e.errno in _UNKNOWN:
+            return True
+        if e.errno in _NOT_THERE:
+            return False
+        raise Unanswered(str(e)) from e
+    except (OSError, UnicodeError) as e:
+        raise Unanswered(str(e)) from e
+    return False
 
 
 def registered(host: str) -> str:
@@ -496,8 +526,12 @@ def find(
             continue
         if said is None:
             if len(name.rpartition(".")[2]) == 2:  # the others are not for the internet
-                out.doubt += [name] if name in lost else []
+                out.doubt += [name] if name in lost and _is_absent(who, name) else []
                 out.unknown += [name] if name in unsure or not works else []
+            continue
+        if said.free and not (free := _is_free(who, name, works)):
+            # DNS knows the domain, so its registry does not tell about all that it has.
+            out.unknown += [name] if free is None else []
             continue
         gone = said.free or said.late
         if gone and (where := tuple(code.get(name) or talks.get(name) or ())):
@@ -516,6 +550,24 @@ def find(
         out.later = [Later(name, tuple(code[name]), dated[name]) for name in newer]
     out.not_told = sorted(set(out.not_told))
     return out
+
+
+def _is_free(who: Registries, name: str, works: bool) -> bool | None:
+    """Whether nobody has a domain that its registry does not find. None when it cannot be known.
+
+    The registries of some countries only tell about a part of their domains, so DNS has to agree.
+    Without DNS, only the others are sure: they have to answer about each domain that they have.
+    """
+    if not works:
+        return True if len(name.rpartition(".")[2]) > 2 else None
+    return _is_absent(who, name)
+
+
+def _is_absent(who: Registries, name: str) -> bool | None:
+    """Whether DNS says that there is no such domain, None when it did not answer."""
+    with suppress(Unanswered):
+        return who.absent(name)
+    return None
 
 
 def _older(
