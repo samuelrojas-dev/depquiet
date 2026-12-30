@@ -35,6 +35,7 @@ from depquiet.corrections import (
     Correction,
     correction_lines,
     with_go_imports,
+    without_alerts,
     without_test_browsers,
 )
 from depquiet.corrections import check as check_corrections
@@ -1657,6 +1658,7 @@ Python projects need pip-audit (pip install pip-audit) or uv; npm projects need 
     if not args.no_corrections:
         locked = in_lockfiles + parse_runtimes(args.path) + in_sbom
         corrections = without_test_browsers(check_corrections(locked), args.path, locked)
+        corrections = without_alerts(corrections, (tr.vuln for tr in result.results), locked)
         corrections = with_go_imports(corrections, args.path)
         notices.extend(correction_lines(corrections))
         result.alerted |= {package_key(c.package, c.ecosystem) for c in corrections}
@@ -2057,7 +2059,9 @@ def _alerts_of(result: ScanResult, tool: str) -> ScanResult:
     """``result`` with only the alerts of the lockfile that ``tool`` changes: a crate or a gem
     can have the name of a Python or npm package."""
     if "+" not in result.package_manager:
-        return result
+        registry = "npm" if tool == "npm" else "PyPI"
+        own = [r for r in result.results if r.vuln.registry in ("", registry)]
+        return result if len(own) == len(result.results) else replace(result, results=own)
     managers = {"npm"} if tool == "npm" else {"pip", "uv", "poetry"}
     own = [r for r in result.results if r.vuln.package_manager in managers]
     return replace(result, results=own)
@@ -2182,6 +2186,7 @@ def _print_json(
         entry: dict[str, Any] = {
             # Only in a report that merges ecosystems ("npm+pip"): who reported it.
             **({"package_manager": tr.vuln.package_manager} if tr.vuln.package_manager else {}),
+            **({"ecosystem": tr.vuln.ecosystem} if tr.vuln.ecosystem else {}),
             "cve": tr.vuln.cve,
             "package": tr.vuln.package,
             "version": tr.vuln.version,

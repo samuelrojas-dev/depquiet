@@ -42,7 +42,13 @@ from pathlib import Path
 from typing import Any
 
 from depquiet import applications, bunlock, elsewhere, malware
-from depquiet.models import Severity, Vulnerability, short_title
+from depquiet.models import (
+    Severity,
+    Vulnerability,
+    package_key,
+    same_registry,
+    short_title,
+)
 from depquiet.scanners import ScanError, is_tooling_requirements, requirement_files
 
 _OSV_BATCH_URL = "https://api.osv.dev/v1/querybatch"
@@ -703,19 +709,27 @@ def _vkey(version: str) -> tuple[Any, ...] | None:
     return (tuple(parts), 0 if pre else 1, int(patch[1]) if patch else 0)
 
 
-def _extract_fix_version(vuln_data: dict[str, Any], package_name: str, installed: str = "") -> str:
+def _extract_fix_version(
+    vuln_data: dict[str, Any], package_name: str, installed: str = "", ecosystem: str = ""
+) -> str:
     """The release that fixes ``installed``, from OSV affected[].ranges[].events[].
 
     An advisory has one range per release branch (kyverno: 1.16 fixed in 1.16.4, 1.17
     in a 1.17 release). The fix is the one of the range that holds ``installed``; else
     the lowest fixed release above it; else nothing, never a release below it (the
     first range's fix used to be shown, "update to 1.16.4" for kyverno 1.17.1).
+
+    With ``ecosystem``, the ranges for a package of that name in another registry do not count
+    (npm's fix used to be shown for PyPI's langsmith: "update to 0.5.19", not 0.7.31), and
+    ``flask_cors`` is ``flask-cors``.
     """
     fixes: list[str] = []
     key = _vkey(installed) if installed else None
     for affected in vuln_data.get("affected", []):
         pkg = affected.get("package", {})
-        if pkg.get("name", "").lower() != package_name.lower():
+        if not same_registry(pkg, ecosystem) or package_key(
+            pkg.get("name", ""), ecosystem
+        ) != package_key(package_name, ecosystem):
             continue
         for range_info in affected.get("ranges", []):
             low: tuple[Any, ...] | None = None
@@ -883,10 +897,10 @@ def parse_osv_response(
     for i, result in enumerate(results_list):
         if i >= len(packages):
             break
-        pkg_name, pkg_version, _ecosystem = packages[i]
+        pkg_name, pkg_version, ecosystem = packages[i]
 
         for osv_vuln in result.get("vulns", []):
-            outside = github_end(osv_vuln, pkg_name, pkg_version)
+            outside = github_end(osv_vuln, pkg_name, pkg_version, ecosystem)
             vuln_id = osv_vuln.get("id", "")
 
             # Prefer CVE alias over OSV ID
@@ -896,7 +910,8 @@ def parse_osv_response(
                     cve = alias
                     break
 
-            key = f"{cve}:{pkg_name}"
+            key = f"{cve}:{ecosystem}:{pkg_name}"
+            named = [vuln_id, *osv_vuln.get("aliases", [])]
             # One alert per CVE and package. A record or a locked version that GitHub's own
             # range does cover replaces one that it leaves out, never the other way round.
             if key in found and (outside or not found[key].outside_range):
@@ -907,8 +922,7 @@ def parse_osv_response(
             title = summary or short_title(details, 200) or cve
 
             measured = osv_severity(osv_vuln)
-            fix_version = _extract_fix_version(osv_vuln, pkg_name, pkg_version)
-            named = [vuln_id, *osv_vuln.get("aliases", [])]
+            fix_version = _extract_fix_version(osv_vuln, pkg_name, pkg_version, ecosystem)
             bad = malware.marked(named, malware.weaknesses(osv_vuln), summary)
             if bad and malware.placeholder(pkg_version):
                 continue
@@ -942,8 +956,10 @@ def parse_osv_response(
                 severity_known=measured is not None,
                 outside_range=outside,
                 malware=bad,
-                every_release=bad and malware.every_release(osv_vuln, pkg_name),
+                every_release=bad and malware.every_release(osv_vuln, pkg_name, ecosystem),
                 aliases=[i for i in named if i != cve] if bad else [],
+                ecosystem=ecosystem,
+                advisory_ids=named,
             )
 
     return list(found.values())
@@ -1037,14 +1053,14 @@ class OsvScanner:
             )
         alerts = osv_alerts(packages, apps)
         # Malware is in a registry's release. A repository of that name is something else.
-        apart = {p[:2] for p in packages} - {
-            p[:2] for p in parse_lockfiles(project, only=only, released=True)
-        }
-        alerts = [a for a in alerts if not (a.malware and (a.package, a.version) in apart)]
-        holders = {(name, version): _holder(project, eco) for name, version, eco in packages}
+        apart = set(packages) - set(parse_lockfiles(project, only=only, released=True))
+        alerts = [
+            a for a in alerts if not (a.malware and (a.package, a.version, a.ecosystem) in apart)
+        ]
+        holders = {pkg: _holder(project, pkg[2]) for pkg in packages}
         files = {app.title: app.file for app in apps if (project / app.file).is_file()}
         for vuln in alerts:
-            vuln.manifest = holders.get((vuln.package, vuln.version)) or files.get(
+            vuln.manifest = holders.get((vuln.package, vuln.version, vuln.ecosystem)) or files.get(
                 vuln.application, ""
             )
         return alerts

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sys
 import textwrap
+from collections import Counter
 from typing import Any
 
 from depquiet import malware
@@ -300,10 +301,13 @@ def _print_by_package(action: list[Any]) -> None:
     One upgrade per package clears all its alerts, so twenty tornado alerts
     are one line of the plan; listed one by one they pushed it off the screen.
     """
-    groups: dict[str, list[Any]] = {}
+    groups: dict[tuple[str, str], list[Any]] = {}
     for r in action:
-        groups.setdefault(r.vuln.package, []).append(r)
-    for package, rows in groups.items():
+        groups.setdefault((r.vuln.package, r.vuln.registry), []).append(r)
+    names = Counter(package for package, _ in groups)
+    for (package, registry), rows in groups.items():
+        # The gem brotli and PyPI's are two packages, each with its own fixed release.
+        which = f" ({registry})" if names[package] > 1 and registry else ""
         ids = [r.vuln.cve for r in rows]
         # npm audit's fix for a transitive package is often a version of the parent
         # that pulls it in: name that package, or "update to 0.5.4" reads as a
@@ -322,7 +326,7 @@ def _print_by_package(action: list[Any]) -> None:
         noun = _count(len(rows), "alert")
         kev = [r.vuln.cve for r in rows if getattr(r, "kev_entry", None) is not None]
         kev_str = f"  {_c(_RED, 'KNOWN EXPLOITED: ' + ', '.join(kev))}" if kev else ""
-        print(f"   {_c(_RED, '•')} {package}  {noun}{fix_str}{kev_str}")
+        print(f"   {_c(_RED, '•')} {package}{which}  {noun}{fix_str}{kev_str}")
         print(f"     {_c(_DIM, first_items(ids, 4))}")
         for origin in sorted({r.vuln.locked_from for r in rows if r.vuln.locked_from}):
             print(f"     {_c(_DIM, f'from {origin}: update it there')}")

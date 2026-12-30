@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.145.1] - 2026-12-29
+
+### Fixed
+- **The fixed release of the right registry.** Some advisories name the same word in two registries: `langsmith` is in PyPI and in
+  npm. For a Python project with `langsmith` 0.5.0 locked, `depquiet` could say "update to 0.5.19", which is npm's; PyPI's is 0.7.31.
+  It happened when the alerts came from OSV.dev, as in a `poetry.lock` without `pip-audit`.
+- **Two packages with one name are two alerts.** With PyPI's `brotli` and the Ruby gem `brotli` in the same project, one of them
+  could be left out of the report. Each one now has its line, with its registry and its own fixed release.
+- A `requirements.txt` that writes `flask_cors` got its alerts without the fixed release, because the advisories write `flask-cors`.
+- **"Your scanner does not report it" is checked against your scan.** Since 2026-12-29 GitHub's advisory about Brotli names
+  `pyarrow` and the gem, after [a correction found with depquiet](https://github.com/github/advisory-database/pull/13197), and
+  `brotli4j` has its own. `depquiet` kept saying that no advisory named them. They leave its list, and from now on a notice ends when
+  the scan already has that alert.
+
+### Changed
+- In `--json`, an alert from OSV.dev says the registry of the package, in `ecosystem`.
+
 ## [0.145.0] - 2026-12-29
 
 ### Added

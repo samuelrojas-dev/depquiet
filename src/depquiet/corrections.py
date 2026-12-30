@@ -59,6 +59,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
+from depquiet.models import Vulnerability, same_registry
 from depquiet.rangecheck_locks import covered, version_key, vkey
 
 _PNPM_RUNTIME = "pnpm runtime"  # as parsers.osv names what pnpm locks as ``node@runtime:``
@@ -100,6 +101,17 @@ class Correction:
     program: str = ""  # for "bundled_program", "node_runtime" and "browser", the program
     # The day CISA listed it as used in real attacks, for the last four kinds; "" if it is not.
     exploited: str = ""
+
+    def said_by(self, vuln: Vulnerability) -> bool:
+        """Whether this alert of the scan already says it."""
+        if self.id not in (*vuln.ids, *vuln.advisory_ids) or normalize(
+            self.ecosystem, vuln.package
+        ) != normalize(self.ecosystem, self.package):
+            return False
+        # An alert has one of the locked versions. It is enough when the claim is that no advisory
+        # names the package, and not when it is that a range leaves this release out.
+        names_none = bool(self.named) and self.kind in ("unnamed_package", "chromium", "browser")
+        return names_none or vuln.version.removeprefix("v") == self.version
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -305,7 +317,7 @@ def _satisfies(bound: str, version: str, ecosystem: str = "") -> bool:
     return True
 
 
-def github_end(record: dict[str, Any], name: str, version: str) -> str:
+def github_end(record: dict[str, Any], name: str, version: str, ecosystem: str = "") -> str:
     """The bound (``< 6.0.0``) by which GitHub leaves out a version its OSV record flags.
 
     GitHub's OSV export has no event for "affected below 6.0.0, no patched release": it writes
@@ -318,6 +330,8 @@ def github_end(record: dict[str, Any], name: str, version: str) -> str:
         package = entry.get("package") or {}
         eco = str(package.get("ecosystem", "")).split(":")[0]
         if normalize(eco, str(package.get("name", ""))) != normalize(eco, name):
+            continue
+        if not same_registry(package, ecosystem):
             continue
         if not covered([entry], version):
             continue
@@ -795,6 +809,32 @@ def _bundled(pins: Iterable[tuple[str, str, str]]) -> list[Correction]:
 
 def _registry_name(package: dict[str, str]) -> str:
     return f"{package['name']} ({package['ecosystem']})"
+
+
+def without_alerts(
+    found: list[Correction],
+    vulns: Iterable[Vulnerability],
+    packages: Iterable[tuple[str, str, str]],
+) -> list[Correction]:
+    """``found`` without what the scan already reports.
+
+    The lists come with depquiet, and an advisory can be corrected between two releases: GitHub
+    added ``pyarrow`` to the one of CVE-2026-111497, and "your scanner does not report it" was
+    false from that day on.
+    """
+    vulns = list(vulns)
+    registries: dict[str, set[str]] = {}
+    for name, _, ecosystem in packages:
+        registries.setdefault(name.lower(), set()).add(ecosystem)
+
+    def reported(c: Correction) -> bool:
+        # A report from another tool may not say the registry: it is clear when only one has it.
+        only = len(registries.get(c.package.lower(), ())) < 2
+        return any(
+            (v.registry == c.ecosystem or (not v.registry and only)) and c.said_by(v) for v in vulns
+        )
+
+    return [c for c in found if not reported(c)]
 
 
 def with_go_imports(found: list[Correction], project: Path) -> list[Correction]:

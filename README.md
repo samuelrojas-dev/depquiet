@@ -410,7 +410,7 @@ Runs locally, no account, MIT. All inputs: [Supported inputs](https://github.com
   vulnerabilities". PyPI's `nodejs-wheel-binaries` and `playwright` carry it too. It also finds [62 Chromium bugs used
   in real attacks](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/electron.md) in the Electron you lock,
   59 of them in no advisory that names it, the same bugs in [the browser your Playwright or Puppeteer
-  installs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/browsers.md), and [exploited code in 23
+  installs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/browsers.md), and [exploited code in 20
   packages](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/unnamed-packages.md) whose advisory names
   another one, such as `spring-cloud-gateway-server`.
 - **[PHP applications, by the name their advisories

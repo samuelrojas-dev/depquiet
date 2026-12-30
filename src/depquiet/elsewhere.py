@@ -29,6 +29,7 @@ from depquiet.models import (
     NotChecked,
     Severity,
     Vulnerability,
+    same_registry,
     strip_control,
 )
 
@@ -571,7 +572,11 @@ def _may_lack(e: Elsewhere, record: Record, registry: LockSources) -> bool:
 
     affected = record.get("affected") or []
     about = [str((a.get("package") or {}).get("name", "")).lower() for a in affected]
-    entries = [a for a, name in zip(affected, about, strict=True) if name == e.package.lower()]
+    entries = [
+        a
+        for a, name in zip(affected, about, strict=True)
+        if name == e.package.lower() and same_registry(a.get("package"), e.ecosystem)
+    ]
     if record.get("withdrawn") or not entries or e.fork.lower() in about:
         return False  # an advisory that names the fork itself is compared with its version
     if not (e.fork or e.branch or e.moving):

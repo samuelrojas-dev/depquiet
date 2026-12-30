@@ -52,18 +52,17 @@ def found(name: str, version: str, ecosystem: str = "Maven") -> list[Correction]
         ("Marimo_Base", "0.22.5", "PyPI", "0.23.0"),
         ("marimo-base", "0.23.0", "PyPI", None),
         ("langflow-base", "0.8.4", "PyPI", "0.9.0"),
-        # The exploited Brotli decoder, compiled into packages in three registries.
-        ("pyarrow", "0.13.0", "PyPI", None),  # Brotli 0.6.0, older than the bug
-        ("pyarrow", "26.0.0", "PyPI", "26.0.1"),
-        ("pyarrow", "26.0.1", "PyPI", None),
+        # The exploited Brotli decoder, compiled into other packages.
+        ("PyMuPDF", "1.25.5", "PyPI", None),  # without Brotli
         ("PyMuPDF", "1.27.2.3", "PyPI", "1.28.0"),
         ("PyMuPDF", "2.0", "PyPI", None),  # says Brotli 1.2.0, with the fix applied
         ("curl_cffi", "0.5.10", "PyPI", "0.17.0"),  # in another library than later releases
         ("pycurl", "7.45.4", "PyPI", None),  # the one release in between without Brotli
         ("pycurl", "7.45.7", "PyPI", "7.49.0"),
-        ("brotli", "0.9.0", "RubyGems", "0.9.1"),
-        ("brotli", "0.9.1", "RubyGems", None),
-        ("com.aayushatharva.brotli4j:brotli4j", "1.23.0", "Maven", "1.24.0"),
+        # GitHub names these since 2026-12-29, so every scanner reports them.
+        ("pyarrow", "26.0.0", "PyPI", None),
+        ("brotli", "0.9.0", "RubyGems", None),
+        ("com.aayushatharva.brotli4j:brotli4j", "1.23.0", "Maven", None),
     ],
 )
 def test_a_release_with_the_code_and_the_next_one_without(name, version, ecosystem, upgrade):
