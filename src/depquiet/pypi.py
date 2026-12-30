@@ -165,10 +165,10 @@ class Registry:
             raise self._known[key]
         return self._known[key]
 
-    def many(self, ask: Callable[..., Any], questions: Iterable[tuple[str, ...]]) -> None:
+    def many(self, ask: Callable[..., Any], questions: Iterable[tuple[Any, ...]]) -> None:
         """Ask many things at the same time. The answers are kept."""
 
-        def one(question: tuple[str, ...]) -> None:
+        def one(question: tuple[Any, ...]) -> None:
             with suppress(Unanswered):
                 ask(*question)
 

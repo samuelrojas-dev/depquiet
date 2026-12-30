@@ -489,6 +489,33 @@ It needs the history of the project, and only looks at the domains that you take
 Some registries of countries have no public service that depquiet can ask (`.cn`, `.it`, `.jp`, `.ru`...). When DNS does not know such
 a domain either, the report names it at the end, for you to look. That does not change the exit code.
 
+### The domains of Go modules
+
+The name of a Go module is an address. For `go.acme-old.dev/print`, Go asks `go.acme-old.dev` where the code is. When nobody renews
+that domain, nothing breaks: the mirror of Go keeps the releases that somebody asked for before. So nobody notices, and whoever
+registers it next can publish the next release.
+
+```
+These modules of Go have a domain that is free, that expired, or that is newer than them:
+  go.acme-old.dev/print v0.9.2  go.mod:12
+      Somebody registered acme-old.dev on 14 March 2025, and the release that you use is older (10
+      February 2020). It can be the same people, who let it go and took it back, and that cannot be
+      seen from outside.
+The name of a Go module is an address, and Go asks it where the code is. What you use today is safe:
+the mirror of Go keeps it, and go.sum has its hash. The next release is not. Whoever has the domain
+can publish one, and `go get -u` and the bots that send updates take it without a warning. Look
+whether the authors have a new name for it, or write a `replace` with the repository where the code
+is. If you know whose the domain is, use --accept.
+```
+
+The way out that always works is the repository, if it is still there: `replace go.acme-old.dev/print => github.com/acme-old/print
+v0.9.2`. Then Go never asks that domain. depquiet knows it, and stops saying it.
+
+It reads every `go.mod` of the project, with the modules that your modules bring, which are there too since Go 1.17. For each domain it
+asks DNS and its registry. When the domain was registered after September 2019, when the mirror of Go began, it also asks
+`proxy.golang.org` for the day of the release that you use, as `go` does. Modules that match `GOPRIVATE`, `GONOPROXY` or `GONOSUMDB`, also
+the ones that you wrote with `go env -w`, are not told to anybody.
+
 ## Your packages that are not published yet
 
 A new package is in your repository long before its first release, with its name. Whoever reads it can take that name on PyPI or
@@ -737,8 +764,8 @@ depquiet names --fix                 # write the new addresses of GitHub in your
 | Exit code | |
 |:--|:--|
 | `0` | PyPI and npm have every name that you ask for, none of the packages is almost empty, was taken after you or is malware, every account of GitHub is there and is older than its address in your files, and somebody has every domain that you take code from or ask |
-| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today, an address of GitHub whose account is not there or is newer than your file, or a domain that nobody has, that expired, or that was registered after your file had it |
-| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git, GitHub, OSV.dev, DNS or the registry of a domain did not answer, a file cannot be read, or there is nothing to look at |
+| `1` | there is one that they do not have, that is almost empty, that somebody took after you, that npm took away as malware, or that brings malware today, an address of GitHub whose account is not there or is newer than your file, or a domain that nobody has, that expired, or that was registered after your file had it, or after the release of the Go module that you use |
+| `2` | none among those that it could check, and there is something that it could not: there was no answer about a name, git, GitHub, OSV.dev, DNS, the registry of a domain or the mirror of Go did not answer, a file cannot be read, or there is nothing to look at |
 
 What it could not check is listed as `NOT CHECKED`.
 
@@ -769,6 +796,8 @@ What it could not check is listed as `NOT CHECKED`.
   (`acme.s3.amazonaws.com`). An address in parts, or with a variable in the host. What the code of your installed packages asks. A
   domain that the registry keeps for itself looks like one that nobody has. And a comment, also the one at the top of a script
   that says how to run it.
+- For Go modules: a release that the new owner of the domain made, if you use it already. The `replace` lines of a `go.work`, and the
+  modules that are only in a `go.sum`. And whether the domain still sends to the same repository, because it opens no page of it.
 - For the code of your packages: the ones that are not installed in the project, the ones of Yarn's Plug'n'Play, which are in zip
   files, compiled programs, and whether somebody took the name of an account after the release of a package.
 - An account of GitHub that got the name later but is older than your file: somebody can give a free name to an account that they
