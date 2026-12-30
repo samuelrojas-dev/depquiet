@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.148.0] - 2026-12-30
+
+### Added
+- **`depquiet names` looks at the domains of your Go modules.** The name of a Go module is an address: for `go.acme-old.dev/print`, Go
+  asks `go.acme-old.dev` where the code is. When its authors do not renew the domain, nothing breaks, because the mirror of Go keeps the
+  old releases. Then somebody else registers it, and can publish the next one, which `go get -u` and the bots that send updates take
+  without a warning. depquiet reads every `go.mod` and says which modules have a domain that is free, that expired, or that was
+  registered after the release that you use. Private modules (`GOPRIVATE`) are not told to anybody. See
+  [docs/names.md](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md#the-domains-of-go-modules).
+
+### Fixed
+- A domain that its owner only renewed is not reported as registered later. Some registries, such as the one of `.as`, write the
+  day of a renewal as another registration.
+
 ## [0.147.1] - 2026-12-29
 
 ### Added

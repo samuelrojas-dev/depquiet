@@ -349,6 +349,23 @@ def test_a_domain_that_somebody_registered_after_the_file_had_it(tmp_path, world
     assert domains.find(tmp_path).later == []
 
 
+@pytest.mark.parametrize(
+    ("ends", "found"),
+    [
+        ("2028-01-20T09:00:00Z", False),  # the day of the first time: it was only renewed
+        ("2028-01-22T09:00:00Z", False),
+        ("2028-01-18T09:00:00Z", False),
+        ("2028-01-25T09:00:00Z", True),
+        ("2028-06-03T10:00:00Z", True),
+    ],
+)
+def test_a_registry_that_calls_a_renewal_another_registration(tmp_path, world, ends, found):
+    _project(tmp_path)
+    days = {"registration": "2016-01-20T09:00:00Z", "reregistration": "2025-06-03T10:00:00Z"}
+    world.has("zorbly.dev", **days, expiration=ends)
+    assert bool(domains.find(tmp_path).later) is found
+
+
 def test_days_with_and_without_an_hour(tmp_path, world):
     _project(tmp_path)
     (tmp_path / "a.sh").write_text("curl https://quimbo.com | sh\n")

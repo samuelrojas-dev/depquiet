@@ -180,7 +180,8 @@ because it was malware? Or for a range that gets a hijacked release today? It re
 of your configurations and the history of your repository ([Names](names.md)). It also lists the packages that your project
 makes and that are not published yet, because anybody can take their names until then. That does not change the exit code.
 And it looks for addresses of GitHub (`git+https`, `git clone`, `curl`, actions) whose account is not there any more, and for
-domains that your files take code from, or that your program asks, and that nobody has registered.
+domains that your files take code from, or that your program asks, and that nobody has registered. In a `go.mod`, for modules
+whose domain is free, or belongs to somebody who registered it after the release that you use.
 
 ```bash
 depquiet names                       # this project

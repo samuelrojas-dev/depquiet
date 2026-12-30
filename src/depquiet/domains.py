@@ -20,6 +20,10 @@ A domain of the first kind that somebody has is asked about too. When it was reg
 project had the address, it is not the one that was there: somebody took it, or its owner let it go
 and took it back.
 
+3. The names of Go modules that are a domain of their own, in a ``go.mod``. Go asks that domain
+   where the code is (see ``gomodules``). A domain that was registered after the release that the
+   project uses is not the one that the release came from.
+
 It opens no page of any of them.
 """
 
@@ -37,7 +41,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
-from depquiet import incode
+from depquiet import gomodules, incode
 from depquiet.filters.reachability import _source_files
 from depquiet.installcommands import _BARE, _FOR_TESTS, _IMAGE, _LARGEST, _WRITTEN, is_left_out
 from depquiet.pypi import Registry, Unanswered, _fetch
@@ -59,6 +63,7 @@ _NOT_THERE = {
     *(11001, 11004),  # of Windows
 }
 _LATER = timedelta(days=1)
+_YEAR = 365.2425  # days
 _COPIES = 20  # files that have the same address
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _ABOVE = 6  # lines above an address that say what it is
@@ -218,14 +223,41 @@ class Later:
         return {"name": self.name, "where": list(self.where), "registered": day}
 
 
+@dataclass(frozen=True)
+class OfModules:
+    """The domain of some Go modules of the project, which is not of who made them any more."""
+
+    name: str
+    modules: tuple[gomodules.Module, ...]
+    who: Domain
+    made: date | None = None  # the release that the project uses, when it is older than the domain
+
+    def to_dict(self) -> dict[str, Any]:
+        """``state`` is "nobody", "expired" or "registered later"."""
+        ended = self.who.expired if self.who.late else None
+        since = self.who.since if self.made else None
+        return {
+            "name": self.name,
+            "modules": [
+                {"module": m.path, "release": m.version, "where": m.where} for m in self.modules
+            ],
+            "state": "registered later" if self.made else "expired" if self.who.late else "nobody",
+            "expired": ended.isoformat() if ended else None,
+            "registered": since.date().isoformat() if since else None,
+            "release_made": self.made.isoformat() if self.made else None,
+        }
+
+
 @dataclass
 class Found:
     nobodys: list[Nobodys] = field(default_factory=list)
     later: list[Later] = field(default_factory=list)
+    of_modules: list[OfModules] = field(default_factory=list)
     doubt: list[str] = field(default_factory=list)  # DNS has no such domain, and its registry
     #                                                 does not say whether somebody has it
     unknown: list[str] = field(default_factory=list)  # there was no answer about these
     undated: list[str] = field(default_factory=list)  # git did not answer about these
+    not_told: list[str] = field(default_factory=list)  # nor the mirror of Go about these modules
     asked: int = 0
 
 
@@ -246,6 +278,12 @@ class Registries(Registry):
 
     def services(self) -> dict[str, str]:
         found: dict[str, str] = self._ask("* services", _services)
+        return found
+
+    def made(self, module: gomodules.Module) -> datetime | None:
+        """When a release of a Go module was made."""
+        key = f"{module.path} {module.version}"
+        found: datetime | None = self._ask(key, lambda: gomodules.made(module))
         return found
 
 
@@ -276,8 +314,20 @@ def _domain(name: str, services: dict[str, str]) -> Domain | None:
             days[event["eventAction"]] = day if day.tzinfo else day.replace(tzinfo=UTC)
     late = bool(states & {"redemptionperiod", "pendingdelete"}) and "pendingrestore" not in states
     ended = days.get("expiration")
-    since = days.get("reregistration") or days.get("registration")
+    since, again = days.get("registration"), days.get("reregistration")
+    if again and not (since and ended and _same_day(since, ended)):
+        since = again
     return Domain(late=late, expired=ended.date() if ended else None, since=since)
+
+
+def _same_day(since: datetime, ended: datetime) -> bool:
+    """Whether a domain ends on the day of the year when it was first registered.
+
+    Then nobody lost it: some registries, such as the one of .as, also write "reregistration" when
+    its owner renews it.
+    """
+    apart = (ended - since).days % _YEAR
+    return min(apart, _YEAR - apart) < 3
 
 
 def _lookup(host: str) -> bool:
@@ -403,6 +453,12 @@ def find(
     code: dict[str, dict[str, None]] = defaultdict(dict)
     talks: dict[str, dict[str, None]] = defaultdict(dict)
     hosts: dict[str, set[str]] = defaultdict(set)
+    modules: dict[str, list[gomodules.Module]] = defaultdict(list)
+    for module in gomodules.in_project(project, exclude):
+        name = registered(module.host)
+        if not {name, module.host, module.path.lower()} & fine and not _is_shown(module.host):
+            modules[name].append(module)
+            hosts[name].add(module.host)
     for host, places in in_project(project, exclude).items():
         name = registered(host)
         if name in fine or host in fine:
@@ -421,7 +477,7 @@ def find(
     unsure = {
         n for n, some in hosts.items() if n not in lost and None in {_known(who, h) for h in some}
     }
-    asked = sorted({*code, *lost, *unsure} if works else hosts)
+    asked = sorted({*code, *modules, *lost, *unsure} if works else hosts)
     if asked:
         who.many(who.services, ((),))  # once, before the others need it
     who.many(who.about, ((name,) for name in asked))
@@ -436,18 +492,42 @@ def find(
             if len(name.rpartition(".")[2]) == 2:  # the others are not for the internet
                 out.doubt += [name] if name in lost else []
                 out.unknown += [name] if name in unsure or not works else []
-        elif said.free or said.late:
-            where = tuple(code.get(name) or talks[name])
+            continue
+        gone = said.free or said.late
+        if gone and (where := tuple(code.get(name) or talks.get(name) or ())):
             out.nobodys.append(Nobodys(name, where, name in code, said.late, said.expired))
         elif name in code and said.since:
             dated[name] = said.since
+        if gone and name in modules:
+            out.of_modules.append(OfModules(name, tuple(modules[name]), said))
+        elif name in modules and said.since and said.since > gomodules.SINCE:
+            _older(who, name, modules[name], said, out)
     try:
         newer = list(_later(dated, code, history or History(project)))
     except TimeoutError:
         out.undated = sorted(dated)
     else:
         out.later = [Later(name, tuple(code[name]), dated[name]) for name in newer]
+    out.not_told = sorted(set(out.not_told))
     return out
+
+
+def _older(
+    who: Registries, name: str, modules: list[gomodules.Module], said: Domain, out: Found
+) -> None:
+    """The modules whose release was there before somebody registered their domain."""
+    who.many(who.made, ((module,) for module in modules))
+    older: dict[gomodules.Module, datetime] = {}
+    for module in modules:
+        try:
+            made = who.made(module)
+        except Unanswered:
+            out.not_told.append(module.path)
+            continue
+        if made and said.since and made < said.since - _LATER:
+            older[module] = made
+    if older:
+        out.of_modules.append(OfModules(name, tuple(older), said, max(older.values()).date()))
 
 
 def _known(who: Registries, host: str) -> bool | None:
@@ -492,6 +572,28 @@ def what(one: Nobodys) -> str:
         return f"The registry of .{end} says that nobody has it."
     text = f"It expired{f' on {_day(one.expired)}' if one.expired else ''}, and nobody renewed it. "
     return f"{text}Its owner can still get it back for some days. Then anybody can register it."
+
+
+OF_MODULES = (
+    "The name of a Go module is an address, and Go asks it where the code is. What you use today "
+    "is safe: the mirror of Go keeps it, and go.sum has its hash. The next release is not. Whoever "
+    "has the domain can publish one, and `go get -u` and the bots that send updates take it "
+    "without a warning. Look whether the authors have a new name for it, or write a `replace` "
+    "with the repository where the code is. If you know whose the domain is, use --accept."
+)
+
+
+def of_modules(one: OfModules) -> str:
+    """What is wrong with the domain of some modules."""
+    if one.made is None or one.who.since is None:
+        return what(Nobodys(one.name, (), True, one.who.late, one.who.expired))
+    many = len(one.modules) > 1
+    return (
+        f"Somebody registered {one.name} on {_day(one.who.since.date())}, and the "
+        f"{'releases' if many else 'release'} that you use {'are' if many else 'is'} older "
+        f"({_day(one.made)}{' the last one' if many else ''}). It can be the same people, who let "
+        "it go and took it back, and that cannot be seen from outside."
+    )
 
 
 def later(one: Later) -> str:

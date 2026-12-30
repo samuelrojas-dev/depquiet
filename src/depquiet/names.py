@@ -220,7 +220,7 @@ class Report:
     def found(self) -> bool:
         found = (self.held, self.asks, self.says, self.parts, self.bare, self.taken, self.pulled)
         addresses = (self.hub.nobodys, self.hub.later, self.web.nobodys, self.web.later)
-        return any(found) or any(addresses) or bool(self.brings)
+        return any(found) or any(addresses) or bool(self.web.of_modules or self.brings)
 
     @property
     def holders(self) -> list[Holder]:
@@ -242,7 +242,8 @@ class Report:
     @property
     def complete(self) -> bool:
         lost = (self.unknown, self.unread, self.undated, self.unlisted)
-        return not any((*lost, self.hub.unknown, self.web.unknown)) and self.looked
+        web = (self.web.unknown, self.web.not_told)
+        return not any((*lost, self.hub.unknown, *web)) and self.looked
 
     @property
     def looked(self) -> bool:
@@ -333,7 +334,9 @@ class Report:
             "github_repositories_asked": self.hub.asked,
             "domains_not_there": [one.to_dict() for one in self.web.nobodys],
             "domains_registered_later": [one.to_dict() for one in self.web.later],
+            "domains_of_go_modules": [one.to_dict() for one in self.web.of_modules],
             "domains_not_checked": self.web.unknown,
+            "go_modules_not_checked": self.web.not_told,
             "domains_whose_registry_does_not_say": self.web.doubt,
             "domains_asked": self.web.asked,
             "not_published_yet": [asked(a) for a in self.new],
@@ -1269,6 +1272,21 @@ def lines(report: Report) -> Iterator[str]:
             0,
         )
         yield ""
+    if report.web.of_modules:
+        yield from _wrap(
+            "These modules of Go have a domain that is free, that expired, or that is newer than "
+            "them:",
+            0,
+        )
+        for gone in report.web.of_modules:
+            places: dict[str, list[str]] = defaultdict(list)
+            for module in gone.modules:
+                places[f"{module.path} {module.version}"].append(module.where)
+            for module_name, where in places.items():
+                yield from _wrap(f"{module_name}  {_some(where)}", 2)
+            yield from _wrap(domains.of_modules(gone))
+        yield from _wrap(domains.OF_MODULES, 0)
+        yield ""
     if report.parts:
         yield "npm installs these by itself with your packages, and it does not have them:"
         by: dict[tuple[str, ...], list[str]] = defaultdict(list)
@@ -1426,6 +1444,12 @@ def lines(report: Report) -> Iterator[str]:
         yield from _wrap(
             "NOT CHECKED, because DNS or their registries did not answer, whether somebody has "
             f"these domains: {_some(report.web.unknown)}.",
+            0,
+        )
+    if report.web.not_told:
+        yield from _wrap(
+            "NOT CHECKED, because proxy.golang.org was not asked or did not answer, whether these "
+            f"modules of Go are older than their domain: {_some(report.web.not_told)}.",
             0,
         )
     if report.web.doubt:
