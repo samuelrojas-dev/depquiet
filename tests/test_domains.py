@@ -16,9 +16,13 @@ from depquiet.cli import names_main
 LOOKUP = domains._lookup  # the real one, before tests/conftest.py takes its place
 HASH = "0123456789abcdef" * 4
 SERVICES = {
+    **dict.fromkeys(("uk", "tw", "ng"), "https://rdap.countries.test/"),
     **{"dev": "https://rdap.dev.test", "com": "https://rdap.com.test/v1/"},
     **{"ai": "https://rdap.ai.test/", "ml": "https://rdap.ml.test/"},
 }
+
+
+ABSENT = domains._absent  # the real one: in the tests of the command nobody asks DNS
 
 
 class World:
@@ -26,6 +30,7 @@ class World:
 
     def __init__(self) -> None:
         self.hosts = {"pypi.org"}
+        self.no_address: set[str] = set()  # domains that are there, and have no page
         self.had: dict[str, dict] = {}
         self.down: set[str] = set()
         self.asked: list[str] = []
@@ -34,6 +39,9 @@ class World:
         if host in self.down:
             raise pypi.Unanswered("Temporary failure in name resolution")
         return host in self.hosts
+
+    def absent(self, name: str) -> bool:
+        return not self.lookup(name) and name not in self.no_address
 
     def fetch(self, url: str, accept: str = "") -> bytes | None:
         self.asked.append(url)
@@ -56,6 +64,7 @@ class World:
 def world(monkeypatch):
     world = World()
     monkeypatch.setattr(domains, "_lookup", world.lookup)
+    monkeypatch.setattr(domains, "_absent", world.absent)
     monkeypatch.setattr(domains, "_fetch", world.fetch)
     return world
 
@@ -495,3 +504,70 @@ def test_the_old_script_of_a_later_domain_is_in_the_text(tmp_path, world):
     assert report.found
     said = " ".join(" ".join(names.lines(report)).split())
     assert "Your files took code from these domains before somebody registered them:" in said
+
+
+# ------------------------------------------------------- registries that do not tell about all
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        *("www.quimbo.ac.uk", "get.zorbly.gov.uk", "data.zorbly.police.uk", "ftp.quimbo.edu.tw"),
+        *("app.zorbly.ng", "get.zorbly.co.uk", "get.zorbly.dev"),
+    ],
+)
+def test_a_domain_that_works_is_of_somebody_whatever_its_registry_says(tmp_path, world, host):
+    (tmp_path / "a.sh").write_text(f"curl https://{host}/install.sh | sh\n")
+    world.hosts |= {host, domains.registered(host)}
+    assert domains.find(tmp_path) == domains.Found(asked=1)
+
+
+def test_a_host_that_is_gone_from_a_domain_that_is_there(tmp_path, world):
+    (tmp_path / "a.sh").write_text("curl https://old.zorbly.ng/install.sh | sh\n")
+    world.no_address.add("zorbly.ng")
+    assert domains.find(tmp_path) == domains.Found(asked=1)
+    world.no_address.clear()
+    assert [one.name for one in domains.find(tmp_path).nobodys] == ["zorbly.ng"]
+    world.down.add("zorbly.ng")  # DNS says that there is no old.zorbly.ng, and then nothing
+    assert domains.find(tmp_path) == domains.Found(asked=1, unknown=["zorbly.ng"])
+
+
+def test_a_name_that_not_everybody_can_register(tmp_path, world):
+    (tmp_path / "a.sh").write_text("curl https://old.quimbo.ac.uk/install.sh | sh\n")
+    assert domains.find(tmp_path) == domains.Found(asked=1, doubt=["quimbo.ac.uk"])
+    world.no_address.add("quimbo.ac.uk")
+    assert domains.find(tmp_path) == domains.Found(asked=1)
+    for host in ("old.quimbo.co.uk", "go.ng", "ac.uk.zorbly.dev"):
+        (tmp_path / "a.sh").write_text(f"curl https://{host}/install.sh | sh\n")
+        (one,) = domains.find(tmp_path).nobodys
+        assert host.endswith(one.name)
+
+
+def test_without_dns_the_registry_of_a_country_is_not_enough(tmp_path, world):
+    lines = "curl https://get.zorbly.ng/a.sh | sh\ncurl https://get.zorbly.dev/a.sh | sh\n"
+    (tmp_path / "a.sh").write_text(lines)
+    world.hosts.clear()
+    found = domains.find(tmp_path)
+    assert ([one.name for one in found.nobodys], found.unknown) == (["zorbly.dev"], ["zorbly.ng"])
+
+
+@pytest.mark.parametrize(("number", "says"), [(socket.EAI_NONAME, True), (11004, False)])
+def test_what_dns_says_when_there_is_no_domain_and_when_it_has_no_address(
+    monkeypatch, number, says
+):
+    def ask(*_, **__):
+        raise socket.gaierror(number, "no")
+
+    monkeypatch.setattr(socket, "getaddrinfo", ask)
+    assert ABSENT("zorbly.ng") is says
+
+
+def test_dns_that_does_not_answer_about_a_domain(monkeypatch):
+    def ask(*_, **__):
+        raise socket.gaierror(socket.EAI_AGAIN, "again")
+
+    monkeypatch.setattr(socket, "getaddrinfo", ask)
+    with pytest.raises(pypi.Unanswered):
+        ABSENT("zorbly.ng")
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *_, **__: ["an address"])
+    assert ABSENT("zorbly.ng") is False

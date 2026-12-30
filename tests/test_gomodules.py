@@ -71,6 +71,7 @@ class World:
 def world(monkeypatch):
     world = World()
     monkeypatch.setattr(domains, "_fetch", world.fetch)
+    monkeypatch.setattr(domains, "_absent", lambda name: name not in world.had)
     monkeypatch.setattr(gomodules, "_fetch", world.fetch)
     return world
 

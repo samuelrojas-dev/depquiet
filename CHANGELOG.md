@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.148.3] - 2026-12-30
+
+### Fixed
+- **`depquiet names` does not say that nobody has the domain of a university or of a government.** The registry of `.uk` answers "not
+  found" about names such as `cam.ac.uk` or `data.police.uk`, because it does not keep that list, and some others, such as the ones of
+  `.tw` and `.ng`, do it too. If your scripts download from one, 0.145.0 to 0.148.2 said that nobody had it, and it was false. Now DNS
+  has to agree that there is no such domain. Where DNS does not work, the report says that it could not check it.
+- A domain that is there, when only one of its hosts is gone, is not named as one that DNS does not know.
+
 ## [0.148.2] - 2026-12-30
 
 ### Fixed

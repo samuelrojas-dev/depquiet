@@ -52,3 +52,18 @@ def test_the_day_of_a_registration() -> None:
     python = domains.Registries().about("python.org")
     assert python is not None and python.since is not None
     assert (python.since.year, python.late, python.free) == (1995, False, False)
+
+
+def test_the_registry_of_a_country_that_does_not_tell_about_all(tmp_path) -> None:
+    """The one of .uk answers "not found" about its universities, and so do some others."""
+    hosts = (
+        "www.cam.ac.uk",
+        "www.ox.ac.uk",
+        "data.police.uk",
+        "www.gov.uk",
+        "www.ntu.edu.tw",
+        "thi.ng",
+    )
+    (tmp_path / "a.sh").write_text("".join(f"curl https://{h}/a.sh | sh\n" for h in hosts))
+    found = domains.find(tmp_path)
+    assert (found.asked, found.nobodys, found.doubt) == (6, [], [])
