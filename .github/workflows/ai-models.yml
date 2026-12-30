@@ -1,6 +1,7 @@
 # Weekly: do the newest `openai` and `anthropic` packages name a model with a last day that
 # `depquiet models` does not know, or with another day (corrections/ai_models.py)? Downloads both
-# from PyPI and reads their text; runs nothing from them.
+# from PyPI and reads their text; runs nothing from them. And do the makers of the services that
+# `depquiet services` knows still give the same day (corrections/services.py)?
 name: ai models
 
 on:
@@ -28,3 +29,6 @@ jobs:
           python-version: "3.13"
       - name: Compare the days with the ones the makers publish
         run: python corrections/ai_models.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Look at the pages of the services that shut down
+        if: always()
+        run: python corrections/services.py | tee -a "$GITHUB_STEP_SUMMARY"

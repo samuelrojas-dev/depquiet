@@ -1,0 +1,303 @@
+{
+ "checked": "2026-12-29",
+ "services": [
+  {
+   "name": "search of issues of Jira Cloud (/rest/api/3/search)",
+   "maker": "Atlassian",
+   "off": "2025-10-31",
+   "source": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/",
+   "says": "Currently being removed. Search for issues using JQL (GET)",
+   "use": "/rest/api/3/search/jql",
+   "code": "/rest/api/3/search(?![\\w/-])",
+   "maybe": "/rest/api/(?:2|latest)/search(?![\\w/-])",
+   "unless": "search/jql",
+   "note": "only in Jira Cloud, which answers 410 and names its notice CHANGE-2046",
+   "has": [
+    "/rest/api/3/search",
+    "/rest/api/2/search",
+    "/rest/api/latest/search"
+   ]
+  },
+  {
+   "name": "Content API for Shopping",
+   "maker": "Google",
+   "off": "2026-08-18",
+   "source": "https://developers.google.com/shopping-content/guides/sunset",
+   "says": "reached its sunset on August 18, 2026",
+   "use": "the Merchant API",
+   "address": "shoppingcontent\\.googleapis\\.com|(?:www\\.)?googleapis\\.com/content/v2",
+   "code": "\\bbuild\\([\\\"']content[\\\"']|\\bgoogle\\.content\\(",
+   "note": "its calls fail now and then since 1 September 2026, and all of them early in 2027",
+   "clients": [
+    "google-api-python-client",
+    "googleapis",
+    "google-api-python-client-stubs"
+   ],
+   "has": [
+    "shoppingcontent",
+    "googleapis.com/content/v2",
+    "build(\"content\"",
+    "build('content'",
+    "google.content("
+   ]
+  },
+  {
+   "name": "Custom Search JSON API",
+   "maker": "Google",
+   "off": "2027-01-01",
+   "source": "https://developers.google.com/custom-search/v1/overview",
+   "says": "service discontinuation on January 1, 2027",
+   "address": "(?:www\\.|content\\.)?googleapis\\.com/customsearch/v1|customsearch\\.googleapis\\.com",
+   "code": "\\bbuild\\(\\s*[\\\"']customsearch[\\\"']|\\bgoogle\\.customsearch\\s*\\(",
+   "clients": [
+    "google-api-python-client",
+    "googleapis",
+    "google-api-python-client-stubs"
+   ],
+   "has": [
+    "customsearch"
+   ]
+  },
+  {
+   "name": "Perspective API",
+   "maker": "Google",
+   "off": "2027-01-01",
+   "source": "https://perspectiveapi.com/",
+   "says": "December 31, 2026",
+   "address": "commentanalyzer\\.googleapis\\.com",
+   "code": "\\bbuild\\(\\s*[\\\"']commentanalyzer[\\\"']|\\bcommentanalyzer\\s*\\(",
+   "clients": [
+    "google-api-python-client",
+    "googleapis",
+    "google-api-python-client-stubs"
+   ],
+   "has": [
+    "commentanalyzer"
+   ]
+  },
+  {
+   "name": "Firebase Dynamic Links",
+   "maker": "Google",
+   "off": "2027-01-11",
+   "source": "https://firebase.google.com/support/dynamic-links-faq",
+   "says": "On January 11th, 2027, Firebase Dynamic Links will shut down",
+   "address": "firebasedynamiclinks\\.googleapis\\.com|[\\w-]+\\.page\\.link",
+   "code": "\\bfirebase_dynamic_links\\b|\\bfirebase-dynamic-links\\b|\\bFirebaseDynamicLinks\\b|@react-native-firebase/dynamic-links|\\bdynamicLinkDomain\\b|\\bdynamic_link_domain\\b",
+   "note": "every link that you gave out stops working. In apps with an old Firebase Auth, so does signing in with a link that comes by email",
+   "clients": [
+    "google-api-python-client",
+    "googleapis",
+    "google-api-python-client-stubs"
+   ],
+   "has": [
+    "firebasedynamiclinks",
+    ".page.link",
+    "firebase_dynamic_links",
+    "firebase-dynamic-links",
+    "react-native-firebase/dynamic-links",
+    "dynamiclinkdomain",
+    "dynamic_link_domain"
+   ]
+  },
+  {
+   "name": "api-inference.huggingface.co",
+   "maker": "Hugging Face",
+   "off": "2025-11-03",
+   "source": "https://discuss.huggingface.co/t/169870",
+   "says": "no longer supported",
+   "use": "router.huggingface.co",
+   "address": "api-inference\\.huggingface\\.co",
+   "note": "Hugging Face gave no day that I know. This is the first report that I found, and now nothing answers at that address",
+   "clients": [
+    "huggingface-hub",
+    "huggingface_hub",
+    "@huggingface/inference",
+    "@huggingface/hub"
+   ],
+   "has": [
+    "api-inference.huggingface.co"
+   ]
+  },
+  {
+   "name": "Bing Search APIs",
+   "maker": "Microsoft",
+   "off": "2025-08-11",
+   "source": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
+   "says": "will be retired on August 11, 2025",
+   "use": "Grounding with Bing Search",
+   "address": "api\\.bing\\.microsoft\\.com|api\\.cognitive\\.microsoft\\.com/bing/",
+   "has": [
+    "api.bing.microsoft.com",
+    "api.cognitive.microsoft.com/bing/"
+   ]
+  },
+  {
+   "name": "Office 365 connectors of Teams",
+   "maker": "Microsoft",
+   "off": "2026-05-22",
+   "source": "https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/",
+   "says": "completes : May 22, 2026",
+   "use": "the webhooks of Workflows",
+   "address": "[\\w-]+\\.webhook\\.office\\.com|outlook\\.office(?:365)?\\.com/webhook",
+   "has": [
+    ".webhook.office.com",
+    "outlook.office.com/webhook",
+    "outlook.office365.com/webhook"
+   ]
+  },
+  {
+   "name": "beta of the Realtime API",
+   "maker": "OpenAI",
+   "off": "2026-05-12",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "says": "May 12, 2026 OpenAI-Beta: realtime=v1",
+   "use": "the Realtime API without that header",
+   "code": "[\\\"']?OpenAI-Beta[\\\"']?\\s*[:,=]\\s*[\\\"']realtime=v1|openai-beta\\.realtime-v1",
+   "needs": "api\\.openai\\.com",
+   "unless": "AzureOpenAI|openai\\.azure\\.com|azure_endpoint",
+   "clients": [
+    "openai"
+   ],
+   "has": [
+    "realtime=v1",
+    "openai-beta.realtime-v1"
+   ]
+  },
+  {
+   "name": "Assistants API",
+   "maker": "OpenAI",
+   "off": "2026-08-26",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "says": "Aug 26, 2026 Assistants API",
+   "use": "the Responses API",
+   "address": "api\\.openai\\.com/v1/(?:assistants|threads)\\b",
+   "code": "(?<!types)(?<!resources)\\.beta\\.(?:assistants|threads)\\b|[\\\"']?OpenAI-Beta[\\\"']?\\s*[:,]\\s*[\\\"']assistants=v",
+   "unless": "AzureOpenAI|openai\\.azure\\.com|azure_endpoint",
+   "clients": [
+    "openai"
+   ],
+   "has": [
+    ".beta.assistants",
+    ".beta.threads",
+    "openai.com/v1/assistants",
+    "openai.com/v1/threads",
+    "assistants=v"
+   ]
+  },
+  {
+   "name": "Videos API",
+   "maker": "OpenAI",
+   "off": "2026-09-24",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "says": "Sep 24, 2026 Videos API",
+   "address": "api\\.openai\\.com/v1/videos\\b",
+   "code": "\\.videos\\.(?:create|create_and_poll|createAndPoll|remix|retrieve|download_content|downloadContent)\\(",
+   "needs": "openai",
+   "unless": "AzureOpenAI|openai\\.azure\\.com|azure_endpoint",
+   "clients": [
+    "openai"
+   ],
+   "has": [
+    ".videos.",
+    "openai.com/v1/videos"
+   ]
+  },
+  {
+   "name": "Evals API",
+   "maker": "OpenAI",
+   "off": "2026-11-30",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "says": "Nov 30, 2026 Evals API",
+   "use": "Promptfoo",
+   "address": "api\\.openai\\.com/v1/evals\\b",
+   "code": "\\.evals\\.(?:create|retrieve|update|list|delete|runs)\\b",
+   "needs": "openai",
+   "unless": "AzureOpenAI|openai\\.azure\\.com|azure_endpoint",
+   "clients": [
+    "openai"
+   ],
+   "has": [
+    ".evals.",
+    "openai.com/v1/evals"
+   ]
+  },
+  {
+   "name": "prompts kept at OpenAI (/v1/prompts)",
+   "maker": "OpenAI",
+   "off": "2026-11-30",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "says": "Nov 30, 2026 /v1/prompts",
+   "use": "the text of the prompt in your code",
+   "address": "api\\.openai\\.com/v1/prompts\\b",
+   "code": "[\\\"']pmpt_[0-9a-f]{16,}[\\\"']",
+   "unless": "AzureOpenAI|openai\\.azure\\.com|azure_endpoint",
+   "clients": [
+    "openai"
+   ],
+   "has": [
+    "pmpt_",
+    "openai.com/v1/prompts"
+   ]
+  },
+  {
+   "name": "fine-tuning API",
+   "maker": "OpenAI",
+   "off": "2026-12-15",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "says": "Dec 15, 2026 Self-serve fine-tuning API",
+   "address": "api\\.openai\\.com/v1/fine_tuning\\b",
+   "code": "\\.(?:fine_tuning|fineTuning)\\.jobs\\.\\w+",
+   "needs": "openai",
+   "unless": "AzureOpenAI|openai\\.azure\\.com|azure_endpoint",
+   "note": "the models that you made work until their base model goes",
+   "clients": [
+    "openai"
+   ],
+   "has": [
+    ".fine_tuning.jobs",
+    ".finetuning.jobs",
+    "openai.com/v1/fine_tuning"
+   ]
+  },
+  {
+   "name": "translation of audio (/v1/audio/translations)",
+   "maker": "OpenAI",
+   "off": "2027-02-26",
+   "source": "https://developers.openai.com/api/docs/deprecations",
+   "says": "Feb 26, 2027 /v1/audio/translations",
+   "use": "/v1/realtime/translations",
+   "address": "api\\.openai\\.com/v1/audio/translations\\b",
+   "code": "\\.audio\\.translations\\.create\\(",
+   "needs": "openai",
+   "unless": "AzureOpenAI|openai\\.azure\\.com|azure_endpoint|groq",
+   "clients": [
+    "openai"
+   ],
+   "has": [
+    ".audio.translations",
+    "openai.com/v1/audio/translations"
+   ]
+  },
+  {
+   "name": "files.upload",
+   "maker": "Slack",
+   "off": "2025-11-12",
+   "source": "https://docs.slack.dev/changelog/2024-04-a-better-way-to-upload-files-is-here-to-stay",
+   "says": "November 12, 2025, files.upload will be sunset",
+   "use": "files.getUploadURLExternal (files_upload_v2 in Slack's packages)",
+   "address": "slack\\.com/api/files\\.upload\\b(?!V2)",
+   "code": "\\.files_upload\\(|\\.files\\.upload\\(\\s*\\{|[\\\"']files\\.upload[\\\"']",
+   "needs": "slack",
+   "unless": "dropbox|genai",
+   "clients": [
+    "slack-sdk",
+    "slackclient",
+    "@slack/web-api"
+   ],
+   "has": [
+    "files.upload",
+    "files_upload"
+   ]
+  }
+ ]
+}

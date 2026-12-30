@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.147.0] - 2026-12-29
+
+### Added
+- **`depquiet services`: the online services that your code calls and that shut down.** Google closes three around the new year: the
+  Perspective API, which many sites ask whether a comment is an insult, answers until 31 December, the Custom Search JSON API, with
+  which many programs search the web, ends on 1 January, and Firebase Dynamic Links on 11 January. OpenAI closed Assistants in August,
+  Videos in September, Evals and the prompts kept there in November, and fine-tuning on 15 December. No lockfile and no advisory says
+  it. The command finds the calls in your files, in any language, and in the npm and Python packages you installed, and says since when
+  they fail. It knows 16 services, each with the page of its maker, and `--list` shows them. See
+  [docs/services.md](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/services.md).
+
 ## [0.146.1] - 2026-12-29
 
 ### Fixed

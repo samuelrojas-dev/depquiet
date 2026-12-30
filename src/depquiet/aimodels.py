@@ -27,7 +27,7 @@ import re
 import textwrap
 import warnings
 from collections import defaultdict, deque
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence, Set
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from fnmatch import fnmatch
@@ -658,12 +658,15 @@ class Report:
         }
 
 
-def _own_files(project: Path, exclude: Sequence[str]) -> Iterator[tuple[Path, str]]:
+def _own_files(
+    project: Path, exclude: Sequence[str], also: Set[str] = frozenset()
+) -> Iterator[tuple[Path, str]]:
     """The code and the settings of the project, without its tests and lockfiles."""
-    for path in sorted(_source_files(project, _CODE | _ENV)):
+    code = _CODE | also
+    for path in sorted(_source_files(project, code | _ENV)):
         rel = path.relative_to(project)
         settings = path.name.startswith((".env", "Dockerfile"))
-        if (path.suffix not in _CODE and not settings) or _LOCKS.search(path.name):
+        if (path.suffix not in code and not settings) or _LOCKS.search(path.name):
             continue
         if is_test_path(rel) or any(fnmatch(rel.as_posix(), pattern) for pattern in exclude):
             continue
