@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.148.2] - 2026-12-30
+
+### Fixed
+- **`depquiet names` does not say that somebody registered a `.gov` domain after your files had it, when it was only renewed.** The
+  registry of `.gov` writes "reregistration" each time that an agency renews a domain, and depquiet took it for a new owner. If your
+  scripts download from one, 0.145.0 to 0.148.1 could say so, and it was false. It is the same with `.ml`, and could be with others that
+  write it, such as `.ms` and `.ly`.
+- The day when the registries of `.ai` (15 and 16 December 2017) and `.ml` (17 July 2023) changed their system is not taken for the day
+  when a domain was registered. They gave it to all the domains that they had.
+
 ## [0.148.1] - 2026-12-30
 
 ### Fixed

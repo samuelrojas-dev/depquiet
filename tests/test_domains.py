@@ -15,7 +15,10 @@ from depquiet.cli import names_main
 
 LOOKUP = domains._lookup  # the real one, before tests/conftest.py takes its place
 HASH = "0123456789abcdef" * 4
-SERVICES = {"dev": "https://rdap.dev.test", "com": "https://rdap.com.test/v1/"}
+SERVICES = {
+    **{"dev": "https://rdap.dev.test", "com": "https://rdap.com.test/v1/"},
+    **{"ai": "https://rdap.ai.test/", "ml": "https://rdap.ml.test/"},
+}
 
 
 class World:
@@ -343,27 +346,37 @@ def test_a_domain_that_somebody_registered_after_the_file_had_it(tmp_path, world
     assert domains.later(one).startswith("Somebody registered zorbly.dev on 3 June 2025")
     world.has("zorbly.dev", registration="2023-06-03T10:00:00Z")
     assert domains.find(tmp_path).later == []
-    world.has("zorbly.dev", registration="2020-01-01", reregistration="2025-06-03T10:00:00Z")
-    assert len(domains.find(tmp_path).later) == 1
     world.has("zorbly.dev", registration="2024-05-02T09:00:00Z")  # they wrote it a day before
     assert domains.find(tmp_path).later == []
 
 
-@pytest.mark.parametrize(
-    ("ends", "found"),
-    [
-        ("2028-01-20T09:00:00Z", False),  # the day of the first time: it was only renewed
-        ("2028-01-22T09:00:00Z", False),
-        ("2028-01-18T09:00:00Z", False),
-        ("2028-01-25T09:00:00Z", True),
-        ("2028-06-03T10:00:00Z", True),
-    ],
-)
-def test_a_registry_that_calls_a_renewal_another_registration(tmp_path, world, ends, found):
+@pytest.mark.parametrize("ends", ["2028-01-20T09:00:00Z", "2028-08-15T04:00:00Z", None])
+def test_a_registry_that_calls_a_renewal_another_registration(tmp_path, world, ends):
     _project(tmp_path)
     days = {"registration": "2016-01-20T09:00:00Z", "reregistration": "2025-06-03T10:00:00Z"}
-    world.has("zorbly.dev", **days, expiration=ends)
-    assert bool(domains.find(tmp_path).later) is found
+    world.has("zorbly.dev", **days, **({"expiration": ends} if ends else {}))
+    assert domains.find(tmp_path).later == []
+
+
+@pytest.mark.parametrize(
+    ("name", "day", "found"),
+    [
+        ("zorbly.ml", "2023-07-17T00:00:00Z", []),  # the registry wrote it for all it had
+        ("zorbly.ml", "2023-07-18T00:00:00Z", ["zorbly.ml"]),
+        ("zorbly.ai", "2017-12-15T04:00:00Z", []),
+        ("zorbly.ai", "2017-12-16T05:25:28Z", []),
+        ("zorbly.ai", "2017-12-16T23:30:00-04:00", ["zorbly.ai"]),  # the 17th in UTC
+        ("zorbly.ai", "2017-12-14T23:59:59Z", ["zorbly.ai"]),
+        ("zorbly.dev", "2023-07-17T00:00:00Z", ["zorbly.dev"]),  # the day says something here
+    ],
+)
+def test_a_registry_that_gave_the_same_day_to_all_its_domains(tmp_path, world, name, day, found):
+    (tmp_path / "README.md").write_text(f"curl -fsSL https://get.{name} | sh\n")
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "first", day="2017-01-05")
+    world.has(name, registration=day)
+    assert [one.name for one in domains.find(tmp_path).later] == found
 
 
 def test_days_with_and_without_an_hour(tmp_path, world):

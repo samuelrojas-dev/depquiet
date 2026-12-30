@@ -63,7 +63,12 @@ _NOT_THERE = {
     *(11001, 11004),  # of Windows
 }
 _LATER = timedelta(days=1)
-_YEAR = 365.2425  # days
+# Registries that changed their system, and wrote the day of the change as the one of the domains
+# that they had already. That day says nothing about a domain.
+_ALL_NEW = {
+    "ai": {date(2017, 12, 15), date(2017, 12, 16)},
+    "ml": {date(2023, 7, 17)},
+}
 _COPIES = 20  # files that have the same address
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _ABOVE = 6  # lines above an address that say what it is
@@ -322,20 +327,12 @@ def _domain(name: str, services: dict[str, str]) -> Domain | None:
             days[event["eventAction"]] = day if day.tzinfo else day.replace(tzinfo=UTC)
     late = bool(states & {"redemptionperiod", "pendingdelete"}) and "pendingrestore" not in states
     ended = days.get("expiration")
-    since, again = days.get("registration"), days.get("reregistration")
-    if again and not (since and ended and _same_day(since, ended)):
-        since = again
+    # "reregistration" is not looked at: .gov, .ms, .ly and .ml write it when the owner renews. A
+    # domain that somebody lost and another person took has a new "registration".
+    since = days.get("registration")
+    if since and since.astimezone(UTC).date() in _ALL_NEW.get(end, ()):
+        since = None
     return Domain(late=late, expired=ended.date() if ended else None, since=since)
-
-
-def _same_day(since: datetime, ended: datetime) -> bool:
-    """Whether a domain ends on the day of the year when it was first registered.
-
-    Then nobody lost it: some registries, such as the one of .as, also write "reregistration" when
-    its owner renews it.
-    """
-    apart = (ended - since).days % _YEAR
-    return min(apart, _YEAR - apart) < 3
 
 
 def _lookup(host: str) -> bool:
