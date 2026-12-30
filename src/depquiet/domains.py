@@ -324,9 +324,15 @@ def _services() -> dict[str, str]:
 def _domain(name: str, services: dict[str, str]) -> Domain | None:
     if (end := name.rpartition(".")[2]) not in services:
         return None
-    data = _fetch(f"{services[end]}domain/{name}", "application/rdap+json")
+    closed = _CLOSED.fullmatch(name.partition(".")[2])
+    try:
+        data = _fetch(f"{services[end]}domain/{name}", "application/rdap+json")
+    except Unanswered:
+        if closed:
+            return None
+        raise
     if data is None:
-        return None if _CLOSED.fullmatch(name.partition(".")[2]) else Domain(free=True)
+        return None if closed else Domain(free=True)
     said = json.loads(data)
     states = {str(state).lower().replace(" ", "") for state in said.get("status") or ()}
     days = {}

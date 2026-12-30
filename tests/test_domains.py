@@ -537,6 +537,8 @@ def test_a_name_that_not_everybody_can_register(tmp_path, world):
     assert domains.find(tmp_path) == domains.Found(asked=1, doubt=["quimbo.ac.uk"])
     world.no_address.add("quimbo.ac.uk")
     assert domains.find(tmp_path) == domains.Found(asked=1)
+    world.down.add("https://rdap.countries.test/domain/quimbo.ac.uk")  # an error, for some of them
+    assert domains.find(tmp_path) == domains.Found(asked=1)
     for host in ("old.quimbo.co.uk", "go.ng", "ac.uk.zorbly.dev"):
         (tmp_path / "a.sh").write_text(f"curl https://{host}/install.sh | sh\n")
         (one,) = domains.find(tmp_path).nobodys
