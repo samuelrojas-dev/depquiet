@@ -84,6 +84,9 @@ def fix_targets(result: ScanResult, *, include_filtered: bool = False) -> dict[s
     for package, version in _alert_targets(result, include_filtered=include_filtered):
         if package not in targets or version_key(version) > version_key(targets[package]):
             targets[package] = version
+    for vuln in (r.vuln for r in result.results if r.vuln.package in targets and r.vuln.upgrade_to):
+        if version_key(vuln.upgrade_to) > version_key(targets[vuln.package]):
+            targets[vuln.package] = vuln.upgrade_to
     return targets
 
 

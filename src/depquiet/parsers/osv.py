@@ -37,6 +37,7 @@ import re
 import tomllib
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -778,7 +779,7 @@ def query_osv_batch(
     report can be treated as scanned.
     """
     all_results: list[dict[str, Any]] = [{"vulns": []} for _ in packages]
-    details: dict[str, dict[str, Any]] = {}
+    wanted: list[tuple[int, str]] = []
     for start in range(0, len(packages), 1000):
         pending: list[tuple[int, dict[str, Any]]] = [
             (start + i, {"version": version, "package": {"name": name, "ecosystem": ecosystem}})
@@ -806,9 +807,7 @@ def query_osv_batch(
                         raise ScanError("OSV.dev returned an advisory without an ID.")
                     if not vuln_id.startswith(prefix):
                         continue
-                    if vuln_id not in details:
-                        details[vuln_id] = osv_record(vuln_id, timeout)
-                    all_results[index]["vulns"].append(details[vuln_id])
+                    wanted.append((index, vuln_id))
                 token = result.get("next_page_token")
                 if token:
                     if not isinstance(token, str) or (index, token) in seen_tokens:
@@ -816,6 +815,11 @@ def query_osv_batch(
                     seen_tokens.add((index, token))
                     next_pending.append((index, {**query, "page_token": token}))
             pending = next_pending
+    with ThreadPoolExecutor(8) as pool:
+        each = list(dict.fromkeys(vuln_id for _, vuln_id in wanted))
+        details = dict(zip(each, pool.map(lambda i: osv_record(i, timeout), each), strict=True))
+    for index, vuln_id in wanted:
+        all_results[index]["vulns"].append(details[vuln_id])
     return {"results": all_results}
 
 

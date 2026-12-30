@@ -31,6 +31,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from depquiet.clears import best as best_release
 from depquiet.fixcheck import FixCheck, _classify, _explain
 from depquiet.fixplan import BUN
 from depquiet.models import ScanResult, TriageResult, Verdict, clip, first_items, version_key
@@ -75,10 +76,11 @@ def find_fixable(scan_result: ScanResult) -> list[TriageResult]:
 
 def _groups(scan_result: ScanResult) -> list[list[TriageResult]]:
     """ACTION results with a fix, grouped by the package that carries the fix."""
-    groups: dict[str, list[TriageResult]] = {}
+    groups: dict[tuple[str, str], list[TriageResult]] = {}
     for tr in scan_result.results:
         if tr.verdict == Verdict.ACTION and tr.vuln.fix_version:
-            groups.setdefault(tr.vuln.fix_package or tr.vuln.package, []).append(tr)
+            package = tr.vuln.fix_package or tr.vuln.package
+            groups.setdefault((package, tr.vuln.registry), []).append(tr)
     return list(groups.values())
 
 
@@ -109,7 +111,7 @@ def apply_fixes(
         # Upgrade the package that carries the fix (for npm, often the direct
         # parent), never pin a transitive package as a new direct dependency.
         pkg = tr.vuln.fix_package or tr.vuln.package
-        fix_ver = tr.vuln.fix_version
+        fix_ver = best_release(group)[1]
         from_ver = tr.vuln.version
         cve = first_items([t.vuln.cve for t in group], 3)
 
@@ -119,7 +121,7 @@ def apply_fixes(
                 FixResult(
                     package=pkg,
                     from_version=t.vuln.version,
-                    to_version=t.vuln.fix_version,
+                    to_version=fix_ver,
                     cve=t.vuln.cve,
                     success=False,
                     message=(

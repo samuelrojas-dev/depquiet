@@ -255,6 +255,10 @@ class Vulnerability:
     title: str = ""
     url: str = ""
     fix_version: str = ""
+    # The release that clears every alert of the package (see ``clears``), and the advisories
+    # that OSV.dev still has for it. "" when nobody asked: offline, or another tool's report.
+    upgrade_to: str = ""
+    upgrade_leaves: list[str] = field(default_factory=list)
     # Package to upgrade to get ``fix_version`` when it isn't this package
     # (npm audit: the fix for a transitive package is often a new version of
     # the direct dependency that pulls it in). Empty means this package.
@@ -379,6 +383,8 @@ class Vulnerability:
     @property
     def fix_label(self) -> str:
         """``4.17.21``, or ``express@4.22.3`` when the fix is upgrading another package."""
+        if self.upgrade_to and self.cve not in self.upgrade_leaves:
+            return self.upgrade_to  # one release for all the alerts of the package
         if not self.fix_version:
             return ""
         return f"{self.fix_package}@{self.fix_version}" if self.fix_package else self.fix_version
@@ -509,6 +515,11 @@ def same_registry(package: dict[str, Any] | None, ecosystem: str) -> bool:
 
 
 _REGISTRIES = {"npm": "npm", "pnpm": "npm", "pip": "PyPI", "uv": "PyPI", "poetry": "PyPI"}
+
+
+def registry_of(vuln: Vulnerability, manager: str) -> str:
+    """The registry of an alert in a scan with ``manager``, or "" when nothing says it."""
+    return vuln.registry or _REGISTRIES.get(manager, "")
 
 
 def package_key(name: str, ecosystem: str) -> tuple[str, str]:

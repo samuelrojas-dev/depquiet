@@ -13,6 +13,7 @@ from collections import Counter
 from typing import Any
 
 from depquiet import malware
+from depquiet.clears import best as best_release
 from depquiet.models import (
     FilterReason,
     ScanResult,
@@ -21,7 +22,6 @@ from depquiet.models import (
     first_items,
     is_prerelease,
     short_title,
-    version_key,
 )
 
 # ANSI colors — disabled when not a TTY
@@ -298,8 +298,8 @@ def _print_malware(rows: list[Any]) -> None:
 def _print_by_package(action: list[Any]) -> None:
     """The alerts grouped by package, most urgent first: the shape of the fix plan.
 
-    One upgrade per package clears all its alerts, so twenty tornado alerts
-    are one line of the plan; listed one by one they pushed it off the screen.
+    One upgrade per package clears all its alerts (``clears`` looks for the release that does), so
+    twenty tornado alerts are one line of the plan; listed one by one they pushed it off the screen.
     """
     groups: dict[tuple[str, str], list[Any]] = {}
     for r in action:
@@ -312,17 +312,18 @@ def _print_by_package(action: list[Any]) -> None:
         # npm audit's fix for a transitive package is often a version of the parent
         # that pulls it in: name that package, or "update to 0.5.4" reads as a
         # version of this one (postcss-selector-parser 6.0.10 → "0.5.4").
-        fixes = [
-            (r.vuln.fix_package or package, r.vuln.fix_version) for r in rows if r.vuln.fix_version
-        ]
-        target, highest = max(fixes, key=lambda f: version_key(f[1])) if fixes else ("", "")
-        named = f"{target} " if target != package else ""
+        target, highest, left = best_release(rows)
+        named = f"{target} " if target and target != package else ""
         fix_str = f"  FIX: update {named}to {highest}" if highest else ""
         if highest and is_prerelease(highest):
             fix_str += " (pre-release)"
-        if fixes and len(fixes) < len(rows):
+        unfixed = [r.vuln for r in rows if not r.vuln.fix_version]
+        if highest and unfixed:
             # "update to 2.4.7-p8" must not read as the end of all 94.
-            fix_str += f" ({len(rows) - len(fixes)} list no fixed release)"
+            fix_str += f" ({len(unfixed)} list no fixed release)"
+        told = {i for v in unfixed for i in (*v.ids, *v.advisory_ids)}
+        if still := [i for i in left if i not in told]:
+            fix_str += f" ({highest} still has {first_items(still, 2)})"
         noun = _count(len(rows), "alert")
         kev = [r.vuln.cve for r in rows if getattr(r, "kev_entry", None) is not None]
         kev_str = f"  {_c(_RED, 'KNOWN EXPLOITED: ' + ', '.join(kev))}" if kev else ""

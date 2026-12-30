@@ -13,6 +13,7 @@ but not for correctness — a vulnerability is filtered if ANY filter matches.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import shutil
 from collections.abc import Iterable
@@ -21,7 +22,7 @@ from itertools import chain
 from pathlib import Path
 from typing import Any, Protocol
 
-from depquiet import applications, elsewhere, forkread, malware, nolock
+from depquiet import applications, clears, elsewhere, forkread, malware, nolock
 from depquiet.corrections import wrong_package
 from depquiet.cve_aliases import resolve_cve_aliases
 from depquiet.depgraph import OTHER_ECOSYSTEMS, DependencyGraph
@@ -825,6 +826,11 @@ def _scan(
             rank[r.vuln.severity] if r.vuln.severity_known else 2,
         )
     )
+
+    if not skip_epss:
+        # Without an answer each alert keeps its own fixed release.
+        with contextlib.suppress(ScanError):
+            clears.fill(results, pm or "", clears.ids, clears.records)
 
     return ScanResult(
         project_path=str(project),

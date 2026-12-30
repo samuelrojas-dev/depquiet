@@ -62,7 +62,7 @@ request depquiet makes itself:
 |---|---|---|
 | `api.first.org` (EPSS) | by default | CVE ids |
 | `www.cisa.gov` (KEV catalog) | `--kev` | nothing (the catalog is downloaded) |
-| `api.osv.dev` | every scan of npm or Python dependencies, to find [known malware](docs/malware.md); lockfiles that depquiet looks up itself; `depquiet history`; advisories reported without a CVE id (npm audit); a [known PHP application](docs/applications.md) | names and versions of the locked packages, private ones included; for `history`, the names in every past lockfile, and versions only of packages that ever had a malicious release; advisory ids; the application's public name and version |
+| `api.osv.dev` | every scan of npm or Python dependencies, to find [known malware](docs/malware.md); lockfiles that depquiet looks up itself; `depquiet history`; advisories reported without a CVE id (npm audit); [the release that a report is going to name](docs/triage.md#the-release-it-tells-you-to-take); a [known PHP application](docs/applications.md) | names and versions of the locked packages, private ones included; for `history`, the names in every past lockfile, and versions only of packages that ever had a malicious release; advisory ids; the application's public name and version |
 | `registry.npmjs.org`, `pypi.org` | a release is reported as malware | the name and version of that release |
 | `github.com`, `raw.githubusercontent.com` | a package comes from GitHub, as a fork or a commit, and an advisory names it: [its code is compared with the fix](docs/not-checked.md) | the address of that repository, its commit, and the paths of the files that the fix changed |
 | `pypi.org` | `--license` | package names and versions |

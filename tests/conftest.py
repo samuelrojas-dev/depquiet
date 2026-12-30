@@ -119,3 +119,10 @@ def _no_code_reading(request, monkeypatch, tmp_path):
     if request.node.get_closest_marker("fork_code") is None:
         monkeypatch.setattr("depquiet.forkread.read_code", lambda *a, **k: {})
         monkeypatch.setattr("depquiet.forkread.read_alerts", lambda *a, **k: None)
+
+
+@pytest.fixture(autouse=True)
+def _no_clearing_release_lookups(request, monkeypatch):
+    """The scan asks OSV.dev about the release it is going to name: only its own tests do."""
+    if "live" not in request.keywords:
+        monkeypatch.setattr("depquiet.clears.ids", lambda packages: [[] for _ in packages])

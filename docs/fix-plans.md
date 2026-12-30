@@ -49,8 +49,8 @@ has a `fix_check` object per alert.
 
 **Measured on 18 uv projects** (2026-11-12, at their head; script, raw output and every
 resolver message in [`benchmarks/fixcheck_study`](https://github.com/samuelrojas-dev/depquiet/tree/main/benchmarks/fixcheck_study/)). Each kept
-alert was checked against its own nearest fix; each package also against its highest fix,
-the one upgrade that clears all of its alerts:
+alert was checked against its own nearest fix; each package also against its highest fix, taken as
+the one upgrade that clears all of its alerts ([it is not always](triage.md#the-release-it-tells-you-to-take)):
 
 | | Kept alerts | Packages |
 |:--|--:|--:|

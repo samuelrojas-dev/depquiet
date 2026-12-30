@@ -229,8 +229,8 @@ def covered(affected: list[dict[str, Any]], version: str) -> bool:
         if version in (entry.get("versions") or []):
             return True
         for rng in entry.get("ranges", []):
-            if _past_limits(rng, key, eco):
-                continue
+            if rng.get("type") == "GIT" or _past_limits(rng, key, eco):
+                continue  # a commit is no version: "9f86d08" is not release 9
             low = None
             for event in rng.get("events", []):
                 if "introduced" in event:

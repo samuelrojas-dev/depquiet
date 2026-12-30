@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from depquiet import malware
-from depquiet.models import Severity, Vulnerability, short_title
+from depquiet.models import Severity, Vulnerability, nearest_fix, short_title
 
 
 class TrivyParser:
@@ -92,8 +92,10 @@ class TrivyParser:
                 severity = measured or Severity.MODERATE
                 title = entry.get("Title", cve)
                 url = entry.get("PrimaryURL", "")
-                fix_version = entry.get("FixedVersion", "")
                 installed = entry.get("InstalledVersion", "")
+                # One for each release line: "42.2.28, 42.3.9".
+                fixes = [f.strip() for f in str(entry.get("FixedVersion") or "").split(",")]
+                fix_version = nearest_fix(installed, [f for f in fixes if f])
 
                 vulns.append(
                     Vulnerability(
