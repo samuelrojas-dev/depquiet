@@ -220,6 +220,21 @@ depquiet rehearse --day 2027-01-14 -- python my_app.py
 depquiet rehearse --gone gpt-6-luna -- npm test
 ```
 
+## Online services that shut down (`depquiet services`)
+
+Which APIs does this project call that their makers close, and when? It reads your files and the npm and Python
+packages you installed ([online services](services.md)).
+
+```bash
+depquiet services                     # this project, its node_modules, and its .venv or the active environment
+depquiet services --within 0          # only what is off today (default: the next 90 days too)
+depquiet services --list              # the ones that it knows
+depquiet services --json
+```
+
+Exit codes: `0` your code calls none, `1` your code calls one, `2` there is no such project or environment. A package that
+has code for one does not change it.
+
 ## Suppression file (`.depquiet-ignore`)
 
 Teams need a way to acknowledge accepted risk without disabling the tool. The `.depquiet-ignore` file provides per-CVE and per-package suppressions with accountability:

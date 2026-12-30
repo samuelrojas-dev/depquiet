@@ -23,6 +23,7 @@ import sys
 import tempfile
 from collections import Counter
 from dataclasses import asdict, replace
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -373,6 +374,80 @@ def models_main(argv: list[str]) -> int:
     else:
         print("\n".join(aimodels.lines(report, everything=args.all)))
     return 1 if report.sure else 2 if report.not_installed else 0
+
+
+def services_main(argv: list[str]) -> int:
+    """``depquiet services``: exit 1 when the project calls a service that shuts down."""
+    from depquiet import aimodels, services
+
+    parser = argparse.ArgumentParser(
+        prog="depquiet services",
+        description=(
+            "Which online services that are shut down, or soon will be, does this project call? "
+            "Reads your files and the npm and Python packages you installed. Runs nothing and "
+            "sends nothing."
+        ),
+        epilog=(
+            "Exit code 1: your code calls a service that is off or goes in the next days. A "
+            "package that has code for one, and a line that may go to another service, do not "
+            "change it."
+        ),
+    )
+    parser.add_argument(
+        "path",
+        nargs="?",
+        type=Path,
+        default=Path(),
+        help="the project (default: this directory)",
+    )
+    parser.add_argument(
+        "--within",
+        type=int,
+        default=services.WITHIN,
+        metavar="DAYS",
+        help="how far to look ahead (default: %(default)s days; 0: only what is off today)",
+    )
+    parser.add_argument(
+        "--env",
+        type=Path,
+        metavar="DIR",
+        help="the virtual environment to read (default: .venv, or the active one)",
+    )
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="GLOB",
+        help="leave out files of yours, such as 'docs/*' (can be repeated)",
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="show every place, also in modules that your code does not load at the start",
+    )
+    parser.add_argument(
+        "--list", action="store_true", help="show the services that it knows, and stop"
+    )
+    parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    args = parser.parse_args(argv)
+    if args.list:
+        print("\n".join(services.listed(date.today())))
+        return 0
+    if not args.path.is_dir():
+        print(f"depquiet services: {args.path} is not a directory", file=sys.stderr)
+        return 2
+    if args.env is not None and not aimodels.packages_in(args.env):
+        print(f"depquiet services: {args.env} is not a virtual environment", file=sys.stderr)
+        return 2
+    report = services.read(
+        args.path, within=args.within, environment=args.env, exclude=args.exclude
+    )
+    if args.json:
+        json.dump(report.to_dict(), sys.stdout, indent=2)
+        print()
+    else:
+        print("\n".join(services.lines(report, everything=args.all)))
+    return 1 if report.found else 0
 
 
 def _tell(text: str) -> None:
@@ -951,7 +1026,7 @@ def main(argv: list[str] | None = None) -> int:
 
 _COMMANDS = (
     *("advisory", "baseline", "diff", "explain", "history", "init", "mcp", "models", "names"),
-    *("org", "rehearse", "stats"),
+    *("org", "rehearse", "services", "stats"),
 )
 
 
@@ -990,6 +1065,8 @@ def _main(argv: list[str] | None = None) -> int:
         return history_main(effective[1:])
     if effective and effective[0] == "models":
         return models_main(effective[1:])
+    if effective and effective[0] == "services":
+        return services_main(effective[1:])
     if effective and effective[0] == "rehearse":
         return rehearse_main(effective[1:])
     if effective and effective[0] == "names":
@@ -1035,6 +1112,7 @@ other commands:
   depquiet names --installed        accounts that the code of your packages uses and are not there
   depquiet names --fix              write where GitHub sends the addresses of the accounts not there
   depquiet models                   AI models you ask for that are switched off, or soon will be
+  depquiet services                 online services your code calls that shut down, or soon will
   depquiet rehearse -- COMMAND      run your program as if those models were off already
   depquiet advisory <ID|FILE>       which published versions an advisory really flags
   depquiet init                     write a .depquiet.yaml for this project

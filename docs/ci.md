@@ -233,6 +233,15 @@ jobs:
       - run: uvx depquiet models --within 30
 ```
 
+## Does a service that you call shut down? (`depquiet services`)
+
+It fails when your code calls an API that is closed or closes in the next 30 days
+([online services](services.md)). It needs no key and no packages. Add it to the job above:
+
+```yaml
+      - run: uvx depquiet services --within 30
+```
+
 ## In a git hook
 
 With [pre-commit](https://pre-commit.com), this stops a commit that adds a dependency with an alert to fix. It

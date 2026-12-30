@@ -35,6 +35,7 @@ Go to the folder of your project and run one of these. You do not have to instal
 | How to write the new address of the repositories that moved, in your files or in your list | `uvx depquiet names --fix` |
 | Whether the code of your packages takes something from a GitHub account that is not there | `uvx depquiet names --installed` |
 | Which AI models you use that will be switched off | `uvx depquiet models` |
+| Which online services your code calls that shut down, such as Google's Perspective API | `uvx depquiet services` |
 
 It reads projects of npm, pnpm, Yarn, Bun, uv, Poetry and pip, and lockfiles of Go, Rust, PHP, Ruby, Dart, .NET and Gradle
 ([all of them](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md)).
@@ -104,6 +105,18 @@ The second one runs your program as if it were that day
 If it has a guard, a second model that looks for attacks, see whether it still stops one: of 20 guards, 6 let it
 through when their model is gone, among them OpenAI's for Python
 ([the study](https://github.com/samuelrojas-dev/depquiet/blob/main/research/2026-12-ai-guards/README.md)).
+
+## Does your code call a service that shuts down?
+
+Google's Perspective API, which many sites ask whether a comment is an insult, answers until 31 December 2026. Its
+Custom Search JSON API ends the day after, and Firebase Dynamic Links on 11 January. OpenAI closed five of its APIs between
+August and December 2026: Assistants, Videos, Evals, the prompts kept there and fine-tuning. A lockfile does not say it, and no
+advisory does. depquiet looks for them in your
+files and in the packages you installed ([how, and which ones it knows](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/services.md)).
+
+```bash
+uvx depquiet services
+```
 
 ## The fix for your alerts
 
@@ -611,6 +624,7 @@ Read from each tool's documentation in November 2026; preview features change.
 | [What could not be checked](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/not-checked.md) | packages from git, a URL, a branch or a fork: how their code is compared with the fix, how often that is right, which are listed as not checked, and what other scanners say |
 | [Names that nobody has](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/names.md) | `depquiet names`: names that your project, your dependencies, your documents or your MCP servers ask PyPI or npm for and anybody could take, or that somebody else took, addresses of GitHub whose account is not there, and domains that nobody has registered |
 | [AI models that are switched off](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/models.md) | `depquiet models`: the models that your code asks for, and the ones that your packages choose when you do not. `depquiet rehearse`: your program on the day they go |
+| [Online services that shut down](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/services.md) | `depquiet services`: the APIs that your code and your packages call and that their makers close, with the day |
 | [Supported inputs](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/inputs.md) | scanners, lockfiles, OSV.dev, npm component evidence |
 | [Command-line reference](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/cli.md) | usage examples, `diff`, `explain`, `stats`, `init`, licenses, suppressions, KEV, HTML, baselines, `--fail-on` |
 | [CI integration](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/ci.md) | the GitHub Action, its inputs and outputs, exit codes |
