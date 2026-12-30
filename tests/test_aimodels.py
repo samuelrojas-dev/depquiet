@@ -105,6 +105,12 @@ def calls(report: aimodels.Report) -> list[tuple[str, str]]:
         'judge_llm = "openai/gpt-4o"',
         'agent = Agent(model="openai:gpt-4o")',
         'judge = Judge(model="openai:/gpt-4o")',
+        # The model of each provider, for when nobody says another.
+        '    "openai": "gpt-4o",',
+        "    openai: 'gpt-4o',",
+        "    'openai-compatible' => 'gpt-4o',",
+        "    openai_compatible: `gpt-4o`,",
+        '    "OpenAI" : "openai/gpt-4o",',
     ],
 )
 def test_a_line_that_chooses_a_model(tmp_path: Path, line: str) -> None:
@@ -125,6 +131,11 @@ def test_a_line_that_chooses_a_model(tmp_path: Path, line: str) -> None:
         'model = "gpt-4o-of-mine"',
         'model = "my-gpt-4o"',
         'model = "gpt-6-luna"',
+        # Which ones a provider has, the ones that are blocked, and a provider of another place.
+        '    "openai": ["gpt-4o", "gpt-6-luna"],',
+        'blocked = ["openai:gpt-4o"]',
+        '    "azure-openai": "gpt-4o",',
+        '    "my.openai": "gpt-4o",',
     ],
 )
 def test_a_line_that_does_not(tmp_path: Path, line: str) -> None:
@@ -160,9 +171,78 @@ def test_what_goes_next_comes_first(tmp_path: Path) -> None:
     assert said[:3] == ["gpt-4o", "o1", "claude-sonnet-4-20250514"]
 
 
-def test_lines_that_only_name_a_model_are_counted(tmp_path: Path) -> None:
-    write(tmp_path, app='PRICES = {"gpt-4o": 2.5}\nif model == "gpt-4o":\n    pass\n')
-    assert read(tmp_path).mentions == 2
+def test_lines_that_only_name_a_model_are_told_apart(tmp_path: Path) -> None:
+    """ "Your files name no model that goes away" was said of a project with ``gpt-4o`` in it."""
+    write(tmp_path, app='PRICES = {"o1": 9, "gpt-4o": 2.5}\nif model == "gpt-4o":\n    pass\n')
+    report = read(tmp_path)
+    assert report.mentions == 2
+    assert [(a.where, a.model.name) for a in report.named] == [
+        ("app.py:1", "o1"),
+        ("app.py:1", "gpt-4o"),
+        ("app.py:2", "gpt-4o"),
+    ]
+    assert not report.sure
+    said = "\n".join(aimodels.lines(report))
+    assert "I found no place that chooses a model that goes away before 25 March 2027." in said
+    assert "2 lines name one that goes away, and I cannot tell whether your code asks" in said
+    assert "      gpt-4o: app.py:1, app.py:2\n      o1: app.py:1\n" in said
+    assert "name no model" not in said and "No model that" not in said
+    assert report.to_dict()["named"][0] == {
+        **{"where": "app.py:1", "model": "o1", "maker": "OpenAI"},
+        **{"off": "2026-10-23", "use": "gpt-6-luna"},
+    }
+
+
+def test_one_that_goes_later_is_not_told(tmp_path: Path) -> None:
+    write(tmp_path, app='PRICES = {"gpt-6-far": 2.5}\n')
+    report = read(tmp_path)
+    assert (report.mentions, report.named) == (1, [])
+    assert "that goes away before" in (said := "\n".join(aimodels.lines(report)))
+    assert "cannot tell" not in said
+
+
+def test_settings_name_a_model_without_quotes(tmp_path: Path) -> None:
+    write(tmp_path, models_yaml="allowed:\n  - gpt-4o\n  - azure/o1\n  - gpt-4o-of-mine\n")
+    write(tmp_path, app="allowed = Allowed.gpt - 4\n# gpt-4o\nx = my_gpt_4o or gpt-4o\n")
+    (tmp_path / ".env").write_text("ALLOWED=gpt-4o-mini\n", encoding="utf-8")
+    assert [(a.where, a.model.name) for a in read(tmp_path).named] == [
+        (".env:1", "gpt-4o-mini"),
+        ("models.yaml:2", "gpt-4o"),
+    ]
+
+
+def test_a_long_list_is_short_unless_all_is_asked(tmp_path: Path) -> None:
+    write(tmp_path, app='model = "gpt-4o"\n' + 'PRICES["o1"]\n' * 9)
+    report = read(tmp_path)
+    said = "\n".join(aimodels.lines(report))
+    assert "9 other lines name one that goes away" in said
+    assert "o1: app.py:2, app.py:3, app.py:4, app.py:5, 5 more (--all)" in said
+    assert "app.py:10" in "\n".join(aimodels.lines(report, everything=True))
+    many = {
+        "checked": "2026-12-25",
+        "makers": {
+            "OpenAI": {
+                "off": [{"day": "2027-01-14", "models": [f"gpt-4-{n}" for n in range(9)]}],
+            }
+        },
+    }
+    aimodels._table, table = lambda: many, aimodels._table
+    try:
+        for function in (aimodels.known, aimodels._patterns, aimodels._stems):
+            function.cache_clear()
+        write(tmp_path, app="".join(f'PRICES["gpt-4-{n}"]\n' for n in range(9)))
+        assert "      and 1 more model (--all)" in aimodels.lines(read(tmp_path))
+    finally:
+        aimodels._table = table
+
+
+def test_the_map_of_a_package_is_a_reminder(tmp_path: Path) -> None:
+    install(tmp_path, "chat-lib", chatlib___init='MODELS = {"openai": "gpt-4o", "ollama": "x"}')
+    write(tmp_path, app="import chatlib\n")
+    found = read(tmp_path).falls_back
+    assert [(f.package, f.choice.model.name, f.choice.line) for f in found] == [
+        ("chat-lib", "gpt-4o", 1)
+    ]
 
 
 # ---------------------------------------------------------- calls that leave the choice
