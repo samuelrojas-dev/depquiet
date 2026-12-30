@@ -259,6 +259,14 @@ class Found:
     undated: list[str] = field(default_factory=list)  # git did not answer about these
     not_told: list[str] = field(default_factory=list)  # nor the mirror of Go about these modules
     asked: int = 0
+    modules: int = 0  # the Go modules that have a domain of their own
+
+    @property
+    def modules_are_fine(self) -> bool:
+        """Whether there was an answer about all of them, and nothing to say."""
+        return bool(self.modules) and not any(
+            (self.of_modules, self.unknown, self.not_told, self.doubt)
+        )
 
 
 class Registries(Registry):
@@ -466,7 +474,8 @@ def find(
         for place, runs in places.items():
             (code if runs else talks)[name][place] = None
             hosts[name].add(host)
-    out = Found(asked=len(hosts))
+    known = {module.path for some in modules.values() for module in some}
+    out = Found(asked=len(hosts), modules=len(known))
     if not hosts:
         return out
     who = Registries()

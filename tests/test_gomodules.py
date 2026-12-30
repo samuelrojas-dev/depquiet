@@ -295,6 +295,7 @@ def test_the_registry_that_does_not_answer(tmp_path, world, monkeypatch):
     monkeypatch.setattr(domains, "_lookup", lambda host: not host.endswith(".cn"))
     report = domains.find(tmp_path)
     assert (report.unknown, report.doubt) == (["quimbo.dev"], ["quimbo.cn"])
+    assert (report.modules, report.modules_are_fine) == (3, False)
 
 
 # ------------------------------------------------------------------- the command
@@ -342,4 +343,12 @@ def test_a_go_project_where_everything_is_fine(tmp_path, world, capsys):
     _go_mod(tmp_path, "quimbo.dev/print v1.2.0", "github.com/quimbo/x v1.0.0")
     world.has("quimbo.dev", registration="2020-01-03T10:00:00Z")
     world.made["quimbo.dev/print/@v/v1.2.0"] = "2020-02-10T00:00:00Z"
+    _go_mod(tmp_path / "tools", "quimbo.dev/print v1.1.0")
     assert names_main([str(tmp_path)]) == 0
+    said = " ".join(capsys.readouterr().out.split())
+    assert "this is only about the install commands and the domains of your Go modules." in said
+    fine = "None of the domains of your Go modules (1) looks free, expired or taken by somebody"
+    assert fine in said
+    world.has("quimbo.dev", "redemption period")
+    assert names_main([str(tmp_path)]) == 1
+    assert "None of the domains" not in capsys.readouterr().out

@@ -1368,7 +1368,8 @@ def lines(report: Report) -> Iterator[str]:
         text = "No requirements here (pyproject.toml, requirements.txt, setup.cfg, setup.py, "
         text += "package.json)"
         rest = "install commands" + " and addresses of GitHub" * bool(report.hub.asked)
-        rest += " and domains" * bool(report.web.asked)
+        if report.web.asked:
+            rest += " and the domains of your Go modules" if report.web.modules else " and domains"
         yield from _wrap(
             f"{text}: this is only about the {rest}."
             if report.looked
@@ -1380,6 +1381,12 @@ def lines(report: Report) -> Iterator[str]:
         yield f"{both} every {'other ' if report.new else ''}name that this project asks for."
     elif not report.found:
         yield "The names that could be checked are there, but these could not:"
+    if report.web.modules_are_fine:
+        yield from _wrap(
+            f"None of the domains of your Go modules ({report.web.modules}) looks free, expired or "
+            "taken by somebody else.",
+            0,
+        )
     if report.apart:
         yield from _wrap(f"Not on PyPI, and not taken from there: {_some(report.apart)}.", 0)
     if report.apart_npm:
