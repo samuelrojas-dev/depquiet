@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.148.1] - 2026-12-30
+
+### Fixed
+- **`depquiet services` does not take `item.page.link` for a link of Firebase.** A property called `link` in your code was reported as
+  a call to Firebase Dynamic Links, which closes on 11 January. Now it needs a real address, such as `acme.page.link` in quotes or
+  after `https://`.
+- The name of an API of Google or OpenAI in a list, such as `"customsearch.googleapis.com"` in a link that turns the API on, is not
+  reported as a call to it.
+
 ## [0.148.0] - 2026-12-30
 
 ### Added

@@ -201,6 +201,64 @@ def test_it_reads_apps_of_phones(tmp_path: Path, name: str, line: str) -> None:
     assert [p.service.name for p in report.calls] == ["Firebase Dynamic Links"]
 
 
+@pytest.mark.parametrize(
+    ("name", "line"),
+    [
+        ("app.py", 'text = f"https://{domain}.page.link/?link={url}"'),
+        ("app.js", "const url = `https://${name}.page.link/abcd`;"),
+        ("app.py", 'make(domain="acme.page.link")'),
+        ("app.ts", "const domain = 'acme.page.link';"),
+        ("app.entitlements", "<string>applinks:*.page.link</string>"),
+        ("app.html", '<a href="https://acme.page.link">'),
+    ],
+)
+def test_the_links_of_firebase(tmp_path: Path, name: str, line: str) -> None:
+    assert len(read(tmp_path, name, f"{line}\n").calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("name", "line"),
+    [
+        ("app.py", "def links(self) -> Iterator[zorbly.page.Link]: ..."),
+        ("app.py", "url = item.page.link"),
+        ("app.js", "go(item.page.link); const a = {url: item.page.link, b: 1};"),
+        ("app.js", "const a = `${item.page.link}`;"),
+        ("app.vue", '<a :href="item.page.link">{{ item.page.link }}</a>'),
+        ("app.vue", '<a v-bind:href="item.page.link">'),
+        ("app.html", '<a [href]="item.page.link">'),
+        ("app.html", '<a href="https://zorbly.dev/acme.page.link.html">'),
+        ("app.js", "const a = 'zorbly.page.links';"),
+    ],
+)
+def test_a_property_called_link_is_not_a_link_of_firebase(
+    tmp_path: Path, name: str, line: str
+) -> None:
+    report = read(tmp_path, name, f"{line}\n")
+    assert (report.calls, report.maybe) == ([], [])
+
+
+@pytest.mark.parametrize(
+    ("name", "line"),
+    [("app.properties", "DOMAIN=acme.page.link"), ("app.yaml", "  domain: acme.page.link")],
+)
+def test_a_link_without_quotes_is_only_a_maybe(tmp_path: Path, name: str, line: str) -> None:
+    report = read(tmp_path, name, f"{line}\n")
+    assert (len(report.calls), len(report.maybe)) == (0, 1)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'PAGE = "https://console.cloud.google.com/enable?apiid=customsearch.googleapis.com"',
+        'NAMES = {"search": "customsearch.googleapis.com"}',
+        'WRAPS = ["openai.resources.fine_tuning.jobs.jobs"]',
+    ],
+)
+def test_the_name_of_a_service_is_not_a_call(tmp_path: Path, line: str) -> None:
+    report = read(tmp_path, "app.py", f"{line}\n")
+    assert (report.calls, report.maybe) == ([], [])
+
+
 def test_workflows_of_github(tmp_path: Path) -> None:
     folder = tmp_path / ".github" / "workflows"
     folder.mkdir(parents=True)
