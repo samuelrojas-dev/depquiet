@@ -28,6 +28,11 @@ CALLS = {
         "service = build('content', 'v2.1', credentials=credentials)",
         "const content = google.content('v2.1')",
     ],
+    "GitHub Models": [
+        'client = OpenAI(base_url="https://models.github.ai/inference", api_key=token)',
+        'URL = "https://models.inference.ai.azure.com/chat/completions"',
+    ],
+    "Azure AD Graph": ['URL = "https://graph.windows.net/" + tenant + "/users"'],
     "Firebase Dynamic Links": [
         'URL = "https://firebasedynamiclinks.googleapis.com/v1/shortLinks?key=" + key',
         "domainUriPrefix: 'https://acmeapp.page.link',",
@@ -194,6 +199,29 @@ def test_an_address_in_a_json_file_can_be_only_data(tmp_path: Path) -> None:
 def test_it_reads_apps_of_phones(tmp_path: Path, name: str, line: str) -> None:
     report = read(tmp_path, name, f"{line}\n")
     assert [p.service.name for p in report.calls] == ["Firebase Dynamic Links"]
+
+
+def test_workflows_of_github(tmp_path: Path) -> None:
+    folder = tmp_path / ".github" / "workflows"
+    folder.mkdir(parents=True)
+    text = """permissions:
+  models: read
+jobs:
+  spam:
+    steps:
+      - uses: github/ai-moderator@0123456789abcdef0123456789abcdef01234567 # v1.1.4
+"""
+    (folder / "moderator.yml").write_text(text, encoding="utf-8")
+    report = services.read(tmp_path, today=TODAY)
+    where = ".github/workflows/moderator.yml"
+    assert [(p.where, p.service.name) for p in report.calls] == [(f"{where}:6", "GitHub Models")]
+    assert not report.maybe  # the same file, and it is sure already
+    (folder / "other.yml").write_text("permissions:\n  models: read\n", encoding="utf-8")
+    report = services.read(tmp_path, today=TODAY)
+    assert [p.where for p in report.maybe] == [".github/workflows/other.yml:2"]
+    assert "github/ai-moderator says that it detected no spam" in " ".join(
+        " ".join(services.lines(report)).split()
+    )
 
 
 def test_a_program_that_tries_the_new_search_first_has_no_alert(tmp_path: Path) -> None:

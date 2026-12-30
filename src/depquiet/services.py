@@ -288,6 +288,10 @@ def read(
             (report.calls if sure else report.maybe).append(place)
         if rel.suffix == ".py" and (tree := _parsed(text)):
             trees[rel.as_posix()] = tree
+    told = {(p.where.rpartition(":")[0], p.service.name) for p in report.calls}
+    report.maybe = [
+        p for p in report.maybe if (p.where.rpartition(":")[0], p.service.name) not in told
+    ]
     sites: dict[Path, None] = {}
     found: list[tuple[installed.Package, Service, list[str]]] = []
     folders = [project] if environment is None else [environment, project / "node_modules"]
