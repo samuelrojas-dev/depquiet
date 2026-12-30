@@ -33,7 +33,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from depquiet.models import Severity, Vulnerability, short_title
+from depquiet.models import Severity, Vulnerability, nearest_fix, short_title
 
 # Map Grype artifact type / language to depquiet ecosystem names
 _TYPE_MAP: dict[str, str] = {
@@ -84,7 +84,7 @@ class GrypeParser:
             # Fix version: modern Grype uses fix.versions[], older uses fixedInVersion
             fix_data = vuln_data.get("fix", {})
             fix_versions = fix_data.get("versions") or []
-            fix_version = fix_versions[0] if fix_versions else ""
+            fix_version = nearest_fix(str(artifact.get("version") or ""), fix_versions)
 
             # Build reference URL from urls list or dataSource
             urls = vuln_data.get("urls") or []

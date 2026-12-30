@@ -70,7 +70,7 @@ def _packages(result: ScanResult) -> dict[str, _Package]:
             pkg.advisories.append(r.vuln.cve)
         pkg.fix_in_range = pkg.fix_in_range or r.vuln.fix_in_range
         if r.vuln.fix_version and not pkg.fix_version:
-            pkg.fix_version = r.vuln.fix_version
+            pkg.fix_version = r.vuln.upgrade_to or r.vuln.fix_version
             pkg.fix_package = r.vuln.fix_package
         if r.verdict is Verdict.FILTERED:
             for reason in r.reasons:

@@ -382,6 +382,11 @@ Runs locally, no account, MIT. All inputs: [Supported inputs](https://github.com
 
 ## What other scanners miss
 
+- **A release that really clears the alerts.** Each alert names its fix, and the highest one can still be vulnerable:
+  PostgreSQL's Java driver 42.1.0 has one fixed in 42.3.3, which still has the SQL injection CVE-2024-1597. depquiet
+  checks [the release it tells you to
+  take](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/triage.md#the-release-it-tells-you-to-take), and
+  names one without known vulnerabilities, or says what stays.
 - **Releases that an advisory leaves out.** Add `--range-check` to find installed or locked releases an advisory's
   range leaves out that still have the code its fix removes (Python environments, `Cargo.lock`, `go.mod`,
   `composer.lock`, `Gemfile.lock`, `package-lock.json`). At least 6,049 public repositories lock such a release, 2,138

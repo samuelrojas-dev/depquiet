@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.146.0] - 2026-12-29
+
+### Added
+- **The release that `depquiet` tells you to take is checked.** It named the highest fixed release of a package's alerts, and that one
+  can still have another of them. For PostgreSQL's Java driver 42.1.0 it could name 42.3.3, which still has the SQL injection
+  CVE-2024-1597. Now it asks OSV.dev about the release first, and names the lowest one that no advisory covers, or says what stays. In
+  GitHub's reviewed advisories this was wrong for 100 packages, among them `langchain-core`, `litellm`, `next` and gRPC for Go; now it
+  is for 2, and there the report says it. See
+  [docs/triage.md](https://github.com/samuelrojas-dev/depquiet/blob/main/docs/triage.md#the-release-it-tells-you-to-take).
+- `--fix`, `--fix-plan`, the dashboard, the pull request summary, SARIF and `--json` (`upgrade_to`, `upgrade_leaves`) use it too.
+
+### Changed
+- The advisories of a scan with OSV.dev are downloaded eight at a time. A project with 34 alerts took 16 seconds, and takes 5.
+
+### Fixed
+- Reports of Trivy, Grype and Snyk that list a fixed release for each line (`2.2.28, 2.3.9`): the one above your release is shown.
+  Before, it was the whole list or its first one.
+- The commit in a range of an OSV record is not compared with your version number.
+
 ## [0.145.1] - 2026-12-29
 
 ### Fixed

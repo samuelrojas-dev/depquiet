@@ -156,6 +156,31 @@ parser or arbitrary loader/dataflow resolution.
 
 All ten analyzers map aliased package names (e.g., `my-package` → `my_package` for Python, `@scope/name/sub` → `@scope/name` for JS, `github.com/user/repo/sub` → `github.com/user/repo` for Go, `my-crate` → `my_crate` for Rust, `com.fasterxml.jackson.core:jackson-databind` → `com.fasterxml.jackson.core` for Java, `Newtonsoft.Json.Linq` → `Newtonsoft.Json` for C#, `Monolog\Logger\Handler` → `monolog/logger` for PHP, `aws-sdk-s3` → matches `require 'aws/sdk/s3'` for Ruby, `swift-argument-parser` → `swift_argument_parser` for Swift, `flutter-bloc` → `flutter_bloc` for Dart) and check all source files in the project, skipping `node_modules`, `.git`, `__pycache__`, `dist`, `build`, `.build`, `.dart_tool`, `vendor`, `target`, and other vendored directories.
 
+## The release it tells you to take
+
+Each alert has its own fixed release, and the highest of them can still have one of the alerts. An
+advisory has a range for each release line: PostgreSQL's Java driver 42.1.0 has an alert that is fixed
+in 42.3.3, and the SQL injection CVE-2024-1597 is in 42.3.0 to 42.3.8.
+
+So depquiet asks OSV.dev about the release it is going to name. When OSV.dev has something about it,
+depquiet reads the package's advisories, and names the lowest release that none of them covers. A
+release candidate is named only when no final release does as well. When every release has some
+vulnerability, the report says which one stays: `update to 2.3.9 (2.3.9 still has CVE-...)`.
+
+In GitHub's reviewed advisories of 2026-12-16, the highest fix leaves an alert open for 1,044 of the
+35,616 releases that they name, of 100 packages, among them `langchain-core`, `litellm`, `next`, gRPC
+for Go and Jetty. With this it is 27, of 2 packages.
+[The script](../benchmarks/clearing_release/measure.py) repeats the count.
+
+- It is about the vulnerabilities that are published today, not about whether your code works with that
+  release. `--fix-plan` tries it.
+- For an npm project, `npm audit` names the release of the package that you install, and that one is
+  kept.
+- With `--offline`, and for the report of a tool that does not say the registry (Trivy, Grype, Snyk),
+  each alert keeps its own fixed release.
+
+`--json` has it in `upgrade_to`, and what stays in `upgrade_leaves`.
+
 ## Direct vs. transitive dependencies
 
 The import check only answers "does my code import this package?", which is the right

@@ -2218,6 +2218,8 @@ def _print_json(
             "is_dev": tr.vuln.is_dev,
             "is_direct": _is_direct(tr, result.package_manager),
             "fix_version": tr.vuln.fix_version,
+            **({"upgrade_to": tr.vuln.upgrade_to} if tr.vuln.upgrade_to else {}),
+            **({"upgrade_leaves": tr.vuln.upgrade_leaves} if tr.vuln.upgrade_leaves else {}),
             "fix_package": tr.vuln.fix_package,
             "reachable_imports": tr.reachable_imports,
             "dependency_type": tr.dependency_type,

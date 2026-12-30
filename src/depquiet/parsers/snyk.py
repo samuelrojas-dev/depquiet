@@ -36,7 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from depquiet import malware
-from depquiet.models import Severity, Vulnerability
+from depquiet.models import Severity, Vulnerability, nearest_fix
 
 # Map Snyk packageManager to depquiet ecosystem
 _PM_MAP: dict[str, str] = {
@@ -111,8 +111,8 @@ class SnykParser:
                 title = title[:117] + "..."
 
             # Fix version
-            fixed_in = entry.get("fixedIn", [])
-            fix_version = fixed_in[0] if fixed_in else ""
+            fixed_in = [f for f in entry.get("fixedIn") or [] if isinstance(f, str)]
+            fix_version = nearest_fix(str(entry.get("version") or ""), fixed_in)
 
             # URL — Snyk advisories
             snyk_id = entry.get("id", "")

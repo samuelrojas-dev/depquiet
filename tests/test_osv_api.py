@@ -119,20 +119,20 @@ def test_pagination_preserves_package_positions_and_reuses_details() -> None:
                 {"vulns": [{"id": "GHSA-example"}]},
             ]
         },
-        _detail(),
         {"results": [{"vulns": [{"id": "GHSA-second"}]}]},
-        _detail("GHSA-second"),
     ]
 
     def respond(req: Request, **kwargs: Any) -> io.BytesIO:
         requests.append(req)
-        return _response(responses[len(requests) - 1])
+        if req.data is None:  # the details, several at a time
+            return _response(_detail(req.full_url.rsplit("/", 1)[1]))
+        return _response(responses.pop(0))
 
     with patch("depquiet.parsers.osv.urllib.request.urlopen", side_effect=respond):
         result = query_osv_batch([("widget", "1.0", "npm"), ("widget", "1.1", "npm")])
     assert [v["id"] for v in result["results"][0]["vulns"]] == ["GHSA-example", "GHSA-second"]
     assert [v["id"] for v in result["results"][1]["vulns"]] == ["GHSA-example"]
-    next_query = json.loads(requests[2].data or b"{}")
+    next_query = json.loads(requests[1].data or b"{}")
     assert next_query["queries"] == [
         {
             "version": "1.0",
