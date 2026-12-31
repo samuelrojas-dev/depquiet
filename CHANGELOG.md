@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `depquiet names` took `{% else %}` and `{% endif %}`, in a template of a Dockerfile, for packages.
+
 ## [0.148.6] - 2026-12-31
 
 ### Fixed
