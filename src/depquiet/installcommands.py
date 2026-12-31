@@ -86,6 +86,7 @@ _PROSE = {
     *("succeeded", "succeeds", "success", "successfully", "takes", "tarball", "them", "these"),
     *("unable", "wheels", "without", "works"),
 }
+_TAG = re.compile(r"\{%.*?%\}")  # {% else %} in a template is not for pip
 # After "uvx" it is a sentence: "uvx can add options". But "pip install can" asks for a package.
 _HELPS = {"can", "could", "is", "may", "might", "must", "should", "was", "will", "would"}
 _TAKES_ONE = {
@@ -343,7 +344,8 @@ def _said(text: str, start: int, end: int) -> tuple[list[str], bool, bool] | Non
             rest, inside = rest.rstrip(" .!").replace(f"\\{mark}", mark), True
         elif quoted and quoted[1] == mark:
             rest = ""  # it is closed: each can use "its" uvx version
-    said, *more = _GOES_ON.split(_ENDS.split(rest, maxsplit=1)[0], maxsplit=1)
+    rest = _ENDS.split(_TAG.sub(" ", rest), maxsplit=1)[0]
+    said, *more = _GOES_ON.split(rest, maxsplit=1)
     return _WORD.findall(said), bool(more), not inside and bool(_SENTENCE.search(before))
 
 

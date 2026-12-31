@@ -540,6 +540,8 @@ def test_what_is_left_out(index: Index, tmp_path: Path, place: str, is_read: boo
         ("uvx automatically infers that the command", []),
         ("# Fail closed: uvx can add options without exposing", []),
         ("pip install can", ["can"]),
+        ("pip install acme \\\n{% if two %}\n  acme-two \\\n{% endif %}\n", ["acme"]),
+        ("pip install acme \\\n{% else %}\\\n  acme-two && acme", ["acme", "acme-two"]),
         ("The pip install commands above", []),
         ("Use `uvx --from acme acme-mcp`, not `uvx acme-mcp`", ["acme"]),
         ("Never `pip install acme-evil`", []),
