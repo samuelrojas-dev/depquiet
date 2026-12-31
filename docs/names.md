@@ -777,6 +777,12 @@ depquiet names --fix                 # write the new addresses of GitHub in your
 
 What it could not check is listed as `NOT CHECKED`.
 
+## A version that nobody can publish
+
+PyPI takes no version with a `+`, such as `1.2+ab12`. So when that is the only version that is asked for, nobody can put it there, and
+the report says so. What asks for it cannot be installed from PyPI alone either, and that is why it is still there. If your files
+name another index for it, it is not reported.
+
 ## What it does not see
 
 - PyPI and npm block some names, and from outside a blocked name looks like one that nobody has. depquiet only knows some
