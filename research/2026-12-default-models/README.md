@@ -121,6 +121,19 @@ use, and it changes nothing if you always choose.
 I looked at one place of each of the 128 by hand. Two only count tokens with that name, and one is for Google Cloud, which
 has its own dates. About a dozen send the name to a service of the same company, which could change it on the way.
 
+## A week later
+
+On 31 December, 14 days before the shutdown, I read the newest releases of the same 128 packages again.
+
+- **73 of them have a default that goes on 14 January.** A week before it was 77.
+- Five do not have it any more: chonkie, django-cfg, livekit-plugins-openai, prompty and sqlframe. One that did not have it,
+  local-operator, has it now.
+- **20 packages published a new version in that week and still have it.**
+
+Microsoft [took the default models out of Prompty](https://github.com/microsoft/prompty/pull/643) after the issue that I opened
+on 25 December. Each place is in [`survey-2026-12-31.csv`](survey-2026-12-31.csv). I did not read the other packages of the
+15,000 again, so there may be new ones.
+
 ## What to do
 
 - **You use one of them.** Choose the model, in the call or in the settings of the package. It is one word, and it stays
