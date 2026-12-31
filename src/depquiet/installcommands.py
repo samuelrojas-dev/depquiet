@@ -361,6 +361,8 @@ def _command(
 
 def _pip(text: str) -> Iterator[Command]:
     for m in _LISTED.finditer(text):
+        if text[: m.start()].rstrip().endswith("{"):  # {"uv", "pip"} is a set of words
+            continue
         names, beside = _read(_list(text, m.end()), only_first=False)
         if names:
             yield _command(text, m.start(), names, beside)

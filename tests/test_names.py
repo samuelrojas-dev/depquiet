@@ -501,6 +501,8 @@ def test_what_is_left_out(index: Index, tmp_path: Path, place: str, is_read: boo
             ["acme", "acme-two"],
         ),
         ('["pip", "install", "acme"', []),  # it is cut
+        ('if not ({"uv", "pip", "install", "acme"} & words):', []),  # words to look for
+        ('x = {\n    "uv", "pip", "install", "acme"}', []),
         # quotes
         ('uvx --exclude-newer "3 days" acme-tool', ["acme-tool"]),
         ('uvx --exclude-newer="3 days" acme-tool', ["acme-tool"]),
