@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.148.4] - 2026-12-30
+
+### Fixed
+- **`depquiet names` does not say that somebody registered a `.no` domain after your files had it, when two organisations only merged.**
+  The registry of Norway writes a new day when a domain goes from one organisation to another. `feide.no`, the login of the universities
+  of Norway, is much older than the day that it has now, which is of 2022, the year of a merger. If your scripts download from a `.no`
+  domain, 0.145.0 to 0.148.3 could say so, and it was false.
+
 ## [0.148.3] - 2026-12-30
 
 ### Fixed
