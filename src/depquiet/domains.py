@@ -70,6 +70,9 @@ _ALL_NEW = {
     "ai": {date(2017, 12, 15), date(2017, 12, 16)},
     "ml": {date(2023, 7, 17)},
 }
+# Registries that write a new day when a domain goes from one organisation to another: feide.no, of
+# the universities of Norway, has one of the year of a merger, and is much older.
+_MOVED = frozenset({"no"})
 _COPIES = 20  # files that have the same address
 _LONGEST = 2_000  # characters of a line: a longer one is data
 _ABOVE = 6  # lines above an address that say what it is
@@ -345,7 +348,7 @@ def _domain(name: str, services: dict[str, str]) -> Domain | None:
     # "reregistration" is not looked at: .gov, .ms, .ly and .ml write it when the owner renews. A
     # domain that somebody lost and another person took has a new "registration".
     since = days.get("registration")
-    if since and since.astimezone(UTC).date() in _ALL_NEW.get(end, ()):
+    if since and (end in _MOVED or since.astimezone(UTC).date() in _ALL_NEW.get(end, ())):
         since = None
     return Domain(late=late, expired=ended.date() if ended else None, since=since)
 

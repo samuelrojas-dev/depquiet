@@ -19,6 +19,7 @@ SERVICES = {
     **dict.fromkeys(("uk", "tw", "ng"), "https://rdap.countries.test/"),
     **{"dev": "https://rdap.dev.test", "com": "https://rdap.com.test/v1/"},
     **{"ai": "https://rdap.ai.test/", "ml": "https://rdap.ml.test/"},
+    **{"no": "https://rdap.no.test/"},
 }
 
 
@@ -376,6 +377,7 @@ def test_a_registry_that_calls_a_renewal_another_registration(tmp_path, world, e
         ("zorbly.ai", "2017-12-16T05:25:28Z", []),
         ("zorbly.ai", "2017-12-16T23:30:00-04:00", ["zorbly.ai"]),  # the 17th in UTC
         ("zorbly.ai", "2017-12-14T23:59:59Z", ["zorbly.ai"]),
+        ("zorbly.no", "2025-06-03T10:00:00Z", []),  # it can be a merger
         ("zorbly.dev", "2023-07-17T00:00:00Z", ["zorbly.dev"]),  # the day says something here
     ],
 )

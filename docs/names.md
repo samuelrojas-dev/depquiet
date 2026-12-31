@@ -487,7 +487,8 @@ you know whose it is, use --accept. If not, take the address out.
 It needs the history of the project, and only looks at the domains that you take code from. It uses the day of the registration, and
 not the one of a renewal, which some registries, such as the one of `.gov`, call another registration. The registries of `.ai` and
 `.ml` once changed their system and gave the same day to all the domains that they had (15 and 16 December 2017, and 17 July 2023).
-That day says nothing, so depquiet says nothing about it.
+That day says nothing, so depquiet says nothing about it. The one of `.no` gives a new day to a domain that goes from one organisation
+to another, as in a merger, so depquiet does not use its days.
 
 Some registries of countries have no public service that depquiet can ask (`.cn`, `.it`, `.jp`, `.ru`...). When DNS does not know such
 a domain either, the report names it at the end, for you to look. That does not change the exit code.
