@@ -65,8 +65,6 @@ def test_almost_nothing_in_a_wheel() -> None:
         {"init": f"DATA = '{'a' * 1200}'\n"},  # one line can be a lot
         {"acme_fonts/font.bin": "\x00" * 1200},
         {"acme-stubs/__init__.pyi": "def hello() -> str: ...\n"},
-        {"about": f"{ABOUT}Requires-Dist: acme-core\n"},  # another name of acme-core
-        {"about": f'{ABOUT}Requires-Dist: acme-core; extra == "all"\n'},  # it only has extras
     ],
 )
 def test_something_in_a_wheel(files: dict[str, str]) -> None:
@@ -103,9 +101,22 @@ def test_a_setup_that_decides_something_is_code() -> None:
     assert in_source(**{"setup.py": "print 'Python 2'\n"}) == Bare(1)
 
 
+@pytest.mark.parametrize("after", ["", ">=2", '; extra == "all"'])
+def test_a_wheel_that_brings_others(after: str) -> None:
+    found = in_wheel(about=f"{ABOUT}Requires-Dist: Acme.Core{after}\n")
+    assert found == Bare(0, brings=frozenset({"acme-core"}))
+
+
 def test_a_source_file_that_brings_others() -> None:
-    needs = {"acme_fonts.egg-info/requires.txt": "acme-core\n"}
-    assert in_source(**{"setup.py": SETUP, **needs}) is None
+    needs = {"acme_fonts.egg-info/requires.txt": "acme_core>=2\n\n[all]\nzorbly[fast]\n"}
+    found = in_source(**{"setup.py": SETUP, **needs})
+    assert found == Bare(0, brings=frozenset({"acme-core", "zorbly"}))
+
+
+def test_another_name_of_a_package() -> None:
+    assert Bare(0, brings=frozenset({"zorbly", "acme-core"})).alias("Acme_Fonts")
+    assert not Bare(0, brings=frozenset({"zorbly", "quimbo-core"})).alias("acme-fonts")
+    assert not Bare(0).alias("acme-fonts")
 
 
 def test_the_escapes_of_somebody_else_are_not_our_warning(recwarn: pytest.WarningsRecorder) -> None:

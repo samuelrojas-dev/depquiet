@@ -17,6 +17,8 @@ import zlib
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from depquiet.pynames import pep503
+
 LARGE = 12_000  # bytes: a file that is not smaller has something in it
 _LINES, _CHARACTERS = 10, 1_000  # of code: up to here it is almost nothing
 _MOST = 200_000  # bytes read of one file inside
@@ -42,6 +44,12 @@ class Bare:
 
     lines: int
     acts: bool = False  # it runs programs or uses the network
+    brings: frozenset[str] = frozenset()  # the packages that it asks for, also in its extras
+
+    def alias(self, name: str) -> bool:
+        """Whether the package ``name`` is there to bring another one, whose name looks like it."""
+        words = set(pep503(name).split("-"))
+        return any(words & set(other.split("-")) for other in self.brings)
 
 
 def _files(filename: str, data: bytes) -> Iterator[tuple[str, bytes]]:
@@ -64,11 +72,10 @@ def _below(path: str) -> str:
     return path.partition("/")[2] or path
 
 
-def _brings(path: str, text: str) -> bool:
-    """Whether the package asks for others, as an alias does, and one that only has extras."""
-    if path.endswith("requires.txt"):
-        return bool(text.strip())
-    return re.search(r"^Requires-Dist:", text, re.MULTILINE) is not None
+def _brings(path: str, text: str) -> set[str]:
+    """The packages that this one asks for, as an alias does, and one that only has extras."""
+    line = r"^[ \t]*" if path.endswith("requires.txt") else r"^Requires-Dist:[ \t]*"
+    return {pep503(name) for name in re.findall(rf"{line}(\w[\w.-]*)", text, re.MULTILINE)}
 
 
 def _in_setup(source: str) -> tuple[bool, bool]:
@@ -99,11 +106,12 @@ def _in_setup(source: str) -> tuple[bool, bool]:
 def bare(filename: str, data: bytes) -> Bare | None:
     """What a file of PyPI has when it is almost nothing, and None when it has something."""
     lines, characters, acts = 0, 0, False
+    brings: set[str] = set()
     try:
         for path, content in _files(filename, data):
             text = content.decode("utf-8", "replace")
-            if path.endswith(("/METADATA", "PKG-INFO", "/requires.txt")) and _brings(path, text):
-                return None
+            if path.endswith(("/METADATA", "PKG-INFO", "/requires.txt")):
+                brings |= _brings(path, text)
             if path.endswith(".pyi"):  # the types of another package
                 return None
             if path == "setup.py":
@@ -118,4 +126,4 @@ def bare(filename: str, data: bytes) -> Bare | None:
         raise ValueError(f"{filename} cannot be read") from e
     if lines > _LINES or characters > _CHARACTERS:
         return None
-    return Bare(lines, acts)
+    return Bare(lines, acts, frozenset(brings))

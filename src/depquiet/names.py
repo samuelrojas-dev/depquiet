@@ -613,7 +613,7 @@ def _bare(
             inside = pypi.bare(name)
         except Unanswered:
             continue  # it is in the list of what could not be checked
-        if inside is None or askers & found.accounts:
+        if inside is None or inside.brings or askers & found.accounts:
             continue
         last = pep503(way.through[-1].partition("[")[0]) if way.through else ""
         asks = pypi.known(last) if last else None
@@ -631,6 +631,21 @@ def _bare(
             askers=tuple(sorted(_people(asks))) if asks else (),
             why=_both(beside) if beside else "",
         )
+
+
+def _holds(pypi: PyPI, there: Iterable[str], makes: Iterable[str]) -> Iterator[str]:
+    """The packages that have no code and ask for others, and are not another name of one of them.
+
+    That alone says little. It counts when the project asked for the name before anybody had it.
+    """
+    ours = set(makes)
+    for name in there:
+        try:
+            inside = pypi.bare(name)
+        except Unanswered:
+            continue
+        if inside and inside.brings and not inside.alias(name) and not inside.brings & ours:
+            yield name
 
 
 def _people(project: Project) -> frozenset[str]:
@@ -780,9 +795,10 @@ def _taken(
     for name, places in said.items():
         asked[name] += places
     there = {n: p for n in asked if n not in accepted and n not in own and (p := pypi.known(n))}
+    hollow = {b.name for b in report.bare} | set(_holds(pypi, there, project.packages))
     found = taken.find(
         *(history, asked, there, own.values(), project.packages, project.manifests),
-        hollow={b.name for b in report.bare},
+        hollow=hollow,
     )
     report.taken, report.undated = found.taken, found.unread
     late = {t.name for t in report.taken}

@@ -179,6 +179,33 @@ def test_a_package_of_last_year_with_something_inside(index: Index, wheels: Path
     assert [t.name for t in report.taken] == ["acme-fonts", "acme-print"]
 
 
+def test_a_package_of_last_year_that_only_brings_others(index: Index, wheels: Path) -> None:
+    index.hold("acme-print", brings="zorbly>=2", day=LAST_YEAR, page="")
+    index.hold("acme-speech", brings="speech-kit", day=LAST_YEAR, page="")  # another name of it
+    report = names.read(wheels)
+    assert [(t.name, t.hollow) for t in report.taken] == [
+        ("acme-fonts", True),
+        ("acme-print", True),
+    ]
+    assert not report.bare
+
+
+def test_a_package_of_last_year_that_brings_the_one_of_the_project(
+    index: Index, wheels: Path
+) -> None:
+    index.add("quimbo", day=YEARS_AGO)
+    index.hold("acme-print", brings="quimbo", day=LAST_YEAR, page="")
+    commit(wheels, str(TODAY), quimbo__pyproject_toml=APP.replace("acme-app", "quimbo"))
+    assert [t.name for t in names.read(wheels).taken] == ["acme-fonts", "acme-speech"]
+
+
+def test_a_package_that_brings_others_says_little_alone(index: Index, tmp_path: Path) -> None:
+    index.hold("acme-print", brings="zorbly", day=LAST_YEAR)
+    commit(tmp_path, str(TODAY), a_md="pip install acme-print\n")
+    report = names.read(tmp_path)
+    assert (report.taken, report.bare) == ([], [])
+
+
 def test_a_package_that_comes_out_every_night(index: Index, guide: Path) -> None:
     for number in range(100):  # and the ones of last year are not there any more
         index.add("acme-tool", f"2.{number}", who="acme-bot", day=SINCE, page="")
@@ -188,6 +215,13 @@ def test_a_package_that_comes_out_every_night(index: Index, guide: Path) -> None
 def test_an_author_with_the_name_of_something_else(index: Index, guide: Path) -> None:
     index.packages["acme-tool"]["info"]["author"] = "Acme"  # "acme-app" is not that name
     assert [t.name for t in names.read(guide).taken] == ["acme-tool"]
+
+
+def test_the_guide_was_moved_when_somebody_had_the_name(index: Index, guide: Path) -> None:
+    (guide / "docs" / "start.md").rename(guide / "guide.md")
+    commit(guide, str(TODAY))
+    [found] = names.read(guide).taken
+    assert (found.where, str(found.asked)) == (("guide.md:3",), BEFORE)
 
 
 def test_the_name_came_to_the_guide_when_somebody_had_it(index: Index, tmp_path: Path) -> None:
