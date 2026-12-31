@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.148.5] - 2026-12-31
+
 ### Fixed
 - `depquiet names` took a set of words in Python, `{"uv", "pip", "install", "acme"}`, for a command that installs `acme`.
 

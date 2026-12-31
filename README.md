@@ -19,6 +19,24 @@ one line is in the way: your own pin, a parent package that caps the vulnerable 
 temporary copy of your project with **uv**, **Poetry** or **npm** and gives you the diff
 that lets the fixes install together. Your project is not touched until you apply it.
 
+## A real case: Microsoft, in four days
+
+On 25 December 2026 I opened [an issue](https://github.com/microsoft/prompty/issues/627) in Microsoft's Prompty: when a prompt
+named no model, Prompty chose one that OpenAI had switched off, or that goes on 14 January. On 29 December they merged
+[the change](https://github.com/microsoft/prompty/pull/643) that closes it: Prompty chooses no model for you any more. No known
+vulnerability is involved, so an audit of your dependencies says nothing about it.
+
+`uvx depquiet models` looks for this in your files and in the packages you installed. And `uvx depquiet names` looks for a name
+that your files ask for and nobody has yet:
+
+```text
+Your files tell people to install names that PyPI does not have:
+  zorbly-agent-tools  README.md:6
+      Nobody has that name on PyPI.
+  zorbly-search-mcp  .mcp.json:1
+      Nobody has that name on PyPI.
+```
+
 ## Start here
 
 Go to the folder of your project and run one of these. You do not have to install anything first: `uvx` comes with
