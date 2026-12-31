@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.148.6] - 2026-12-31
+
+### Fixed
+- **`depquiet names` stayed silent about a name that somebody took more than a year ago when the package has no code and asks for
+  others.** It thought that the package was an alias. It still thinks so when the names have a word in common, or when it asks for a
+  package that your project makes.
+- `depquiet names` finds since when a file asks for a name also when the file was moved to another folder.
+- `depquiet names` took the sentence "uvx can add options" for a command that runs a package called `can`.
+
 ## [0.148.5] - 2026-12-31
 
 ### Fixed

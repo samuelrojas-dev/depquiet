@@ -216,7 +216,9 @@ class History:
             asks = rf"(^|[^A-Za-z0-9_./-]){spelled}{ends}"
         else:
             asks = rf"({tools})[^A-Za-z](.*[^A-Za-z0-9_./-])?{spelled}{ends}"
-        said = self._git("log", "-i", "-G", asks, "--format=%H %ct", "--", f":(literal){file}")
+        # A file that was moved asked for the package in its old place too.
+        looks = ("log", "--follow", "-i", "-G", asks, "--format=%H %ct")
+        said = self._git(*looks, "--", f":(literal){file}")
         if said is None:
             raise TimeoutError
         times = [self._came.get(h, int(when)) for h, when in map(str.split, said.splitlines())]

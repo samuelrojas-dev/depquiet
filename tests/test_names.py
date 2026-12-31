@@ -58,12 +58,15 @@ class Index:
         users = [{"role": "Owner", "user": user} for user in more.get("who", "acme-inc").split()]
         package["ownership"] = {"organization": more.get("organization"), "roles": users}
 
-    def hold(self, name: str, version: str = "0.1.0", code: str = "", **more: Any) -> None:
-        """A release with only that code in it."""
+    def hold(
+        self, name: str, version: str = "0.1.0", code: str = "", brings: str = "", **more: Any
+    ) -> None:
+        """A release with only that code in it, and that asks for another package."""
+        needs = f"Requires-Dist: {brings}\n" if brings else ""
         packed = io.BytesIO()
         with zipfile.ZipFile(packed, "w") as z:
             z.writestr("acme/__init__.py", code)
-            z.writestr(f"{name}-{version}.dist-info/METADATA", f"Name: {name}\n")
+            z.writestr(f"{name}-{version}.dist-info/METADATA", f"Name: {name}\n{needs}")
         size = len(packed.getvalue())
         self.add(name, version, **{"who": "acme-bot", "size": size, "day": "2024-06-03", **more})
         self.files[f"https://files.example/{name}-{version}.whl"] = packed.getvalue()
@@ -535,6 +538,8 @@ def test_what_is_left_out(index: Index, tmp_path: Path, place: str, is_read: boo
         ("Every pip install takes a minute", []),
         ('BLOCKED = ["npm", "pip", "install", "yarn", "exec"]', []),
         ("uvx automatically infers that the command", []),
+        ("# Fail closed: uvx can add options without exposing", []),
+        ("pip install can", ["can"]),
         ("The pip install commands above", []),
         ("Use `uvx --from acme acme-mcp`, not `uvx acme-mcp`", ["acme"]),
         ("Never `pip install acme-evil`", []),

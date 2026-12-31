@@ -86,6 +86,8 @@ _PROSE = {
     *("succeeded", "succeeds", "success", "successfully", "takes", "tarball", "them", "these"),
     *("unable", "wheels", "without", "works"),
 }
+# After "uvx" it is a sentence: "uvx can add options". But "pip install can" asks for a package.
+_HELPS = {"can", "could", "is", "may", "might", "must", "should", "was", "will", "would"}
 _TAKES_ONE = {
     *("-r", "--requirement", "-c", "--constraint", "-e", "--editable", "-i", "--index-url"),
     *("--extra-index-url", "-f", "--find-links", "-t", "--target", "--index", "--default-index"),
@@ -372,7 +374,8 @@ def _pip(text: str) -> Iterator[Command]:
             continue
         words, goes_on, _ = found
         names, beside = _read(words, only_first=bool(m["one"]))
-        if any(name.lower() in _PROSE for name in names):
+        prose = _PROSE | _HELPS if m["one"] else _PROSE
+        if any(name.lower() in prose for name in names):
             continue
         # An ordinary word in the middle of a sentence is a word of the sentence.
         kept = [n for n in names if not (goes_on and re.fullmatch(r"[a-z]+", n))]

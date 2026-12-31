@@ -210,7 +210,8 @@ is reported when everything in that scope is newer than your files, and it has 5
 package, or with many, was already of somebody.
 
 The last year does not count when there is **almost nothing inside** the package: then it is reported however long ago somebody took
-the name, with the day of both.
+the name, with the day of both. That includes a package without code that asks for others, unless it looks like another name of one
+of them, as `acme` would be for `acme-core`, or it asks for a package that your project makes.
 
 It is a question, not an accusation. It can also be a partner who published the package after you wrote about it, somebody who
 did it for the author, or your own package without a link to your repository. If you know whose it is, use `--accept`, and if it
