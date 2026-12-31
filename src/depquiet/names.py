@@ -101,6 +101,7 @@ class Missing:
     only: str = ""  # "only on Windows"
     on: str = "PyPI"
     records: tuple[str, ...] = ()  # of malware with that name
+    local: str = ""  # the only version that is asked for, when PyPI cannot have it: "1.0+cu1"
 
     @property
     def what(self) -> str:
@@ -255,6 +256,7 @@ class Report:
         def missing(m: Missing) -> dict[str, Any]:
             return {
                 **{"name": m.name, m.on.lower(): m.state, "refused": m.refused, "only": m.only},
+                "local_version": m.local,
                 "malware_records": list(m.records),
             }
 
@@ -384,14 +386,25 @@ def _asked(release: Release, extras: tuple[str, ...]) -> tuple[tuple[Wanted, str
     return tuple(out)
 
 
+def _local(asks: Iterable[Wanted]) -> str:
+    """The version that all of them ask for, when each one asks for exactly one with a "+".
+
+    That is a local version: PyPI takes none, so nobody can publish there what is asked for.
+    """
+    found = [re.fullmatch(r"\s*={2,3}\s*([\w.!-]+\+[\w.-]+)\s*", w.versions) for w in asks]
+    return ", ".join(dict.fromkeys(m[1] for m in found if m)) if found and all(found) else ""
+
+
 def _missing(pypi: PyPI, release: Release, extras: tuple[str, ...]) -> tuple[Missing, ...]:
     found: dict[str, Missing] = {}
     for wanted, only in _asked(release, extras):
-        known = found.get(wanted.name)
+        known, local = found.get(wanted.name), _local([wanted])
         if known is not None:  # it asks twice: for some machines here, for others there
-            found[wanted.name] = known if known.only == only else replace(known, only="")
+            only = only if known.only == only else ""
+            found[wanted.name] = replace(known, only=only, local=known.local and local)
         elif (state := pypi.state(wanted.name)) in NOTHING:
-            found[wanted.name] = Missing(wanted.name, state, pypi.refuses(wanted.name), only)
+            refused = pypi.refuses(wanted.name)
+            found[wanted.name] = Missing(wanted.name, state, refused, only, local=local)
     return tuple(found.values())
 
 
@@ -530,12 +543,14 @@ def _asks(pypi: PyPI, own: dict[str, Project], project: Written, report: Report)
         if only_for(w.marker) is not None:
             places[w.name].append(w)
     asked: dict[str, tuple[str, ...]] = {}  # name -> what of ours on PyPI asks for it
+    every = {name: list(wanted) for name, wanted in places.items()}
     for package, found in own.items():
         extras = tuple(sorted(pep503(extra) for extra in found.release.extras))
         pypi.many(pypi.state, ((w.name,) for w, _ in _asked(found.release, extras)))
         for w, _ in _asked(found.release, extras):
             if pypi.state(w.name) in NOTHING:
                 asked[w.name] = (*asked.get(w.name, ()), f"{package} {found.newest}")
+                every.setdefault(w.name, []).append(w)
     for name in sorted({n for n in {*places, *project.locked, *asked} if pypi.state(n) in NOTHING}):
         wanted = places[name]
         beside = next((w.beside for w in wanted if w.beside), "")
@@ -543,6 +558,10 @@ def _asks(pypi: PyPI, own: dict[str, Project], project: Written, report: Report)
         source = next((w.source for w in wanted if w.source), "")
         source = source or ("this repository" if name in project.packages else "")
         ours = " and ".join(dict.fromkeys(asked.get(name, ())))
+        local = _local(every.get(name, ()))
+        if local and beside and not ours:  # only the other index can have that version
+            report.apart.append(name)
+            continue
         if ours:
             here = f"Here it comes from {source}, but y" if source else "Y"
             why = f"{here}our {ours} on PyPI asks for it, and sends its users there."
@@ -558,7 +577,7 @@ def _asks(pypi: PyPI, own: dict[str, Project], project: Written, report: Report)
             report.apart.append(name)
             continue
         where = tuple(dict.fromkeys(w.where for w in wanted)) or ((lock,) if lock else ())
-        report.asks.append(Asked(_look(pypi, name), where, why))
+        report.asks.append(Asked(replace(_look(pypi, name), local=local), where, why))
 
 
 def _look(pypi: PyPI, name: str) -> Missing:
@@ -1368,11 +1387,19 @@ def lines(report: Report) -> Iterator[str]:
         yield ""
     every = [m for h in report.held for m in h.missing]
     every += [a.missing for a in (*report.asks, *report.says, *report.parts)]
-    if any(m.state in (NOBODY, EMPTY, npmnames.REMOVED) and not m.refused for m in every):
+    takeable = [m for m in every if not m.refused and not m.local]
+    if any(m.state in (NOBODY, EMPTY, npmnames.REMOVED) for m in takeable):
         yield from _wrap(
             "Anybody can register a name that nobody has, and whoever has one can publish under it "
             "at any time. Then their code is what gets installed. PyPI and npm block some names, "
             "and that cannot be seen from outside.",
+            0,
+        )
+    if exact := {f"{m.name} {m.local}" for m in every if m.local}:
+        yield from _wrap(
+            f"Only these versions are asked for: {_some(sorted(exact), 4)}. PyPI takes no version "
+            'with a "+", so nobody can publish them there. But what asks for them cannot be '
+            "installed from there either.",
             0,
         )
     for on in ("PyPI", "npm"):

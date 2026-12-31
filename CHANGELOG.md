@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `depquiet names` took `{% else %}` and `{% endif %}`, in a template of a Dockerfile, for packages.
+- **`depquiet names` said that anybody can take a name also when the only version that is asked for has a `+`, such as `1.2+ab12`.**
+  PyPI takes no version like that, so nobody can publish it there. Now it says that. When the files name another index too, it is not
+  reported.
 
 ## [0.148.6] - 2026-12-31
 

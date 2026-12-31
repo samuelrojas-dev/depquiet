@@ -347,6 +347,50 @@ def test_our_own_release_sends_its_users_to_pypi_for_them(index: Index, tmp_path
     )
 
 
+def test_our_release_asks_for_a_version_that_nobody_can_publish(
+    index: Index, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """PyPI takes no version with a "+": the name is free, and it is no use to anybody."""
+    page = "https://github.com/Acme/App/issues"
+    index.add("acme-app", "1.4", 'acme-gen==1.2+ab12; extra == "gen"', extras="gen", page=page)
+    at_github(write(tmp_path, pyproject='[project]\nname = "acme-app"\n'))
+    [asked] = names.read(tmp_path).asks
+    assert (asked.missing.name, asked.missing.local) == ("acme-gen", "1.2+ab12")
+    shown = " ".join(text(tmp_path).split())
+    assert "Only these versions are asked for: acme-gen 1.2+ab12. PyPI takes no version" in shown
+    assert "Anybody can register" not in shown
+    assert main(["names", str(tmp_path), "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["asks"][0]["local_version"] == "1.2+ab12"
+
+    # another place asks for any version, and that one can be published
+    write(tmp_path, requirements="acme-gen\n")
+    [asked] = names.read(tmp_path).asks
+    assert asked.missing.local == ""
+    assert "Anybody can register" in text(tmp_path)
+
+
+def test_a_dependency_asks_for_a_version_that_nobody_can_publish(
+    index: Index, tmp_path: Path
+) -> None:
+    index.add("acme-gpu", "1.0", "acme-cu===2.0+cu1", 'acme-cu==2.0+cu1; os_name == "nt"')
+    index.add("acme-tpu", "1.0", "acme-cu==2.0+cu1", 'acme-cu==2.0; os_name == "nt"')
+    write(tmp_path, requirements="acme-gpu\nacme-tpu\n")
+    held = {h.package: h.missing[0].local for h in names.read(tmp_path).held}
+    assert held == {"acme-gpu": "2.0+cu1", "acme-tpu": ""}
+
+
+@pytest.mark.parametrize(
+    ("versions", "found"), [("==2.0+cu1", False), ("==2.0", True), (">=2.0", True), ("", True)]
+)
+def test_a_version_that_only_the_other_index_can_have(
+    index: Index, tmp_path: Path, versions: str, found: bool
+) -> None:
+    other = "--extra-index-url https://pypi.acme.example/simple\n"
+    write(tmp_path, requirements=f"{other}acme-corp{versions}\n")
+    report = names.read(tmp_path)
+    assert (bool(report.asks), report.apart) == (found, [] if found else ["acme-corp"])
+
+
 def test_pip_takes_the_higher_version_of_two_places(index: Index, tmp_path: Path) -> None:
     other = "--extra-index-url https://pypi.acme.example/simple\n"
     write(tmp_path, requirements=f"{other}acme-corp\n")
@@ -820,6 +864,7 @@ def test_exit_codes_and_json(
     assert data["held"][0]["asks_for"] == [
         {
             **{"name": "acme-fonts", "pypi": "nobody", "refused": "", "only": ""},
+            "local_version": "",
             "malware_records": [],
         }
     ]
