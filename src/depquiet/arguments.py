@@ -157,5 +157,5 @@ class Functions:
     def _shell_calls(self, one: _Function) -> Iterator[tuple[list[str], int]]:
         kind = rf"(?:^|[;&|(!]|\b(?:if|then|else|do))[ \t]*{re.escape(one.name)}[ \t]+([^\n|;&)]+)"
         for m in islice(re.finditer(kind, self.text, re.MULTILINE), _USES):
-            words = [w[1] or w[2] or w[3] for w in _WORD.finditer(m[1])]
+            words = [w[w.lastindex or 0] for w in _WORD.finditer(m[1])]  # "" is one too
             yield [w if w.startswith("$") else f'"{w}"' for w in words], self._at(m.start(1))

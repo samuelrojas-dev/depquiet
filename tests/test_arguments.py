@@ -81,6 +81,18 @@ get "$OTHER"
     ]
 
 
+@pytest.mark.parametrize("empty", ['""', "''"])
+def test_an_empty_argument(empty: str) -> None:
+    text = f"""get() {{
+  local label=$1 repo=$2
+{SHELL}
+}}
+get {empty} acme-dev/one
+get acme {empty}
+"""
+    assert found(text, "a.sh") == [("acme-dev/one", 5)]
+
+
 def test_the_account_and_the_repository() -> None:
     text = f"""def get(owner, name):
     return f"https://github.com/{{owner}}/{{name}}/{FILE}"
